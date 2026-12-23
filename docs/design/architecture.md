@@ -596,6 +596,9 @@ class_name RestBell extends Interactable               # 灯鐘
 @export var bell_id: StringName
 func get_spawn() -> Transform3D
 
+class_name TollBell extends Interactable               # 打ち直す三つの鐘
+@export var flag_id: StringName                        # &"a.bell.rung" など
+
 class_name Pickup extends Interactable
 @export var item_id: StringName
 @export var count: int = 1

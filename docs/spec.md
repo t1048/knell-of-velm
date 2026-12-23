@@ -332,7 +332,7 @@
 | SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 未 |
 | WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 未 |
 | KIT-1 | 共通の背景部品と設備（石壁・床・階段・柱・扉・灯鐘・霧の壁・落ちた残響） | B | tools/blender/world/、assets/world/common/ | DOC-3 | B | 未 |
-| WLD-3 | 灯鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1 | G | 未 |
+| WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1 | G | 未 |
 | WLD-4 | 拾い物・扉・近道・環境の領域 | A | src/world/objects/（拾い物・扉） | SAV-1、WLD-2、KIT-1 | G | 未 |
 | GAM-1 | 進行の流れ（開始・続き・死亡・復帰・休息・移動・ポーズ） | A | src/autoload/game.gd | SAV-2、WLD-3 | G | 未 |
 | CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 未 |
