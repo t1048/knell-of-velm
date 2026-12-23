@@ -217,7 +217,8 @@ signal broken
 func setup(maximum: float, regen_delay: float, regen_per_sec: float) -> void
 func damage(amount: float) -> bool        # 0 になったら true
 func restore_full() -> void
-func set_armor(bonus: float) -> void      # 攻撃中の踏ん張り
+func set_armor(bonus: float) -> void      # 攻撃中の踏ん張り。体幹より先に減る。終わりに 0 を入れる
+func get_armor() -> float                 # 残りの踏ん張り。0 より大きければ動きを止めない
 func get_current() -> float
 func get_maximum() -> float
 ```
@@ -823,6 +824,8 @@ signal ending_started(ending_id: StringName)
 - `speed` はそのクリップが滑らない移動速度（m/s）。`play_loop` の `speed_scale` = 実際の速さ ÷ `speed`。
 - 溜められる技は `"hold_at"`（止める時刻）、`"hold_max"`（最長）、`"charged_mult"`、`"charged_poise"` を足す。
 - 敵の技は `mult` の代わりに `damage`、行動の選び方として `"range": [最小, 最大]`、`"weight_ai"`、`"cooldown"`、`"angle"` を足す。受け流せるのが一部だけの技は `"parryable": [false, true]` のように判定の順に書く。
+- 省略できるキー: `"damage_type"`（`physical`・`resonance`・`fire`。既定 `physical`）、`"evadable"`（既定 true。火だまりのような場だけ false）。`guardable` も `parryable` と同じく、判定の順の並びで書ける。`weight` は `light`・`heavy`・`knockdown`。
+- `lunge` は `[開始, 終了, 進む距離 m]`、`armor` は `[[開始, 終了, 踏ん張りの量]]`、`angle` は正面からの片側の度（既定 180）。必須のキーは `clip` と `active` だけ。`MoveData` では `[a, b]` を `Vector2`、`[a, b, c]` を `Vector3`、`guardable` と `parryable` を判定と同じ数の `Array[bool]` で持つ（`is_guardable(番号)`・`is_parryable(番号)` で読む）。
 - **Blender 側**は同じファイルの `length` と `active` を読み、打撃の姿勢を `active` の開始〜終了に合わせてキーを打つ。時刻を Blender のスクリプトに直接書かない。
 - 数値の正本は [combat.md](combat.md)。表を変えたら JSON も同じ依頼で直す。
 

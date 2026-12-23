@@ -47,7 +47,8 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 - **「開ける」の合格**: 取り込みと起動の両方で終了コード 0、かつログの走査も 0。起動の確認は `project.godot` とメインシーンができてから使える（CORE-1 の後）。
 - 起動で読まれるのは、起動時に使うスクリプトだけ。新しい `.gd` を足したら、それを使うシーンを開く引数（`'--' --level=test_room`）でも確かめる。
-- 所要時間はまだ測っていない。CORE-1 の担当が実測してここに書く。
+- 所要時間（2026-12-24、CORE-1 の実測。ロックの待ちを除く）: 取り込み 12〜16 秒、起動（`--quit-after 5`）1 秒未満。素材が増えると取り込みは延びる。
+- 全 `.gd` が読み込めるかは `--script res://compile_check.gd` で確かめる（最後の行 `Scripts: N, failures: 0` と終了コード 0）。
 
 ## 4. 排他と並行
 
