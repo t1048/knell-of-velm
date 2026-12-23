@@ -1,0 +1,97 @@
+# 作業者向けの手引き（沈鐘のヴェルム）
+
+この文書は、どの作業者（モデル・セッション）も最初に読む。スキル `godot-game-dev` の既定と食い違えば、この文書が優先。
+
+## 1. 読む順
+
+1. [docs/design/vision.md](docs/design/vision.md) — 方針の正本（全部）
+2. この文書（全部）
+3. [docs/spec.md](docs/spec.md) — 自分の行（5 章）と、関係する受け入れ基準（2 章）
+4. [docs/design/architecture.md](docs/design/architecture.md) — 1〜3 章と、自分の部品の節。データを触るなら 9 章、制作なら 12 章
+5. [docs/design/combat.md](docs/design/combat.md) — 戦闘・敵・ボス・カメラ・技の動きに触れる人だけ、該当する章
+6. 制作の人は `docs/design/characters.md`（A0 が作る）、ほかの設計書は spec.md 6 章の目次から
+
+Godot を使う前にスキル `godot-game-dev` の `SKILL.md` を読む。
+
+## 2. 環境
+
+| 物 | 値 |
+|---|---|
+| リポジトリ = Godot のプロジェクト | `D:/Document/repo/knell-of-velm` |
+| Godot | 4.8 stable（.NET 版。C# は使わない）`D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe` |
+| Blender | 5.3 `D:\Program Files\Blender Foundation\5.3\blender.exe` |
+| Python の部品 | リポジトリ直下の `.venv`（`uv venv` と `uv pip install`）。PC 全体へは入れない |
+| 書き出しテンプレート | **まだ入っていない**（spec.md のリスク R-08） |
+
+## 3. コマンド（PowerShell）
+
+```powershell
+$env:GODOT_BIN = 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe'
+$skill = 'C:/Users/kento/.claude/skills/godot-game-dev'
+$proj  = 'D:/Document/repo/knell-of-velm'
+
+# 取り込み（初回、素材の追加・変更、class_name の追加のたびに。ほかの確認より先）
+& "$skill/scripts/godot.ps1" --path $proj --import *> "$proj/_tmp_import.log"; $LASTEXITCODE
+python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_import.log"; $LASTEXITCODE
+
+# 起動の確認（120 フレームで自動で終わる）
+& "$skill/scripts/godot.ps1" --path $proj --quit-after 120 *> "$proj/_tmp_boot.log"; $LASTEXITCODE
+python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
+
+# Blender（同時に 1 本）
+& 'D:\Program Files\Blender Foundation\5.3\blender.exe' --background --python <script.py>
+
+# 遊ぶ（人が使う。窓が出る）
+& 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64.exe' --path $proj
+```
+
+- **「開ける」の合格**: 取り込みと起動の両方で終了コード 0、かつログの走査も 0。起動の確認は `project.godot` とメインシーンができてから使える（CORE-1 の後）。
+- 起動で読まれるのは、起動時に使うスクリプトだけ。新しい `.gd` を足したら、それを使うシーンを開く引数（`'--' --level=test_room`）でも確かめる。
+- 所要時間はまだ測っていない。CORE-1 の担当が実測してここに書く。
+
+## 4. 排他と並行
+
+- 同時に動くワーカーは 2 本まで。Godot は PC 全体で 1 本、Blender も 1 本。Godot は必ず `godot.ps1` を通す（排他ロック付き）。ロックのファイルは消さない。
+- 遅いコマンドは早く終わるように組む。互いに依存しないもの（ファイルの検査、画像の後処理、音の合成）は 1 回の呼び出しで並行に走らせる。検査を省いて縮めない。
+- 自作の確認スクリプトは 1 分程度で終わるようにし、必ず時間制限を付ける。
+- バックグラウンドの完了通知を待ってターンを終えない。自分で完了まで確かめる。
+
+## 5. 持ち分と Git
+
+- 変更してよいのは、自分の行の「持ち分」のフォルダだけ。`project.godot`・`default_bus_layout.tres`・`export_presets.cfg` は CORE・AUD-1・REL だけが触る。必要になったら報告に書く。
+- `git add` はファイル名を名指しする。**`git add -A`、`git add .`、`stash`、`reset`、`checkout` による破棄は禁止**（隣のワーカーの作業が消える）。
+- `index.lock` で失敗したら、数秒待って再試行する。ロックを消さない。
+- この PC は過去に突然落ちている。区切りごとにコミットする。日本語の 1 行と、末尾に `Co-Authored-By: <自分のモデル名> <noreply@anthropic.com>`（別の会社のモデルなら自分の名前）。
+- push はしない。`.gd.uid` と `.import` は、対応するファイルと一緒にコミットする。
+- 確認用の一時ファイルは `_tmp` で始める（Git に入らない）。画像は `docs/screenshots/<行 ID>/` に置く（Git に入らない）。
+
+## 6. 作り方の決まり
+
+- 部品どうしの約束は architecture.md の署名が正。変えたいときは 13 章の手順。
+- 数値と文言は `data/`。コードに書かない。静的型付け。1 ファイル約 400 行まで。
+- 第三者のモデル・アニメーション・音・画像・書体を入れない。すべて自作する。
+- 自動テスト（run.gd・単体・変異・踏破・性能測定）は書かない・回さない（ディレクターの今の方針）。「開ける」ことだけを確かめる。
+- 暖色は灯鐘・火・危険な攻撃だけ。人型は顔を見せない。用語は vision.md 3 章の表記。
+
+## 7. 落とし穴
+
+- `class_name` を足した直後は、`--import` を通すまでほかのファイルから見えない（`Could not find type`）。
+- autoload に同じ名前の `class_name` を付けると読み込めない。
+- Godot の親クラスにある名前（`name`、`Area3D` の `priority` など）を変数にすると読み込めない。
+- `Shift + 左クリック` は `attack_light` も反応する。強攻撃を先に調べる。
+- 体を瞬間移動させたら `reset_physics_interpolation()`。忘れると、画面を横切る残像になる。
+- `.glb` の中のモデルは +Z、体は −Z が前。回すのは `Visual` だけ。
+- `freeze()` は体だけ。`Engine.time_scale` を触らない（音と UI まで止まる）。
+- `--quit` は取り込みをしない。メインシーンがない状態で `--quit` すると終わらない。`--quit-after` を使う。
+- PowerShell のログは `*>` で保存する。`>` では ERROR が入らない。スクリプトへの引数は `'--'` を引用符で囲む。
+- JSON の数は小数で返る。個数やレベルは `int()` で受ける。
+- 終了の前に `AudioManager.stop_all()`。再生したまま終わるとリークのエラーが出る。
+- プロジェクトのルートに置いた画像は Godot が取り込む。画像は `docs/screenshots/`（`.gdignore` あり。CORE-1 が置く）へ。
+
+（新しく踏んだものは、原因と対策を 1 行で足す）
+
+## 8. 質問と報告
+
+- 質問は `orca orchestration ask`。選択肢の質問画面は使わない（PL に届かない）。迷って止まるより、vision.md 2 章の柱の順で決め、報告に書く。
+- 完了は `worker_done` を 1 回。TODO の番号ごとに 済・未・一部 と根拠（パス、終了コード、コミット）、「未実装・失敗・スキップ」の欄（なければ「なし」）。
+- 見ていないものは「未確認」。静止画を動きの確認として書かない。過去の結果を今回の結果として書かない。

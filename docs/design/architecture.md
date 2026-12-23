@@ -291,7 +291,7 @@ func get_skeleton() -> Skeleton3D
 - `AnimationMixer.callback_mode_process` は PHYSICS にする（判定と姿勢を同じフレームにそろえる）。
 - ループの有無は `.glb` やクリップ名でなく `data/moves/<ID>.json` の `clips` で決め、`setup` が `loop_mode` を設定する。
 - 無いクリップを求められたら `push_error` を 1 回出し、`idle` を続ける。落ちない。
-- 揺れ骨は `SpringBoneSimulator3D` で動かす。`AnimDriver` が `Sway_` で始まる骨を集めて設定する。
+- 揺れ骨は `SpringBoneSimulator3D` で動かす。`AnimDriver` が `data/moves/<ID>.json` の `sway`（12.1）を読んで設定する。
 
 ### 4.7 調べられる物
 
@@ -899,8 +899,9 @@ func get_dialogue(id: StringName) -> Dictionary
 ### 12.1 骨
 
 - 名前は Godot の `SkeletonProfileHumanoid` に合わせる: `Hips` `Spine` `Chest` `UpperChest` `Neck` `Head`、`LeftShoulder` `LeftUpperArm` `LeftLowerArm` `LeftHand`、`LeftUpperLeg` `LeftLowerLeg` `LeftFoot` `LeftToes`（右は `Right…`）。指は使うものだけ `LeftIndexProximal` などの正式な名前で足す。
-- 足す骨: `WeaponR`（`RightHand` の子）、`WeaponL`（`LeftHand` の子。盾・提灯）、揺れ骨 `Sway_<部位>_<列>_<段>`（例 `Sway_Coat_0_2`。段は根元から 0, 1, 2…）。
-- **武器の `.glb`**: 原点 = 握りの中心、刃先 = +Y、刃の向き（切る側）= +Z。`WeaponR` の骨の +Y が刃先の向きになる。盾は原点 = 握り、表 = +Z。
+- 足す骨: `WeaponR`（`RightHand` の子）、`WeaponL`（`LeftHand` の子。盾・提灯）、揺れ骨 `<列の名前><番号>`（番号は根元から 1, 2…。例 `SkirtFR_1`、`SkirtFR_2`、`ChestBell1`）。指の骨と `Root` は `tools/blender/kov/rig.py`（A0）のとおり。
+- 揺れ骨の列は名前では探さず、`data/moves/<ID>.json` に `"sway": [{ "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0, "radius": 0.03 }]` の形で並べる。クリップを作る CHR の行が書く。
+- **武器の `.glb`**: 原点 = 握りの中心、刃先 = +Y、刃の向き（切る側）= +Z。`WeaponR` の骨の +Y が刃先、+Z が拳の先（切る側）になる。盾は原点 = 握り、上 = +Y、表 = +Z（`WeaponL` の +Z は手の甲の側）。
 - 主人公の身長 1.8 m。敵の体格は [combat.md](combat.md) の表。骨の名前は全員同じ、長さは体格ごとに違ってよい。
 
 ### 12.2 共有のしかた
