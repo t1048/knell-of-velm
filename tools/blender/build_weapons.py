@@ -1,0 +1,47 @@
+"""武器と盾の glb を作る。
+blender --background --python tools/blender/build_weapons.py -- [--bake 1024] [--look] [名前 ...]
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import bpy  # noqa: E402
+from kov import export, materials, mesh, render  # noqa: E402
+from kov.rig import Rig  # noqa: E402
+import numpy as np  # noqa: E402
+import weapons_model as W  # noqa: E402
+
+OUT = os.path.join(ROOT, "assets", "characters", "weapons")
+SHOTS = os.path.join(ROOT, "docs", "screenshots", "a0")
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+SIZE = int(ARGS[ARGS.index("--bake") + 1]) if "--bake" in ARGS else 1024
+
+
+def shield_side():
+    r = Rig()
+    return float(np.sign(np.dot(r["WeaponL"].R[:, 0], r.hand["Left"]["along"])))
+
+
+ITEMS = {"keeper_sword": lambda: W.keeper_sword(), "keeper_shield": lambda: W.keeper_shield(shield_side())}
+names = [a for a in ARGS if a in ITEMS] or list(ITEMS)
+for name in names:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    materials.GRAPHS.clear()
+    part = ITEMS[name]()
+    part.W = {}
+    mats = materials.make(sorted(set(part.mat)), W._extra())
+    ob = mesh.assemble([part], name, mats)
+    mesh.pack_uv(ob, .006)
+    print("TRIS", name, part.tris(), "dims", tuple(round(x, 3) for x in ob.dimensions))
+    if "--look" not in ARGS:
+        materials.bake(ob, SIZE, 12, os.path.join(ROOT, "_tmp_bake"), name)
+        export.glb(os.path.join(OUT, name + ".glb"), [ob])
+    st = render.stage(floor=False)
+    c = (0, 0, .40) if "sword" in name else (0, -.05, 0)
+    d = 3.0 if "sword" in name else 2.4
+    big = [render.shot(st, a, 8, c, d, (420, 620)) for a in (0, 60, 90, 180)]
+    if "sword" in name:
+        big = [render.shot(st, 90, 5, c, d, (420, 620)), render.shot(st, 60, 5, c, d, (420, 620)), render.shot(st, 75, 12, (0, 0, 0), .95, (420, 620)), render.shot(st, 20, -20, (0, 0, -.03), .8, (420, 620))]
+    render.contact(big, 4, os.path.join(SHOTS, f"weapon_{name}.png"))
