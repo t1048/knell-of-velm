@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="World" type="Node3D" parent="."]
+process_mode = 1
+
+[node name="Levels" type="Node3D" parent="World"]
+
+[node name="Actors" type="Node3D" parent="World"]
+
+[node name="CameraRig" type="Node3D" parent="World"]
+
+[node name="LevelLoader" type="Node" parent="World"]
+
+[node name="UiRoot" type="CanvasLayer" parent="."]
+process_mode = 3
