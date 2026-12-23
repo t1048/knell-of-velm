@@ -1,0 +1,954 @@
+# 全体設計 ― 沈鐘のヴェルム
+
+方針は [vision.md](vision.md)、数値は [combat.md](combat.md)、作業の割り振りは [../spec.md](../spec.md) が正。この文書は**部品どうしの約束**の正本。担当は 1〜3 章と、自分の部品の節（5 章）を読めば始められる。
+
+## 目次
+
+1. 全体の決まり
+2. フォルダ構成と持ち分
+3. autoload とシーンの構成
+4. 共通の部品（`src/core/`）
+5. 部品ごとの公開する約束（プレイヤー・敵・ボス・カメラ・UI・音・セーブ・ワールド、補助の効果）
+6. 衝突レイヤー・グループ・ID・フラグの名前
+7. 入力アクション
+8. イベントの流れ
+9. データの形式（`data/`）
+10. セーブの形式と版
+11. レベルの読み込みとメモリ
+12. 骨格とアニメーションの約束
+13. 約束を変えるとき
+
+## 1. 全体の決まり
+
+- **この文書の署名がそのまま契約。** 名前・引数・戻り値・型を変えない。足りない関数を自分の部品の中に足すのは自由。ほかの部品の内側（`_` で始まるもの、子ノード）へは触らない。
+- **命令は関数、事実はシグナル。** 「〜してほしい」は相手の公開関数を呼ぶ。「〜が起きた」は `Events` のシグナルで知らせる。`Events` のシグナルで命令しない。
+- **数値と文言は `data/` に置く。** コードに攻撃力・秒数・台詞を書かない。
+- GDScript は静的型付け。1 ファイル約 400 行まで。超えそうなら子ノードへ分ける。
+- 時間は秒、距離は m、角度は度（コードの中だけラジアン）。1 unit = 1 m。上は +Y。
+- **前方向**: 体（`ActorBase`）の前は Godot の決まりどおり **−Z**。`.glb` の中のモデルは glTF の決まりどおり **+Z** を向く（左手が +X）。この差は `Visual` ノードの Y 180 度回転 1 か所だけで吸収する。ほかの場所で回さない。
+- 物理は 60 Hz、物理補間は有効。瞬間移動させたら、その場で `reset_physics_interpolation()` を呼ぶ。
+- 命中時の一瞬の停止は `Engine.time_scale` でなく `ActorBase.freeze()` で行う（音楽と UI を止めないため）。
+- 乱数・時刻に頼る処理は、結果が仕様どおりか見て分かるようにする（ログの `print` は `OS.is_debug_build()` のときだけ）。
+
+## 2. フォルダ構成と持ち分
+
+プロジェクトのルートがリポジトリのルート（`res://` = `D:/Document/repo/knell-of-velm`）。
+
+| フォルダ | 中身 | 部品（担当の単位） |
+|---|---|---|
+| `src/core/` | 全員が使う型と部品 | 土台（CORE） |
+| `src/autoload/` | autoload のスクリプト。1 ファイル = 1 担当 | 3 章の表 |
+| `src/main/` | 起動シーン `main.tscn` | 土台（CORE） |
+| `src/player/` | 主人公。`states/` に状態ごとのファイル | プレイヤー（PLY） |
+| `src/enemies/` | 敵の基礎、感知、行動選択、飛び道具。`<敵 ID>/` に種類ごとのシーン | 敵（ENM） |
+| `src/bosses/` | ボスの基礎と闘技場。`<ボス ID>/` に固有の技 | ボス（BOS） |
+| `src/camera/` | カメラとロックオン | カメラ（CAM） |
+| `src/ui/` | HUD・画面・部品・テーマ | UI（UI） |
+| `src/audio/` | 音の再生部品（プール、足音、環境音の領域） | 音（AUD） |
+| `src/save/` | セーブの変換・移行 | セーブ（SAV） |
+| `src/world/` | レベルの読み込み、灯鐘、扉、拾い物、響き溜まり | ワールド（WLD） |
+| `src/world/levels/<区域>/` | 区域ごとのシーン | ワールド（区域ごとに 1 担当） |
+| `src/npc/` | NPC と会話 | NPC（NPC） |
+| `src/fx/` | 粒子・シェーダー・画面効果 | 効果（FX） |
+| `data/` | JSON の表（9 章） | ファイルごとに 1 担当 |
+| `assets/characters/<ID>/<ID>.glb` | キャラクター | 制作（CHR） |
+| `assets/characters/weapons/<ID>.glb` | 武器と盾 | 制作（CHR） |
+| `assets/world/<組>/` | 地形・建物・小物の `.glb` | 背景（KIT） |
+| `assets/audio/{music,sfx,ambience}/` | OGG（曲・環境音）、WAV（効果音） | 音（AUD） |
+| `assets/ui/` | 自作の図形・記号 | UI |
+| `tools/blender/`, `tools/audio/`, `tools/world/`, `tools/preview/` | 制作の道具。**ゲームから参照しない** | 各制作担当 |
+| `docs/`, `build/`, `tools/blender/` | `.gdignore` を置き、Godot に取り込ませない | CORE-1、REL |
+
+- `project.godot`、`default_bus_layout.tres`、`export_presets.cfg` は作業ボードの `CORE`・`AUD-1`・`REL` の行だけが変更する。ほかの担当が必要になったら報告に書く。
+- `.gd.uid` と `.import` は、対応するファイルと一緒にコミットする。
+
+## 3. autoload とシーンの構成
+
+### 3.1 autoload（登録順。上ほど先に動く）
+
+| 名前 | ファイル | 責任 | 担当 |
+|---|---|---|---|
+| `Events` | `src/autoload/events.gd` | 事実を知らせるシグナルだけ。状態も処理も持たない | CORE |
+| `DataDB` | `src/autoload/data_db.gd` | `data/` を読み、型付きの値で返す | CORE |
+| `Settings` | `src/autoload/settings.gd` | 設定の保持・保存・適用 | INP |
+| `InputDevice` | `src/autoload/input_device.gd` | 最後に触った機器、ボタンの絵、割り当て、振動、切断 | INP |
+| `GameState` | `src/autoload/game_state.gd` | 1 周の進行（能力・所持品・残響・フラグ）。唯一の正本 | SAV |
+| `SaveManager` | `src/autoload/save_manager.gd` | 3 枠のファイルの読み書き | SAV |
+| `AudioManager` | `src/autoload/audio_manager.gd` | 曲・効果音・環境音の再生 | AUD |
+| `Fx` | `src/autoload/fx.gd` | 粒子などの効果のプール | FX |
+| `Game` | `src/autoload/game.gd` | 進行の流れ（タイトル・開始・死亡・休息・移動・結末・ポーズ） | CORE |
+
+- autoload には `class_name` を付けない（名前の衝突で読み込めなくなる）。
+- CORE-2〜CORE-6 が、全 autoload と、ほかの部品から型として参照されるクラスを、**この文書の署名どおりの空の実装**（安全な既定値を返す）で先に作る。後の担当は中身だけを埋める。だから誰も待たない。
+- 空の実装の中では何も `push_error` しない。未実装の印は `# STUB: <担当の行 ID>` のコメントで残し、埋めた担当が消す。
+- `process_mode`: `InputDevice`・`AudioManager`・`Game`・UI は `ALWAYS`、`World` は `PAUSABLE`。
+
+### 3.2 起動シーン `src/main/main.tscn`
+
+```text
+Main (Node, main.gd)
+├─ World (Node3D, PAUSABLE)
+│  ├─ Levels (Node3D)            … LevelLoader が区域を足し引きする
+│  ├─ Actors (Node3D)            … Player はここ。区域を入れ替えても残る
+│  ├─ CameraRig (camera_rig.tscn)
+│  └─ LevelLoader (level_loader.gd)
+└─ UiRoot (CanvasLayer, ui_root.tscn, ALWAYS)
+   ├─ Hud
+   ├─ Screens                    … 画面の積み重ね
+   └─ Fader                      … 暗転。いちばん手前
+```
+
+- タイトルも `UiRoot` の画面。`change_scene_to_file` は使わない（音と状態を途切れさせないため）。
+- 検証用に `src/main/test_room.tscn`（1 部屋）を持つ。区域と同じ `LevelRoot` で作り、`--level=test_room` の引数（`OS.get_cmdline_user_args()`）でタイトルを飛ばして直接開ける。引数は debug ビルドでだけ有効。
+
+### 3.3 `Game` の公開する約束
+
+```gdscript
+enum Mode { TITLE, LOADING, PLAYING, PAUSED, SCRIPTED, DEAD, ENDING }
+
+signal mode_changed(mode: Mode)
+
+func register_main(main: Node) -> void
+func get_mode() -> Mode
+func get_player() -> Player                 # いなければ null
+func get_camera() -> CameraRig
+func get_ui() -> UiRoot
+func get_loader() -> LevelLoader
+func new_game(slot: int) -> void
+func continue_game(slot: int) -> void
+func return_to_title() -> void
+func set_paused(paused: bool) -> void       # PLAYING と PAUSED の間だけ
+func set_scripted(active: bool) -> void     # 会話・休息・演出の間は true。操作を止める
+func rest_at(bell_id: StringName) -> void
+func finish_rest() -> void
+func travel_to(bell_id: StringName) -> void
+func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）
+func quit_game() -> void
+```
+
+`Game.Mode` を見て操作を受けるかを決めるのは `PlayerInput` と `UiRoot` だけ。ほかの部品は `mode_changed` で見た目を変える程度にとどめる。
+
+## 4. 共通の部品（`src/core/`、担当 CORE）
+
+### 4.1 列挙
+
+```gdscript
+class_name Defs extends RefCounted
+
+enum Faction { PLAYER, ENEMY, NEUTRAL }
+enum DamageType { PHYSICAL, RESONANCE, FIRE }
+enum Outcome { NONE, HIT, BLOCKED, GUARD_BROKEN, PARRIED, EVADED, KILLED }
+enum HitWeight { LIGHT, HEAVY, KNOCKDOWN }
+enum CriticalKind { NONE, FRONT, BACK }
+enum Surface { STONE, WATER, SAND, WOOD, METAL }
+enum Stat { VITALITY, ENDURANCE, STRENGTH, RESONANCE }   # 生命・持久・筋力・共鳴
+```
+
+### 4.2 命中
+
+```gdscript
+class_name HitData extends RefCounted
+var attacker: ActorBase
+var move_id: StringName
+var damage: float               # 倍率を掛けた後。相手の軽減の前
+var damage_type: Defs.DamageType
+var poise_damage: float
+var guard_stamina: float        # 防いだ側が失うスタミナ（軽減の前）
+var weight: Defs.HitWeight
+var direction: Vector3          # 攻撃側から見た水平の向き。長さ 1
+var position: Vector3           # 当たった点（ワールド）
+var guardable: bool = true
+var parryable: bool = false
+var evadable: bool = true
+var hit_stop: float = 0.06
+
+class_name HitResult extends RefCounted
+var outcome: Defs.Outcome
+var damage_dealt: float
+var poise_broken: bool
+var target: ActorBase
+
+class_name Hitbox extends Node3D          # 武器や手足に置く
+signal touched(target: Hurtbox, position: Vector3)
+@export var actor: ActorBase
+@export var bone_name: StringName         # 追従する骨。空なら親に従う
+@export var shape: Shape3D                # 刃に沿ったカプセルなど
+@export var local_offset: Transform3D
+func begin(hit: HitData) -> void          # 判定の開始。当てた相手の記録を消す
+func end() -> void
+func is_active() -> bool
+
+class_name Hurtbox extends Area3D
+signal hit_taken(hit: HitData, result: HitResult)
+@export var receiver: Node                # ActorBase、または receive_hit を持つ壊れる物
+func take_hit(hit: HitData) -> HitResult
+```
+
+- `Hitbox` は `Area3D` の重なり通知を使わない。物理フレームごとに、前フレームから今フレームまでの刃の軌道を 0.15 m 以下に刻んで `PhysicsDirectSpaceState3D.intersect_shape` で調べる（速い振りの抜けを防ぐ）。骨の位置は `Skeleton3D.get_bone_global_pose` から取る。
+- 1 回の `begin`〜`end` で、同じ相手には 1 回だけ当たる。
+- 命中の判定順は [combat.md](combat.md) の「命中の処理順」。
+
+### 4.3 体力・スタミナ・体幹
+
+```gdscript
+class_name Health extends Node
+signal changed(current: float, maximum: float)
+signal depleted
+func setup(maximum: float, current: float = -1.0) -> void   # -1 は満タン
+func damage(amount: float) -> float       # 実際に減った量
+func heal(amount: float) -> void
+func get_current() -> float
+func get_maximum() -> float
+
+class_name Stamina extends Node
+signal changed(current: float, maximum: float)
+signal exhausted
+func setup(maximum: float, regen_per_sec: float) -> void
+func can_start() -> bool                  # 1 以上あれば行動を始められる
+func spend(amount: float) -> void         # 0 で止まる
+func drain(amount_per_sec: float, delta: float) -> bool     # 尽きたら false
+func set_regen_scale(value: float) -> void
+func get_current() -> float
+func get_maximum() -> float
+
+class_name Poise extends Node
+signal changed(current: float, maximum: float)
+signal broken
+func setup(maximum: float, regen_delay: float, regen_per_sec: float) -> void
+func damage(amount: float) -> bool        # 0 になったら true
+func restore_full() -> void
+func set_armor(bonus: float) -> void      # 攻撃中の踏ん張り
+func get_current() -> float
+func get_maximum() -> float
+```
+
+### 4.4 体の土台
+
+```gdscript
+class_name ActorBase extends CharacterBody3D
+signal died(actor: ActorBase)
+signal hit_received(hit: HitData, result: HitResult)
+@export var actor_id: StringName          # assets と data の名前。例 &"risen_folk"
+@export var faction: Defs.Faction
+@export var lock_height: float = 1.2
+func is_alive() -> bool
+func receive_hit(hit: HitData) -> HitResult
+func get_lock_point() -> Vector3
+func get_facing() -> Vector3              # 水平。長さ 1
+func turn_toward(direction: Vector3, degrees_per_sec: float, delta: float) -> void
+func freeze(seconds: float) -> void       # 動きとアニメーションだけを止める
+func is_frozen() -> bool
+func on_parried(by: ActorBase) -> void
+func get_critical_kind(attacker: ActorBase) -> Defs.CriticalKind
+func begin_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void
+func get_anim() -> AnimDriver
+```
+
+子ノードの名前は固定: `Health`、`Stamina`（プレイヤーだけ）、`Poise`、`Hurtbox`、`Hitboxes`、`StateMachine`、`Visual`（`AnimDriver`。この下に `.glb`）、`Collision`。
+
+### 4.5 状態機械
+
+```gdscript
+class_name StateMachine extends Node
+signal transitioned(from: StringName, to: StringName)
+@export var initial_state: StringName
+func start() -> void
+func request(to: StringName, params: Dictionary = {}) -> bool   # 今の状態が断れば false
+func force(to: StringName, params: Dictionary = {}) -> void     # 被弾・死亡・演出用
+func get_current() -> StringName
+func physics_update(delta: float) -> void
+
+class_name ActorState extends Node        # 状態 1 つ = ファイル 1 つ。ノード名が状態名
+var actor: ActorBase
+var machine: StateMachine
+func enter(from: StringName, params: Dictionary) -> void
+func exit(to: StringName) -> void
+func physics_update(delta: float) -> void
+func allows(to: StringName) -> bool       # 今この状態から抜けてよいか
+```
+
+体の `_physics_process` は、`freeze` 中でなければ「入力または思考 → `StateMachine.physics_update` → `move_and_slide`」の順に 1 回ずつ動かす。
+
+### 4.6 アニメーションの再生
+
+```gdscript
+class_name AnimDriver extends Node3D
+signal action_event(event_name: StringName, value: String)   # 9.2 の events
+signal action_finished(clip: StringName)
+func setup(character_id: StringName) -> void
+func play_loop(clip: StringName, speed_scale: float = 1.0, blend: float = 0.15) -> void
+func play_action(move: MoveData, blend: float = 0.08) -> void
+func play_clip(clip: StringName, blend: float = 0.10) -> void     # 技でない 1 回再生
+func set_upper_body(clip: StringName, weight: float) -> void      # ガードなどを上半身へ重ねる
+func hold(active: bool) -> void                                    # 溜めの姿勢で止める
+func set_frozen(frozen: bool) -> void
+func get_time() -> float                                           # 今の技の経過秒
+func has_clip(clip: StringName) -> bool
+func attach_weapon(slot: StringName, scene: PackedScene) -> void  # &"WeaponR" か &"WeaponL"
+func get_skeleton() -> Skeleton3D
+```
+
+- `AnimationMixer.callback_mode_process` は PHYSICS にする（判定と姿勢を同じフレームにそろえる）。
+- ループの有無は `.glb` やクリップ名でなく `data/moves/<ID>.json` の `clips` で決め、`setup` が `loop_mode` を設定する。
+- 無いクリップを求められたら `push_error` を 1 回出し、`idle` を続ける。落ちない。
+- 揺れ骨は `SpringBoneSimulator3D` で動かす。`AnimDriver` が `Sway_` で始まる骨を集めて設定する。
+
+### 4.7 調べられる物
+
+```gdscript
+class_name Interactable extends Area3D    # レイヤー interactable
+signal interacted(player: Player)
+@export var prompt_key: StringName        # data/text/ui.json のキー
+@export var focus_priority: int = 0         # 重なったときに大きいほうを選ぶ
+func can_interact(player: Player) -> bool
+func interact(player: Player) -> void
+```
+
+## 5. 部品ごとの公開する約束
+
+### 5.1 プレイヤー（`src/player/`、担当 PLY）
+
+```gdscript
+class_name Player extends ActorBase
+signal state_changed(state: StringName)
+signal resonance_changed(current: float, maximum: float)
+func spawn_at(at: Transform3D) -> void                 # 位置・体力・状態を初期化
+func refresh_from_state() -> void                      # GameState の能力・武器・回復数を読み直す
+func set_control_enabled(enabled: bool) -> void
+func play_scripted(clip: StringName) -> void           # 終わるまで await できる
+func get_weapon() -> WeaponData
+func get_resonance() -> float                          # 鐘技に使うゲージ 0〜100
+func add_resonance(amount: float) -> void
+func get_nearest_interactable() -> Interactable        # 無ければ null
+func get_state() -> StringName
+func get_move_speed() -> float
+
+class_name PlayerInput extends Node                    # 入力 → 意図。ここだけが Input を読む
+enum Intent { NONE, LIGHT, HEAVY, DODGE, PARRY, HEAL, ART, WEAPON_NEXT, WEAPON_PREV, INTERACT }
+func sample(delta: float) -> void
+func get_move() -> Vector2                             # 傾きの大きさを保つ。長さ 0〜1
+func peek_intent() -> Intent
+func consume_intent() -> Intent                        # 先行入力（0.25 秒、最後の 1 つ）を取り出す
+func clear_buffer() -> void
+func is_guard_held() -> bool
+func is_sprint_held() -> bool
+func is_heavy_held() -> bool
+```
+
+中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerVisual`（武器の付け替え、胸の小鐘の揺れ）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
+
+- シーンは `src/player/player.tscn`。`GameState` に書くのは回復数・武器の選択・残響だけで、必ず `GameState` の関数を通す。
+- 押しっぱなしの移動は、イベントでなく物理フレームごとの `Input.get_vector` で読む。
+
+### 5.2 敵（`src/enemies/`、担当 ENM）
+
+```gdscript
+class_name EnemyBase extends ActorBase
+signal aggro_changed(active: bool)
+@export var region_scale_id: StringName                # data/regions.json の倍率
+@export var patrol_path: NodePath
+@export var start_dormant: bool = false                # 伏せて待ち、近づくと起きる
+func setup(data: EnemyData, region: RegionData) -> void
+func reset_to_spawn() -> void                          # 休息・死亡で最初の状態へ
+func set_target(target: ActorBase) -> void
+func get_target() -> ActorBase
+func is_aggro() -> bool
+func start_move(move_id: StringName) -> bool           # 技を 1 つ始める
+func get_enemy_data() -> EnemyData
+func get_echo_reward() -> int
+
+class_name EnemyBrain extends Node                     # どの技をいつ使うか
+func think(delta: float) -> void
+func choose_move(distance: float, angle_deg: float) -> StringName   # 使わないなら &""
+
+class_name EnemySenses extends Node
+func can_see(target: ActorBase) -> bool
+func can_hear(target: ActorBase) -> bool
+
+class_name EnemyDirector extends Node                  # 区域に 1 つ。同時に攻める数を絞る
+func request_attack(enemy: EnemyBase) -> bool
+func release_attack(enemy: EnemyBase) -> void
+
+class_name Projectile extends Node3D
+func launch(hit: HitData, from: Vector3, velocity: Vector3, homing_deg_per_sec: float, target: ActorBase) -> void
+
+class_name EnemySpawn extends Marker3D                 # 区域のシーンに置く
+@export var enemy_id: StringName
+@export var spawn_id: StringName                       # 例 &"a.spawn.folk_01"
+@export var start_dormant: bool = false
+@export var patrol_path: NodePath
+func spawn(into: Node3D) -> EnemyBase
+func reset() -> void
+```
+
+種類の違いは `data/enemies.json` と `data/moves/<ID>.json` で表す。専用のコードが要るのは灯持ち（火の玉・火だまり）と鐘割り（輪の攻撃）だけ。シーンは `src/enemies/<ID>/<ID>.tscn`。
+
+### 5.3 ボス（`src/bosses/`、担当 BOS）
+
+```gdscript
+class_name BossBase extends EnemyBase
+signal phase_changed(phase: int)
+func start_fight(player: Player) -> void               # 登場の演出 → 戦闘
+func abort_fight() -> void                             # プレイヤーの死亡。最初の状態へ
+func get_phase() -> int
+func get_boss_data() -> BossData
+
+class_name BossArena extends Node3D                    # 区域のシーンに置く
+@export var boss_id: StringName
+@export var defeat_flag: StringName                    # 例 &"a.boss.garum"
+@export var entry_gate: NodePath                       # 入ると閉じる霧
+@export var player_start: NodePath                     # 霧をくぐった後の立ち位置
+func is_cleared() -> bool
+func reset() -> void
+
+class_name RingWave extends Node3D                     # 広がる輪の攻撃（鐘割り・イゼル・オルドレン・響撃で共用）
+signal finished
+func start(hit: HitData, max_radius: float, speed: float, height: float, thickness: float) -> void
+```
+
+- 固有の技は `src/bosses/<ID>/<ID>_moves.gd` に置く。段階の切り替え・技の重み・待ち時間は `data/bosses.json`。
+- `Events.boss_started`、`boss_phase_changed`、`boss_ended` を `BossArena` が出す。体力の棒と曲はそれを聞いて動く。
+
+### 5.4 カメラ（`src/camera/`、担当 CAM）
+
+```gdscript
+class_name CameraRig extends Node3D
+func setup(target: Player) -> void
+func get_flat_basis() -> Basis                         # 移動入力をワールドの向きへ直す
+func snap_behind() -> void                             # 復帰・移動の直後
+func shake(strength: float, seconds: float) -> void    # strength 0〜1
+func set_override(point: Node3D, blend: float = 0.6) -> void   # 演出。null で戻す
+func get_camera() -> Camera3D
+func get_lock_on() -> LockOnController
+
+class_name LockOnController extends Node
+signal target_changed(target: ActorBase)
+func toggle() -> void                                  # 対象が無ければカメラを背後へ戻す
+func cycle(direction: int) -> void                     # -1 左、+1 右
+func release() -> void
+func get_target() -> ActorBase                         # 無ければ null
+func is_locked() -> bool
+```
+
+- カメラは `_process` で動かし、対象の位置は `get_global_transform_interpolated()` で読む（カメラ自身の物理補間は切る）。
+- 対象の候補は、グループ `lockable` に入った生きている `ActorBase`。数値は [combat.md](combat.md) の「カメラとロックオン」。
+
+### 5.5 UI（`src/ui/`、担当 UI）
+
+```gdscript
+class_name UiRoot extends CanvasLayer
+signal screen_changed(top: StringName)
+func open_screen(id: StringName, params: Dictionary = {}) -> UiScreen
+func close_top() -> void
+func close_all() -> void
+func get_top() -> StringName                           # 無ければ &""
+func fade_out(seconds: float) -> void                  # await できる
+func fade_in(seconds: float) -> void                   # await できる
+func show_toast(text: String, icon: Texture2D = null) -> void
+func show_banner(kind: StringName, text: String) -> void   # &"region" &"death" &"boss_down" &"bell"
+
+class_name UiScreen extends Control                    # すべての画面の親
+@export var pauses_game: bool = true
+func open(params: Dictionary) -> void
+func close() -> void
+func get_first_focus() -> Control                      # コントローラーの最初の位置
+func on_cancel() -> bool                               # true なら閉じる
+
+class_name GlyphLabel extends RichTextLabel            # 「{dodge} で回避」をボタンの絵に置き換える
+func set_glyph_text(text: String) -> void
+```
+
+| 画面 ID | 内容 | 開く側 |
+|---|---|---|
+| `title` | 開始・続き・設定・終了 | `Game` |
+| `slots` | セーブ 3 枠の選択・消去 | `title` |
+| `pause` | 所持品・能力・記録・設定・タイトルへ | 入力 `pause` |
+| `settings` | 画面・音・操作・割り当て | `title`、`pause` |
+| `rest` | 灯鐘のメニュー（休む・レベルアップ・移動） | `Game.rest_at` |
+| `level_up` | 能力の強化 | `rest`、エダ |
+| `travel` | 灯鐘どうしの移動 | `rest` |
+| `shop` | 売買 | トルク |
+| `forge` | 武器の強化 | トルク |
+| `dialogue` | 会話 | `Npc` |
+| `message` | 碑文・記録・確認の問い | 各所 |
+| `disconnected` | コントローラーが外れた | `InputDevice` |
+| `ending` | 結末と制作の表示 | `Game.play_ending` |
+
+- UI は `Events`・`GameState`・`Player` の公開関数だけを読む。ゲームの値を UI の中に持たない。
+- フォーカスが消えた状態を作らない。画面を開くたびに `get_first_focus()` へ移し、閉じたら前の画面の位置へ戻す。
+- 文字の書体は `SystemFont`（`Yu Mincho` → `MS Mincho` → 既定）。書体の同梱はしない。
+
+### 5.6 入力機器と設定（`src/autoload/`、担当 INP）
+
+```gdscript
+# InputDevice
+enum Kind { KEYBOARD, XBOX, PLAYSTATION }
+signal kind_changed(kind: Kind)
+signal gamepad_lost
+signal bindings_changed
+func get_kind() -> Kind
+func get_glyph(action: StringName) -> Texture2D
+func get_glyph_text(action: StringName) -> String      # 絵が無いときの文字
+func rebind(action: StringName, event: InputEvent) -> StringName   # ぶつかった相手の名前。無ければ &""
+func reset_bindings() -> void
+func vibrate(weak: float, strong: float, seconds: float) -> void   # 設定の強さを掛ける
+
+# Settings
+signal changed(key: StringName)
+func get_value(key: StringName) -> Variant
+func set_value(key: StringName, value: Variant) -> void
+func reset_section(section: StringName) -> void
+func save() -> void
+```
+
+設定のキー（`user://settings.cfg`。セーブ枠とは別）: `video/window_mode`、`video/render_scale`（0.5〜1.0、既定 0.77、FSR）、`video/quality`（low・medium・high）、`video/vsync`、`video/brightness`、`audio/master`、`audio/music`、`audio/sfx`、`audio/ambience`、`input/stick_deadzone`（既定 0.18）、`input/pad_sensitivity`、`input/mouse_sensitivity`、`input/invert_y`、`input/invert_x`、`input/vibration`（0〜1）、`input/bindings`、`game/camera_shake`（0〜1）。壊れていたら既定に戻し、止まらない。
+
+### 5.7 音（`src/audio/`、担当 AUD）
+
+```gdscript
+# AudioManager
+func play_sfx(id: StringName, volume_db: float = 0.0) -> void              # 画面の音
+func play_sfx_at(id: StringName, position: Vector3, volume_db: float = 0.0) -> void
+func play_ui(id: StringName) -> void
+func play_music(id: StringName, fade: float = 1.5) -> void                 # 同じ曲なら何もしない
+func stop_music(fade: float = 1.5) -> void
+func set_music_layer(layer: int, fade: float = 1.0) -> void                # 沈王の 2 段階目
+func set_ambience(id: StringName, fade: float = 2.0) -> void
+func duck_music(db: float, seconds: float) -> void                         # 鐘の音を立てる
+func stop_all() -> void                                                    # 終了前に必ず呼ぶ
+
+class_name FootstepPlayer extends Node3D               # AnimDriver の events から鳴らす
+func step(foot: StringName) -> void                    # 足元の Surface を調べて選ぶ
+```
+
+- バス: `Master` → `Music`・`SFX`・`Ambience`・`UI`。ID と実ファイルの対応は `data/sounds.json` と `data/music.json`。
+- 無い ID は `push_warning` を 1 回だけ出し、無音で続ける（音の完成を待たずに製造できる）。
+- 命中・受け流し・灯鐘の音は、`AudioManager` が `Events` を聞いて鳴らす。武器の振りと足音は `AnimDriver.action_event` から鳴らす。
+
+### 5.8 セーブと進行（`src/autoload/`・`src/save/`、担当 SAV）
+
+```gdscript
+# GameState … 進行の唯一の正本
+signal stats_changed
+signal inventory_changed
+func reset_new() -> void
+func to_dict() -> Dictionary
+func from_dict(data: Dictionary) -> void
+func get_level() -> int
+func get_stat(stat: Defs.Stat) -> int
+func get_level_cost() -> int
+func level_up(stat: Defs.Stat) -> bool                 # 残響が足りなければ false
+func get_echoes() -> int
+func add_echoes(amount: int) -> void
+func spend_echoes(amount: int) -> bool
+func drop_echoes(region: StringName, position: Vector3) -> void    # 死亡。前の響き溜まりは消える
+func get_echo_pool() -> Dictionary                     # {} か {"region","position","amount"}
+func collect_echo_pool() -> int
+func get_item_count(id: StringName) -> int
+func add_item(id: StringName, count: int = 1) -> void
+func remove_item(id: StringName, count: int = 1) -> bool
+func get_owned_weapons() -> Array[StringName]
+func get_current_weapon() -> StringName
+func set_current_weapon(id: StringName) -> void
+func get_weapon_level(id: StringName) -> int
+func upgrade_weapon(id: StringName) -> bool
+func get_current_art() -> StringName
+func set_current_art(id: StringName) -> void
+func get_heal_charges() -> int
+func get_heal_max() -> int
+func use_heal() -> bool
+func refill() -> void                                  # 休息。回復数を満タンにする
+func has_flag(id: StringName) -> bool
+func set_flag(id: StringName, value: bool = true) -> void
+func get_last_bell() -> StringName
+func set_last_bell(id: StringName) -> void
+func get_play_seconds() -> float
+
+# SaveManager
+signal saved(slot: int)
+signal save_failed(slot: int, reason: String)
+func get_slot_info(slot: int) -> Dictionary            # {"state": "empty"|"ok"|"broken", "level", "region", "play_seconds", "saved_at"}
+func save_slot(slot: int) -> bool
+func load_slot(slot: int) -> bool                      # 成功すると GameState に入る
+func delete_slot(slot: int) -> void
+func get_active_slot() -> int                          # 1〜3。無ければ 0
+func set_active_slot(slot: int) -> void
+func request_autosave() -> void                        # 1 秒以内の重複はまとめる
+```
+
+### 5.9 ワールド（`src/world/`、担当 WLD）
+
+```gdscript
+class_name LevelRoot extends Node3D                    # 各区域のシーンの根
+@export var region_id: StringName
+func get_marker(marker_id: StringName) -> Transform3D  # Markers の下の Marker3D
+func reset_actors() -> void                            # 敵を戻す。倒したボスは戻さない
+func get_director() -> EnemyDirector
+
+class_name LevelLoader extends Node
+signal region_ready(region_id: StringName)
+func preload_region(region_id: StringName) -> void     # 裏で読む
+func enter_region(region_id: StringName) -> void       # 足して、前の区域を外す。await できる
+func get_current() -> LevelRoot
+func is_ready(region_id: StringName) -> bool
+
+class_name RestBell extends Interactable               # 灯鐘
+@export var bell_id: StringName
+func get_spawn() -> Transform3D
+
+class_name Pickup extends Interactable
+@export var item_id: StringName
+@export var count: int = 1
+@export var flag_id: StringName                        # 拾った印。例 &"b.pickup.shard_02"
+
+class_name Door extends Interactable                   # 扉・梃子・昇降機・近道
+@export var flag_id: StringName                        # 開いた印
+@export var key_item: StringName                       # 要る鍵。空なら不要
+@export var open_side_only: bool = false               # 反対側からは「こちらからは開かない」
+func set_open(open: bool, instant: bool) -> void
+
+class_name EchoPool extends Interactable               # 響き溜まり
+class_name KillZone extends Area3D                     # 落下死
+class_name RegionGate extends Node3D                   # 区域の境（11 章）
+class_name AmbienceZone extends Area3D                 # 区域名の表示・環境音・曲の切り替え
+class_name FinalChoice extends Interactable            # 結末
+@export var ending_id: StringName
+```
+
+区域のシーンの形（全区域で同じ）:
+
+```text
+<region_id> (LevelRoot)
+├─ Geometry      … .glb の置き場と衝突（StaticBody3D）
+├─ Props         … 小物。MultiMesh を優先
+├─ Lights        … 光と WorldEnvironment
+├─ Navigation    … NavigationRegion3D（焼いた結果を .tres で持つ）
+├─ Spawns        … EnemySpawn
+├─ Interactables … RestBell、Pickup、Door、碑文、NPC
+├─ Zones         … KillZone、RegionGate、AmbienceZone、BossArena
+├─ Markers       … Marker3D（復帰・移動・演出の位置）
+└─ EnemyDirector
+```
+
+### 5.10 NPC（`src/npc/`、担当 NPC）
+
+```gdscript
+class_name Npc extends Interactable
+@export var npc_id: StringName                         # &"eda" &"tolk" &"pilgrim"
+func get_dialogue_id() -> StringName                   # フラグから今の会話を選ぶ
+```
+
+会話は `data/text/dialogue.json`。1 会話 = 行の並び + 終わりの動作（`level_up`・`shop`・`forge` を開く、フラグを立てる）。
+
+### 5.11 効果（`src/fx/`、担当 FX）
+
+```gdscript
+# Fx
+func spawn(id: StringName, position: Vector3, direction: Vector3 = Vector3.UP) -> void
+func attach(id: StringName, to: Node3D, seconds: float) -> void
+func warn_flash(actor: ActorBase, seconds: float) -> void   # 防げない攻撃の赤橙の光
+```
+
+`id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shockwave`、`art_clear_aura`、`ember`、`fire_pool`、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
+
+## 6. 衝突レイヤー・グループ・ID・フラグの名前
+
+### 6.1 3D 物理レイヤー
+
+| 番号 | 名前 | 載せるもの | 調べる側（mask に入れる） |
+|---|---|---|---|
+| 1 | `world` | 地形・建物。カメラも遮る | 体、カメラ、視線、飛び道具 |
+| 2 | `world_low` | 手すり・瓦礫など。体だけ止め、カメラは通す | 体 |
+| 3 | `player_body` | プレイヤーの体 | 敵の体、トリガー |
+| 4 | `enemy_body` | 敵の体 | プレイヤーの体、敵の体 |
+| 5 | `player_hurt` | プレイヤーの `Hurtbox` | 敵の `Hitbox`・飛び道具 |
+| 6 | `enemy_hurt` | 敵と壊れる物の `Hurtbox` | プレイヤーの `Hitbox`・響撃 |
+| 7 | `interactable` | `Interactable` | プレイヤーの調べる範囲 |
+| 8 | `trigger` | `KillZone`・`RegionGate`・`AmbienceZone`・`BossArena` の `Area3D`（mask は 3） | — |
+| 9 | `arena_wall` | ボス戦の霧の壁 | 体 |
+
+`Hitbox` は体を持たず、調べるだけ。床の材質は `StaticBody3D` のメタデータ `surface`（`stone`・`water`・`sand`・`wood`・`metal`）。無ければ `stone`。
+
+### 6.2 グループ
+
+`player`、`enemy`、`boss`、`lockable`（ロックオンの候補）、`rest_bell`、`resettable`（`reset()` を持ち、休息で戻る物）、`water_surface`。
+
+### 6.3 ID
+
+| 種類 | ID |
+|---|---|
+| 区域 | `a_shore`（弔いの岸）、`b_town`（沈み街）、`c_crypt`（塩の墓所）、`d_tower`（大鐘楼） |
+| 灯鐘 | `bell_a1`、`bell_b1`、`bell_b2`、`bell_c1`、`bell_d1` |
+| 敵 | `risen_folk`、`risen_soldier`、`salt_lancer`、`lantern_bearer`、`bell_breaker` |
+| ボス | `garum`、`izel`、`oldren` |
+| 武器・盾 | `keeper_sword`（鐘守の直剣）、`cleaver`（大鉈）、`long_spear`（長槍）、`royal_sword`（王の剣）、`keeper_shield` |
+| 鐘技 | `art_shockwave`（響撃）、`art_clear`（清鐘） |
+| NPC | `eda`、`tolk`、`pilgrim` |
+| 道具 | `bell_shard`（鐘片）、`echo_small`・`echo_large`（残響の欠片）、`clear_vessel`（澄み水の最大 +1）、`key_*`、`note_*`（記録） |
+| 曲 | `title`、`shore`、`town`、`crypt`、`tower`、`boss`、`oldren`、`ending` |
+
+### 6.4 フラグ
+
+`<区域の頭文字>.<種類>.<名前>`。種類は `pickup`・`door`・`shortcut`・`boss`・`bell`・`npc`・`secret`・`read`。例 `b.shortcut.lift_to_shore`。
+
+進行の要: `a.bell.rung`、`b.bell.rung`、`c.bell.rung`（三つの鐘を打ち直した印）。3 つそろうと `d_tower` の扉が開く。
+
+## 7. 入力アクション
+
+ゲーム中（vision.md 5 章の表をそのまま実装する）:
+
+| アクション | コントローラー | キーボード・マウス |
+|---|---|---|
+| `move_left` `move_right` `move_forward` `move_back` | 左スティック | A D W S |
+| `look_left` `look_right` `look_up` `look_down` | 右スティック | （マウスの移動は別に読む） |
+| `attack_light` | RB | 左クリック |
+| `attack_heavy` | RT（軸、しきい値 0.5） | Shift + 左クリック |
+| `guard` | LB | 右クリック |
+| `parry` | LT（軸、しきい値 0.5） | F |
+| `dodge` | B（0.22 秒未満で回避、以上でダッシュ） | Space（同じ） |
+| `lock_on` | R3 | Q、中クリック |
+| `lock_left` `lock_right` | 右スティックを弾く | マウスの左右 |
+| `interact` | A | E |
+| `heal` | X | R |
+| `bell_art` | Y | C |
+| `art_next` | 十字キー上 | 1 |
+| `weapon_prev` `weapon_next` | 十字キー左・右 | 2・3 |
+| `pause` | Start | Esc |
+
+画面の中: `ui_up` `ui_down` `ui_left` `ui_right`（十字キー・左スティック・矢印・WASD）、`ui_accept`（A・Enter・E・左クリック）、`ui_cancel`（B・Esc）、`ui_tab_left` `ui_tab_right`（LB・RB、Z・X）、`ui_detail`（Y・C）。
+
+- **Shift + 左クリックは `attack_light` も同時に反応する。** `PlayerInput` は `attack_heavy` を先に調べ、成立したら `attack_light` を捨てる。
+- 画面を閉じた A・B の押下が、そのまま調べる・回避にならないよう、画面が閉じたフレームで `PlayerInput.clear_buffer()` を呼び、ボタンが離されるまで無視する。
+- 移動の遊びは `Input.get_vector` の第 5 引数に `Settings` の値を渡す。アクション側の遊びは 0.05 にする。
+- 絵の切り替え: スティックは 0.3 以上、マウスは 1 フレーム 4 px 以上で「触った」とみなす（揺れによる点滅を防ぐ）。PlayStation は機器名（`Input.get_joy_name` に `PS`・`DualSense`・`DualShock`・`Sony`）で見分ける。
+
+## 8. イベントの流れ
+
+### 8.1 `Events` のシグナル（全部）
+
+```gdscript
+signal player_spawned(player: Player)
+signal player_died(position: Vector3)
+signal hit_landed(hit: HitData, result: HitResult)
+signal critical_landed(attacker: ActorBase, target: ActorBase, kind: Defs.CriticalKind)
+signal enemy_died(enemy: EnemyBase, echoes: int)
+signal boss_started(boss: BossBase)
+signal boss_phase_changed(boss: BossBase, phase: int)
+signal boss_ended(boss_id: StringName, defeated: bool)
+signal lock_target_changed(target: ActorBase)
+signal echoes_changed(total: int, delta: int)
+signal echo_pool_changed(exists: bool)
+signal heal_charges_changed(current: int, maximum: int)
+signal weapon_changed(weapon_id: StringName)
+signal art_changed(art_id: StringName)
+signal item_gained(item_id: StringName, count: int)
+signal bell_lit(bell_id: StringName)
+signal bell_rested(bell_id: StringName)
+signal flag_changed(flag_id: StringName, value: bool)
+signal region_entered(region_id: StringName)
+signal interact_target_changed(target: Interactable)
+signal ending_started(ending_id: StringName)
+```
+
+### 8.2 主な流れ
+
+**命中**: `Hitbox` が相手を見つける → `Hurtbox.take_hit` → `ActorBase.receive_hit` が結果を決める → 攻撃側と防御側が `freeze` → `Events.hit_landed` → 効果（`Fx`）・音（`AudioManager`）・揺れ（`CameraRig`）・振動（`InputDevice`）がそれぞれ聞いて反応する。
+
+**死亡**: `Player.died` → `Game` が `DEAD` にし、`GameState.drop_echoes` → `request_autosave` → 表示「鐘は、途絶えた」→ 暗転 → `LevelLoader.enter_region`（最後の灯鐘の区域）→ `LevelRoot.reset_actors` → `Player.spawn_at` → 明転 → `PLAYING`。死亡から操作できるまで 8 秒以内。
+
+**落下死**: `KillZone` → 体力を 0 にして上と同じ。響き溜まりは、最後に 0.5 秒以上立っていた安全な床に置く。
+
+**休息**: `RestBell.interact` → `Game.rest_at` → `strike_bell` を再生（`bell_lit` は初回だけ）→ `GameState.set_last_bell`・`refill` → 体力・ゲージ全快 → `reset_actors` → `request_autosave` → 画面 `rest` → 閉じたら `Game.finish_rest`。
+
+**ボス**: 霧に入る → `BossArena` が壁を閉じる → `start_fight` → `boss_started`（曲・体力の棒）→ 撃破なら `set_flag(defeat_flag)`・残響・`boss_ended(true)`・壁を開く・保存。プレイヤーが死ねば `abort_fight`・`boss_ended(false)`。
+
+**切断**: `Input.joy_connection_changed` → `InputDevice.gamepad_lost` → `Game.set_paused(true)` → 画面 `disconnected`。再接続か、別の機器の決定で戻る。会話や休息の間は表示だけ出し、流れを壊さない。
+
+## 9. データの形式（`data/`）
+
+形式は JSON に統一する。Blender の Python と Godot が**同じファイルを読める**ので、動きの時刻と判定の時刻がずれない。読み込みは `DataDB` だけが行い、`FileAccess.get_file_as_string` と `JSON.parse_string` を使う。書き出しの設定に `include_filter="*.json"` を入れる。
+
+### 9.1 ファイルと担当
+
+| ファイル | 内容 | 担当 |
+|---|---|---|
+| `data/moves/<ID>.json` | クリップと技の時刻（9.2） | `player` と `risen_folk` は CORE-7。ほかはそのキャラクターのクリップを作る CHR の行が作り、行動の選び方の値は ENM・BOS の行が足す |
+| `data/weapons.json`、`data/bell_arts.json`、`data/growth.json` | 武器・盾、鐘技、能力とレベルの費用 | CORE-7 |
+| `data/enemies.json`、`data/bosses.json` | 敵・ボスの数値と行動 | ENM、BOS |
+| `data/regions.json` | 区域の倍率・曲・シーンのパス | CORE-7 が作り WLD が更新 |
+| `data/items.json`、`data/shop.json` | 道具の名前・説明、売り物 | DOC-2 の内容を SAV-3 が入れる |
+| `data/text/ui.json`、`dialogue.json`、`notes.json` | 文言 | DOC-2 の内容を UI・NPC が入れる |
+| `data/sounds.json`、`data/music.json` | 音の ID とファイル | AUD |
+
+### 9.2 技の時刻の持ち方
+
+```json
+{
+  "format": 1,
+  "character": "player",
+  "clips": {
+    "run_f": { "length": 0.70, "loop": true, "speed": 4.6 },
+    "sword_light_1": { "length": 0.95, "loop": false }
+  },
+  "moves": {
+    "sword_light_1": {
+      "clip": "sword_light_1",
+      "active": [[0.30, 0.42]],
+      "hitbox": "weapon",
+      "cancel_attack": 0.52,
+      "cancel_dodge": 0.55,
+      "cancel_move": 0.75,
+      "next": "sword_light_2",
+      "track_until": 0.22,
+      "lunge": [0.20, 0.42, 0.7],
+      "mult": 1.0,
+      "stamina": 18,
+      "poise": 20,
+      "guard_stamina": 0,
+      "guardable": true,
+      "parryable": false,
+      "weight": "light",
+      "hit_stop": 0.06,
+      "armor": [],
+      "events": [[0.27, "sfx", "swing_sword"], [0.36, "foot", "R"]]
+    }
+  }
+}
+```
+
+- 時刻はすべてクリップの先頭からの秒。`active` は判定の `[開始, 終了]` の並び。開始と終了が同じなら「その瞬間に飛び道具や輪を出す」。
+- `speed` はそのクリップが滑らない移動速度（m/s）。`play_loop` の `speed_scale` = 実際の速さ ÷ `speed`。
+- 溜められる技は `"hold_at"`（止める時刻）、`"hold_max"`（最長）、`"charged_mult"`、`"charged_poise"` を足す。
+- 敵の技は `mult` の代わりに `damage`、行動の選び方として `"range": [最小, 最大]`、`"weight_ai"`、`"cooldown"`、`"angle"` を足す。受け流せるのが一部だけの技は `"parryable": [false, true]` のように判定の順に書く。
+- **Blender 側**は同じファイルの `length` と `active` を読み、打撃の姿勢を `active` の開始〜終了に合わせてキーを打つ。時刻を Blender のスクリプトに直接書かない。
+- 数値の正本は [combat.md](combat.md)。表を変えたら JSON も同じ依頼で直す。
+
+### 9.3 `DataDB` と型
+
+```gdscript
+# DataDB
+func get_move(character: StringName, move_id: StringName) -> MoveData      # 無ければ null と push_error
+func get_clips(character: StringName) -> Dictionary                        # 名前 → {"length","loop","speed"}
+func get_weapon(id: StringName) -> WeaponData
+func get_shield() -> ShieldData
+func get_art(id: StringName) -> BellArtData
+func get_enemy(id: StringName) -> EnemyData
+func get_boss(id: StringName) -> BossData
+func get_region(id: StringName) -> RegionData
+func get_item(id: StringName) -> ItemData
+func get_growth() -> GrowthData
+func get_shop() -> Array[Dictionary]
+func get_text(key: StringName) -> String                                   # 無ければキーをそのまま返す
+func get_dialogue(id: StringName) -> Dictionary
+```
+
+`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は CORE-7 が `data/README.md` に表で残す（値は combat.md の表のとおり）。
+
+## 10. セーブの形式と版
+
+`user://saves/slot_1.json`〜`slot_3.json`（UTF-8 の JSON）。
+
+```json
+{ "version": 1, "saved_at": "2026-12-24T09:00:00", "checksum": "<body_text の SHA-256>", "body_text": "<下の内容を JSON 文字列にしたもの>" }
+```
+
+```json
+{
+  "play_seconds": 1234.5,
+  "last_bell": "bell_a1",
+  "stats": { "vitality": 12, "endurance": 11, "strength": 13, "resonance": 10 },
+  "echoes": 340,
+  "echo_pool": { "region": "b_town", "position": [12.0, 3.5, -40.0], "amount": 210 },
+  "items": { "bell_shard": 3, "clear_vessel": 1 },
+  "weapons": { "keeper_sword": 1 },
+  "current_weapon": "keeper_sword",
+  "arts": ["art_shockwave"],
+  "current_art": "art_shockwave",
+  "heal_charges": 2,
+  "flags": ["a.boss.garum", "a.bell.rung"]
+}
+```
+
+- **本文を文字列のまま持つ理由**: 検査値を、書いた文字列そのもの（`String.sha256_text()`）で比べるため。辞書に戻してから作り直すと、整数が小数になり、値が合わなくなる。`from_dict` は数を `int()` で受け直す。
+- **書く順**: `slot_N.tmp` に書く → 読み直して確かめる → 今のファイルを `slot_N.bak` にする → `tmp` を本番の名前にする。途中で落ちても、どちらかが残る。
+- **読む順**: 本番 → 壊れていれば `.bak` → それも駄目なら「壊れています」と表示し、消すか選べる。落ちない。ほかの枠に影響しない。
+- **版**: `version` が古ければ `src/save/save_migrations.gd` の `func migrate(data: Dictionary, from_version: int) -> Dictionary` で 1 つずつ上げる。新しすぎれば壊れた扱いにせず「新しい版のセーブ」と表示して読まない。
+- **値の点検**: 範囲外の能力・知らない ID は、既定値へ直して続ける。
+- **保存する時**: 休息、拾得、扉・近道、ボス撃破、死亡、レベルアップ・強化・売買、区域の移動、タイトルへ戻る・終了。
+- **再開の位置**: 最後に打った灯鐘。敵は戻り、残響・所持品・響き溜まりは保たれる。初めの灯鐘の前なら区域 A の開始点。
+
+## 11. レベルの読み込みとメモリ
+
+対象機は内蔵 GPU で、メモリ 10 GB を Windows と分け合う。
+
+- **区域は 1 つだけ置く。** 境の通路を通る短い間だけ 2 つになる。4 区域は同じワールド座標で作り、`LevelRoot` は全部原点に置く。だから通路の両側がぴったり重なる。
+- **境（`RegionGate`）の形**: 長さ 14 m 以上の、曲がりか扉で先が見えない通路。
+  1. 手前の `Area3D` に入る → `preload_region`（`ResourceLoader.load_threaded_request`）。
+  2. 中央の `Area3D` に入る → 読み終わっていれば `enter_region`。まだなら奥の扉を閉じたままにし、重い扉を開ける動き（`push`、1.6 秒）の間に待つ。
+  3. 新しい区域を足し、1 フレーム後に前の区域を `queue_free` する。
+- **灯鐘の移動・死亡の復帰**は暗転の中で入れ替える。先に古い区域を外してから新しい区域を足し、メモリの山を作らない。
+- **予算**（区域 1 つ）: 見えている三角形 60 万以下、描画回数 1,200 以下、テクスチャは 1 枚 1024 px 以下で VRAM 圧縮とミップマップあり、区域の合計 300 MB 以下。ゲーム全体のメモリ 2.5 GB 以下。
+- **光**: 影つきの平行光 1 + 影つきの点光源 2 まで。ほかは影なし、`distance_fade` あり。間接光は環境光と焼いた光（`LightmapGI`）か頂点色で作る。SDFGI・VoxelGI・SSR は使わない。体積霧は使わず、深さと高さの霧で作る。
+- **間引き**: 小物は `MultiMeshInstance3D`、`visibility_range_end`、`OccluderInstance3D`。画面外で 30 m より遠い敵は思考とアニメーションを止める。
+- 描画は Forward+（FSR の拡大がこの方式だけのため）。`Viewport.scaling_3d_mode` は FSR、倍率は設定の `video/render_scale`。
+
+## 12. 骨格とアニメーションの約束
+
+制作の手順は `docs/design/characters.md`（A0 が書く）。ここは受け渡しの約束だけ。
+
+### 12.1 骨
+
+- 名前は Godot の `SkeletonProfileHumanoid` に合わせる: `Hips` `Spine` `Chest` `UpperChest` `Neck` `Head`、`LeftShoulder` `LeftUpperArm` `LeftLowerArm` `LeftHand`、`LeftUpperLeg` `LeftLowerLeg` `LeftFoot` `LeftToes`（右は `Right…`）。指は使うものだけ `LeftIndexProximal` などの正式な名前で足す。
+- 足す骨: `WeaponR`（`RightHand` の子）、`WeaponL`（`LeftHand` の子。盾・提灯）、揺れ骨 `Sway_<部位>_<列>_<段>`（例 `Sway_Coat_0_2`。段は根元から 0, 1, 2…）。
+- **武器の `.glb`**: 原点 = 握りの中心、刃先 = +Y、刃の向き（切る側）= +Z。`WeaponR` の骨の +Y が刃先の向きになる。盾は原点 = 握り、表 = +Z。
+- 主人公の身長 1.8 m。敵の体格は [combat.md](combat.md) の表。骨の名前は全員同じ、長さは体格ごとに違ってよい。
+
+### 12.2 共有のしかた
+
+- **実行時のリターゲットはしない。** 動きの共有は Blender の生成関数の段階で行い（体格を引数にする）、各 `.glb` がそのキャラクターに要るクリップを全部持つ。回転の意味を取り違える不具合の元を断つため。
+- 移動はその場の動き。`Hips` の水平の移動は、転がりや踏み込みの揺れ（±0.25 m）だけにし、始めと終わりは 0 に戻す。体を進めるのはコード（`lunge`・回避の距離）。
+- 30 fps でキーを打ち、ループは最初と最後の姿勢を同じにする。
+- 攻撃は「予備動作・打撃・余韻」の 3 段。予備動作の終わりに 0.05〜0.10 秒の溜めを置き、打撃は判定の時間に収め、余韻で重さを見せる。
+
+### 12.3 プレイヤーのクリップ（正本。長さは目安でなく JSON の初期値）
+
+| 分類 | クリップ（秒。`L` = ループ） | 数 |
+|---|---|---|
+| 移動 | `idle` 3L、`walk_f` 1.05L（1.8 m/s）、`run_f` 0.7L（4.6 m/s）、`run_b` 0.75L（ロックオン中の後退。3.4 m/s）、`run_l` 0.72L（ロックオン中の左。4.0 m/s）、`run_r` 0.72L（ロックオン中の右。4.0 m/s）、`sprint` 0.58L（6.4 m/s）、`fall` 0.8L（落下中）、`land` 0.55（5 m 以上の落下だけ） | 9 |
+| 回避 | `dodge_f` 0.7（転がり）、`dodge_b` 0.7、`dodge_l` 0.7、`dodge_r` 0.7、`backstep` 0.55（入力方向なし） | 5 |
+| 防御 | `guard_idle` 2L（上半身だけに重ねる）、`guard_hit` 0.4、`guard_break` 1.5、`parry` 0.75 | 4 |
+| 被弾 | `hit_light` 0.45、`hit_heavy` 0.9、`knockdown` 1.8（倒れて起き上がるまで）、`death` 2.4 | 4 |
+| 致命 | `crit_front` 1.9（武器共通）、`crit_back` 1.8（武器共通） | 2 |
+| 道具と演出 | `drink` 1.4（澄み水）、`art_shockwave` 1.1（響撃）、`art_clear` 1.4（清鐘）、`pickup` 0.7、`push` 1.6（扉・梃子）、`strike_bell` 1.8（灯鐘を打つ）、`kneel_loop` 3L（休息中）、`kneel_up` 1、`weapon_swap` 0.45（上半身だけに重ねる）、`ring_great_bell` 5（結末「弔鐘」） | 10 |
+| 攻撃: 鐘守の直剣 | `sword_light_1` 0.95、`sword_light_2` 0.95、`sword_light_3` 1.15、`sword_heavy` 1.35、`sword_run` 1.05、`sword_dodge` 0.85 | 6 |
+| 攻撃: 大鉈 | `cleaver_light_1` 1.3、`cleaver_light_2` 1.35、`cleaver_heavy` 1.75、`cleaver_run` 1.4、`cleaver_dodge` 1.15 | 5 |
+| 攻撃: 長槍 | `spear_light_1` 0.9、`spear_light_2` 0.95、`spear_heavy` 1.4、`spear_run` 1.1、`spear_dodge` 0.85 | 5 |
+| 攻撃: 王の剣 | `royal_heavy` 1.55 | 1 |
+
+### 12.4 敵・ボス・NPC のクリップ
+
+| 担当 | 共通の動き（`L` = ループ、数字は秒） | 攻撃 | 数 |
+|---|---|---|---|
+| 潮起きの民 `risen_folk` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`dormant` 3L、`wake` 1.4 | `atk_claw` 1.35、`atk_lunge` 1.7、`atk_flail` 1.95 | 13 |
+| 潮起きの兵 `risen_soldier` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`strafe_l` 1.1L、`strafe_r` 1.1L、`guard_idle` 2L、`guard_hit` 0.4 | `atk_slash` 1.45、`atk_double` 2、`atk_bash` 1.15 | 16 |
+| 塩の槍兵 `salt_lancer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`strafe_l` 1.1L、`strafe_r` 1.1L | `atk_thrust` 1.5、`atk_double_thrust` 1.95、`atk_sweep` 1.8、`atk_charge` 2.2 | 15 |
+| 灯持ち `lantern_bearer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L | `atk_throw` 1.6、`atk_pour` 1.9、`atk_swing` 1.3 | 12 |
+| 鐘割り `bell_breaker` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2 | `atk_slam` 2.5、`atk_sweep` 2.2、`atk_stomp` 1.7、`atk_toll` 2.4 | 11 |
+| 渡し守ガルム `garum` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `oar_sweep` 2.05、`oar_slam` 2.4、`oar_combo` 2.75、`oar_thrust` 1.75、`row_charge` 2.9、`splash_wave` 2.1、`oar_shove` 1.3 | 16 |
+| 塩の聖女イゼル `izel` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `salt_dash` 1.95、`blade_triple` 2.8、`salt_spikes` 1.85、`salt_ring` 2.4、`salt_shards` 1.8、`retreat_cut` 1.15、`dash_chain` 4.2 | 16 |
+| 沈王オルドレン `oldren` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 6、`phase_change` 6 | `king_double` 2.35、`king_overhead` 2.45、`king_thrust` 1.9、`king_leap` 2.7、`king_backcut` 1.55、`bell_toll` 3.6、`toll_slam` 2.9、`tide_sweep` 2.6、`king_frenzy` 4.4 | 19 |
+| 岸守のエダ `eda` | `idle` 4L、`talk` 3L | — | 2 |
+| 鋳掛けのトルク `tolk` | `work` 2L、`talk` 3L | — | 2 |
+| 無名の巡礼 `pilgrim` | `idle` 4L、`talk` 3L | — | 2 |
+
+**クリップの総数は 175**（プレイヤー 51、通常敵 5 種 67、ボス 3 体 51、NPC 3 人 6）。
+
+- 民から灯持ちまでの共通の動き（`idle`〜`death`、`walk_b`・`strafe_*`）は、同じ生成関数に体格・姿勢・速さを渡して作る。
+- `crit_front`・`crit_back`（プレイヤー）と `crit_victim_*`（相手）は、同じ時刻表で作る: 刺さる 0.55 秒、抜く 1.25 秒。相手の `Hips` から見たプレイヤーの位置は、正面 1.1 m、背後 0.9 m（鐘割りとボスは 1.6 m）。
+- 王女の姿を出すかは物語の設計（DOC-2）で決める。出すなら止まった姿勢 1 つを足す（上の総数に含めていない）。
+
+## 13. 約束を変えるとき
+
+1. 署名・レイヤー・ID・クリップ名を変えたくなったら、作業を止めずに、まず自分の部品の中で吸収できないか考える。
+2. できなければ `orca orchestration ask` で PL に「変えたい約束・理由・影響する部品」を送る。
+3. 決まったらこの文書を先に直してから、コードを直す。変更は `docs/pm/decisions.md` に 1 行残す。
