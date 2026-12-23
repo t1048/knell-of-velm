@@ -1,0 +1,9 @@
+.godot/
+*.log
+_tmp*
+build/
+.venv/
+__pycache__/
+*.blend1
+docs/screenshots/
+*.7z
