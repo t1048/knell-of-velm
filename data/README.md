@@ -16,7 +16,7 @@
 
 | ファイル | 表の名前 | 中身 | 型 |
 |---|---|---|---|
-| `player.json` | `player` | 主人公 1 人の値 | `PlayerTuning` |
+| `player.json` | `player`、`interactions` | 主人公 1 人の値、物の使い方の ID → 行 | `PlayerTuning`、`InteractData` |
 | `camera.json` | `camera` | カメラとロックオンの値 | `CameraTuning` |
 | `feel.json` | `feel` | 手応えの種類 → 行 | `FeelData` |
 | `growth.json` | `growth` | 成長の係数 | `GrowthData` |
@@ -91,6 +91,7 @@
 |---|---|
 | 敵の技 | `moves/<敵 ID>.json` の `clips` と `moves` に足し、`enemies.json` の `moves` に ID を並べる（ボスは使う段階の `moves`） |
 | 武器 | `moves/player.json` に技を足す → `weapons.json` に行を足す |
+| 物の使い方 | `moves/player.json` のクリップの `events` に `[秒, "use", 値]` を足す → `player.json` の `interactions` に行を足す |
 | 鐘技 | `moves/player.json` に技を足す → `bell_arts.json` に行を足す |
 | ボスの段階 | `bosses.json` の `phases` の並びに足す |
 | 型に新しいキー | `src/core/data/` の型にフィールドを足すと、同じ名前のキーが使える。この文書の表にも足す |
@@ -123,6 +124,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - 鐘技の `active` は `[[発動, 発動]]`。響撃は衝撃波を出す時刻、清鐘は強化が始まる時刻。威力・範囲・強化の値は `bell_arts.json`。
 - `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`、死亡の `fall_knee`（膝）・`fall_helm`（兜）・`fall_bell`（胸の小鐘）。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
 - `sway` に書けるのは `root`・`end`・`stiffness`・`drag`・`gravity`・`radius`。数は省略できる（既定 1.0・0.4・1.0。`radius` は今は使わない）。ここが足すのは、体の向き直りと走り出し・止まりの分だけで、布の揺れの本体はクリップに焼いてある。Blender が出す `<ID>_clips.json` の `limit` は写さない。
+- `events` の `use` は、主人公の手が物に効く時刻。値は `interactions` の `use` と同じ（`take`・`door`・`lever`・`rest`・`toll`・`knell`）。`weapon_swap` の `swap` は武器が替わる時刻。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
 
 ## PlayerTuning — `data/player.json` の全体
@@ -193,8 +195,33 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `guard_hit_cancel` | 数 | 盾で受けた反動から、攻撃・回避・受け流しへ移れる時刻 秒。初期値 0.2 |
 | `guard_push` | [a, b] | 盾で受けたときに押される [距離 m, 秒]。初期値 [0.25, 0.15] |
 | `guard_break_push` | [a, b] | 盾を崩されたとき。形は同じ。初期値 [0.7, 0.3] |
-| `heal_at` | 数 | 回復が始まり、回数が減る時刻。前に攻撃を受けると中断 |
-| `heal_cancel` | 数 | 回避・移動へ移れる時刻 |
+| `heal_at` | 数 | 回復が始まり、回数が減る時刻。前によろけると中断 |
+| `heal_cancel` | 数 | 回避・移動・次の 1 杯へ移れる時刻 |
+| `heal_vial` | [始め, 終わり] | 小瓶を手に見せる間 秒 |
+| `heal_empty_time` | 数 | 残り 0 のとき、口もとまで運んでやめるまでの秒 |
+| `interact_angle` | 数 | 主人公の正面から、この片側の度までの物を選ぶ |
+| `interact_speed` | 数 | 物を使う位置へ寄る速さ m/s |
+| `interact_slack` | 数 | 物に当たって体が届かない分を、見た目だけで埋めてよい距離 m |
+| `interact_limit` | 数 | この秒で着けなければ、やめる |
+| `interact_fight` | [水平, 上下] | 気づいた敵がこれより近い間は、物を使えない m |
+
+## InteractData — `data/player.json` の `interactions`
+
+物の使い方 1 種類。使う側の約束は [全体設計 4.7](../docs/design/architecture.md)、立つ位置の値は [characters.md](../docs/design/characters.md) 5.2i。
+
+| キー | 形 | 省略 | 意味 |
+|---|---|---|---|
+| `reach` | 数 | 必須 | 立つ位置（`clip` が無いか `any_side` なら物の原点）から、選べる半径 m |
+| `clip` | 名前 | 空 | 体の動き。空なら、物を向くだけ |
+| `use` | 文字 | `clip` があれば必須 | 物へ知らせる時刻。`clip` の `events` の `use` の値 |
+| `stand` | [x, z] | `clip` があれば必須 | 立つ位置 m。物の原点から、体の右・手前 |
+| `raise` | 数 | 0 | 見た目だけを上げる高さ m |
+| `both_sides`・`any_side` | 真偽 | false | 裏からも使える・どの向きからも使える |
+| `free_at` | 数 | 終わりまで | この秒から移動・回避・攻撃へ移れる |
+| `hold` | 名前 | 空 | `clip` の後に続けるループ。`Player.stand_up` か操作で終わる |
+| `after` | 名前 | 空 | 最後に再生する動き |
+| `safe` | 真偽 | false | 知らせた後は、終わるまで攻撃を受けない |
+| `weapons` | 真偽 | true | false なら、使う間は剣と盾を隠す |
 
 ## CameraTuning — `data/camera.json` の全体
 

@@ -308,6 +308,7 @@ func play_action(move: MoveData, blend: float = 0.08) -> void
 func play_clip(clip: StringName, blend: float = 0.10) -> void     # 技でない 1 回再生
 func set_loop_phase(share: float) -> void                          # ループの位置を 0〜1 で決める（群れの動きをずらす）
 func set_upper_body(clip: StringName, weight: float) -> void      # ガードなどを上半身へ重ねる
+func play_upper_body(clip: StringName) -> void                     # 上半身へ 1 回だけ重ねる（飲む・持ち替え）。events も出る
 func hold(active: bool) -> void                                    # 溜めの姿勢で止める
 func set_frozen(frozen: bool) -> void
 func get_time() -> float                                           # 今の技の経過秒。ループでは 1 周の中の秒
@@ -332,12 +333,48 @@ func get_skeleton() -> Skeleton3D
 
 ```gdscript
 class_name Interactable extends Area3D    # レイヤー interactable
-signal interacted(player: Player)
-@export var prompt_key: StringName        # data/text/ui.json のキー
+signal interacted(player: Player)         # 使われた
+@export var action: StringName = &"look"  # 使い方。data/player.json の interactions の ID（型 InteractData）
+@export var prompt_key: StringName        # data/text/ui.json のキー。いつ変えてもよい
 @export var focus_priority: int = 0         # 重なったときに大きいほうを選ぶ
-func can_interact(player: Player) -> bool
-func interact(player: Player) -> void
+func can_interact(player: Player) -> bool # false の間は案内も出ない
+func interact(player: Player) -> void     # 使われた時に 1 回。上書きしたら super を呼ぶ
+func get_action() -> InteractData
+func get_stands(player: Player) -> Array[Transform3D]   # 立つ所の候補（−Z が体の向き）。前から順に、歩いて行ける所を使う
+func is_behind(player: Player) -> bool    # 物の裏（−Z の側）にいるか
+# 使われている間。物を動かす側が上書きする
+func begin_use(player: Player) -> void    # 体の動きが始まる
+func advance_use(time: float) -> void     # 刻みごと。体と同じ時刻（クリップの秒）
+func end_use(used: bool) -> void          # 体が離れた。used = interact まで届いたか
+
+class_name PropTrack extends RefCounted   # 物が動く量の表 1 本（<ID>_clips.json の props）
+static func find(clip: StringName, prop: StringName, character: StringName = &"player") -> PropTrack
+func sample(time: float) -> float
 ```
+
+**使われる順番**: 主人公が立つ位置へ寄る → `begin_use` → `advance_use`（刻みごと）→ 知らせる時刻に `interact` → `end_use(true)`。知らせる時刻より前に、よろけ・落下・死亡・復帰・演出で中断されたら、`interact` は呼ばれず `end_use(false)` が来る。寄る途中でやめたら何も呼ばれない。
+
+**置き方**（手本は `src/main/samples/`）
+
+- 原点は床の高さで、部品（`.glb`）の原点と同じ所。+Z が使う人の側。`action` と `prompt_key` を選ぶだけで、選べる範囲は立つ位置のまわりに自動でできる。`CollisionShape3D` を直接の子に置くと、その形が範囲になる。
+
+| `action` | 使う物 | 知らせる時刻 | 物が引く表（`PropTrack`） |
+|---|---|---|---|
+| `rest_bell` | 灯鐘。鳴らした後ひざまずき、`Player.stand_up` を待つ | `strike_bell` 0.70 | `rest_bell_rope_degrees` |
+| `toll_bell` | 三つの鐘。続けて立ち上がる | `strike_bell` 1.00 | `toll_bell_striker_degrees` |
+| `great_bell` | 結末の大鐘。剣と盾を隠す | `ring_great_bell` 3.20 | `rope_up` |
+| `door_2`・`door_4` | 小扉（表と裏）・大扉（表だけ） | `push` 0.60 | `fist_forward`・`shield_forward` |
+| `lever` | 梃子 | `push` 1.10 | `fist_forward` |
+| `pickup` | 拾い物・響き溜まり（どの向きからでも） | `pickup` 0.30 | — |
+| `look` | 読む・話す・開かない扉。体は向くだけ | 向き終えた時 | — |
+
+- 種類を足すときは `interactions` に行を足し、クリップの `events` に `[秒, "use", 値]` を書く。
+- **物を動かすのは物の側。** `advance_use` の秒で表を引き、式は characters.md 5.2i のとおり。`end_use` の後と、扉のように手より先へ進む所からは、自分の `_physics_process` で動く。`end_use(false)` なら元へ戻す。
+- 動くメッシュは `physics_interpolation_mode` を OFF にする。主人公の手は補間されないので、そのままでは物だけ 1 刻み遅れて見える。`PropTrack.find` は `_ready` で呼ぶ（区域は裏のスレッドで組むため）。
+- 読む・話す画面を開くときは、`interact` の中で `Game.set_scripted(true)`、閉じたら `false`。
+- `interact` の中で自分を消してよい。
+
+**選び方**（`PlayerReach`）: 範囲の中・正面 75 度まで・`can_interact`・立つ位置まで壁や段や穴なしで歩ける物のうち、`focus_priority` の大きい物。同じなら近くて正面の物。拾い物は、立つ所が無ければその場で拾う。**気づいた敵が水平 8 m・上下 3 m より近くにいる間と、ボス戦の間は選ばない**（案内も出ない）。変わると `Events.interact_target_changed`。値は `data/player.json` の `interact_*`。
 
 ## 5. 部品ごとの公開する約束
 
@@ -347,12 +384,15 @@ func interact(player: Player) -> void
 class_name Player extends ActorBase
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
-signal action_denied(reason: StringName)               # 押した行動が今は出せない。1 回の押しに 1 回。&"stamina"
+signal action_denied(reason: StringName)               # 押した行動が今は出せない。1 回の押しに 1 回。&"stamina"・&"heal"
 signal charge_ready                                    # 強攻撃が十分に溜まった瞬間（刃の光と音）
 func spawn_at(at: Transform3D) -> void                 # 位置・体力・状態を初期化
 func refresh_from_state() -> void                      # GameState の能力・武器・回復数を読み直す
 func set_control_enabled(enabled: bool) -> void
 func play_scripted(clip: StringName) -> void           # 終わるまで await できる
+func restore() -> void                                 # 休息。体力・スタミナ・体幹を満たす
+func is_kneeling() -> bool                             # 灯鐘を打った後、ひざまずいて待っているか
+func stand_up() -> void                                # 立つ。立ち終わるまで await できる。待っていなければ何も起きない
 func get_weapon() -> WeaponData
 func get_resonance() -> float                          # 鐘技に使うゲージ 0〜100
 func add_resonance(amount: float) -> void
@@ -373,7 +413,7 @@ func is_sprint_held() -> bool
 func is_heavy_held() -> bool
 ```
 
-中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerDefense`（盾の構え、受けた攻撃への反応の選び方）、`PlayerVisual`（武器の付け替え、胸の小鐘の揺れ）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
+中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerDefense`（盾の構え、受けた攻撃への反応の選び方）、`PlayerItems`（澄み水の効き目、武器の持ち替え）、`PlayerReach`（調べる物の選び方）、`PlayerVisual`（武器・盾・小瓶の見せ方、上半身の重ね）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
 
 - シーンは `src/player/player.tscn`。`GameState` に書くのは回復数・武器の選択・残響だけで、必ず `GameState` の関数を通す。
 - 押しっぱなしの移動は、イベントでなく物理フレームごとの `Input.get_vector` で読む。
@@ -874,7 +914,7 @@ signal ending_started(ending_id: StringName)
 
 **落下死**: `KillZone` → 体力を 0 にして上と同じ。響き溜まりは、最後に 0.5 秒以上立っていた安全な床に置く。
 
-**休息**: `RestBell.interact` → `Game.rest_at` → `strike_bell` を再生 → `GameState.set_last_bell`（初回だけ `bell_lit` が出る）・`refill` → 体力・ゲージ全快 → `reset_actors` → `request_autosave` → 画面 `rest` → 閉じたら `Game.finish_rest`。
+**休息**: 調べるボタン → 主人公が `strike_bell` で打つ → 0.70 秒に `RestBell.interact` → `Game.rest_at`（`set_scripted(true)`。`set_control_enabled(false)` は使わない。姿勢が待機に戻るため）→ `GameState.set_last_bell`（初回だけ `bell_lit` が出る）・`refill` → 体力・ゲージ全快（`Player.restore`）→ `reset_actors` → `request_autosave` → ひざまずいたら（`Player.is_kneeling`）画面 `rest` → 閉じたら `Game.finish_rest`（`await Player.stand_up()` → `set_scripted(false)`）。打った後は、立ち終わるまで攻撃を受けない。
 
 **ボス**: 霧に入る → `BossArena` が壁を閉じる → `start_fight` → `boss_started`（曲・体力の棒）→ 撃破なら `set_flag(defeat_flag)`・残響・`boss_ended(true)`・壁を開く・保存。プレイヤーが死ねば `abort_fight`・`boss_ended(false)`。
 
@@ -889,7 +929,7 @@ signal ending_started(ending_id: StringName)
 | ファイル | 内容 | 担当 |
 |---|---|---|
 | `data/moves/<ID>.json` | クリップと技の時刻（9.2） | `player` と `risen_folk` は CORE-7。ほかはそのキャラクターのクリップを作る CHR の行が作り、行動の選び方の値は ENM・BOS の行が足す |
-| `data/player.json` | 主人公の移動・回避・消費・入力・受け流し・被弾・回復の値（型 `PlayerTuning`） | CORE-7 が作り PLY が更新 |
+| `data/player.json` | 主人公の移動・回避・消費・入力・受け流し・被弾・回復の値（型 `PlayerTuning`）と、物の使い方（型 `InteractData`） | CORE-7 が作り PLY が更新 |
 | `data/camera.json` | カメラとロックオンの値（型 `CameraTuning`） | CAM |
 | `data/feel.json` | 手応え（停止・揺れ・振動・効果）の表（型 `FeelData`） | FX |
 | `data/weapons.json`、`data/bell_arts.json`、`data/growth.json` | 武器・盾、鐘技、能力とレベルの費用 | CORE-7 |
@@ -952,7 +992,8 @@ signal ending_started(ending_id: StringName)
 func get_move(character: StringName, move_id: StringName) -> MoveData      # 無ければ null と push_error
 func get_clips(character: StringName) -> Dictionary                        # 名前 → {"length","loop","speed","events"}
 func get_sway(character: StringName) -> Array                             # 12.1 の sway。無ければ空
-func get_player() -> PlayerTuning                                          # data/player.json
+func get_player() -> PlayerTuning                                          # data/player.json の player
+func get_interaction(id: StringName) -> InteractData                       # 同じファイルの interactions
 func get_camera() -> CameraTuning                                          # data/camera.json
 func get_feel(id: StringName) -> FeelData                                  # data/feel.json
 func get_weapon(id: StringName) -> WeaponData
@@ -972,7 +1013,7 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
 func get_enemy_tuning() -> EnemyTuning                                     # data/enemies.json の common
 
-`PlayerTuning`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`EnemyTuning`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
+`PlayerTuning`・`InteractData`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`EnemyTuning`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
 ## 10. セーブの形式と版
 
