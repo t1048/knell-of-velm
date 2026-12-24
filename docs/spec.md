@@ -420,11 +420,11 @@
 |---|---|---|---|---|---|---|
 | CHR-21 | 沈王オルドレンのモデル | B | tools/blender/、assets/characters/oldren/ | CHR-20 | B | 済 |
 | CHR-22 | オルドレンの共通の動き 9 と 1 段階目の技 5 | B | 同上 | CHR-21 | B | 済 |
-| CHR-23 | オルドレンの 2 段階目の技 4 と段階の切り替え 1 | B | 同上 | CHR-22 | B | 進行中 |
+| CHR-23 | オルドレンの 2 段階目の技 4 と段階の切り替え 1 | B | 同上 | CHR-22 | B | 済 |
 | CHR-24 | 主人公の回避 5 つのクリップを、FIX-2d の新しい進み方で焼き直す（起き上がりの足のすべり）。鐘割りと民の色を 1 段明るくする（D-038） | B | tools/blender/、assets/characters/ | CHR-23、FIX-2d | B | 未 |
 | BOS-4 | オルドレンの 1 段階目 | A | src/bosses/oldren/、data/ | BOS-3b、CHR-22 | G | 未 |
 | BOS-5 | オルドレンの 2 段階目（鐘の衝撃波・拍に合わせる） | A | src/bosses/oldren/、data/ | BOS-4、CHR-23 | G | 未 |
-| KIT-5 | 区域 D の背景部品（大鐘・歯車・玉座・階段） | B | tools/blender/world/、assets/world/d_tower/ | KIT-4 | B | 未 |
+| KIT-5 | 区域 D の背景部品（大鐘・歯車・玉座・階段） | B | tools/blender/world/、assets/world/d_tower/ | KIT-4 | B | 進行中 |
 | WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 未 |
 | WLD-15 | 区域 D の配置・三つの鐘の扉・ボス | A | src/world/levels/d_tower/ | WLD-14、WLD-12、BOS-5 | G | 未 |
 | WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15 | G | 未 |
