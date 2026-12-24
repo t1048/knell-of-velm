@@ -269,7 +269,7 @@
 
 ## 5. 作業ボード
 
-全 **126 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
+全 **127 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
 
 - **区分**: A = 遊ぶ人に影響するコード、B = 道具・制作物、C = 文書、審 = 審査、遊 = ディレクターのプレイ。
 - **線**: G = Godot を使う、B = Blender を使う、音 = Python で音を作る、文 = 文書と審査。**同時に動かすのは 2 本まで。違う線どうしで組む**（基本は G と、B か音か文）。同じ線どうしは、ロックや同じフォルダの取り合いになるので並べない。
@@ -288,7 +288,7 @@
 | DOC-4 | 音の設計 `audio.md`（4 音の動機、曲 8、効果音の全 ID、合成の方法と検査） | C | docs/design/audio.md | P1 | 文 | 済 |
 | DOC-5 | 設計の審査（全体設計・戦闘・マップ。書いたモデルと別のモデル） | C | docs/design/（所見だけ） | DOC-1 | 文 | 未 |
 
-#### M1 1 部屋で敵 1 体と戦える（28 行）
+#### M1 1 部屋で敵 1 体と戦える（29 行）
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
@@ -318,7 +318,8 @@
 | AUD-2 | 戦いの効果音と `kos/foley.py`、`sounds.json` の始まり（27 ID・55 本） | B | tools/audio/、assets/audio/sfx/、data/sounds.json | DOC-4 | 音 | 済 |
 | AUD-2b | 足音・体・鐘技・民の音（25 ID・60 本） | B | 同上 | AUD-2 | 音 | 未 |
 | FX-1 | 手応え（火花・飛沫・受け流しの輪・停止・揺れ・振動の接続） | A | src/fx/、src/autoload/fx.gd | PLY-2、CAM-1 | G | 済 |
-| REV-1 | M1 の審査（コードを読む。1 回） | 審 | （所見だけ） | PLY-4、CAM-2、UI-1、AUD-1、FX-1 | 文 | 進行中 |
+| REV-1 | M1 の審査（コードを読む。1 回） | 審 | （所見だけ） | PLY-4、CAM-2、UI-1、AUD-1、FX-1 | 文 | 済 |
+| FIX-1 | REV-1 の差し戻し 3 件と申し送り 6 件を直す | A | src/player/、src/ui/、src/enemies/、src/save/ | REV-1 | G | 進行中 |
 | PLAY-1 | **ディレクターのプレイ 1**: 1 部屋の戦闘 | 遊 | — | REV-1、AUD-2、WLD-1 | 人 | 未 |
 
 #### M2 区域 A を最初から最後まで（40 行）
@@ -333,11 +334,11 @@
 | SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 未 |
 | WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 進行中 |
 | KIT-1a | 材質と、共通の建物の部品 17（石壁・床・階段・柱・扉・丸天井） | B | tools/blender/world/、assets/world/ | DOC-3 | B | 済 |
-| KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 進行中 |
+| KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 済 |
 | WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1b | G | 未 |
 | WLD-4 | 拾い物・扉・近道・環境の領域 | A | src/world/objects/（拾い物・扉） | SAV-1、WLD-2、KIT-1b | G | 未 |
 | GAM-1 | 進行の流れ（開始・続き・死亡・復帰・休息・移動・ポーズ） | A | src/autoload/game.gd | SAV-2、WLD-3 | G | 未 |
-| CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 未 |
+| CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 進行中 |
 | PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 未 |
 | PLY-6 | 鐘技 2 種と共鳴ゲージ、広がる輪 `RingWave` | A | src/player/、src/bosses/ring_wave* | PLY-5 | G | 未 |
 | UI-2 | 画面の土台とテーマ・タイトル・セーブ枠 | A | src/ui/ | DOC-3、INP-1、SAV-2 | G | 未 |
