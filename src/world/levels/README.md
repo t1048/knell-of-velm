@@ -41,7 +41,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 }
 ```
 
-**全体**: `kit` = 区域の材質（`kit.tres` の複製。手本 `_sample/sample_b_kit.tres`。書かなければ `kit.tres`）。`draw` = 描く限度 m の [建物, 小物]（world.md 13 章）。`open` = 互いに全部見える部屋の並び（屋外の広い区域。1 つずつ `sees` に書かなくてよい）。`ground` = 屋外の地面（2.1）。
+**全体**: `kit` = 区域の材質（`kit.tres` の複製。手本 `_sample/sample_b_kit.tres`。書かなければ `kit.tres`）。`draw` = 描く限度 m の [建物, 小物]（world.md 13 章）。`open` = 互いに全部見える部屋の並び（屋外の広い区域。1 つずつ `sees` に書かなくてよい）。`ground` = 屋外の地面（2.1）。`cuts` = 敵の道を切る箱 `[[x0, y0, z0, x1, y1, z1], …]`。**開く扉と壊れる壁の所には必ず書く**（厚さ 0.4 m、幅は口いっぱい）。開くと、扉の側が道をつなぐ。
 
 **部屋**: x・z は world.md の表の数をそのまま書く。2 m の倍数。
 
@@ -99,7 +99,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | `Lights` | `WorldEnvironment` 1 つと、月・補助光の `DirectionalLight3D` 2 つを、この順で置く。値は art.md 4 章。読み込むときに `LevelSky` が引き取り、前の区域から 2 秒で移る |
 | `Navigation` | `navigation_mesh` に `<区域>_nav.res` |
 | `Spawns` | `EnemySpawn`。`spawn_id` は全区域で違う名前にする（倒した印に使う） |
-| `Zones` | 境の通路 `gates/g*.tscn` を**原点に**置く。`AmbienceZone` で部屋の響き |
+| `Zones` | 境の通路 `gates/g*.tscn` を**原点に**置く。`AmbienceZone` で部屋の響き（`room` は audio.md 6.4）。**屋外の領域に、境の通路の中を含めない**（重なると、通路の響きが屋外に戻る）。手本は `a_shore` の `Shore` |
 | `Markers` | 開始点 `start` と、灯鐘と同じ ID の印（`RestBell` ができるまでの立つ位置）。−Z が前 |
 
 根の `far` に、見える遠景を書く: `tower`・`chain_tower`・`town`・`shore`（`FarScenery`）。
@@ -118,7 +118,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | G4 | C: 西の壁 (−52, 50) 幅 4、床 −12／A: 西の壁 (−60, 68) **幅 4・高さ 3**（`arch_2`）、床 0 |
 | G5 | A: 北の壁 (0, 0) 幅 4、床 3／D: 南の壁 (0, −18) 幅 4、床 3 |
 
-- 扉は、今いる区域の側だけが、近づくと開く。印（`flags_a`・`flags_b`）が全部立つまでは開かない。「押して開ける」「こちらからは開かない」の表示は WLD-4 が扉のそばに足す（印を立てれば、扉が開く）。
-- 扉の見た目は `RegionGateDoor.part`（`door_4`・`door_2`）。潮門・大扉の部品ができたら差し替える。葉のメッシュの名前は `_door`・`_door_l`・`_door_r` で終わらせる。
+- 扉は、今いる区域の側だけが、近づくと開く。印（`flags_a`・`flags_b`）が全部立つまでは開かない。案内（押す・調べる）と印は、扉のそばの `HandA`・`HandB`（`door.gd`）が受け持つ。
+- 扉の見た目は `RegionGateDoor.part`（`door_4`・`door_2`・`great_gate_6`）。葉のメッシュの名前は `_door`・`_door_l`・`_door_r` で終わらせる。
 - G5 の A 側は大扉 `great_gate_6` で、その真上の水道橋の 1 径間（x −4〜4）も G5 の表が持つ（区域の入れ替えで脚が消えないように）。区域 A の側は、見えない床だけを置く。水道橋の x 4〜20 は、脚が G2 の道を塞ぐので、脚の無い石の床と岩山にした。
 - 新しい通路を作るときは、両端の部屋に `side` を書き、書かない部屋（中央）を 2 m 以上はさむ。扉から中央まで 8 m 以上。

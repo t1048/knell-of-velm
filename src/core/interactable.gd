@@ -1,6 +1,6 @@
 class_name Interactable
 extends Area3D
-## 調べられる物の土台（architecture.md 4.7）。置き方と、物の側の書き方の手本は src/main/samples/。
+## 調べられる物の土台（architecture.md 4.7）。置き方と、物の側の書き方の手本は src/world/objects/。
 ## 原点は床の高さ、−Z が物の奥、+Z が使う人の立つ側。立つ位置・体の動き・知らせる時刻は action の行（InteractData）で決まる。
 ##
 ## 主人公が使うと、この順に呼ばれる:

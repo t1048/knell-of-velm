@@ -357,7 +357,7 @@ func sample(time: float) -> float
 
 **使われる順番**: 主人公が立つ位置へ寄る → `begin_use` → `advance_use`（刻みごと）→ 知らせる時刻に `interact` → `end_use(true)`。知らせる時刻より前に、よろけ・落下・死亡・復帰・演出で中断されたら、`interact` は呼ばれず `end_use(false)` が来る。寄る途中でやめたら何も呼ばれない。
 
-**置き方**（手本は `src/world/objects/` と `src/main/samples/`）
+**置き方**（手本は `src/world/objects/`）
 
 - 原点は床の高さで、部品（`.glb`）の原点と同じ所。+Z が使う人の側。`action` と `prompt_key` を選ぶだけで、選べる範囲は立つ位置のまわりに自動でできる。`CollisionShape3D` を直接の子に置くと、その形が範囲になる。
 
@@ -366,8 +366,9 @@ func sample(time: float) -> float
 | `rest_bell` | 灯鐘。鳴らした後ひざまずき、`Player.stand_up` を待つ | `strike_bell` 0.70 | `rest_bell_rope_degrees` |
 | `toll_bell` | 三つの鐘。続けて立ち上がる | `strike_bell` 1.00 | `toll_bell_striker_degrees` |
 | `great_bell` | 結末の大鐘。剣と盾を隠す | `ring_great_bell` 3.20 | `rope_up` |
-| `door_2`・`door_4` | 小扉（表と裏）・大扉（表だけ） | `push` 0.60 | `fist_forward`・`shield_forward` |
+| `door_2`・`door_4` | 小扉・大扉（どちらも表と裏） | `push` 0.60 | `fist_forward`・`shield_forward` |
 | `lever` | 梃子 | `push` 1.10 | `fist_forward` |
+| `fog` | 霧の壁（表と裏）。使う間、物が主人公を歩かせる | `pass` 0.525 | — |
 | `pickup` | 拾い物・響き溜まり（どの向きからでも） | `pickup` 0.30 | — |
 | `look` | 読む・話す・開かない扉。体は向くだけ | 向き終えた時 | — |
 
@@ -739,26 +740,47 @@ func is_ready(region_id: StringName) -> bool
 func is_settled() -> bool                              # 移動の途中でなく、敵がそろった
 func get_sky() -> LevelSky                             # blend_to(environment, 秒) で、区域の中でも空気を変えられる
 
-# 下の 4 つの置き方は src/world/objects/README.md
+# 下の物の置き方は src/world/objects/README.md
 class_name RestBell extends Interactable               # 灯鐘
 @export var bell_id: StringName
 func get_spawn() -> Transform3D
 
 class_name TollBell extends Interactable               # 打ち直す三つの鐘。2 度目からは鳴るだけ
 @export var flag_id: StringName                        # &"a.bell.rung" など
+func is_rung() -> bool
 
 class_name Pickup extends Interactable
 @export var item_id: StringName
 @export var count: int = 1
 @export var flag_id: StringName                        # 拾った印。例 &"b.pickup.shard_02"
+@export var look_offset: Vector3                       # 台の上の物。原点は手前の床、光だけを上げる
+static func drop(item: StringName, amount: int, at: Vector3, parent: Node3D) -> Pickup   # 敵の落とす物。印なし
 
-class_name Door extends Interactable                   # 扉・梃子・昇降機・近道
+class_name Door extends Interactable                   # 扉と近道。鍵は無い（D-012）
 @export var flag_id: StringName                        # 開いた印
-@export var key_item: StringName                       # 要る鍵。空なら不要
-@export var open_side_only: bool = false               # 反対側からは「こちらからは開かない」
+@export var open_side_only: bool = false               # +Z の側からだけ。反対側では「こちらからは開かない」
+@export var bolted: bool = false                       # 閂
+@export var needs: Array[StringName]                   # この印が全部立つと開く（鐘の門）。手では開かない
+@export var gate_door: NodePath                        # 境の通路の RegionGateDoor に案内と印を付けるとき
 func set_open(open: bool, instant: bool) -> void
+func is_open() -> bool
 
-func is_rung() -> bool
+class_name LockedNote extends Interactable             # 調べると、開かない理由の文が出る所
+class_name BreakWall extends Node3D                    # 壊れる壁・石板。fragile なら武器や突進でも割れる
+signal broken
+func take_shockwave(from: Vector3) -> void             # 響撃を受けた。Hurtbox（enemy_hurt）からも届く
+class_name FogGate extends Interactable                # 霧の壁。BossArena が使う
+signal entered(player: Player)
+signal left(player: Player)
+func seal() -> void                                    # 戦いの間。unseal で戻り、dissolve で消える
+func unseal() -> void
+func dissolve() -> void
+class_name Lift extends Node3D                         # 昇降機。グループ resettable
+signal arrived(at_top: bool)
+func send(to_top: bool) -> void
+class_name Lever extends Interactable                  # 梃子。Lift が置く
+signal pulled(player: Player)
+
 
 class_name EchoPool extends Interactable               # 響き溜まり。LevelRoot が出し入れする
 func vanish() -> void

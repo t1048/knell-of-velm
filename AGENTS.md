@@ -113,6 +113,11 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - `process_mode` で止めた体を戻すと、物理（Jolt）は初めの 1 刻みだけ、止めた場所にあるものとして数える。先に動かしても同じで、前にいた領域が `body_entered` を出す。戻す時は `collision_layer` を 0 にし、2 刻み待って戻す（手本 `Game._place_player`）。
 - 強制終了で保存を確かめるときは、外から `taskkill /F` で落とし、「保存していないので戻らない」対照を必ず 1 件入れる。確認用のスクリプトが普通に終わると、終了時の保存が走り、自動保存の証拠と取り違える。
 
+- 扉の所の敵の道を `NavigationLink3D` でつなぐと、口の途中で道を引き直すたびに始めの点へ戻ろうとして、敵が行き来する。小さな面を足してつなぐ（手本 `WorldPart.add_passage`）。
+- 動く床（`AnimatableBody3D`）に乗った体は、床の 1 刻み前の動きで運ばれる。床の見た目も 1 刻み遅らせないと、足が沈むか浮く（手本 `src/world/objects/lift.gd`）。
+- `Array[float]` の変数へ `[a, b] if 条件 else [b, a]` を入れると、型の無い配列になって実行時に落ちる。`if` を分けて書く。
+- 同じ区域への `Game.go_to` は、区域を作り直さない。扉や拾い物が保存から戻るかは、題へ戻るか別の起動で確かめる。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
