@@ -9,10 +9,11 @@ const RECT := Rect2(1500, 964, 300, 56)
 const ACTION := &"ui_accept"
 const STAY := 3.0
 const FADE := 0.15
-const HOLD := 0.8  ## 長押しの秒
+const HOLD := 0.8  ## 長押しの秒。ボスの演出
 const RADIUS := 26.0
 const GLYPH := 36.0
 
+var hold_seconds: float = HOLD  ## 結末は 1.0
 var _stay: float = 0.0
 var _hold: float = 0.0
 var _ready_to_hold: bool = false  ## 霧に触れたときの押しっぱなしを、長押しに数えない
@@ -41,7 +42,7 @@ func _process(delta: float) -> void:
 	_stay = maxf(_stay - delta, 0.0) if _hold <= 0.0 else STAY
 	modulate.a = move_toward(modulate.a, 1.0 if _stay > 0.0 else 0.0, delta / FADE)
 	queue_redraw()
-	if _hold >= HOLD:
+	if _hold >= hold_seconds:
 		set_process(false)
 		skipped.emit()
 
@@ -53,5 +54,5 @@ func _draw() -> void:
 	UiStyle.draw_band(self, Rect2(-24.0, 0.0, from + UiStyle.get_text_width(text, UiStyle.SIZE_NOTE) + 48.0, RECT.size.y))
 	draw_arc(middle, RADIUS, 0.0, TAU, 40, UiStyle.RULE, 3.0, true)
 	if _hold > 0.0:
-		draw_arc(middle, RADIUS, -PI * 0.5, -PI * 0.5 + TAU * minf(_hold / HOLD, 1.0), 40, UiStyle.TEXT, 4.0, true)
+		draw_arc(middle, RADIUS, -PI * 0.5, -PI * 0.5 + TAU * minf(_hold / hold_seconds, 1.0), 40, UiStyle.TEXT, 4.0, true)
 	UiStyle.draw_text(self, text, Vector2(from, RECT.size.y * 0.5), UiStyle.SIZE_NOTE, UiStyle.TEXT)

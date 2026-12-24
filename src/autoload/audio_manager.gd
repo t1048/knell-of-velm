@@ -122,6 +122,26 @@ func strip_music(fade: float) -> void:
 			deck.set_stem(index, AudioMixer.SILENT, fade)
 
 
+## 今の曲の、耳に届いている所。曲の頭からの秒。曲が無ければ -INF。画面を曲に合わせる結末が使う。
+func get_music_time() -> float:
+	var deck := _music.get_current()
+	return deck.get_heard() if deck != null else -INF
+
+
+## 今の曲をその場で止める・続ける（結末の間に、窓を離れた・コントローラーが外れた）。
+func set_music_paused(paused: bool) -> void:
+	var deck := _music.get_current()
+	if deck != null:
+		deck.set_paused(paused)
+
+
+## 今の曲の途中へ跳ぶ（結末の確認用）。
+func seek_music(seconds: float) -> void:
+	var deck := _music.get_current()
+	if deck != null:
+		deck.seek(seconds)
+
+
 ## ボスごとの始めの層。
 func get_boss_layer(music_id: StringName, boss_id: StringName) -> int:
 	var data := _library.get_music(music_id)

@@ -1,9 +1,6 @@
 extends Node
 ## 進行の流れ（architecture.md 3.3・8.2）。タイトル・開始・死亡・休息・移動・結末・ポーズ。
 ## 時間の掛かる流れは _begin_run の番号を持つ。新しい流れが始まったら、古いほうは await の後で番号の違いに気づいてやめる。
-# STUB: END-1 … 結末（play_ending）。
-
-@warning_ignore_start("unused_parameter")
 
 signal mode_changed(mode: Mode)
 
@@ -22,6 +19,11 @@ const DARK_SECONDS := 0.25  ## 置いてから明け始めるまで。敵とカ�
 const DEATH_WAIT := 1.0  ## 倒れてから、死亡の画面まで。残りの長さは DeathScreen が決める
 const DEATH_SCREEN := &"death"
 const REST_SCREEN := &"rest"
+const ENDING_FADE := 1.0  ## 結末の始め。全部の音が消える秒と同じ（story.md 9.4）
+const ENDING_REGION := &"d_tower"
+const ENDING_SPOT := &"ending_resume"  ## 結末の後の「続きから」で立つ印。大鐘の間の前
+const ENDING_SPOT_OLD := &"read_stairs"  ## その印がまだ無い間の代わり（大階段の上）
+const ENDING_FLAG := &"d.ending.resume"  ## 立っている間は、最後の灯鐘でなく ENDING_SPOT から始まる。灯鐘を打つか渡ると下りる
 
 var _mode := Mode.TITLE
 var _main: Node
@@ -29,6 +31,7 @@ var _player: Player
 var _resting: bool = false  ## 灯鐘を打ってから、立ち始めるまで
 var _menu_open: bool = false  ## 休息のメニューを開いている
 var _run: int = 0  ## 今の流れの番号
+var _ending: EndingStage  ## 流れている結末の場面。無ければ null
 var _debug_start: Array[StringName] = []  ## --level で始めた区域と場所。灯鐘を打つまでは、倒れてもここへ戻る
 
 
@@ -136,6 +139,7 @@ func rest_at(bell_id: StringName) -> void:
 	_resting = true
 	set_scripted(true)
 	GameState.set_last_bell(bell_id)
+	GameState.set_flag(ENDING_FLAG, false)
 	GameState.refill()
 	_player.restore()
 	NpcRoster.settle()
@@ -179,9 +183,38 @@ func travel_to(bell_id: StringName) -> void:
 		await _enter(ProgressData.find_region(bell_id), bell_id, TRAVEL_FADE, true)
 
 
-## &"knell"（弔鐘）か &"silence"（沈黙）。
+## &"knell"（弔鐘）か &"silence"（沈黙）。暗くして区域を片付け、結末を流し、保存して題へ戻る。遊びか演出の間だけ。
+## 始めに書いておくので、途中で落ちても、続きは大鐘の間の前から（save.md 2 章）。
 func play_ending(ending_id: StringName) -> void:
-	pass
+	var data := DataDB.get_ending(ending_id)
+	if data == null or _mode not in [Mode.PLAYING, Mode.SCRIPTED]:
+		return
+	var run := _begin_run()
+	var ui := get_ui()
+	_set_mode(Mode.ENDING)
+	GameState.set_flag(ENDING_FLAG)
+	GameState.set_flag(StringName("d.ending." + ending_id))
+	SaveManager.request_autosave(true)
+	Events.ending_started.emit(ending_id)
+	AudioManager.stop_world(ENDING_FADE)
+	@warning_ignore("redundant_await")
+	await ui.fade_out(ENDING_FADE)
+	if run != _run:
+		return
+	ui.close_all()
+	_clear_world()
+	get_loader().get_sky().hide()
+	_ending = EndingStage.new()
+	_get_part(^"World/Levels").add_child(_ending)
+	var ready: bool = await _ending.prepare(data)
+	if run != _run:
+		return
+	if ready:
+		var screen := ui.open_screen(UiRoot.ENDING, {"ending": data, "stage": _ending}) as EndingScreen
+		ui.fade_in(0.0)
+		await screen.finished
+	if run == _run:
+		return_to_title()
 
 
 func quit_game() -> void:
@@ -243,8 +276,10 @@ func _start_journey() -> void:
 	_enter(spot[0], spot[1], JOURNEY_FADE)
 
 
-## 戻る所の [区域, 場所]。最後の灯鐘。まだ 1 つも打っていなければ、始まりの区域の開始点。
+## 戻る所の [区域, 場所]。最後の灯鐘。まだ 1 つも打っていなければ、始まりの区域の開始点。結末を見た後は、大鐘の間の前。
 func _get_resume_spot() -> Array[StringName]:
+	if GameState.has_flag(ENDING_FLAG):
+		return [ENDING_REGION, ENDING_SPOT]
 	var bell := GameState.get_last_bell()
 	if bell == &"" and not _debug_start.is_empty():
 		return _debug_start
@@ -274,6 +309,7 @@ func _enter(region_id: StringName, spot_id: StringName, fade: Vector2, greets: b
 		return
 	if GameState.is_bell_lit(spot_id):
 		GameState.set_last_bell(spot_id)
+		GameState.set_flag(ENDING_FLAG, false)
 	SaveManager.request_autosave()
 	if await _wait(DARK_SECONDS, run):
 		_set_mode(Mode.PLAYING)
@@ -301,6 +337,11 @@ func _wait(seconds: float, run: int) -> bool:
 ## 区域と主人公を無くす。暗転の中で呼ぶ。
 func _clear_world() -> void:
 	get_loader().unload()
+	if is_instance_valid(_ending):
+		_ending.free()
+		get_loader().get_sky().show()
+		get_camera().get_camera().make_current()
+	_ending = null
 	_debug_start = []
 	if _player != null:
 		_player.free()  # 後回しにすると、同じフレームでカメラが木に無い体を追う
@@ -317,6 +358,8 @@ func _place_player(region_id: StringName, spot_id: StringName) -> bool:
 	var level := get_loader().get_current()
 	var opened := level != null and level.region_id == region_id
 	if opened:
+		if spot_id == ENDING_SPOT and not level.has_marker(spot_id):
+			spot_id = ENDING_SPOT_OLD
 		var fresh := _player == null
 		if fresh:
 			_player = _instantiate(PLAYER_SCENE) as Player

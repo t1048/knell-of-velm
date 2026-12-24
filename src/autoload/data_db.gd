@@ -28,6 +28,7 @@ var _enemy_tuning := EnemyTuning.new()
 var _bosses: Dictionary[StringName, BossData] = {}
 var _npcs: Dictionary[StringName, NpcData] = {}
 var _regions: Dictionary[StringName, RegionData] = {}
+var _endings: Dictionary[StringName, EndingData] = {}
 var _items: Dictionary[StringName, ItemData] = {}
 var _shop: Array[Dictionary] = []
 var _texts: Dictionary[StringName, String] = {}
@@ -159,6 +160,13 @@ func get_region(id: StringName) -> RegionData:
 	return _regions[id]
 
 
+## 結末の秒の表（data/endings.json）。無ければ null。
+func get_ending(id: StringName) -> EndingData:
+	if not _endings.has(id):
+		_missing("結末", id)
+	return _endings.get(id)
+
+
 func get_item(id: StringName) -> ItemData:
 	if not _items.has(id):
 		_missing("道具", id)
@@ -185,7 +193,7 @@ func get_shop() -> Array[Dictionary]:
 	return _shop
 
 
-## ui.json と notes.json の文。無ければキーをそのまま返す。
+## ui.json・notes.json・ending.json の文。無ければキーをそのまま返す。
 func get_text(key: StringName) -> String:
 	if not _texts.has(key):
 		_missing("文言", key)
@@ -240,12 +248,14 @@ func _load_all() -> void:
 			_bosses[id].phases[index].id = StringName("%s#%d" % [id, index + 1])
 	_fill(_regions, "data/regions.json", _read_table("data/regions.json", "regions"), RegionData.from_dict)
 	_fill(_npcs, "data/npcs.json", _read_table("data/npcs.json", "npcs"), NpcData.from_dict)
+	_fill(_endings, "data/endings.json", _read_table("data/endings.json", "endings"), EndingData.from_dict)
 	_load_moves()
 	# ここから下は、作る担当がまだ先にいるファイル。無くても誤りにしない。
 	_fill(_items, "data/items.json", _read_table("data/items.json", "items", false), ItemData.from_dict)
 	_load_shop("data/shop.json")
 	_load_texts("data/text/ui.json", "text")
 	_load_texts("data/text/notes.json", "notes")
+	_load_texts("data/text/ending.json", "text")
 	_load_dialogues("data/text/dialogue.json")
 
 

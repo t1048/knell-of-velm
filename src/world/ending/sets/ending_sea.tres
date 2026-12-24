@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/shaders/sea.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/shared/water_normal.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/world/shared/kit_overlay.png" id="3"]
+
+[resource]
+resource_name = "ending_sea"
+shader = ExtResource("1")
+shader_parameter/waves = ExtResource("2")
+shader_parameter/overlay = ExtResource("3")
+shader_parameter/deep = Color(0.023529, 0.05098, 0.066667, 1)
+shader_parameter/shoal = Color(0.05098, 0.094118, 0.11373, 1)
+shader_parameter/moon_way = Vector3(0, 0.22, -0.97)
+shader_parameter/moon_color = Color(0.56078, 0.66275, 0.68235, 1)
+shader_parameter/glint = 0.13
+shader_parameter/choppy = 0.7

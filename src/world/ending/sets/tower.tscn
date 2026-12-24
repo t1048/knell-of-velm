@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/ending/ending_set.gd" id="1_ending_set"]
+[ext_resource type="PackedScene" path="res://src/world/levels/d_tower/d_tower_geometry.scn" id="2_d_tower_geometry"]
+[ext_resource type="Material" path="res://src/world/levels/d_tower/d_tower_kit.tres" id="3_d_tower_kit"]
+[ext_resource type="PackedScene" path="res://src/world/objects/great_bell.tscn" id="4_great_bell"]
+[ext_resource type="Script" path="res://src/world/ending/ending_fall.gd" id="5_ending_fall"]
+[ext_resource type="Script" path="res://src/world/ending/ending_actor.gd" id="6_ending_actor"]
+[ext_resource type="PackedScene" path="res://assets/characters/player/player.glb" id="7_player"]
+[ext_resource type="Script" path="res://src/world/ending/ending_rope.gd" id="8_ending_rope"]
+[ext_resource type="PackedScene" path="res://assets/characters/pilgrim/pilgrim.glb" id="9_pilgrim"]
+[ext_resource type="Script" path="res://src/world/levels/a_shore/part_look.gd" id="10_part_look"]
+[ext_resource type="PackedScene" path="res://assets/world/common/pillar_6.glb" id="11_pillar_6"]
+[ext_resource type="PackedScene" path="res://assets/characters/oldren/oldren.glb" id="12_oldren"]
+[ext_resource type="Script" path="res://src/world/ending/ending_chest_glow.gd" id="13_ending_chest_glow"]
+[ext_resource type="Material" path="res://src/world/levels/d_tower/d_tower_sky.tres" id="14_d_tower_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="15_ending_air"]
+[ext_resource type="Material" path="res://src/world/ending/sets/dawn_sky.tres" id="16_dawn_sky"]
+
+[sub_resource type="Sky" id="Sky_dark"]
+sky_material = ExtResource("14_d_tower_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_dark"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.55686, 0.59216, 0.62353, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.11373, 0.1451, 0.17647, 1)
+fog_density = 0.95
+fog_sky_affect = 0.0
+fog_depth_begin = 15
+fog_depth_end = 60
+fog_depth_curve = 1.1
+sky = SubResource("Sky_dark")
+
+[sub_resource type="Sky" id="Sky_stairs"]
+sky_material = ExtResource("14_d_tower_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_stairs"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.5098, 0.58824, 0.63529, 1)
+ambient_light_energy = 0.24
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.094118, 0.13333, 0.16471, 1)
+fog_density = 0.95
+fog_sky_affect = 0.0
+fog_depth_begin = 5
+fog_depth_end = 26
+fog_depth_curve = 1.0
+sky = SubResource("Sky_stairs")
+
+[sub_resource type="Sky" id="Sky_dawn"]
+sky_material = ExtResource("16_dawn_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_dawn"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.63922, 0.70588, 0.72157, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.36863, 0.4549, 0.47451, 1)
+fog_density = 0.9
+fog_sky_affect = 0.0
+fog_depth_begin = 14
+fog_depth_end = 90
+fog_depth_curve = 1.1
+sky = SubResource("Sky_dawn")
+
+[node name="Tower" type="Node3D"]
+script = ExtResource("1_ending_set")
+rooms = PackedStringArray("h", "i", "j", "k")
+
+[node name="Geometry" parent="." instance=ExtResource("2_d_tower_geometry")]
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Airs" type="Node3D" parent="."]
+
+[node name="Bell" parent="." instance=ExtResource("4_great_bell")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 30, -57)
+kit = ExtResource("3_d_tower_kit")
+
+[node name="Fall" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 30, -57)
+script = ExtResource("5_ending_fall")
+
+[node name="Pull" type="Node3D" parent="Cast"]
+
+[node name="Keeper" type="Node3D" parent="Cast/Pull"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 21, -56.6)
+script = ExtResource("6_ending_actor")
+character = &"player"
+model = ExtResource("7_player")
+clip = &"ring_great_bell"
+
+[node name="Rope" type="Node" parent="Cast/Pull"]
+script = ExtResource("8_ending_rope")
+keeper = NodePath("../Keeper")
+bell = NodePath("../../../Bell")
+
+[node name="Sleep" type="Node3D" parent="Cast"]
+
+[node name="Pilgrim" type="Node3D" parent="Cast/Sleep"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, -0, -1.2246e-16, -0, -1, 1.5, 20.7, -39.23)
+script = ExtResource("6_ending_actor")
+character = &"pilgrim"
+model = ExtResource("9_pilgrim")
+clip = &"rest"
+hidden_parts = PackedStringArray("Pot", "Blanket", "Sail")
+
+[node name="Pillar" type="Node3D" parent="Cast/Sleep"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 2.155, 21, -39.77)
+script = ExtResource("10_part_look")
+part = ExtResource("11_pillar_6")
+hidden = PackedStringArray("pillar_6_b")
+material = ExtResource("3_d_tower_kit")
+
+[node name="Rest" type="Node3D" parent="Cast"]
+
+[node name="King" type="Node3D" parent="Cast/Rest"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, -0, -0.34202, 0, 0.93969, -2.6, 21, -57)
+script = ExtResource("6_ending_actor")
+character = &"oldren"
+model = ExtResource("12_oldren")
+clip = &"death"
+from = 3.4
+still = true
+hidden_parts = PackedStringArray("Shroud")
+
+[node name="Keeper" type="Node3D" parent="Cast/Rest"]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, -0, -0.93969, -0, -0.34202, 0.9, 21, -58.3)
+script = ExtResource("6_ending_actor")
+character = &"player"
+model = ExtResource("7_player")
+clip = &"kneel_loop"
+
+[node name="Glow" type="Node3D" parent="Cast/Rest/Keeper"]
+script = ExtResource("13_ending_chest_glow")
+
+[node name="Dark" type="Node3D" parent="Airs"]
+script = ExtResource("15_ending_air")
+environment = SubResource("Env_dark")
+
+[node name="Moon" type="DirectionalLight3D" parent="Airs/Dark"]
+transform = Transform3D(0.76604, 0.43011, -0.47768, 0, 0.74314, 0.66913, 0.64279, -0.51258, 0.56928, 0, 0, 0)
+light_color = Color(0.87451, 0.89412, 0.90196, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 34.0
+sky_mode = 1
+
+[node name="Fill" type="DirectionalLight3D" parent="Airs/Dark"]
+transform = Transform3D(-0.76604, -0.27165, 0.58256, 0, 0.90631, 0.42262, -0.64279, 0.32374, -0.69427, 0, 0, 0)
+light_color = Color(0.63922, 0.68627, 0.72157, 1)
+light_energy = 0.25
+sky_mode = 1
+
+[node name="OnBell" type="SpotLight3D" parent="Airs/Dark"]
+transform = Transform3D(0.74524, 0.14791, -0.65018, 0, 0.97509, 0.22183, 0.66679, -0.16531, 0.72667, -8.5, 36.5, -47.5)
+light_color = Color(0.78824, 0.84706, 0.87059, 1)
+light_energy = 18
+spot_range = 20
+spot_angle = 24
+
+[node name="OnMouth" type="SpotLight3D" parent="Airs/Dark"]
+transform = Transform3D(0.89443, 0.41533, 0.16584, 0, 0.37083, -0.9287, -0.44721, 0.83066, 0.33168, 1.5, 21.6, -54)
+light_color = Color(0.78824, 0.84706, 0.87059, 1)
+light_energy = 8
+spot_range = 14
+spot_angle = 34
+
+[node name="OnKeeper" type="SpotLight3D" parent="Airs/Dark"]
+transform = Transform3D(0.76056, 0.36057, -0.53993, 0, 0.83161, 0.55536, 0.64926, -0.42239, 0.63249, -3.5, 26, -52.5)
+light_color = Color(0.78824, 0.84706, 0.87059, 1)
+light_energy = 7
+spot_range = 10
+spot_angle = 22
+shadow_enabled = true
+
+[node name="Stairs" type="Node3D" parent="Airs"]
+script = ExtResource("15_ending_air")
+environment = SubResource("Env_stairs")
+
+[node name="Back" type="SpotLight3D" parent="Airs/Stairs"]
+transform = Transform3D(-0.65959, 0.27844, -0.69815, 0, 0.92885, 0.37045, 0.75163, 0.24434, -0.61266, -3.4, 24, -43.6)
+light_color = Color(0.82745, 0.90196, 0.90196, 1)
+light_energy = 5.5
+spot_range = 11
+spot_angle = 22
+shadow_enabled = true
+
+[node name="Below" type="OmniLight3D" parent="Airs/Stairs"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0.5, 20.6, -32)
+light_color = Color(0.66275, 0.73725, 0.76078, 1)
+light_energy = 0.9
+omni_range = 9
+
+[node name="Dawn" type="Node3D" parent="Airs"]
+script = ExtResource("15_ending_air")
+environment = SubResource("Env_dawn")
+
+[node name="Door" type="SpotLight3D" parent="Airs/Dawn"]
+transform = Transform3D(-1, -4.1851e-17, 1.1509e-16, 0, 0.93979, 0.34174, -1.2246e-16, 0.34174, -0.93979, 0, 29, -82)
+light_color = Color(0.82745, 0.90196, 0.90196, 1)
+light_energy = 26
+spot_range = 34
+spot_angle = 24
+shadow_enabled = true
+
+[node name="OnBell" type="SpotLight3D" parent="Airs/Dawn"]
+transform = Transform3D(0.74524, 0.14791, -0.65018, 0, 0.97509, 0.22183, 0.66679, -0.16531, 0.72667, -8.5, 36.5, -47.5)
+light_color = Color(0.78824, 0.84706, 0.87059, 1)
+light_energy = 12
+spot_range = 20
+spot_angle = 24
+
+[node name="Fill" type="DirectionalLight3D" parent="Airs/Dawn"]
+transform = Transform3D(0.93969, -0.17101, 0.2962, 0, 0.86603, 0.5, -0.34202, -0.46985, 0.8138, 0, 0, 0)
+light_color = Color(0.82745, 0.90196, 0.90196, 1)
+light_energy = 0.35
+sky_mode = 1

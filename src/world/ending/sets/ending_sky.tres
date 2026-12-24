@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/shaders/sky.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/shared/kit_overlay.png" id="2"]
+
+[resource]
+resource_name = "ending_sky"
+shader = ExtResource("1")
+shader_parameter/clouds = ExtResource("2")
+shader_parameter/top = Color(0.019608, 0.039216, 0.054902, 1)
+shader_parameter/middle = Color(0.031373, 0.062745, 0.078431, 1)
+shader_parameter/horizon = Color(0.070588, 0.11373, 0.13333, 1)
+shader_parameter/low = Color(0.062745, 0.098039, 0.11765, 1)
+shader_parameter/dawn_way = Vector3(0, 0, -1)
+shader_parameter/dawn_color = Color(0.22745, 0.33333, 0.35686, 1)
+shader_parameter/dawn = 0.2
+shader_parameter/moon_energy = 0.0
+shader_parameter/cover = 0.5

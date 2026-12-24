@@ -8,11 +8,12 @@ signal screen_changed(top: StringName)
 const DISCONNECTED := &"disconnected"
 const PAUSE := &"pause"
 const DEATH := &"death"
+const ENDING := &"ending"
 const WHEEL_LINES := 2.0  ## ホイール 1 目盛りで送る行
 const STICK_LINES := 16.0  ## 右スティックを倒し切ったとき、1 秒に送る行
 const STICK_REST := 0.2
 ## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
-## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: END-1）。
+## ファイルが無い画面は、見出しと「戻る」だけの仮の画面になる。
 const SCREENS: Dictionary[StringName, String] = {
 	&"title": "res://src/ui/title/title_screen.gd",
 	&"slots": "res://src/ui/slots/slots_screen.gd",
@@ -366,6 +367,9 @@ func _pause_if_left() -> void:
 
 ## 画面が出ている間、コントローラーで操作していればマウスの矢印を消す。遊んでいる間と死亡の矢印は CameraInput が決める。
 func _sync_mouse() -> void:
+	if get_top() == ENDING:  # 眺めるだけの画面。矢印は要らない
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		return
 	if get_top() in [&"", DEATH] or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		return
 	var wanted := Input.MOUSE_MODE_VISIBLE if InputDevice.get_kind() == InputDevice.Kind.KEYBOARD else Input.MOUSE_MODE_HIDDEN

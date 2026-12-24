@@ -66,6 +66,20 @@ func is_playing() -> bool:
 	return _sync != null
 
 
+## 今、耳に届いている所。曲の頭からの秒。
+func get_heard() -> float:
+	return _player.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
+
+
+## 曲をその場で止める・続ける。
+func set_paused(paused: bool) -> void:
+	_player.stream_paused = paused
+
+
+func seek(seconds: float) -> void:
+	_player.seek(seconds)
+
+
 func is_leaving() -> bool:
 	return _fade_goal <= 0.0
 
@@ -113,6 +127,7 @@ func step(delta: float) -> void:
 
 func stop() -> void:
 	_player.stop()
+	_player.stream_paused = false
 	_player.stream = null
 	_sync = null
 	id = &""

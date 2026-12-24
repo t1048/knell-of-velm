@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "endings": {
+    "knell": {
+      "starts": -3.2,
+      "ends": 95.9,
+      "music": "ending",
+      "layer": 0,
+      "sets": {
+        "tower": "res://src/world/ending/sets/tower.tscn",
+        "beach": "res://src/world/ending/sets/beach.tscn",
+        "town": "res://src/world/ending/sets/town.tscn",
+        "choir": "res://src/world/ending/sets/choir.tscn",
+        "sea": "res://src/world/ending/sets/sea.tscn"
+      },
+      "shots": [
+        { "at": -3.2, "set": "tower", "cast": ["Pull"], "air": "Dark", "fov": 40, "dip": [0, 0.7],
+          "eye": [1.15, 22.8, -56.3], "eye_to": [1.0, 22.75, -56.4], "look": [0, 22.55, -56.9], "look_to": [0, 22.45, -56.9] },
+        { "at": -1.4, "set": "tower", "cast": ["Pull"], "air": "Dark", "fov": 68,
+          "eye": [3.4, 21.4, -51.2], "eye_to": [3.2, 21.4, -51.5], "look": [-0.2, 25.2, -57], "look_to": [-0.2, 25.6, -57] },
+        { "at": 0.0, "set": "tower", "cast": [], "air": "Dark", "fov": 55,
+          "eye": [0.5, 21.7, -55.8], "eye_to": [0.5, 21.6, -55.8], "look": [0.05, 30, -57.05] },
+        { "at": 2.4, "set": "beach", "cast": ["Stand"], "air": "Night", "fov": 36,
+          "eye": [-45.0, 1.45, 77.6], "eye_to": [-44.9, 1.45, 77.9], "look": [-42.6, 1.2, 84] },
+        { "at": 4.8, "set": "town", "cast": ["Bell"], "air": "Night", "fov": 42,
+          "eye": [28.6, 12.9, -42.4], "eye_to": [28.4, 12.9, -42.5], "look": [23.2, 14.7, -44] },
+        { "at": 7.2, "set": "town", "cast": ["Bell", "Watch"], "air": "Night", "fov": 45,
+          "eye": [46.1, 11.85, -39.0], "eye_to": [46.0, 11.85, -39.25], "look": [43.6, 13.7, -56] },
+        { "at": 9.6, "set": "choir", "cast": ["Lay"], "air": "Dark", "fov": 42,
+          "eye": [-38.3, -10.9, 28.9], "eye_to": [-38.5, -10.95, 29.0], "look": [-42.0, -11.35, 30.7] },
+        { "at": 11.4, "set": "tower", "cast": ["Sleep"], "air": "Stairs", "fov": 34,
+          "eye": [-0.55, 22.2, -41.7], "eye_to": [-0.3, 22.0, -41.4], "look": [1.0, 21.4, -39.2], "look_to": [0.95, 21.25, -39.2] },
+        { "at": 21.6, "set": "town", "cast": ["Lamps"], "air": "Dawn", "fov": 45, "dip": [0.5, 0.6],
+          "eye": [20, 31, -68], "eye_to": [21.5, 30.5, -66.5], "look": [64, 6.5, -16] },
+        { "at": 27.0, "set": "beach", "cast": ["Asleep"], "air": "Dawn", "fov": 40, "dip": [0.5, 0.6],
+          "eye": [-44.7, 1.5, 75.3], "eye_to": [-44.5, 1.42, 75.6], "look": [-42.1, 0.72, 79.5] },
+        { "at": 32.0, "set": "tower", "cast": ["Rest"], "air": "Dawn", "fov": 42, "dip": [0.5, 0.6],
+          "eye": [3.3, 22.2, -53.0], "eye_to": [3.1, 22.15, -53.3], "look": [-0.7, 21.8, -59.1] },
+        { "at": 37.0, "set": "sea", "cast": [], "air": "Dark", "fov": 40, "dip": [0.7, 1.4],
+          "eye": [0, 2.6, 0], "eye_to": [0, 2.6, -14], "look": [0, -3.6, -40], "look_to": [0, -3.6, -54] }
+      ],
+      "cues": [
+        [-3.2, "call", "tower/Bell", "put_quiet"],
+        [-3.0, "sfx", "amb_rope"],
+        [-1.7, "sfx", "amb_rope"],
+        [-1.6, "call", "tower/Bell", "expect_toll", 1.6],
+        [0.0, "call", "tower/Bell", "forget_toll"],
+        [0.0, "call", "tower/Fall", "shake"],
+        [0.0, "feel", "toll_bell"],
+        [3.1, "call", "beach/Cast/Stand/Man", "ease_rate", 0.0, 0.9],
+        [3.3, "call", "beach/Cast/Stand/Other1", "ease_rate", 0.0, 0.8],
+        [3.0, "call", "beach/Cast/Stand/Other2", "ease_rate", 0.0, 0.9],
+        [4.8, "call", "town/Cast/Bell/Toll", "ring", 5.5],
+        [7.5, "call", "town/Cast/Watch/Bearer", "gaze", -2, 70, -190],
+        [9.6, "call", "choir/Cast/Lay/Lancer/Spear", "start"],
+        [21.6, "call", "town/Cast/Lamps", "light_all"],
+        [22.0, "call", "town/Cast/Lamps", "douse", 0, 0.5],
+        [22.8, "call", "town/Cast/Lamps", "douse", 1, 0.5],
+        [23.6, "call", "town/Cast/Lamps", "douse", 2, 0.5],
+        [24.4, "call", "town/Cast/Lamps", "douse", 3, 0.5],
+        [25.2, "call", "town/Cast/Lamps", "douse", 4, 0.5],
+        [26.0, "call", "town/Cast/Lamps", "douse", 5, 0.5],
+        [32.0, "call", "tower/Cast/Rest/Keeper/Glow", "fade", 4.6]
+      ],
+      "texts": { "at": 38.4, "each": 6.5, "keys": ["knell_1", "knell_2", "knell_3", "knell_4", "knell_5"] },
+      "credits": { "at": 70.9, "each": 5.0, "keys": ["credit_1", "credit_2", "credit_3", "credit_4", "credit_5"] }
+    }
+  }
+}

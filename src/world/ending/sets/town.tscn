@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/ending/ending_set.gd" id="1_ending_set"]
+[ext_resource type="PackedScene" path="res://src/world/levels/b_town/b_town_geometry.scn" id="2_b_town_geometry"]
+[ext_resource type="Script" path="res://src/world/ending/ending_toll.gd" id="3_ending_toll"]
+[ext_resource type="PackedScene" path="res://assets/world/common/toll_bell.glb" id="4_toll_bell"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_kit.tres" id="5_b_town_kit"]
+[ext_resource type="Script" path="res://src/world/ending/ending_actor.gd" id="6_ending_actor"]
+[ext_resource type="PackedScene" path="res://assets/characters/lantern_bearer/lantern_bearer.glb" id="7_lantern_bearer"]
+[ext_resource type="Script" path="res://src/world/ending/ending_lamps.gd" id="8_ending_lamps"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_sky.tres" id="9_b_town_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="10_ending_air"]
+[ext_resource type="Material" path="res://src/world/ending/sets/first_sky.tres" id="11_first_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_sea.gd" id="12_ending_sea"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_deep.tres" id="13_b_town_deep"]
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = ExtResource("9_b_town_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_night"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.5098, 0.59608, 0.6902, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.17647, 0.25882, 0.33333, 1)
+fog_density = 0.92
+fog_sky_affect = 0.0
+fog_depth_begin = 6
+fog_depth_end = 74
+fog_depth_curve = 0.9
+sky = SubResource("Sky_night")
+fog_height = 1.0
+fog_height_density = 0.09
+
+[sub_resource type="Sky" id="Sky_dawn"]
+sky_material = ExtResource("11_first_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_dawn"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.56078, 0.65098, 0.6902, 1)
+ambient_light_energy = 0.38
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.23529, 0.32941, 0.36078, 1)
+fog_density = 0.92
+fog_sky_affect = 0.0
+fog_depth_begin = 30
+fog_depth_end = 230
+fog_depth_curve = 0.8
+sky = SubResource("Sky_dawn")
+
+[node name="Town" type="Node3D"]
+script = ExtResource("1_ending_set")
+wide = true
+far = Array[StringName]([&"tower"])
+haze = Color(0.17647, 0.25882, 0.33333, 1)
+
+[node name="Geometry" parent="." instance=ExtResource("2_b_town_geometry")]
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Airs" type="Node3D" parent="."]
+
+[node name="Bell" type="Node3D" parent="Cast"]
+
+[node name="Toll" type="Node3D" parent="Cast/Bell"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 23, 12, -44)
+script = ExtResource("3_ending_toll")
+part = ExtResource("4_toll_bell")
+kit = ExtResource("5_b_town_kit")
+
+[node name="Watch" type="Node3D" parent="Cast"]
+
+[node name="Bearer" type="Node3D" parent="Cast/Watch"]
+transform = Transform3D(0.88295, 0, 0.46947, 0, 1, -0, -0.46947, 0, 0.88295, 46.5, 9.89, -43)
+script = ExtResource("6_ending_actor")
+character = &"lantern_bearer"
+model = ExtResource("7_lantern_bearer")
+hidden_parts = PackedStringArray("Salt", "Lamps", "Shell")
+color = 0
+lantern = true
+
+[node name="Lamps" type="Node3D" parent="Cast"]
+script = ExtResource("8_ending_lamps")
+places = PackedVector3Array(96, 3, 34, 60, 1.9, 26, 78, 1.9, -2, 92, 10.9, -32, 58, 2.7, -12, 46.5, 11.7, -43)
+
+[node name="Night" type="Node3D" parent="Airs"]
+script = ExtResource("10_ending_air")
+environment = SubResource("Env_night")
+
+[node name="Moon" type="DirectionalLight3D" parent="Airs/Night"]
+transform = Transform3D(0.76604, 0.43011, -0.47768, 0, 0.74314, 0.66913, 0.64279, -0.51258, 0.56928, 0, 0, 0)
+light_color = Color(0.83922, 0.87451, 0.9098, 1)
+light_energy = 0.9
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 34.0
+sky_mode = 1
+
+[node name="Fill" type="DirectionalLight3D" parent="Airs/Night"]
+transform = Transform3D(-0.76604, -0.27165, 0.58256, 0, 0.90631, 0.42262, -0.64279, 0.32374, -0.69427, 0, 0, 0)
+light_color = Color(0.57647, 0.65098, 0.7451, 1)
+light_energy = 0.3
+sky_mode = 1
+
+[node name="Dawn" type="Node3D" parent="Airs"]
+script = ExtResource("10_ending_air")
+environment = SubResource("Env_dawn")
+
+[node name="Sun" type="DirectionalLight3D" parent="Airs/Dawn"]
+transform = Transform3D(-0.46947, -0.35913, 0.80661, 0, 0.91355, 0.40674, -0.88295, 0.19095, -0.42888, 0, 0, 0)
+light_color = Color(0.82745, 0.90196, 0.90196, 1)
+light_energy = 0.34
+sky_mode = 1
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 60, -0.4, 0)
+script = ExtResource("12_ending_sea")
+look = ExtResource("13_b_town_deep")

@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/ending/ending_set.gd" id="1_ending_set"]
+[ext_resource type="Script" path="res://src/world/ending/ending_sea.gd" id="2_ending_sea"]
+[ext_resource type="Material" path="res://src/world/ending/sets/ending_sea.tres" id="3_ending_sea"]
+[ext_resource type="Material" path="res://src/world/ending/sets/ending_sky.tres" id="4_ending_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="5_ending_air"]
+
+[sub_resource type="Sky" id="Sky_dark"]
+sky_material = ExtResource("4_ending_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_dark"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.43137, 0.5098, 0.53333, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 4
+tonemap_exposure = 1.1
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.062745, 0.098039, 0.11765, 1)
+fog_density = 1.0
+fog_sky_affect = 0.0
+fog_depth_begin = 20
+fog_depth_end = 240
+fog_depth_curve = 0.8
+sky = SubResource("Sky_dark")
+
+[node name="Sea" type="Node3D"]
+script = ExtResource("1_ending_set")
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Airs" type="Node3D" parent="."]
+
+[node name="Water" type="MeshInstance3D" parent="."]
+script = ExtResource("2_ending_sea")
+look = ExtResource("3_ending_sea")
+
+[node name="Dark" type="Node3D" parent="Airs"]
+script = ExtResource("5_ending_air")
+environment = SubResource("Env_dark")
+
+[node name="Moon" type="DirectionalLight3D" parent="Airs/Dark"]
+transform = Transform3D(0.76604, 0.43011, -0.47768, 0, 0.74314, 0.66913, 0.64279, -0.51258, 0.56928, 0, 0, 0)
+light_color = Color(0.78824, 0.84706, 0.87059, 1)
+light_energy = 0.25
+sky_mode = 1
