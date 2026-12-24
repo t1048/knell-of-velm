@@ -9,7 +9,7 @@ uniform float energy = 1.0;
 uniform float period = 2.4;         // 明滅の周期 (秒)
 uniform float depth : hint_range(0.0, 1.0) = 0.08;
 uniform float far_fade = 110.0;     // この距離 m で消える。遠景の灯は 0 (消えない)
-uniform float far_grow = 1.6;       // 遠いほど、にじみを大きく明るくする (40 m で 1 + この値の倍)。遠くから道しるべになる
+uniform float far_grow = 1.1;       // 遠いほど、にじみを大きく明るくする (40 m で 1 + この値の倍)。遠くから道しるべになる
 
 varying flat int v_mode;
 varying float v_far;

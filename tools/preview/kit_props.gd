@@ -24,7 +24,7 @@ func shoot(only: PackedStringArray) -> void:
 			await call("_" + view)
 
 
-## .glb の場面をそのまま置く。hide = 見せないメッシュの名前の終わり。
+## .glb の場面をそのまま置く。only = 見せるメッシュの名前の終わり (書かなければ全部)。
 func place(part: String, at: Vector3, yaw: float = 0.0, only: PackedStringArray = [], scale: float = 1.0) -> Node3D:
 	var node := (load(str(p.table[part]["scene"])) as PackedScene).instantiate() as Node3D
 	p.root.add_child(node)
@@ -309,6 +309,7 @@ const TOWER: Vector3 = Vector3(0, -4, -190)
 
 func _far() -> void:
 	p.restart(0.0)
+	_sea()
 	place("far_tower", TOWER, 0.0, ["a"])
 	place("far_tower", Vector3(25, 0, -13), 0.0, ["b"])
 	place("far_town", Vector3(150, 0, -20), -90.0, ["a"])
@@ -336,6 +337,7 @@ func _far() -> void:
 	p.save(await p.shot(), "far_a_east")
 	# 区域 B の屋根 (B-i) から: 大鐘楼と、岸の灯
 	p.restart(0.0)
+	_sea()
 	_light_b()
 	var town := place("far_tower", TOWER, 0.0, ["a"])
 	var shore := place("far_town", Vector3(6, 0, 30), 90.0, ["b", "b_light"])
@@ -343,9 +345,9 @@ func _far() -> void:
 		for mesh: Node in node.find_children("*", "MeshInstance3D", true, false):
 			if not str(mesh.name).ends_with("light"):
 				var mat := (load(KIT_FAR) as ShaderMaterial).duplicate() as ShaderMaterial
-				mat.set_shader_parameter("haze", Color("#2A3D50"))
-				mat.set_shader_parameter("lit", Color("#26364A"))
-				mat.set_shader_parameter("shade", Color("#141F2D"))
+				mat.set_shader_parameter("haze", Color("#22344A"))
+				mat.set_shader_parameter("lit", Color("#3F5570"))
+				mat.set_shader_parameter("shade", Color("#111A28"))
 				(mesh as MeshInstance3D).set_surface_override_material(0, mat)
 	for x: int in range(84, 108, 4):
 		for z: int in range(-40, -12, 4):
@@ -362,6 +364,20 @@ func _far() -> void:
 	sky.sky_horizon_color = Color("#40565E")
 	sky.ground_horizon_color = Color("#40565E")
 	_light_a()
+
+
+## 海の代わりの平らな面 (本番の水は区域の担当)。
+func _sea() -> void:
+	var sea := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(900, 900)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#0E2026")
+	mat.roughness = 0.35
+	plane.material = mat
+	sea.mesh = plane
+	sea.position.y = -0.3
+	p.root.add_child(sea)
 
 
 func _light_b() -> void:

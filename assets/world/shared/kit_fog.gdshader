@@ -5,7 +5,7 @@ shader_type spatial;
 render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled;
 
 uniform sampler2D kit_overlay : filter_linear_mipmap, repeat_enable;
-uniform vec3 color : source_color = vec3(0.52, 0.61, 0.64);
+uniform vec3 color : source_color = vec3(0.47, 0.56, 0.59);
 uniform vec3 shade : source_color = vec3(0.16, 0.24, 0.28);
 uniform float density : hint_range(0.0, 1.0) = 0.62;
 uniform float sealed : hint_range(0.0, 1.0) = 0.0;
@@ -25,8 +25,8 @@ void fragment() {
 	float side = mix(1.0, -1.0, k);
 	vec2 drift = vec2(TIME * 0.014 * side, TIME * 0.006);
 	float bend = texture(kit_overlay, UV * 0.045 + drift.yx).r - 0.5;                 // 塊の縁を巻く
-	float cloud = 0.65 * texture(kit_overlay, UV * vec2(0.055, 0.10) + drift + bend * 0.10 + k * 0.37).r
-			+ 0.35 * texture(kit_overlay, UV * vec2(0.12, 0.20) + drift * 1.9 - bend * 0.16 + k * 0.13).r;
+	float cloud = 0.65 * texture(kit_overlay, UV * vec2(0.080, 0.14) + drift + bend * 0.10 + k * 0.37).r
+			+ 0.35 * texture(kit_overlay, UV * vec2(0.19, 0.31) + drift * 1.9 - bend * 0.16 + k * 0.13).r;
 	float strand = texture(kit_overlay, UV * vec2(0.060, 0.012) + vec2(drift.x * 1.4 + k * 0.21 + bend * 0.05, 0.0)).r;
 	float low = 1.0 - smoothstep(0.0, 3.6, UV.y);                  // 下ほど濃い
 	float clear_way = exp(-UV.x * UV.x / 0.8) * smoothstep(3.4, 1.2, UV.y) * (1.0 - sealed);

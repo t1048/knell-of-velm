@@ -273,7 +273,7 @@ def toll_bell_bell():
     """割れた大きな鐘。原点 = 回る軸 (X の向き)。"""
     m = Mesh(720, lambda p: (1.0, .5, .28 + .3 * max(0, 1 - (p[1] - T_LIP) / .5)))
     ph = CHIP
-    lathe(m, TOLL, 28, "brass", bend=toll_bend, turns=1.5, phase=ph)
+    lathe(m, TOLL, 28, "brass", bend=toll_bend, turns=1.5, phase=ph, occ=.80)
     lathe(m, T_IN, 28, "brass", bend=toll_bend, inside=True, turns=1, phase=ph, occ=.8)
     lathe(m, [(T_IN[0][0], T_LIP, .7, 1), (TOLL[0][0], T_LIP, .9, 1)], 28, "brass", bend=toll_bend, turns=1.5, phase=ph)
     y = TOLL[-1][1]
@@ -350,7 +350,7 @@ def link(m, c, long, wide, r, turn, layer="iron", tag=0.0, n=6, k=3):
 
 
 def toll_bell_striker():
-    """鐘を突く丸太と鎖。原点 = 吊る軸 (X の向き)。前 (−Z) へ 12 度振ると鐘に当たる。"""
+    """鐘を突く丸太と鎖。原点 = 吊る軸 (X の向き)。前 (−Z) へ 15 度振ると鐘に当たる。"""
     m = Mesh(722, lambda p: (1, .4, .3))
     y = LOG_Y - BOOM[1]
     z0, z1 = -.50, .62
@@ -406,15 +406,15 @@ def toll_bell_crack():
     for i, d in ((3, 1), (6, -1)):
         a = np.array(pts[i])
         ribbon(m, [a, a + (.07 * d, .07), a + (.10 * d, .17)], .026, TOLL, T_LIP, .007, taper=True, turn=CHIP, color=(.10, .13, .14, 1))
-    n = 12                                                # 波の帯 (印 2 番を胴に巻く)
+    n = 28                                                # 胴の分割と同じ数にする (違うと、面の中へ沈んで欠ける)。波の帯 (印 2 番を胴に巻く)
     for i in range(n):
         q, uv = [], []
         for u, v in ((0, 0), (1, 0), (1, 1), (0, 1)):
-            t = (i + u) * 2 * np.pi / n + np.pi / n + CHIP
+            t = (i + u) * 2 * np.pi / n + CHIP
             y = T_LIP + .455 + .13 * v
             rr = radius_at(TOLL, y) + .007
             q.append((rr * np.sin(t), y, rr * np.cos(t)))
-            uv.append(((2 + (.06 + .88 * u)) / 4, (.565 - .13 * v) / 4))
+            uv.append(((2 + .06 + .88 * (u + i % 2) / 2) / 4, (.565 - .13 * v) / 4))
         c = np.mean(q, 0)
         d = abs((np.arctan2(c[0], c[2]) - CHIP + np.pi) % (2 * np.pi) - np.pi)
         if d < .2:

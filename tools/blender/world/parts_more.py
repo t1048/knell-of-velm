@@ -73,10 +73,10 @@ NOTES = {
         "axes": [{"node": "rest_bell_bell", "at": R3((0, B.AXLE, 0)), "axis": "X", "swing_degrees": 14}, {"node": "rest_bell_rope", "at": R3(B.ROPE_AT), "parent": "rest_bell_bell", "axis": "X", "keep_vertical": True},
                  {"node": "rest_bell_clapper", "at": [0, 0, 0], "parent": "rest_bell_bell", "axis": "X", "swing_degrees": 10}],
         "states": {"asleep": {"show": ["rest_bell_crust"], "hide": ["rest_bell_glow", "rest_bell_halo"], "light": False}, "lit": {"show": ["rest_bell_glow", "rest_bell_halo"], "hide": ["rest_bell_crust"], "light": True}},
-        "light": {"at": [0, 1.10, 0], "color": "#FFB765", "energy": 3.0, "range": 14, "shadow": True},
+        "light": {"at": [0, 1.10, 0], "color": "#FFB765", "energy": 2.4, "range": 14, "shadow": True},
         "markers": {"strike": {"at": [0, 0, 1.30], "yaw": 0, "hand": [0, 1.30, .68]}, "kneel": {"at": [0, 0, 1.52], "yaw": 0}, "spawn": {"at": [0, 0, 2.20], "yaw": 0}}},
     "toll_bell": {
-        "axes": [{"node": "toll_bell_bell", "at": R3((0, B.T_AXLE, 0)), "axis": "X", "swing_degrees": 5}, {"node": "toll_bell_striker", "at": R3(B.BOOM), "axis": "X", "hit_degrees": 12, "pull_degrees": -14}],
+        "axes": [{"node": "toll_bell_bell", "at": R3((0, B.T_AXLE, 0)), "axis": "X", "swing_degrees": 5}, {"node": "toll_bell_striker", "at": R3(B.BOOM), "axis": "X", "hit_degrees": 15, "pull_degrees": -6}],
         "choose_one": ["toll_bell_mark_a", "toll_bell_mark_b", "toll_bell_mark_c"], "glow_nodes": ["toll_bell_mark_a", "toll_bell_mark_b", "toll_bell_mark_c", "toll_bell_crack"],
         "light": {"at": [0, 2.0, 1.2], "color": "#A9E4F0", "energy": 1.2, "range": 10, "shadow": False},
         "markers": {"strike": {"at": [0, 0, 2.95], "yaw": 0, "hand": [0, B.LOG_Y, 2.46]}}},

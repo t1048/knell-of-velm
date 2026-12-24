@@ -72,8 +72,8 @@ def great_tower():
         for (r0, y0), (r1, y1) in zip(way[:4], way[1:5]):
             m.face([d * r0 + (0, y0, 0) - w, d * r0 + (0, y0, 0) + w, d * r1 + (0, y1, 0) + w, d * r1 + (0, y1, 0) - w], d * (y1 - y0) + np.array([0, r0 - r1, 0]), "ashlar", 0, uv=[(0, 0)] * 4)
     # 鐘の間: 四方に鐘の輪郭の口。向こうの空が抜ける
-    hw, y0, y1, th = 14.2, 97.0, 121.0, 2.6
-    line = bell(9.4, 10.0, 20.5, legs=3, dome=5, flare=1.6)
+    hw, y0, y1, th = 14.2, 97.0, 122.0, 2.6
+    line = bell(11.4, 10.0, 22.5, legs=3, dome=5, flare=1.8)
     n = len(line)
     for k in range(4):
         R = rot(0, 90 * k, 0)
@@ -94,10 +94,9 @@ def great_tower():
     tube(m, [(-12, 115.6, 0), (12, 115.6, 0)], 1.0, 4, "ashlar", caps=(False, False), occ=.45)
     tube(m, [(0, 113, 0), (0, 116, 0)], .8, 4, "ashlar", caps=(False, False), occ=.45)
     # 屋根: 肩の丸い鐘
-    m2 = m.count
-    lathe(m, [(17.4, 120.4, .9, 1), (17.4, 122.4, 1, 1), (14.6, 124.0, .8, 1), (13.4, 127.5, 1), (11.0, 131.2, 1), (6.6, 134.4, 1), (2.6, 135.8, 1, 1), (2.6, 138.0, 1, 1), (0, 138.4, 1)], 12, "ashlar", smooth=False, phase=np.pi / 12)
+    lathe(m, [(14.0, 118.6, .5, 1), (22.8, 118.2, .8, 1), (23.2, 120.6, 1, 1), (19.6, 124.5, 1), (17.0, 131.0, .95, 1), (17.8, 132.0, 1, 1), (16.2, 133.4, .9, 1), (15.0, 139.5, 1), (12.4, 144.2, 1), (7.4, 147.6, 1), (3.0, 148.8, 1, 1), (3.0, 151.4, 1, 1), (0, 151.8, 1)], 12, "ashlar", smooth=False, phase=np.pi / 12)
     a = np.radians(np.linspace(-172, 92, 10))             # 欠けた輪
-    tube(m, [(5.0 * np.sin(t), 142.6 - 5.0 * np.cos(t + np.pi), 0) for t in a], np.array([(1.25, 1.35)] * 9 + [(.8, .9)]), 6, "ashlar", smooth=False)
+    tube(m, [(6.6 * np.sin(t), 157.6 - 6.6 * np.cos(t + np.pi), 0) for t in a], np.array([(1.6, 1.8)] * 9 + [(1.0, 1.1)]), 6, "ashlar", smooth=False)
     # 脇の小塔 (西) と、折れた空中の橋 (東)
     c = np.array([-21.5, 0, 5.0])
     lathe(m, [(5.6, -8, 1), (4.7, 20, 1), (4.2, 58, 1, 1), (5.4, 60, 1, 1), (5.4, 64, 1, 1), (4.6, 65, 1), (3.6, 70, 1), (1.6, 73, 1), (0, 73.6, 1)], 8, "ashlar", smooth=False, bend=lambda t, r, y: c + (r * np.sin(t), y, r * np.cos(t)))
@@ -105,6 +104,9 @@ def great_tower():
     for x, y, w, h in ((19.5, 36.0, 5.0, 5.0), (27.5, 34.6, 3.4, 6.4), (32.4, 33.4, 1.6, 7.0)):
         prism(m, (x, y, -2), (w, 2.0), 41 - y, taper=.98)
     prism(m, (29.5, -8, -2), (2.6, 2.6), 43, taper=.75)
+    for i in range(m.count):                              # 胴を詰めて、頭を大きく見せる (高さは約 150 m)
+        y = m.P[i][1]
+        m.P[i][1] = y * .87 if 0 < y < 97 else (y - 12.6 if y >= 97 else y)
     m.move((0, 0, 0), (.6, 0, -2.0))
     return m
 
@@ -173,19 +175,19 @@ def shore():
     xs = np.linspace(-60, 60, 25)
     way = np.interp(xs, [-60, -48, -34, -22, -12, 14, 24, 38, 50, 60], [-3, 3, 5, 10, 13, 13, 11, 15, 6, -3])
     jag = way + r.uniform(-.9, .9, 25) * (np.abs(xs - 0) > 14)
-    foot = 16 + r.uniform(-2.5, 2.5, 25)
+    foot = 16 + 3 * np.sin(xs * .13) + r.uniform(-.5, .5, 25)
     for i in range(24):
         a, b = xs[i], xs[i + 1]
         lo = [(a, -8, foot[i] + 4), (b, -8, foot[i + 1] + 4)]
         mid = [(a, jag[i] * .55, foot[i]), (b, jag[i + 1] * .55, foot[i + 1])]
-        hi = [(a, jag[i], foot[i] - 3 - (i % 3)), (b, jag[i + 1], foot[i + 1] - 3 - ((i + 1) % 3))]
+        hi = [(a, jag[i], foot[i] - 3.5), (b, jag[i + 1], foot[i + 1] - 3.5)]
         bk = [(a, jag[i] + .8, -18), (b, jag[i + 1] + .8, -18)]
         for p, q in ((lo, mid), (mid, hi), (hi, bk)):
             q_ = [np.array(k, float) for k in (p[0], p[1], q[1], q[0])]
             nn = np.cross(q_[1] - q_[0], q_[3] - q_[0])
             m.face(q_, nn, "ashlar", 0, uv=[(0, 0)] * 4)
     gable(m, (-16, 13.2, 4), 8, 6, 2.6, 3.0, 12)
-    gable(m, (5, 13.0, 2), 8, 6, 2.6, 2.6, -20)
+    gable(m, (33, 12.0, 3), 8, 6, 2.6, 2.6, -20)
     m.haze = .25                                          # 水道橋: 口が並ぶ帯
     for k in range(6):
         x = -14 + k * 8.0

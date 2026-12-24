@@ -2,7 +2,7 @@
 import numpy as np
 
 from kit import Mesh, Plane, top
-from shapes import PLANK_U, box_faces, hoop, lathe, put_faces, tube
+from shapes import box_faces, hoop, lathe, put_faces, tube
 from parts_bells import link
 
 HALF = 2.99                        # 床の半分。壁との隙間 1 cm
@@ -21,8 +21,7 @@ def lift_deck():
     for i, (a, b) in enumerate(zip(rows, rows[1:])):
         cuts = [[-HALF + .14, .62, HALF - .14], [-HALF + .14, -.95, HALF - .14], [-HALF + .14, 1.45, HALF - .14]][i % 3]
         for j, (x0, x1) in enumerate(zip(cuts, cuts[1:])):
-            c = PLANK_U[(i * 5 + j * 3) % 14]
-            uv = lambda p, c=c, a=a, b=b, k=i * .31 + j * .5: (c + (p[1] - (a + b) / 2) / (b - a) * .046, p[0] / 4 + k)
+            uv = lambda p, u=(i * 5 + j * 3) * .137, k=i * .31 + j * .5: (u + p[2] / 4, p[0] / 4 + k)
             m.stone(P, [(x0, a), (x1, a), (x1, b), (x0, b)], r.uniform(-.010, 0), -.035, .012, layer="plank", uv=uv, tag=((i * 7 + j * 11) % 24 - 12) / 32, tilt=.003, dark=.45,
                     chip={2: .10} if (i, j) in ((4, 1), (9, 0)) else {}, skip=(0,) if i % 2 else ())
     m.quad(top(), -HALF + .1, HALF - .1, -HALF + .1, HALF - .1, -.036, "iron", occ=.25)
