@@ -13,6 +13,7 @@ const END_FADE := 2.0
 const END_MUSIC := 2.6
 const SKIP_FADE := 1.0
 const HELD_SHADE := 0.55  ## 止めている間の暗さ
+const SETTLE := 3  ## 始めの暗い中で、字を用意し終えるまで時計を動かさないコマの数
 const LINE := 1.75  ## 行の送り。字の大きさに対する割合
 const ROLE_GAP := 0.35  ## 制作の表示の、役と名前の間に足す行
 
@@ -29,6 +30,8 @@ var _away: bool = false  ## 窓から離れている
 var _asked: bool = false  ## ポーズを押して止めている
 var _leaving: float = 0.0  ## 終わりの暗転に掛ける秒。0 なら、まだ流れている
 var _dark: float = 0.0
+var _settle: int = SETTLE
+var _inked: bool = false  ## 使う字を全部 1 度描いた
 var _done: bool = false
 
 
@@ -115,6 +118,9 @@ func _process(delta: float) -> void:
 	super(delta)
 	if _held or _done or _clock == null:
 		return
+	if _settle > 0:
+		_settle -= 1
+		return
 	_clock.advance(delta)
 	if _leaving > 0.0:
 		_dark = minf(_dark + delta / _leaving, 1.0)
@@ -166,6 +172,8 @@ func _sync_held() -> void:
 # --- 言葉 ---
 
 func _draw_words() -> void:
+	if not _inked:
+		_ink_all()
 	for words: EndingData.Words in [_data.texts, _data.credits]:
 		var since := _clock.time - words.at
 		if since < 0.0 or _clock.time >= words.get_end():
@@ -176,13 +184,23 @@ func _draw_words() -> void:
 		_draw_page(DataDB.get_text(words.keys[index]).split("\n"), _get_sizes(words, index), shown)
 
 
+## 使う字を、見えない濃さで全部描いておく。始まりの暗い間に済ませ、言葉が替わる瞬間に、字の用意で止まらない。
+func _ink_all() -> void:
+	_inked = true
+	for words: EndingData.Words in [_data.texts, _data.credits]:
+		for index: int in words.keys.size():
+			_draw_page(DataDB.get_text(words.keys[index]).split("\n"), _get_sizes(words, index), 0.004)
+
+
 ## 行ごとの字の大きさ。制作の表示の 1 枚目は題と副題、ほかの 2 行の物は役と名前。
 func _get_sizes(words: EndingData.Words, index: int) -> Array[int]:
 	if words == _data.texts:
 		return [UiStyle.SIZE_ITEM]
 	if index == 0:
 		return [UiStyle.SIZE_BANNER, UiStyle.SIZE_BODY]
-	return [UiStyle.SIZE_NOTE, UiStyle.SIZE_ITEM] if DataDB.get_text(words.keys[index]).contains("\n") else [UiStyle.SIZE_ITEM]
+	if DataDB.get_text(words.keys[index]).contains("\n"):
+		return [UiStyle.SIZE_NOTE, UiStyle.SIZE_ITEM]
+	return [UiStyle.SIZE_ITEM]
 
 
 ## 枠の真ん中に、行を中央ぞろえで置く。

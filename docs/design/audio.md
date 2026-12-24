@@ -840,6 +840,7 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | ENM・BOS・CHR | `moves` の `events` は 3.2 の表で書く。合図の `cue_*` は `EnemyBase` が鳴らす。CHR の `*_intro`・`*_die` は 0.0 秒に ID を 1 つ置けば足りる（`oldren_phase` だけは 2 つ。上の行） |
 | BOS（沈王） | `bell_toll` は曲の小節に合わせない。輪が出る瞬間（1.60 秒、体力 50% 以下は続けて 2.60 秒）に `oldren_toll` を鳴らす。同時に 2 つまで重なる |
 | WLD | `AmbienceZone`（`src/audio/ambience_zone.gd`、出来ている）を部屋ごとに置き、`room`（6.4 の名前）と `indoor` を選ぶ。境の通路は `changes_place` を true、`ambience` を `passage`、`music` を空にする。区域の曲と環境音は `Events.region_entered` で自動で替わる。床の `surface` は、塩の床を `stone`、浅瀬を `water`、桟道と橋を `wood`、鎖と昇降機を `metal` にする |
+| 済（END-1a。弔鐘） | 曲は暗い間に `prepare_music` で読み、撞く時刻に `play_music(…, 0.0)`。画の時計は `get_music_time` に合わせ、通しで差は最大 0.03 秒。綱のきしみは `amb_rope`。1 打ずつの `orm_*` は使っていない |
 | END-1（鳴らし方） | 弔鐘は、`ring_great_bell` の撞く時刻（3.20 秒）に `play_music(&"ending", 0.0)`。1 打目はファイルの 0.0 秒にあり、2 ミリ秒で立ち上がる。沈黙は、曲が無い間に `set_music_layer(1, 0.0)` を呼んでから、背を向けた時に同じく始める。4 音は 0・4.8・9.6・16.8 秒 |
 | END-1（足さない物） | 風、遠い波、沈黙の 32.0 秒の胸の小鐘は、曲の中に入っている。綱のきしみ（−3.2 秒）だけは入っていない |
 | END-1（1 打ずつ） | 画面の切り替えが遅れて曲とずれる時だけ使う。始める前に `set_music_layer(2, 0.0)` で曲から大鐘を外し、撞く画に合わせて `play_sfx(&"orm_1")`〜`orm_4` を鳴らす。大きさは曲の中の打と同じ。**層 0 と一緒に鳴らすと二重になる** |

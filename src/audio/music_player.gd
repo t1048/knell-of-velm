@@ -50,6 +50,13 @@ func play(id: StringName, fade: float) -> bool:
 	return true
 
 
+## 曲のファイルを先に読んでおく。始める瞬間に、読み込みで止まらない。
+func prepare(id: StringName) -> void:
+	var data := _library.get_music(id)
+	for stem: StringName in data.stems if data != null else []:
+		_library.load_music(stem, data.loop_from)
+
+
 func stop(fade: float) -> void:
 	if _current != null:
 		_current.fade_to(0.0, fade)

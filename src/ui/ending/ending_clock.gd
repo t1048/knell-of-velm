@@ -11,6 +11,7 @@ var time: float = 0.0
 
 var _data: EndingData
 var _playing: bool = false
+var _tied: bool = false  ## 曲の位置を 1 度でも読めた
 
 
 func _init(data: EndingData) -> void:
@@ -34,7 +35,8 @@ func advance(delta: float) -> void:
 	var next := time + delta
 	if is_finite(heard):
 		var gap := heard - next
-		next += gap if gap > JUMP else gap * minf(PULL * delta, 1.0)
+		next += gap if gap > JUMP or not _tied else gap * minf(PULL * delta, 1.0)  # 鳴り始めは、すぐ合わせる
+		_tied = true
 	time = maxf(next, time)
 
 
@@ -47,7 +49,7 @@ func seek(seconds: float) -> void:
 		AudioManager.seek_music(seconds)
 
 
-## 今の時計と、耳に届いている曲とのずれ 秒（確認用）。曲が無ければ 0。
+## 今の時計と、耳に届いている曲とのずれ 秒（確認用）。測れなければ 0。
 func get_gap() -> float:
 	var heard := AudioManager.get_music_time()
 	return time - heard if _playing and is_finite(heard) else 0.0

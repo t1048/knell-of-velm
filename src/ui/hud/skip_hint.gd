@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var middle := Vector2(RADIUS + 4.0, RECT.size.y * 0.5)
-	var from := middle.x + RADIUS + 14.0
+	var from := middle.x + maxf(RADIUS, _icon.get_glyph_width() * 0.5) + 14.0  # キーボードの絵は輪より広い
 	var text := DataDB.get_text(&"ending_skip")
 	UiStyle.draw_band(self, Rect2(-24.0, 0.0, from + UiStyle.get_text_width(text, UiStyle.SIZE_NOTE) + 48.0, RECT.size.y))
 	draw_arc(middle, RADIUS, 0.0, TAU, 40, UiStyle.RULE, 3.0, true)

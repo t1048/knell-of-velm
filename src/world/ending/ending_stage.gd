@@ -35,6 +35,7 @@ func _exit_tree() -> void:
 ## 暗い間に呼ぶ。await できる。戻ったら、途中で読む物は無い。途中で片付けられたら false。
 func prepare(data: EndingData) -> bool:
 	_data = data
+	AudioManager.prepare_music(data.music)
 	for id: StringName in data.sets:
 		if ResourceLoader.load_threaded_request(data.sets[id], "PackedScene") == OK:
 			_asked.append(data.sets[id])
@@ -57,6 +58,7 @@ func prepare(data: EndingData) -> bool:
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return false
+	_call_all(&"warm_up")  # 途中で初めて出る物（降る塩など）も、1 度描いておく
 	for index: int in data.shots.size():
 		_enter(index, data.shots[index].at)
 		_aim(index, data.shots[index].at)
@@ -64,6 +66,7 @@ func prepare(data: EndingData) -> bool:
 			await get_tree().process_frame
 			if not is_inside_tree():
 				return false
+	_call_all(&"cool_down")
 	for id: StringName in _sets:
 		_sets[id].leave()
 	_index = -1
@@ -116,6 +119,13 @@ func get_set(id: StringName) -> EndingSet:
 
 
 # --- 中身 ---
+
+## その関数を持つ物の全部で呼ぶ。
+func _call_all(method: StringName) -> void:
+	for node: Node in find_children("*", "", true, false):
+		if node.has_method(method):
+			node.call(method)
+
 
 func _enter(index: int, time: float) -> void:
 	var shot := _data.shots[index]

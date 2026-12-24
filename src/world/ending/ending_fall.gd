@@ -9,6 +9,16 @@ const HIGH := 5.0  ## 胴の中の、この高さまでの物が落ちてくる 
 const FLOOR := 9.0
 
 
+## 暗い間に 1 度描いて、描き方を用意する（EndingStage が呼ぶ）。
+func warm_up() -> void:
+	shake()
+
+
+func cool_down() -> void:
+	for chips: Node in get_children():
+		chips.queue_free()
+
+
 func shake() -> void:
 	_drop(SALT, Vector2(0.03, 0.15))
 	_drop(RUST, Vector2(0.03, 0.17)).set_shader_parameter(&"salt", RUST_COLOR)

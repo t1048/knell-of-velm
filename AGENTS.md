@@ -204,6 +204,11 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 先に 1 度描いておいても、使い終わって誰もシェーダーを持っていないと捨てられ、次に出る時にまた 1 コマ約 90 ms 止まる。使う側が持ち続ける（手本 `src/bosses/oldren/oldren_toll.gd` の `_held`）。初回の測定では、`LOCALAPPDATA` を空のフォルダに向けないと見つからない。
 - 回避はボタンを**離した時**に出る。操作役に避けさせるときは、押している刻みの分だけ早く押す。遅れを数えないと、技が避けられないように見える（BOS-5）。
 
+- `propagate_call` の中では、その木に物を足せない（`Parent node is busy setting up children`）。`find_children` で集めてから呼ぶ（手本 `ending_stage.gd` の `_call_all`）。
+- 画面を曲に合わせるとき、`play` の直後の再生位置は当てにならない。位置が 0 を超えるまでは自分の時計で進め、読めた最初のコマですぐ合わせる（手本 `src/ui/ending/ending_clock.gd`）。曲は先に読む（読まないと 45 ms 止まる）。
+- 初めて出す字は、字の用意で 50〜140 ms 止まる。止まると困る画面では、暗い間に見えない濃さで全部描いておく（手本 `ending_screen.gd` の `_ink_all`）。
+- 子の `_ready` は親と後ろの兄弟より先に動く。場面の中のほかの物の骨やメッシュを使うなら、`owner.ready` を待つ（手本 `src/world/ending/ending_rope.gd`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

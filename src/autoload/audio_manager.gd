@@ -104,6 +104,11 @@ func play_music(id: StringName, fade: float = 1.5) -> void:
 		_warn_missing("曲", id)
 
 
+## 曲を先に読んでおく（読む間、少し止まる）。始める瞬間を画に合わせる結末が、暗い間に呼ぶ。
+func prepare_music(id: StringName) -> void:
+	_music.prepare(id)
+
+
 func stop_music(fade: float = 1.5) -> void:
 	_scene.cancel_pending()
 	_music.stop(fade)
@@ -122,7 +127,7 @@ func strip_music(fade: float) -> void:
 			deck.set_stem(index, AudioMixer.SILENT, fade)
 
 
-## 今の曲の、耳に届いている所。曲の頭からの秒。曲が無ければ -INF。画面を曲に合わせる結末が使う。
+## 今の曲の、耳に届いている所。曲の頭からの秒。曲が無いか、まだ出始めていなければ -INF。画面を曲に合わせる結末が使う。
 func get_music_time() -> float:
 	var deck := _music.get_current()
 	return deck.get_heard() if deck != null else -INF

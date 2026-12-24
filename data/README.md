@@ -30,6 +30,8 @@
 | `items.json` | `items` | ID → 行。武器 3・鐘技 1 の拾い物も入っている。画面に出す名前と説明は `weapons.json`・`bell_arts.json` と同じ文 | `ItemData` |
 | `shop.json` | `shop` | `[{ "item": ID, "price": 整数, "stock": 整数 }, …]`。並びが画面の順 | 辞書 |
 | `text/ui.json`、`text/notes.json` | `text`、`notes` | キー → 文。`{dodge}` はボタンの絵になる。碑文のキーは読んだ印と同じ（`a.read.move`）。2 つのファイルで同じキーは使えない | 文字 |
+| `endings.json` | `endings` | 結末の ID → 秒の表。キーは [src/ui/ending/README.md](../src/ui/ending/README.md) | `EndingData` |
+| `text/ending.json` | `text` | 結びの文と制作の表示。story.md 9.4〜9.6 の写し | 文字 |
 | `text/dialogue.json` | `dialogue` | ID → 会話 1 つ `{ }`。下の「会話」 | 辞書 |
 | `npcs.json` | `npcs` | 話せる人の ID → 行。キーは [src/npc/README.md](../src/npc/README.md) | `NpcData` |
 

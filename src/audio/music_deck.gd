@@ -66,8 +66,10 @@ func is_playing() -> bool:
 	return _sync != null
 
 
-## 今、耳に届いている所。曲の頭からの秒。
+## 今、耳に届いている所。曲の頭からの秒。まだ音が出始めていなければ -INF（始めの区切りの間は、位置が当てにならない）。
 func get_heard() -> float:
+	if _player.get_playback_position() <= 0.0:
+		return -INF
 	return _player.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
 
 

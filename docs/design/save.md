@@ -25,6 +25,7 @@
 | 休息 | `set_last_bell`（初めてなら `Events.bell_lit` が出る。ほかの所では出さない）→ `refill` → `request_autosave()` | `Game.rest_at`（WLD-3 が実装済み） |
 | 拾得・扉・近道・ボス撃破 | 印と中身を**同じフレームで**変える。保存は、`Events` の `item_gained`・`flag_changed`・`boss_ended` を聞いて `Game` が頼むので、呼び忘れても残る（重ねて呼んでもよい）。例: `set_flag(拾った印)` と `add_item`、`set_flag(倒した印)` と `add_echoes` | WLD-4・BOS |
 | レベルアップ・強化・売買 | `level_up`・`upgrade_weapon`・`buy_item`・`sell_item` が true なら `request_autosave()`。レベルアップの後は `Player.refresh_from_state()` も呼ぶ | UI-4・UI-7 |
+| 結末 | 画面は `Game.play_ending(ID)` を呼ぶだけ。**始めに**印 `d.ending.resume`・`d.ending.<ID>` を立ててすぐ書き、終わりか飛ばした時に題へ戻る道でもう一度書く。`resume` が立っている間、続きと復帰は、最後の灯鐘でなく大鐘の間の前（`d_tower` の印 `ending_resume`）から。灯鐘で休むか渡ると下りる。沈王は倒れたままなので、もう 1 つの結末も選べる | `Game` |
 | 区域の移動 | 何も呼ばない。灯鐘の移動・復帰は着いたとき、歩きは `region_entered` で、`Game` が `request_autosave()` を呼ぶ | `Game` |
 
 - 遊んでいる間の保存は `request_autosave` だけ。`save_slot` はその場で書き終えるまで止まる（実測で平均 8 ms、最大 9 ms。`request_autosave` は最大 0.3 ms）。
@@ -76,6 +77,7 @@
 | 店の品を買い、終了して在庫を戻す | 戻らない（`shop_bought`） |
 | 売って買い直して増やす | 増えない（150 で売り 400 で買う。売った物は並ばない） |
 | 枠 1 で遊び、枠 2 を始める | 混ざらない。頼まれた保存は、枠を替える前に元の枠へ書く |
+| 結末の途中で強制終了 | 続きは大鐘の間の前から（外から落として確認。書いていない値は残らないことも見た） |
 | 消した枠が終了で生き返る | 生き返らない |
 | **負けそうなときに終了する** | **残る。** 死なずに最後の灯鐘へ戻り、残響も手元に残る。失うのは戻る道のりだけ。SV-02 と「再開は最後の灯鐘」（D-007）のとおりで、停電や急用で残響を失わせないため、罰は付けていない |
 | セーブのファイルを写しておいて戻す | 防がない |
