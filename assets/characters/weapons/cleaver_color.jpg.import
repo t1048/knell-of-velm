@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://85n04yf0l18p"
-path="res://.godot/imported/cleaver_color.jpg-8975d74d02ad8c5966cb7d6d14e56649.ctex"
+path.s3tc="res://.godot/imported/cleaver_color.jpg-8975d74d02ad8c5966cb7d6d14e56649.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5a0573a4b1bfd8d958ef5152ddb6b813"
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/weapons/cleaver_color.jpg"
-dest_files=["res://.godot/imported/cleaver_color.jpg-8975d74d02ad8c5966cb7d6d14e56649.ctex"]
+dest_files=["res://.godot/imported/cleaver_color.jpg-8975d74d02ad8c5966cb7d6d14e56649.s3tc.ctex"]
 
 [params]
 
