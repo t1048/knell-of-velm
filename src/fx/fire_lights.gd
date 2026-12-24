@@ -6,7 +6,7 @@ extends Node
 
 const LIMIT := 5  ## 影なしと影つきを合わせた、火の光の数
 const SHADOWS := 1  ## そのうち、影を落とす提灯の数。灯鐘と合わせて 2 まで
-const REGION_SHADOWS: Dictionary[StringName, int] = {&"c_crypt": 2}  ## 区域で違う数。月の影が無い墓所は、柱と棚の影が動くのを見せる。ここに書いた区域の灯は、影を半球 2 枚で描く（6 面では、2 つで三角形が 83 万になった）
+const REGION_SHADOWS: Dictionary[StringName, int] = {&"c_crypt": 2, &"d_tower": 0}  ## 区域で違う数。月の影が無い墓所は、柱と棚の影が動くのを見せる。大鐘楼は、窓からの月の影だけにする（敵を入れると、提灯の影 1 つで上限の 60 万三角形を超えた）。墓所の灯は、影を半球 2 枚で描く（6 面では、2 つで三角形が 83 万になった）
 const REGION_GLOW: Dictionary[StringName, float] = {&"c_crypt": 1.6}  ## 火の光の強さに掛ける割合。墓所は石を暗くしたので、火の届く所をはっきり見せる
 const BELL_RANGE := 28.0  ## 灯った灯鐘がこれより近ければ、その影を 1 つに数える m（rest_bell.tscn の distance_fade_shadow と同じ）
 const SHADOW_RANGE := 11.0  ## これより遠い提灯は影を落とさない m
