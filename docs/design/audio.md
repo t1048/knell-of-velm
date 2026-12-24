@@ -109,6 +109,8 @@
 ファイルは **18**。圧縮後の合計は約 16 MB の見込み（試作は 1 秒あたり約 7 KB）。
 
 - `_fight` は太鼓・弦の刻み・低いうなりだけで作り、**旋律を足さない**。単独で鳴っても成り立つようにする。
+- `town` の刻みは「空き・A♭・B♭・G」の 4 つで 1 回り。1 小節は 6 つなので、空きの場所が小節の中をずれていく。戦いの大太鼓は、その空きを打つ所がある（重ねると、欠けた席に太鼓が座る）。17〜32 小節は上下 6 つの音で始め、4 回りごとに 1 音ずつ抜き、A♭ だけを残す。
+- `crypt` の太鼓は 1 回りに 1 打だけ。遅れてくる 3 音目の、本来の場所（17 小節の頭）で鳴る。長短を決める G（反転の形の 4 音目でもある）は、どちらの層にも書かない。
 - **探索の曲は休む**: 1 回りするごとに、探索の層を 8 秒で消し、45 秒休み、6 秒で戻す。止めずに音量だけを下げるので、休みの途中で戦いが始まっても層がずれない。
 - 戦いの層は、敵が 1 体でも気づいたら 1.2 秒で入り、いなくなって 4 秒後から 5 秒かけて消える。
 - `boss` には、木の打音ときしみを使わない（ガルムの予備動作の声と紛れる）。小節の頭は 0.06 秒にずらしてある（0.05 秒で入っても 1 打目が削れない）。
@@ -648,7 +650,8 @@ assets/audio/sfx/<ID>.wav・<ID>_a.wav…  4 章と 5.2 の全部
 | `foley.py` | 物の音: 風切り・打・金属・水・布・きしみ・粒・火（9.3）と、層を重ねる `Stack` |
 | `throat.py` | 水の詰まった喉: `moan` 声、`sigh` 息、`gurgle` 泡、`melody` 高さの動きの実測 |
 | `sheet.py` | 効果音の行 1 つ分の仕上げ。4 章の表を読み、書き出し・`sounds.json`・検査・実測・図・試聴用の 1 本まで行う |
-| `tune.py`・`score.py`・`players.py` | 曲の作り（音符、奏者、仕上げ） |
+| `tune.py`・`score.py`・`players.py` | 曲の作り（音符、奏者、仕上げ）。奏者: 弦 `bowed_line`・`stroke`、笛 `flute_line`、琴 `harp`、閉じた口の声 `hum_line`（終わりを息だけにできる）、吐く息 `exhale`、縁をこすった鐘 `rubbed`、手で止めた小鐘 `stopped` |
+| `field.py` | 探索の曲（静かな層 + 戦いの層）の共通の作り。`Song` を 1 つ作って `finish` を呼ぶと、2 層の OGG・`music.json`・検査・譜の記録・図まで行う。手本は `music_town.py`・`music_crypt.py`。AUD-7 の `tower` もこれで作れる |
 | `core.py` | 音名 → Hz、名前で決まる乱数、包絡、帯域の加工、共鳴、のこぎり波、左右、`Canvas`（置き場。`loop=True` で余韻が先頭へ回る） |
 | `bell.py` | `Bell`（鐘の性格）と `ring`。`great(音名)` 大鐘、`chest()` 胸の小鐘、`parry(音名)` 受け流し |
 | `instruments.py` | `bowed` 弓の弦、`plucked` 撥弦、`voices` 声、`breath` 笛、`drum` 太鼓 |
@@ -673,7 +676,7 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 - 層のある曲は、**全部の層を足した物**で LUFS を測り、同じ倍率を各層に掛ける。層ごとに `level_loud` を掛けると、釣り合いが崩れる。
 - 鐘は、同じ `Bell` なら何度打っても同じ鐘になる。打ち方の違いは `take` と `force` で作る。
 - 曲の作り方の行は `tools/audio/music_<曲>.py`、効果音は `tools/audio/sfx_<組>.py`、環境音は `tools/audio/ambience.py` に置く。パートごとに `Canvas` を分け、音量の表を 1 か所に置く。
-- **合図が曲に埋もれないか**は `tools/audio/cue_room.py` で測る。曲のあらゆる時刻に合図を重ね、合図がいちばん抜ける 3 帯の差を出す。`cue_room.py foes` が通常敵の分（今は岸の戦いの層 + 岸の環境音が相手）。
+- **合図が曲に埋もれないか**は `tools/audio/cue_room.py` で測る。曲のあらゆる時刻に合図を重ね、合図がいちばん抜ける 3 帯の差を出す。`cue_room.py foes`（岸）・`town`・`crypt` が通常敵の分。環境音がまだ無い区域は、岸の環境音で代わりに測る。
 - 書き出しは `ProcessPoolExecutor(8)` で同時に行う。
 
 ### 9.3 足す部品
@@ -772,7 +775,8 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | UI-3 | 死亡の知らせで `play_ui(&"ui_death")`。曲を切るのと環境音を下げるのは `AudioManager` が済ませている |
 | 火だまりなど輪の音 | `AudioManager.start_loop(ID, 付ける物)`。物が消えれば止まる |
 | INP・UI | 設定の「音」の札で値を変えた時に鳴らす物: 全体と効果音は `ui_accept`、曲は今の曲、環境音は今の環境音 |
-| AUD-5 | 曲 `town`・`crypt` ができたら、`cue_room.py` の `BEDS` を足し、`foes` を測り直す。いちばん低い `breaker_windup` は 200〜300 Hz にいる |
+| 済（AUD-5） | `cue_room.py town crypt` で測った。悪い 1 割の時刻でも、いちばん埋もれやすい `breaker_toll`・`breaker_windup` が街 +5 dB、墓所 +5 dB（岸も +5 dB） |
+| AUD-5b | 街と墓所の環境音ができたら、`cue_room.py town crypt` を測り直す（今は岸の環境音で代わりにした値） |
 | AUD-6b | 人の大きさの敵の足は、何もしなければ `step_boot`。槍兵の塩の足などを分けるなら、`FootstepPlayer` の `FEET` に `voice` と ID を 1 行足す。ボスは、技ごとに声の ID を分ける（ガルムが手本） |
 | ENM・BOS・CHR | `moves` の `events` は 3.2 の表で書く。合図の `cue_*` は `EnemyBase` が鳴らす。CHR の `*_intro`・`*_die`・`oldren_phase` は 0.0 秒に ID を 1 つ置けば足りる |
 | BOS（沈王） | `bell_toll` の始まりを、曲の小節（2.4 秒）の頭に合わせると、鐘と曲がそろう。発動が 1.60 秒なので、小節の頭の 0.80 秒後に技を始める。待ちは最大 2.4 秒なので、合わなければ諦めてすぐ始める |

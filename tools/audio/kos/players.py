@@ -14,11 +14,11 @@ from functools import lru_cache
 import numpy as np
 from scipy import interpolate, ndimage, signal
 
-from . import core, space
+from . import bell, core, instruments as ins, space
 
 Event = tuple[float, float, float, float, bool]
 GRID = 64  # 高さと力の道は 64 標本ごとに計算して、間を直線でつなぐ（作る時間が 1/5 になる）
-SIZES = {"viola": 1.45, "cello": 1.0, "bass": 0.62}  # 胴の共鳴の高さの比
+SIZES = {"small": 1.9, "viola": 1.45, "cello": 1.0, "bass": 0.62}  # 胴の共鳴の高さの比
 
 
 @lru_cache(maxsize=8)
@@ -182,8 +182,9 @@ def _string(freq: float, n: int, gen, ring: float, force: float, place: float, o
 SYMPATHY = ("D2", "A2", "D3", "F3", "G3", "A3", "D4", "E4")  # 弾いていない弦（岸の琴は D ドリアに合わせてある）
 
 
-def harp(freq: float, seconds: float, force: float, name: str, ring: float = 13.0) -> np.ndarray:
-    """腕に抱える琴の 1 音（モノラル）。低い弦ほど長く鳴る。force で明るさも変わる。"""
+def harp(freq: float, seconds: float, force: float, name: str, ring: float = 13.0, box: str = "viola",
+         strings: tuple[str, ...] = SYMPATHY) -> np.ndarray:
+    """腕に抱える琴の 1 音（モノラル）。低い弦ほど長く鳴る。force で明るさも変わる。box は胴、strings は弾いていない弦。"""
     gen = core.rng(f"harp:{name}:{freq:.1f}")
     n = core.samples(seconds)
     ring *= (core.hz("D3") / freq) ** 0.35
@@ -192,10 +193,10 @@ def harp(freq: float, seconds: float, force: float, name: str, ring: float = 13.
     x = _string(freq, n, gen, ring * 0.45, force, place, gen.normal(0, 0.8)) + 0.45 * _string(freq, n, gen, ring, force * 0.8, place, gen.normal(0.6, 0.8))
     x /= np.abs(x[:core.samples(0.5)]).max() + 1e-9
     finger = core.band(gen.standard_normal(n), 120, 900, 1) * np.exp(-np.arange(n) / core.SR / 0.012) * 0.10
-    wood = signal.fftconvolve(x + finger, _box("viola"))[:n]
+    wood = signal.fftconvolve(x + finger, _box(box))[:n]
     y = 0.45 * x + 0.6 * wood
     others = np.zeros(n)
-    for note in SYMPATHY:
+    for note in strings:
         f = core.hz(note)
         if abs(12 * np.log2(f / freq)) > 0.5:
             others += core.resonate(y, f, 0.9)
@@ -266,3 +267,67 @@ def rim(name: str, force: float) -> np.ndarray:
               for f, level, life in ((410, 1.0, 0.11), (965, 0.6 + 0.3 * force, 0.07), (1630, 0.35 * force, 0.045), (2410, 0.2 * force, 0.03)))
     tap = core.band(gen.standard_normal(n), 500, 2800, 1) * np.exp(-t / 0.004) * 0.5
     return core.fade_edges((out * 0.6 + tap) * force, 0.0004, 0.04)
+
+
+def hum_line(events: list[Event], name: str, count: int = 1, open_: float = 0.0, air: float = 0.05, leave: float = 0.0,
+             attack: float = 1.0, release: float = 1.6, center: float = 0.0, width: float = 0.3) -> np.ndarray:
+    """口を閉じた声の、ひと息。open_ 0〜1 で口が少し開く。leave 秒かけて、終わりは声が抜けて息だけになる。"""
+    n = core.samples(events[-1][0] + events[-1][1] + release + 0.4)
+    t, out = np.arange(n) / core.SR, np.zeros((n, 2))
+    end = events[-1][0] + events[-1][1]
+    voiced = np.clip((end - 0.3 * leave - t) / (0.7 * leave), 0.0, 1.0) if leave else np.ones(n)
+    for i in range(count):
+        gen = core.rng(f"hum:{name}:{i}:{events[0][0]:.3f}")
+        pitch, starts = _path(events, n, gen, 0.075, 0.06 if count > 1 else 0.01)
+        force = _force(events, starts, n, gen, attack * gen.uniform(0.8, 1.25), release, 0.62)
+        cents = gen.normal(0, 7.0 if count > 1 else 1.0) + 7.0 * core.drift(gen, n, 1.4) + 3.0 * core.drift(gen, n, 9.0)
+        cents = cents + _tremble(starts, n, gen, gen.uniform(4.5, 5.4), 13.0) - 45.0 * (1 - voiced)  # 息が尽きると下がる
+        press = force * (1.0 + 0.10 * core.drift(gen, n, 3.0))
+        raw = core.saw(2.0 ** ((pitch + cents / 100.0) / 12.0), gen.random())
+        chest = core.band(raw, None, 420, 1)
+        chest = chest * (1 - 0.5 * press) + core.band(raw, None, 900, 1) * 0.5 * press
+        size = gen.uniform(0.94, 1.07)
+        tone = ins._mouth(chest, "m", size) * (1 - open_) + ins._mouth(chest, "u", size) * open_ + 0.20 * core.band(chest, 90, 420, 1)
+        wind = gen.standard_normal(n)
+        wind = sum(core.resonate(wind, f * size, w) * g for f, w, g in ((420, 260, 1.0), (1050, 420, 0.55), (2100, 700, 0.30)))
+        wind *= 1.0 + 0.25 * core.drift(gen, n, 6.0)
+        x = tone * press * voiced ** 1.4 + wind * press ** 0.7 * (air + 0.20 * (1 - voiced) * voiced ** 0.2 + 0.10 * (1 - voiced))
+        out += core.pan(core.band(x, 60, 5000, 1), center + (0.0 if count == 1 else width * (2 * i / (count - 1) - 1)))
+    return core.fade_edges(out / np.sqrt(count), 0.004, 0.08)
+
+
+def exhale(seconds: float, force: float, name: str) -> np.ndarray:
+    """声にならない、長い吐く息（モノラル）。口がだんだん閉じ、音が暗くなる。"""
+    gen, n = core.rng("exhale:" + name), core.samples(seconds)
+    t, raw = np.arange(n) / seconds / core.SR, gen.standard_normal(core.samples(seconds))
+    wide = sum(core.resonate(raw, f, w) * g for f, w, g in ((620, 300, 1.0), (1350, 480, 0.7), (2400, 800, 0.35)))
+    shut = sum(core.resonate(raw, f, w) * g for f, w, g in ((330, 200, 1.1), (900, 380, 0.4)))
+    env = np.minimum(t / 0.22, 1.0) ** 1.5 * (1 - t) ** 1.6 * (1 + 0.22 * core.drift(gen, n, 5.0))
+    return core.fade_edges((wide * (1 - t) + shut * t) * env * force * 0.5, 0.01, 0.1)
+
+
+def rubbed(freq: float, seconds: float, force: float, name: str) -> np.ndarray:
+    """鐘の縁を木の棒でこすり続けた音。ゆっくり鳴り出し、こする手が回るたびに揺れ、離すと長く残る。"""
+    gen, rest = core.rng(f"rub:{name}:{freq:.1f}"), 5.0
+    n = core.samples(seconds + rest)
+    t = np.arange(n) / core.SR
+    grow = np.where(t < seconds, 1 - np.exp(-(t / (0.32 * seconds)) ** 1.6), 0.0)
+    grow = np.where(t < seconds, grow, (1 - np.exp(-(1 / 0.32) ** 1.6)) * np.exp(-6.908 * (t - seconds) / 7.0))
+    turn = 2 * np.pi * np.cumsum(gen.uniform(0.62, 0.85) * (1 + 0.15 * core.drift(gen, n, 0.5))) / core.SR
+    hand = np.where(t < seconds, 1.0, np.exp(-(t - seconds) / 0.05))
+    out = np.zeros((n, 2))
+    for ratio, db, swing in ((1.0, 0.0, 0.16), (2.0, -17.0, 0.35), (2.662, -25.0, 0.4), (3.0, -27.0, 0.5), (5.43, -36.0, 0.6)):
+        beat, first = gen.uniform(0.25, 0.6) * ratio ** 0.4, gen.uniform(0, 6.28)
+        for side in (0, 1):
+            wave = np.sin(2 * np.pi * freq * ratio * t + first) + 0.36 * np.sin(2 * np.pi * (freq * ratio + beat) * t + first + side * 1.3)
+            out[:, side] += wave * core.gain(db) * grow ** (ratio ** 0.5) * (1 + swing * np.sin(turn + side * 1.6))
+    grit = core.band(gen.standard_normal(n), 900, 2800, 1) * (0.6 + 0.4 * np.sin(turn + 0.8)) * hand * np.minimum(t / 0.6, 1.0)
+    return core.fade_edges((out * 0.5 + core.stereo(grit) * 0.012) * force, 0.02, 1.2)
+
+
+def stopped(cast: bell.Bell, force: float, take: str, hold: float = 0.10) -> np.ndarray:
+    """手のひらで止めた小鐘の 1 打。hold 秒だけ鳴り、手が触れて、低い胴だけがわずかに残る。"""
+    x = bell.ring(cast, 1.6, force, take)
+    since = np.maximum(np.arange(len(x)) / core.SR - hold, 0.0)[:, None]
+    body = core.band(x, None, core.hz(cast.note) * 1.5, 1)
+    return core.fade_edges((x - body) * np.exp(-since / 0.045) + body * np.exp(-since / 0.17), 0.0005, 0.3)

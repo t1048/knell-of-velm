@@ -23,8 +23,9 @@ CUES = {"garum": ["garum_sweep_voice", "garum_combo_voice", "garum_slam_voice", 
                   "garum_shove_voice", "garum_voice", "cue_unguardable", "cue_parry"],
         "foes": ["folk_windup", "soldier_windup", "lancer_windup", "bearer_windup", "breaker_windup", "fire_throw", "fire_pour",
                  "swing_lantern", "lancer_charge", "swing_giant", "breaker_toll"]}
-# 相手にする曲と、一緒に鳴る環境音。通常敵の曲（town・crypt）は AUD-5 が作るので、それまでは岸の戦いの層で測る
-BEDS = {"garum": ("boss", ""), "foes": ("shore", "shore")}
+CUES["town"] = CUES["crypt"] = [*CUES["foes"], "cue_unguardable", "cue_parry"]
+# 相手にする曲と、一緒に鳴る環境音。環境音がまだ無い区域は、岸の環境音で代わりに測る（設計の大きさは岸の方が大きい）
+BEDS = {"garum": ("boss", ""), "foes": ("shore", "shore"), "town": ("town", "town"), "crypt": ("crypt", "crypt")}
 SIZE, HOP = 4096, 1024  # 93 ミリ秒の窓を 23 ミリ秒ずつ
 EDGES = 80 * 2 ** (np.arange(0, 20) / 3)  # 80 Hz〜6.5 kHz
 STEP = 0.25
@@ -58,6 +59,11 @@ def gaps(cue: np.ndarray, bed: np.ndarray) -> np.ndarray:
     return np.sort(diff, axis=1)[:, -3:].mean(axis=1) + PLACE
 
 
+def stand_in(name: str) -> str:
+    """環境音の行が music.json に無ければ、岸。"""
+    return name if not name or name in json.loads(tune.TABLE.read_text(encoding="utf-8"))["ambience"] else "shore"
+
+
 def ambience(name: str, size: int) -> np.ndarray:
     """環境音の風と水を、曲の長さまで繰り返して足した物。"""
     if not name:
@@ -68,7 +74,7 @@ def ambience(name: str, size: int) -> np.ndarray:
 
 
 def measure(group: str) -> None:
-    song, place = BEDS[group]
+    song, place = BEDS[group][0], stand_in(BEDS[group][1])
     songs = json.loads(tune.TABLE.read_text(encoding="utf-8"))["music"][song]
     layers = {stem: tune.measured(tune.MUSIC / f"{stem}.ogg") for stem in songs["stems"]}
     air = ambience(place, len(next(iter(layers.values()))))
@@ -87,7 +93,7 @@ def measure(group: str) -> None:
 
 def main() -> int:
     for group in sys.argv[1:] or CUES:
-        print(f"\n{group}: 曲 {BEDS[group][0]}、環境音 {BEDS[group][1] or 'なし'}")
+        print(f"\n{group}: 曲 {BEDS[group][0]}、環境音 {stand_in(BEDS[group][1]) or 'なし'}")
         measure(group)
     return 0
 
