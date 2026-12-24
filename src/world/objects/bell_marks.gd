@@ -1,7 +1,8 @@
 class_name BellMarks
 extends Node3D
 ## 門の鐘の印（world.md 2・7 章）。鳴る前は暗く、鐘を鳴らすと、その鐘の印が 1 つずつ青白く灯る。
-## 大扉では gate_door の中の印 3 つと、そろった後の合わせ目を灯す。印の無い門では、letter の印 1 つを自分の所に置く。
+## 大扉では gate_door の中の印 3 つと、そろった後の合わせ目を灯す。潮門では gate_door と letter を書き、門に付いた印を灯す。
+## 印の無い門では、letter と part を書き、印 1 つを自分の所に置く。
 ## 灯りは門ごとに 1 つだけ。灯った印の数で明るくなる。
 
 const FLAGS: Dictionary[String, StringName] = {"a": &"a.bell.rung", "b": &"b.bell.rung", "c": &"c.bell.rung"}
@@ -12,7 +13,7 @@ const PALE := Color("#A9E4F0")
 const PREFIX := "great_gate_6_"
 const LAMP_FAR := 30.0
 
-@export var gate_door: NodePath  ## 大扉の RegionGateDoor。自分より前に置く
+@export var gate_door: NodePath  ## 大扉か潮門の RegionGateDoor。自分より前に置く
 @export var letter: String = ""  ## 印 1 つの門だけ。a・b・c
 @export var part: PackedScene  ## letter を書いたときの、印を取り出す great_gate_6 の .glb
 @export var energy: float = 0.9
@@ -24,7 +25,9 @@ var _seam_wait: float = 0.0
 
 
 func _ready() -> void:
-	if letter != "":
+	if letter != "" and not gate_door.is_empty():
+		_add(letter, (get_node(gate_door) as RegionGateDoor).get_look().find_children("*_mark_" + letter, "MeshInstance3D", true, false))
+	elif letter != "":
 		var mark := WorldPart.copy_mesh(self, part, PREFIX + "mark_" + letter)
 		mark.position = -mark.get_aabb().get_center()
 		_add(letter, [mark])

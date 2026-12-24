@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g2_geometry.scn" id="geometry"]
 [ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
 [ext_resource type="Script" path="res://src/world/objects/door.gd" id="hand"]
+[ext_resource type="PackedScene" path="res://assets/world/b_town/tide_gate_4.glb" id="tide"]
 
 [node name="G2" type="Node3D"]
 script = ExtResource("gate")
@@ -15,9 +16,14 @@ flags_b = Array[StringName]([&"b.shortcut.lift_to_shore"])
 [node name="Geometry" parent="." instance=ExtResource("geometry")]
 
 [node name="DoorA" type="Node3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22, 0, -12)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18, 0, -12)
 script = ExtResource("door")
-part = ExtResource("door_4")
+part = ExtResource("tide")
+open_seconds = 1.4
+close_seconds = 1.0
+sound = &"gate_water"
+rise = 3.1
+hides = PackedStringArray("tide_gate_4_mark_a", "tide_gate_4_mark_b", "tide_gate_4_frame", "tide_gate_4_wheel")
 
 [node name="DoorB" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 3, 12)
@@ -32,7 +38,7 @@ open_side_only = true
 gate_door = NodePath("../DoorB")
 
 [node name="Lamp1" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.6, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 3.6, -12)
 light_color = Color(0.788, 0.847, 0.871, 1)
 omni_range = 8.0
 distance_fade_enabled = true

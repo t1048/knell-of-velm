@@ -8,6 +8,7 @@ extends SceneTree
 const Plan := preload("res://tools/world/level_plan.gd")
 const Nav := preload("res://tools/world/bake_nav.gd")
 const Ground := preload("res://tools/world/level_ground.gd")
+const Town := preload("res://tools/world/level_town.gd")
 const KIT := "res://assets/world/shared/kit.tres"
 const SMALL: Array[String] = ["parapet_2", "rubble_2", "read_slab", "chain_4"]  ## 高さが低く、遠くでは描かない部品
 const SMALL_HEIGHT := 1.5  ## これより低い部品も小物とみなす m（床は除く）
@@ -58,6 +59,8 @@ func _build(path: String) -> bool:
 		triangles += ground.triangles
 		for room: Plan.Room in plan.rooms:
 			room.solids.append_array(ground.get_solids(room.id))
+	if not plan.sea_row.is_empty():
+		_add(geometry, geometry, Town.make_sea(plan))
 	for room: Plan.Room in plan.rooms:
 		geometry.rooms[room.id] = room.box
 		geometry.sees[room.id] = room.sees
@@ -78,9 +81,15 @@ func _build(path: String) -> bool:
 		_add(geometry, looks, _make_occluder(room))
 		if not room.soffits.is_empty():
 			_add(geometry, looks, _make_soffits(plan, room))
+		if not room.faces.is_empty():
+			_add(geometry, looks, Town.make_faces(room, load(plan.kit if plan.kit != "" else KIT) as Material))
+		if not room.water.is_empty():
+			_add(geometry, looks, Town.make_water("Water", room.water, plan.sea_row["y"], load(plan.sea_row["shallow_material"]) as Material))
 		if room.roof.has_volume():
 			_add(geometry, looks, _make_roof(room.roof))
 		for body: StaticBody3D in _make_bodies(room):
+			if plan.ground_row.has("sea"):  # 足が水に入ったかを見分ける（WaterFeet）
+				body.set_meta(&"water_y", float(plan.ground_row["sea"]))
 			solids += body.get_child_count()
 			if room.nav and not body.has_meta(&"far"):
 				walkable.add_child(body.duplicate())

@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/shared/water_normal.png" id="1"]
+
+[resource]
+resource_name = "b_town_canal"
+transparency = 1
+albedo_color = Color(0.0784, 0.1882, 0.2275, 0.72)
+roughness = 0.12
+normal_enabled = true
+normal_scale = 0.35
+normal_texture = ExtResource("1")

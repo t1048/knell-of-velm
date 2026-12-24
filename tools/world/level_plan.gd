@@ -6,11 +6,13 @@ const PARTS_FILE := "res://assets/world/parts.json"
 const COURSE := 3.0  ## 壁の 1 段の高さ
 const FLOOR_THICK := 0.3
 const Strew := preload("res://tools/world/level_strew.gd")
+const Town := preload("res://tools/world/level_town.gd")
 const OPENINGS: Dictionary[String, Vector2] = {"arch_2": Vector2(4, 3), "arch_4": Vector2(6, 6)}  ## 口のある壁の幅と高さ
 ## 辺の名前: [壁の表が部屋の内を向く角度]
 const SIDES: Dictionary[String, float] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}
 const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "walls",
-	"openings", "parts", "lines", "scatter", "blocks", "sees", "nav", "side", "salt", "wet", "squash"]
+	"openings", "parts", "lines", "scatter", "blocks", "sees", "nav", "side", "salt", "wet", "squash",
+	"houses", "roofs", "slabs", "canals", "water"]
 const OPTION_KEYS: Array[String] = ["variant", "tall", "wide", "scale", "salt", "wet", "light", "repeat", "tilt", "solid", "ground"]
 const SEGMENT_KEYS: Array[String] = ["height", "up", "down"]
 const FLOORS: Dictionary[String, Array] = {"stone": ["floor_4", "floor_2"], "pier": ["pier_4", "pier_4"]}  ## 床の 4 m と 2 m の部品
@@ -29,6 +31,8 @@ class Room:
 	var vault: float = INF  ## 丸天井の付け根の高さ。丸天井でなければ INF
 	var bare: PackedStringArray = []  ## 壁の無い辺と、gap の口のある辺
 	var soffits: Array[AABB] = []  ## 口の上の壁の下の面。高さ 0 の箱
+	var faces: Array[Dictionary] = []  ## 作った面（二階の床の縁と下、妻の壁）。LevelTown.add_face
+	var water: Array[Rect2] = []  ## 水面
 	var roof: AABB  ## 天井の上に置く、影だけの板。天井が無ければ大きさ 0
 
 
@@ -41,6 +45,7 @@ var count: int = 0
 var cuts: Array[AABB] = []  ## ナビを切る所（扉と壊れる壁）
 var ground: GDScript  ## 地面の高さの式（表の ground.script）。無ければ null
 var ground_row: Dictionary = {}
+var sea_row: Dictionary = {}  ## 街の水面（表の sea）。無ければ空
 
 var _where: String = ""
 var _covered: Array[AABB] = []  ## 天井のある部屋の箱
@@ -61,6 +66,7 @@ func read(path: String) -> bool:
 	if table.has("ground"):
 		ground_row = table["ground"]
 		ground = load(ground_row["script"]) as GDScript
+	sea_row = table.get("sea", {})
 	for id: String in table["rooms"]:
 		var row: Dictionary = table["rooms"][id]
 		if row.get("ceiling", "none") != "none" and row.has("x") and row.has("z"):
@@ -105,6 +111,16 @@ func _read_room(id: String, row: Dictionary) -> void:
 	_lay_ceiling(room, y, height, row, look)
 	_build_walls(room, y, height, row, look)
 	_squash(room, y, row.get("squash", 1.0))
+	for slab: Array in row.get("slabs", []):
+		Town.put_slab(self, room, y, slab, look)
+	for edge: Array in row.get("canals", []):
+		Town.put_canal(self, room, y, edge, look)
+	for house: Array in row.get("houses", []):
+		Town.put_house(self, room, y, house, look)
+	for roof: Array in row.get("roofs", []):
+		Town.put_roof(self, room, y, roof, look)
+	for r: Array in row.get("water", []):
+		room.water.append(Rect2(r[0], r[1], r[2] - r[0], r[3] - r[1]))
 	for part: Array in row.get("parts", []):
 		_put_row(room, y, part, look)
 	for line: Array in row.get("lines", []):
@@ -150,8 +166,12 @@ func _lay_floor(room: Room, y: float, holes: Array, surface: String, look: Dicti
 	if not FLOORS.has(kind):
 		_fail("floor は stone・pier・none: " + kind)
 		return
-	var cells := _get_cells(room, holes)
-	for rect: Rect2i in _merge(cells):
+	lay_cells(room, _get_cells(room, holes), y, surface, look, kind)
+
+
+## 2 m のます目の並びに床を敷く。当たりは、大きい四角にまとめる。
+func lay_cells(room: Room, cells: Array[Vector2i], y: float, surface: String, look: Dictionary, kind: String) -> void:
+	for rect: Rect2i in merge_cells(cells):
 		_add_box(room, Vector3(rect.size.x * 2.0, FLOOR_THICK, rect.size.y * 2.0),
 				Vector3(rect.get_center().x, 0, rect.get_center().y), y - FLOOR_THICK / 2.0, 1, surface, rect)
 	var left := cells.duplicate()
@@ -224,7 +244,7 @@ func _get_cells(room: Room, holes: Array) -> Array[Vector2i]:
 
 
 ## 床のます目を、できるだけ大きい四角にまとめる。
-func _merge(cells: Array[Vector2i]) -> Array[Rect2i]:
+func merge_cells(cells: Array[Vector2i]) -> Array[Rect2i]:
 	var left: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in cells:
 		left[cell] = true

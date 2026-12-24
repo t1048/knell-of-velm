@@ -2,20 +2,26 @@ class_name RegionGateDoor
 extends Node3D
 ## 境の通路の端の扉。RegionGate が開け閉めする。見た目は部品（door_2・door_4 など）の .glb をそのまま使う。
 ## 開いている間は当たりが無い。扉は人から離れる側へ開くので、開くときに押されない。
+## rise を書くと、葉を回さずに真上へ上げる（潮門 tide_gate_4）。鎖車があれば、上がった分だけ回す。
 
 const OPEN_DEGREES := 82.0  ## 通路の壁より、葉の先が少し内側に残る角度
 const THICKNESS := 0.3
 const SEAL_COLOR := Color(0.012, 0.016, 0.02)
+const WHEEL_TURNS := 1.273  ## 門が 1 m 上がる間の、鎖車の回転（parts.json の tide_gate_4）
 const BODY_MASK := 0b1100  ## 主人公と敵の体
 
 @export var part: PackedScene  ## 名前が _door・_door_l・_door_r で終わるメッシュを持つ .glb
 @export var open_seconds: float = 0.8
 @export var close_seconds: float = 0.6
 @export var sound: StringName = &"door_stone"
+@export var rise: float = 0.0  ## 上へ開く高さ m。0 なら回して開く
+@export var hides: PackedStringArray = []  ## 見せないメッシュ（使わない印、天井のある所の枠と鎖車）
 
 var _look: Node3D
 var _leaves: Array[Node3D] = []
 var _turns: Array[float] = []  ## 葉ごとの回る向き。1 か -1
+var _rest_y: Array[float] = []  ## 葉ごとの、閉じているときの高さ
+var _wheel: Node3D
 var _shape: CollisionShape3D
 var _seal: MeshInstance3D  ## 閉じている間、葉のすき間から向こう（入れ替え中の区域）が見えないようにする板
 var _wanted: bool = false
@@ -26,10 +32,14 @@ var _side: float = 1.0  ## 開く側。1 なら扉の −Z の側
 func _ready() -> void:
 	_look = part.instantiate() as Node3D
 	add_child(_look)
+	for mesh_name: String in hides:
+		(_look.find_child(mesh_name, true, false) as Node3D).hide()
+	_wheel = _look.find_child("*_wheel", true, false) as Node3D
 	var box := AABB()
 	for node: Node in _look.find_children("*_door*", "MeshInstance3D", true, false):
 		var leaf := node as MeshInstance3D
 		_leaves.append(leaf)
+		_rest_y.append(leaf.position.y)
 		_turns.append(-1.0 if leaf.name.ends_with("_r") else 1.0)
 		SeeThrough.watch(leaf)
 		var place := leaf.transform * leaf.get_aabb()
@@ -68,7 +78,7 @@ func open(from: Vector3) -> void:
 	set_physics_process(true)
 
 
-## 手で押して、開き始めの角度（度）だけ回す。閉じている間だけ効く。続きは open が開く。
+## 手で押して、開き始めの角度（度）だけ回す。閉じている間だけ効く。続きは open が開く。上へ開く門には使わない。
 func push(degrees: float, from: Vector3) -> void:
 	if _wanted or degrees <= 0.0:
 		return
@@ -123,8 +133,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _pose() -> void:
-	var angle := deg_to_rad(OPEN_DEGREES) * smoothstep(0.0, 1.0, _amount) * _side
+	var share := smoothstep(0.0, 1.0, _amount)
 	_seal.visible = _amount <= 0.0
+	if rise > 0.0:
+		for index: int in _leaves.size():
+			_leaves[index].position.y = _rest_y[index] + rise * share
+		if _wheel != null:
+			_wheel.rotation.x = rise * share * WHEEL_TURNS * TAU
+		return
+	var angle := deg_to_rad(OPEN_DEGREES) * share * _side
 	for index: int in _leaves.size():
 		_leaves[index].rotation.y = angle * _turns[index]
 
