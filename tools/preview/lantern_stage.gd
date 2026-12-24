@@ -301,3 +301,7 @@ func _cast() -> void:
 	_p.look(0.0, 0.5, 15.0, target)
 	shots.append(await _p.shot(Vector2i(1280, 560)))
 	_p.save(shots, 1, "godot_%s_cast.png" % _p.character)
+	for body: Node in _extra:                                   # 素材を差し替えた面に黒を重ねたまま片付けると、終了時に ERROR が出る
+		for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+			(node as MeshInstance3D).material_override = null
+	await _p.get_tree().process_frame
