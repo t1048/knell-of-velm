@@ -6,14 +6,13 @@ extends RefCounted
 ##   godot_izel_wait.png    待機のコマ並び（斜め前と横）
 ##   godot_izel_cast.png    民・兵・槍兵・主人公・ガルムとの並び。暗い所、明るい前と後ろ、白黒の輪郭
 ##   godot_izel_dark.png    聖堂の暗さの 8・14・25 m（1920x1080 の真ん中を縮めずに切り出す）。行 = イゼル、槍兵、塩の像の代わり
-##   godot_izel_kneel.png   下見: 登場の始まりの姿。上から細い青い光。霧の入口 11 m と 8 m、近くの斜め後ろ
-##   godot_izel_walk.png・godot_izel_run.png   下見: 歩きと走りのコマ並び（後ろ寄りの斜めと横）
+##   godot_izel_kneel.png   登場の始まりの姿 (intro の 0 秒)。上から細い青い光。霧の入口 11 m と 8 m、近くの斜め後ろ
+##   godot_izel_walk.png・godot_izel_run.png   歩きと走りのコマ並び（後ろ寄りの斜めと横）
 ## --clips=looks,blades,close,wait,cast,dark,kneel,walk で選ぶ。--resolution 1920x1080 で動かす。
-## 下見の 2 つは、build_izel.py の --trial で作った glb（TRIAL。Git に入らない）を直接読む。無ければ飛ばす。
+## 技・崩れ・登場・撃破は --mode=moves（boss_moves.gd）、致命は --mode=duel --distance=1.6,0.9。
 
 const Preview = preload("res://tools/preview/character_preview.gd")
 const Lancer = preload("res://tools/preview/lancer_stage.gd")
-const TRIAL := "res://tools/blender/_tmp/izel_trial/izel.glb"
 const ID := "izel"
 
 var _p: Preview
@@ -37,6 +36,17 @@ static func grow(body: Node, share: float) -> void:
 	for bone: StringName in [&"BladeR", &"BladeL"]:
 		skeleton.set_bone_pose_scale(skeleton.find_bone(bone), size)
 	(body.find_child("Blades", true, false) as Node3D).visible = share > 0.0
+
+
+## クリップのその時刻の、刃の出ている割合。data/moves/izel.json の events の blade（値は "割合,かける秒"）から決める。
+static func share_at(clip: String, time: float) -> float:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/moves/izel.json"))
+	var share := 1.0
+	for event: Array in (table["clips"][clip] as Dictionary).get("events", []):
+		if event[1] == "blade" and float(event[0]) <= time:
+			var goal: PackedFloat64Array = str(event[2]).split_floats(",")
+			share = lerpf(share, goal[0], 1.0 if goal[1] <= 0.0 else clampf((time - float(event[0])) / goal[1], 0.0, 1.0))
+	return share
 
 
 func _put(body: Node3D, at: Vector3, yaw: float) -> Node3D:
@@ -142,23 +152,8 @@ func _wait() -> void:
 	_p.save(shots, 8, "godot_izel_wait.png")
 
 
-## 下見の glb は取り込みを通さず、その場で読む。
-func _trial(at: Vector3 = Vector3.ZERO, yaw: float = 0.0) -> Node3D:
-	if not FileAccess.file_exists(TRIAL):
-		print("REPORT 下見の glb が無いので飛ばす: ", TRIAL)
-		return null
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_file(TRIAL, state) != OK:
-		push_error("読めない: " + TRIAL)
-		return null
-	return _put(doc.generate_scene(state) as Node3D, at, yaw)
-
-
 func _walk() -> void:
-	var body: Node3D = _trial()
-	if body == null:
-		return
+	var body: Node3D = _saint()
 	for clip: Array in [["walk_f", 1.1], ["run_f", 0.75]]:
 		var shots: Array[Image] = []
 		for azimuth: float in [130.0, 90.0, 30.0]:
@@ -233,11 +228,9 @@ func _statue() -> void:
 
 ## 登場の始まり（story.md 9.1）: 主人公に背を向けてひざまずく。上から細い青い光。霧の入口から 11 m。
 func _kneel() -> void:
-	var body: Node3D = _trial(Vector3.ZERO, 180.0)
-	if body == null:
-		return
+	var body: Node3D = _saint()
 	grow(body, 0.0)
-	_at(body, "kneel", 0.0)
+	_at(body, "intro", 0.0)
 	_night(true)
 	_p.set_fov(60.0)
 	var shots: Array[Image] = []

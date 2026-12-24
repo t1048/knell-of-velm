@@ -50,15 +50,18 @@ def weapon(moves, shapes):
     for name, mv in moves.items():
         if mv.get("hitbox") not in shapes:
             continue
-        bone, z0, z1, r = shapes[mv["hitbox"]]
+        shape = shapes[mv["hitbox"]]
+        each = [shapes[k] for k in shape] if shape[0] in shapes else [shape]      # 両手をまとめた判定は、名前の並び
+        r = each[0][3]
         clip = make([name])[0]
-        at = swung(clip) if any(bone in c["bones"] for c in rig.chains.values()) else (lambda t: solve(solver, clip, t))
+        at = swung(clip) if any(s[0] in c["bones"] for c in rig.chains.values() for s in each) else (lambda t: solve(solver, clip, t))
         for a, b in mv["active"]:
             seg = []
+            many = np.ndim(clip.events.get("lunge")) == 2                  # 何度も突進する技は、その突進の始まりの体の中心から測る
+            base = solve(solver, clip, max(x[0] for x in clip.events["lunge"] if x[0] <= a + .01))["Root"][1] if many else np.zeros(3)
             for t in np.linspace(a, b, max(2, int(round((b - a) * 240)))):
-                D, p = at(t)[bone]
-                y = D @ rig[bone].R[:, 1]
-                seg.append(p + np.outer(np.linspace(z0, z1, 15), y))
+                g = {n: (D, p - base) for n, (D, p) in at(t).items()}
+                seg.append(np.concatenate([g[bone][1] + np.outer(np.linspace(z0, z1, 15), g[bone][0] @ rig[bone].R[:, 1]) for bone, z0, z1, _ in each]))
             seg = np.array(seg)                                     # (コマ, 形に沿った点, 3)
 
             def touch(x, y):
@@ -68,7 +71,8 @@ def weapon(moves, shapes):
             turn = [q for q in range(-180, 181, 5) if touch(3 * np.sin(np.radians(q)), -3 * np.cos(np.radians(q)))]
             mid = (min(hit) + max(hit)) / 2 if hit else 0
             wide = [x for x in np.arange(-3, 3.01, .05) if touch(x, -mid)]
-            h = seg[:, 7, 2]
+            far = max(range(len(each)), key=lambda k: np.linalg.norm(np.diff(seg[:, 15 * k + 14], axis=0), axis=1).sum())      # 大きく動いたほうの手の、形の真ん中
+            h = seg[:, 15 * far + 7, 2]
             print(f"{name} | {a:.2f}-{b:.2f} | {h[0]:.2f}→{h[len(h) // 2]:.2f}→{h[-1]:.2f} | {min(hit, default=0):.2f}〜{max(hit, default=0):.2f} | {mv['range']} | {min(turn, default=0)}〜{max(turn, default=0)} | {min(wide, default=0):+.2f}〜{max(wide, default=0):+.2f} (間合い {mid:.1f})")
 
 

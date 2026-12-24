@@ -1,15 +1,15 @@
-"""塩の聖女イゼルのクリップ。今は確認用の待機 1 つ。残りは CHR-20 が、ここの癖 MANNER から作る。
-walk_f・run_f・dash・slash・kneel は、裾の絡みと登場の始まりを見るための下見で、build_izel.py の --trial を付けたときだけ書き出す。
-時刻は data/moves/izel.json (無ければ moves_fallback.json) から読む。腕の値は、水平の胸の座標 (kov/shared.py の先頭)。
+"""塩の聖女イゼルのクリップ 16。待機・移動と、体の癖 (MANNER) をここに書く。技 7 つは izel_attacks.py、崩れ・致命・登場・撃破は izel_rites.py。
+時刻は data/moves/izel.json から読む。腕の値は、水平の胸の座標 (kov/shared.py の先頭)。
 
-刃は両手に 1 本ずつ。右は blade、左は gripL で向ける (Manner.upright = 左の刃の構え。胸の座標)。
+刃は両手に 1 本ずつ。右は blade、左は gripL で向ける (Manner.upright = 左の刃の構え。胸の座標)。技では izel_blades.py の sweep が両方を書く。
+動きの共通の癖: 歌うように静かに動き、足音も息も乱さない。技の前には必ず止まり、振り終わるとまた縦の線へ戻る。
 """
-import sys
-
 import numpy as np
 from kov import shared
-from kov.clips import times
-from kov.mathx import norm, pchip, rot
+from kov.clips import lean, times
+from kov.mathx import norm, rot
+from izel_attacks import HITBOX, Moves, NAMES as ATTACKS  # noqa: F401  (HITBOX は check_actor.py と build.py が読む)
+from izel_hem import tidy
 from izel_model import BLADE_TIP, make_rig
 
 # 細く真っすぐ立ち、頭だけを垂れる。塩の重さで左の肩が下がり、首もそちらへ傾く。刃は両脇に下げて、縦の線を崩さない
@@ -17,7 +17,11 @@ MANNER = shared.Manner(make_rig(), hunch=5, crouch=.012, skew=-.25, head=(15, 5,
                        hold=dict(handR=(-.236, -.030, -.590), blade=norm([-.07, -.74, -.67]), elbowR=(-.42, .90, 0), handL=(.246, -.005, -.608), shield=(.9, -.2, 0), elbowL=(.42, .90, 0)),
                        upright=tuple(norm([.08, -.68, -.73])), tip=BLADE_TIP, sway=.8, breath=1.0, weight=1.2)
 DROOP = (-5, 2)                                             # 塩の重さで下がった左の鎖骨 (上げ, 前へ)
-NAMES = ["idle"] + (["walk_f", "run_f", "dash", "slash", "kneel"] if "--trial" in sys.argv else [])
+# 走り: 腕を後ろへ引き、両刃を裾の外へ八の字に流す。刃を真後ろへ向けると手首が裏返るので、外の下へ向け、手を柄のまわりに 30 度回す
+RUN = MANNER.but(hold=dict(MANNER.hold, handR=(-.380, .300, -.500), blade=norm([-.70, .10, -.62]), elbowR=(-.6, .9, .1), handL=(.360, .300, -.510), elbowL=(.6, .9, .1)), upright=lean((7, 0, 0), (12, 0, 0), norm([.70, .10, -.62])))
+# 横歩き: 刃の先を相手へ向けたまま、腰から下だけが滑るように動く
+GUARD = MANNER.but(crouch=.052, sway=.5, hold=dict(MANNER.hold, handR=(-.270, -.160, -.500), blade=norm([.06, -.90, -.36]), handL=(.280, -.130, -.520)), upright=tuple(norm([-.04, -.86, -.40])))
+NAMES = ["idle", "walk_f", "run_f", "strafe_l", "strafe_r", "stagger", "crit_victim_front", "death", "intro", *ATTACKS]
 
 
 def idle(L):
@@ -55,47 +59,26 @@ def walk(L, v):
 
 
 def run(L, v):
-    """上体を前へ倒し、刃を両脇に下げたまま走る (下見)。"""
-    return shared.gait(MANNER, L, v, "run_f", run=True, lean=14, swing=(.06, .05))
+    """上体を前へ倒し、刃を後ろへ流したまま走る。"""
+    c = shared.gait(RUN, L, v, "run_f", run=True, lean=14, swing=(.04, .035))
+    c.ch["turnR"], c.ch["turnL"] = [(0, (-30,))], [(0, (30,))]
+    return c
 
 
-def ease(t, keys):
-    return pchip([a for a, _ in keys], [b for _, b in keys], np.asarray(t, float))
-
-
-def dash(L=1.95):
-    """突進 8.5 m の下見。裾が脚と刃に絡まないかだけを見る (技の形は CHR-20)。"""
-    m = MANNER
-    go = lambda t: np.outer(ease(t, ((0, 0), (.70, 0), (.78, 1.4), (.97, 7.3), (1.05, 8.5), (L, 8.5))), (0, -1, 0))
-    low = lambda t: ease(t, ((0, 0), (.55, 1), (1.15, 1), (1.75, 0), (L, 0)))
-    st = {k: np.asarray(v, float) for k, v in m.stance.items()}
-    mix = lambda k, d: (lambda t: st[k] + np.outer(low(t), d))
-    return shared.act(m, "dash", L, dict(root=go, hips=mix("hips", (0, -.05, -.16)), hips_rot=mix("hips_rot", (14, 0, 0)), spine=mix("spine", (14, 0, 0)), head=mix("head", (-6, 0, 0)),
-                                         footL=lambda t: st["footL"] + go(t) + np.outer(low(t), (0, -.34, 0)), footR=lambda t: st["footR"] + go(t) + np.outer(low(t), (0, .38, 0)), footR_rot=mix("footR_rot", (38, 0, 0))))
-
-
-def slash(L=1.4):
-    """右から左へ振り抜く斬りの下見。振りかぶった刃と引き裾の近さだけを見る (技の形は CHR-20)。"""
-    m = MANNER
-    k = ((0, 0), (.45, -1), (.55, -1), (.68, 1), (.90, 1), (L, 0))
-    yaw = lambda t: ease(t, k)
-    st = {n: np.asarray(v, float) for n, v in m.stance.items()}
-    arm = [(0, m.hold["handR"]), (.45, (-.50, .02, -.05)), (.55, (-.50, .02, -.05)), (.61, (-.10, -.58, -.12)), (.68, (.30, -.42, -.20)), (.90, (.30, -.38, -.24)), (L, m.hold["handR"])]
-    aim = [(0, m.hold["blade"]), (.45, norm([-.75, .55, .35])), (.55, norm([-.75, .55, .35])), (.61, norm([-.35, -.93, 0])), (.68, norm([.90, -.40, -.10])), (.90, norm([.88, -.20, -.30])), (L, m.hold["blade"])]
-    return shared.act(m, "slash", L, dict(hips_rot=lambda t: st["hips_rot"] + np.outer(yaw(t), (0, 22, 0)), spine=lambda t: st["spine"] + np.outer(yaw(t), (0, 38, 0)), hips=lambda t: st["hips"] + np.outer(np.abs(yaw(t)), (0, 0, -.07))),
-                      dict(handR=arm, blade=aim))
-
-
-def kneel(L):
-    """登場の始まりの姿 (下見): 両膝をつき、手を胸の前で組み、うなだれる。刃は出ていない。"""
-    m = MANNER.but(hold=dict(handR=(-.042, -.290, -.205), blade=norm([.10, -.45, .90]), elbowR=(-.8, .1, -.8), handL=(.040, -.300, -.215), shield=(.8, -.5, 0), elbowL=(.8, .1, -.8)), upright=tuple(norm([-.10, -.45, .90])))
-    s = dict(hips=(0, .10, -.620), hips_rot=(4, 0, 0), spine=(10, 0, -2), head=(30, 0, 5), footL=(.085, .430, 0), footR=(-.085, .440, 0), footL_rot=(62, 4, 0), footR_rot=(62, -4, 0), kneeL=(.10, -1, 0), kneeR=(-.10, -1, 0))
-    m.stance.update(s)
-    return shared.act(m, "kneel", L, {k: (lambda t, v=v: np.tile(np.asarray(v, float), (len(t), 1))) for k, v in s.items()}, loop=True, loose=0)
+def strafe(L, v, name, side):
+    """横歩き。裾の中で足だけが運ばれ、上体は相手から外れない。腰を進む向きへ大きく回す (脚を真横へ開くと、脇の裾を突き抜ける)。"""
+    c = shared.gait(GUARD, L, v, name, heading=90 * side, hip_yaw=66 * side, swing=(.008, .006))
+    c.wind = c.wind * .35
+    return c
 
 
 def build(only=None):
-    tm = times("izel")["clips"]
-    n, v = (lambda k: tm[k]["length"]), (lambda k: tm[k]["speed"])
-    make = {"idle": lambda: idle(n("idle")), "walk_f": lambda: walk(n("walk_f"), v("walk_f")), "run_f": lambda: run(n("run_f"), v("run_f")), "dash": dash, "slash": slash, "kneel": lambda: kneel(2.0)}
-    return [f() for k, f in make.items() if k in (only or NAMES)]
+    import izel_rites as rites
+    m, tm = MANNER, times("izel")
+    n, v = (lambda k: tm["clips"][k]["length"]), (lambda k: tm["clips"][k]["speed"])
+    moves = Moves(m, tm)
+    make = {"idle": lambda: idle(n("idle")), "walk_f": lambda: walk(n("walk_f"), v("walk_f")), "run_f": lambda: run(n("run_f"), v("run_f")),
+            "strafe_l": lambda: strafe(n("strafe_l"), v("strafe_l"), "strafe_l", 1), "strafe_r": lambda: strafe(n("strafe_r"), v("strafe_r"), "strafe_r", -1),
+            **{k: (lambda k=k: getattr(rites, k)(m, n(k))) for k in ("stagger", "crit_victim_front", "death", "intro")},
+            **{k: getattr(moves, k) for k in ATTACKS}}
+    return [tidy(make[k]()) for k in NAMES if only is None or k in only]

@@ -20,9 +20,13 @@ CODE = "".join(open(f, encoding="utf8").read() for f in (__file__, pose.__file__
 
 
 def go(lunge):
-    """root の移動。コードが体を進める量 (data の lunge) と同じ。返り値 (root のキーを作る関数, 進む量のベクトル)。"""
+    """root の移動。コードが体を進める量 (data の lunge) と同じ。返り値 (root のキーを作る関数, 進む量のベクトル)。
+    1 つの技で何度も進むときは、[(始め, 終わり, 距離), ...] と並べる (イゼルの三連突進)。"""
     if not lunge:
         return (lambda t: np.zeros((len(t), 3))), np.zeros(3)
+    if np.ndim(lunge) == 2:
+        parts = [go(one) for one in lunge]
+        return (lambda t: sum(r(t) for r, _ in parts)), sum(f for _, f in parts)
     a, b, dist = lunge
     f = np.array([0, -dist, 0.])
     return (lambda t: np.outer(np.interp(t, [a, b], [0, 1]), f)), f

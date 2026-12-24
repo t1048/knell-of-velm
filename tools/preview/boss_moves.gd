@@ -6,10 +6,13 @@ extends RefCounted
 ## --clips=tells,oar_sweep,intro で選ぶ。
 
 const Preview = preload("res://tools/preview/character_preview.gd")
+const Izel = preload("res://tools/preview/izel_stage.gd")
 const DANGER := Color("#FF4B1F")
 const STILLS: Dictionary[String, Array] = {
 	"intro": [0.0, 1.1, 1.4, 2.6, 2.9, 3.2, 3.6, 4.0, 4.3, 5.0],
 	"death": [0.0, 0.4, 1.0, 1.4, 1.9, 2.16, 2.5, 2.7, 3.0, 3.4],
+	"izel intro": [0.0, 1.9, 2.3, 2.6, 2.8, 3.1, 3.4, 3.7, 4.0, 4.3],  # story.md 9.1 の秒
+	"izel death": [0.0, 0.15, 0.3, 0.6, 0.8, 1.0, 1.4, 1.8, 2.2, 3.0],
 }
 
 var _p: Preview
@@ -64,7 +67,7 @@ func _strip_move(id: String, move: Dictionary) -> void:
 			_draw_shape(move, time)
 			_glow(_is_lit(move, time))
 			var middle := _p.get_body().position * 0.5 + Vector3(0, 1.6 * _k, -0.9 * _k if azimuth > 45.0 else 0.0)
-			_p.look(azimuth, 0.6 * _k, (12.0 if float(move.get("lunge", [0.0, 0.0, 0.0])[2]) < 3.0 else 17.0) * _k, middle)
+			_p.look(azimuth, 0.6 * _k, 12.0 * _k if float(move.get("lunge", [0.0, 0.0, 0.0])[2]) < 3.0 else 17.0, middle)
 			shots.append(await _p.shot(Vector2i(440, 380)))
 	_p.save(shots, 4, "godot_%s_move_%s.png" % [_p.character, id])
 	_glow(false)
@@ -74,7 +77,7 @@ func _strip_move(id: String, move: Dictionary) -> void:
 func _strip_clip(clip: String) -> void:
 	_lines.clear_surfaces()
 	var info: Dictionary = _p.info["clips"][clip]
-	var times: Array = STILLS.get(clip, [])
+	var times: Array = STILLS.get("%s %s" % [_p.character, clip], STILLS.get(clip, []))
 	if times.is_empty() or float(times[-1]) > float(info["length"]) + 0.001:
 		times = []
 		var count := 8 if info["loop"] else 10
@@ -84,8 +87,12 @@ func _strip_clip(clip: String) -> void:
 	for azimuth: float in [15.0, 80.0]:
 		for time: float in times:
 			_p.pose(clip, time)
+			if _p.character == "izel":
+				Izel.grow(_p.get_model(), Izel.share_at(clip, time))
 			_p.look(azimuth, 0.4, 9.5 * _k, Vector3(0, 1.75 * _k, 0))
 			shots.append(await _p.shot(Vector2i(400, 400)))
+	if _p.character == "izel":
+		Izel.grow(_p.get_model(), 1.0)
 	_p.save(shots, times.size() / 2, "godot_%s_%s.png" % [_p.character, clip])
 
 
@@ -143,13 +150,14 @@ func _draw_shape(move: Dictionary, time: float) -> void:
 		return
 	var shape: Array = _shapes[move["hitbox"]]
 	var skeleton := _p.get_skeleton()
-	var bone := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(shape[0]))
 	_lines.surface_begin(Mesh.PRIMITIVE_LINES)
-	for i: int in 12:
-		var a := TAU * i / 12.0
-		var side := Vector3(cos(a), 0, sin(a)) * float(shape[3])
-		_lines.surface_add_vertex(bone * (side + Vector3(0, float(shape[1]), 0)))
-		_lines.surface_add_vertex(bone * (side + Vector3(0, float(shape[2]), 0)))
+	for one: Array in (shape.map(func(id: String) -> Array: return _shapes[id]) if _shapes.has(shape[0]) else [shape]):  # 両手をまとめた判定は、名前の並び
+		var bone := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(one[0]))
+		for i: int in 12:
+			var a := TAU * i / 12.0
+			var side := Vector3(cos(a), 0, sin(a)) * float(one[3])
+			_lines.surface_add_vertex(bone * (side + Vector3(0, float(one[1]), 0)))
+			_lines.surface_add_vertex(bone * (side + Vector3(0, float(one[2]), 0)))
 	_lines.surface_end()
 
 
