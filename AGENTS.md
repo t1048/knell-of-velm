@@ -174,6 +174,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - `_init` で `set_physics_process(false)` や `set_process(false)` をしても、木に入る時に Godot が自動で入れ直す。`_ready` で切る（イゼルの塩片が、放つ前から飛ぶ処理をして落ちた。手本 `src/bosses/izel/salt_spikes.gd`）。
 - 描き方の準備で止まる時間は、2 回目の起動から短く見える（グラフィックのドライバが覚える）。初回を測るときは、環境変数 `LOCALAPPDATA` を空のフォルダに向けて起動する。
 
+- 敵の視界（14 m・110 度）は、胸壁と瓦礫では切れず、口の向こうや上の階も見る。隣の部屋の敵が戦いに加わったら、向きか位置で切る。見通す点の数は計算で出せる（手本 `docs/screenshots/wld12/scripts/probe.gd.txt` の `cross`）。
+- 確認の外側の時間制限（`timeout`）に、ロックの待ちを含めない。待っている間に自分で打ち切り、記録が空になる。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
