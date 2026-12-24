@@ -126,7 +126,7 @@ func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"si
 func quit_game() -> void
 ```
 
-`Game.Mode` を見て操作を受けるかを決めるのは `PlayerInput` と `UiRoot` だけ。ほかの部品は `mode_changed` で見た目を変える程度にとどめる。
+`Game.Mode` を見て操作を受けるかを決めるのは `PlayerInput`・`CameraInput`（視点。遊んでいる間だけマウスの矢印を消す）・`UiRoot` だけ。ほかの部品は `mode_changed` で見た目を変える程度にとどめる。
 
 ## 4. 共通の部品（`src/core/`、担当 CORE）
 
@@ -174,6 +174,8 @@ signal touched(target: Hurtbox, position: Vector3)
 @export var bone_name: StringName         # 追従する骨。空なら親に従う
 @export var shape: Shape3D                # 刃に沿ったカプセルなど
 @export var local_offset: Transform3D
+@export var sees_from_body: bool = true   # 壁の確認の起点。true = 攻撃側の胸、false = 判定の形の中心
+@export var ignores_walls: bool = false   # true なら壁の向こうにも当たる
 func begin(hit: HitData) -> void          # 判定の開始。当てた相手の記録を消す
 func end() -> void
 func is_active() -> bool
@@ -186,6 +188,7 @@ func take_hit(hit: HitData) -> HitResult
 
 - `Hitbox` は `Area3D` の重なり通知を使わない。物理フレームごとに、前フレームから今フレームまでの刃の軌道を 0.15 m 以下に刻んで `PhysicsDirectSpaceState3D.intersect_shape` で調べる（速い振りの抜けを防ぐ）。骨の位置は `Skeleton3D.get_bone_global_pose` から取る。
 - 1 回の `begin`〜`end` で、同じ相手には 1 回だけ当たる。`Hurtbox.take_hit` は `Hitbox` が呼ぶ（相手ごとに `HitData.copy()` の写しへ `position` と `direction` を入れる）。`touched` はその後の知らせで、聞いた側は `take_hit` を呼ばない。
+- 壁越しには当たらない。起点から、当たった点と相手の体の中心の両方が `world`（レイヤー 1）に遮られていれば当てず、当てた相手にも数えない（同じ振りの間に壁から出れば当たる）。弾・火だまり・床を伝う波は `sees_from_body` を false に、壁を抜ける攻撃（大鐘の衝撃波など）は `ignores_walls` を true にする。
 - 命中の判定順は [combat.md](combat.md) の「命中の処理順」。
 
 ### 4.3 体力・スタミナ・体幹
@@ -313,6 +316,8 @@ func get_skeleton() -> Skeleton3D
 - 判定は、`active_started` で `Hitbox.begin`、`active_ended` で `Hitbox.end` を呼ぶ。`Hitbox` は同じ刻みの最後に調べる。
 - `hold(true)` は、技の `hold_at` で時計を止める。早めに呼んでよい。振り始めた後は効かない。
 - `play_loop` を毎フレーム呼んでよい（同じクリップなら速さだけ変わる）。`speed` を持つクリップどうしは、足の運びの位置をそろえて切り替わる。
+- つなぎは重みを合計 1 に直して混ぜる（`deterministic` は false）。取り込みで消えた「動かない骨」のトラックは、`setup` が基準の姿勢で補う。
+- 主人公の見た目のひねり（斜め移動）と段差のならしは、`PlayerVisual` と `PlayerMotor` が `Visual` の Y の回転と高さを動かして行う。体・判定・盾の向きは変わらない。
 - `Visual` の Y 180 度回転は `setup` が入れる。`.glb` が下に無ければ `assets/characters/<ID>/<ID>.glb` を置く。
 - ループの有無は `.glb` やクリップ名でなく `data/moves/<ID>.json` の `clips` で決め、`setup` が `loop_mode` を設定する。
 - 無いクリップを求められたら `push_error` を 1 回出し、`idle` を続ける。時計・判定・終わりの知らせは JSON のとおりに進む。落ちない。
@@ -337,6 +342,8 @@ func interact(player: Player) -> void
 class_name Player extends ActorBase
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
+signal action_denied(reason: StringName)               # 押した行動が今は出せない。1 回の押しに 1 回。&"stamina"
+signal charge_ready                                    # 強攻撃が十分に溜まった瞬間（刃の光と音）
 func spawn_at(at: Transform3D) -> void                 # 位置・体力・状態を初期化
 func refresh_from_state() -> void                      # GameState の能力・武器・回復数を読み直す
 func set_control_enabled(enabled: bool) -> void
@@ -802,6 +809,7 @@ signal ending_started(ending_id: StringName)
 |---|---|---|
 | `data/moves/<ID>.json` | クリップと技の時刻（9.2） | `player` と `risen_folk` は CORE-7。ほかはそのキャラクターのクリップを作る CHR の行が作り、行動の選び方の値は ENM・BOS の行が足す |
 | `data/player.json` | 主人公の移動・回避・消費・入力・受け流し・被弾・回復の値（型 `PlayerTuning`） | CORE-7 が作り PLY が更新 |
+| `data/camera.json` | カメラとロックオンの値（型 `CameraTuning`） | CAM |
 | `data/weapons.json`、`data/bell_arts.json`、`data/growth.json` | 武器・盾、鐘技、能力とレベルの費用 | CORE-7 |
 | `data/enemies.json`、`data/bosses.json` | 敵・ボスの数値と行動 | CORE-7 が作り ENM・BOS が更新 |
 | `data/regions.json` | 区域の倍率・曲・シーンのパス | CORE-7 が作り WLD が更新 |
@@ -863,6 +871,7 @@ func get_move(character: StringName, move_id: StringName) -> MoveData      # 無
 func get_clips(character: StringName) -> Dictionary                        # 名前 → {"length","loop","speed","events"}
 func get_sway(character: StringName) -> Array                             # 12.1 の sway。無ければ空
 func get_player() -> PlayerTuning                                          # data/player.json
+func get_camera() -> CameraTuning                                          # data/camera.json
 func get_weapon(id: StringName) -> WeaponData
 func get_shield() -> ShieldData
 func get_art(id: StringName) -> BellArtData
@@ -878,7 +887,7 @@ func get_dialogue(id: StringName) -> Dictionary
 
 起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
 
-`PlayerTuning`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
+`PlayerTuning`・`CameraTuning`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
 ## 10. セーブの形式と版
 
