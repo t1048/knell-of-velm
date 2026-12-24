@@ -15,8 +15,8 @@ const LIP := Vector3(0.0, 1.25, 0.0)  ## 裾
 
 @export var flag_id: StringName  ## 鳴らした印。&"a.bell.rung" など。頭の a・b・c で、胴の印・音・知らせが決まる
 
-var _bell_swing := Pendulum.new(2.8, 0.22)
-var _striker_swing := Pendulum.new(3.0, 0.35)
+var _bell_swing: Pendulum
+var _striker_swing: Pendulum
 var _light: BellLight
 var _held: bool = false
 var _mark_look: ShaderMaterial
@@ -29,6 +29,8 @@ var _mark_look: ShaderMaterial
 
 
 func _ready() -> void:
+	_bell_swing = Pendulum.new(2.8, 0.22)
+	_striker_swing = Pendulum.new(3.0, 0.35)
 	if not MARKS.has(_get_letter()) or not ProgressData.is_flag(flag_id):
 		push_error("TollBell %s: flag_id は a.bell.… か b.bell.… か c.bell.…: %s" % [name, flag_id])
 	var crack := _bell.get_node(^"toll_bell_crack") as MeshInstance3D

@@ -19,9 +19,9 @@ const BREATH := Vector2(2.4, 0.08)  ## 光の息。周期 秒、弱くなる割�
 
 @export var bell_id: StringName  ## data/regions.json の bells の ID
 
-var _bell_swing := Pendulum.new(2.4, 0.36)
-var _rope_swing := Pendulum.new(2.0, 0.9)
-var _clapper_swing := Pendulum.new(1.1, 0.8)
+var _bell_swing: Pendulum
+var _rope_swing: Pendulum
+var _clapper_swing: Pendulum
 var _light: BellLight
 var _held: bool = false  ## 綱が手に動かされている
 var _kick_left: float = INF
@@ -42,6 +42,9 @@ var _halo_look: ShaderMaterial
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	_bell_swing = Pendulum.new(2.4, 0.36)
+	_rope_swing = Pendulum.new(2.0, 0.9)
+	_clapper_swing = Pendulum.new(1.1, 0.8)
 	if ProgressData.find_region(bell_id) == &"":
 		push_error("RestBell %s: data/regions.json に無い灯鐘: %s" % [name, bell_id])
 	for part: MeshInstance3D in [_bell, _rope, _clapper, _glow]:

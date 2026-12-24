@@ -106,6 +106,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - シェーダーの乱数に `fract(sin(dot(…)) * 43758.5)` を使うと、GPU の計算誤差がマス目の境でずれ、薄い四角の段が見える。整数で混ぜる（手本 `src/ui/title/title_mist.gdshader`）。
 - 確認の場面で区域が開くのを待つときは、コマ数でなく実時間で待つ。画面なしの `--fixed-fps` では、裏読みが終わる前に何百コマも進む。
 
+- 区域の場面から読まれるスクリプトで、シェーダーなどを `preload` しない。裏のスレッドで初めて読まれると、終了時に `ObjectDB instance was leaked` が 1 個出る。`_ready` で `load` する（手本 `src/world/objects/bell_wave.gd`）。
+- `Area3D` の `body_entered` の中で、当たりのある物を木に足したり消したりしない。`call_deferred` で後回しにする（手本 `src/world/objects/kill_zone.gd`）。
+- 倒れた敵は当たりの層が消えるので、領域の中にいても `body_exited` が来る。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
