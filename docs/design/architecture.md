@@ -841,7 +841,9 @@ func vanish() -> void
 class_name KillZone extends Area3D                     # 落下死。入った敵も死ぬ。カメラは下りるのをやめて見下ろす
 @export var water: bool                                # 深い水。飛沫を上げて沈む
 @export var water_y: float
-class_name RegionGate extends Node3D                   # 区域の境（11 章）
+class_name RegionGate extends Node3D                   # 区域の境（11 章）。グループ region_gate
+func get_region_at(at: Vector3) -> StringName          # 通路の中の点が、どちらの区域の側か。外なら &""。SafeGround が使う
+func is_middle(at: Vector3) -> bool                    # 中央か。ここの響き溜まりは両方の区域に置く
 @export var region_a: StringName                       # DoorA の側。region_b は DoorB の側
 @export var flags_a: Array[StringName]                 # この印が全部立つまで DoorA は開かない。flags_b も同じ
 class_name RegionGateDoor extends Node3D               # 通路の端の扉。part = door_2・door_4・tide_gate_4 など

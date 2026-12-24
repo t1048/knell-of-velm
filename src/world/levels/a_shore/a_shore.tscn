@@ -92,6 +92,12 @@ size = Vector3(29.2, 9.9, 34)
 [sub_resource type="BoxShape3D" id="Shape_7"]
 size = Vector3(114, 4, 130)
 
+[sub_resource type="BoxShape3D" id="Shape_bay1"]
+size = Vector3(72, 5.65, 64)
+
+[sub_resource type="BoxShape3D" id="Shape_bay2"]
+size = Vector3(44, 5.65, 26)
+
 [node name="AShore" type="Node3D"]
 script = ExtResource("21_a_shore")
 region_id = &"a_shore"
@@ -796,6 +802,19 @@ script = ExtResource("19_kill_zone")
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/Under"]
 shape = SubResource("Shape_7")
+
+[node name="Bay" type="Area3D" parent="Zones"]
+editor_description = "闘技場のまわりと浜の沖の深い水。足が水面の約 1 m 下（y −1.35）まで下がったら溺れる。歩ける浅瀬はここまで下がらない"
+script = ExtResource("19_kill_zone")
+water = true
+
+[node name="Shape1" type="CollisionShape3D" parent="Zones/Bay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -4.175, 78)
+shape = SubResource("Shape_bay1")
+
+[node name="Shape2" type="CollisionShape3D" parent="Zones/Bay"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, -4.175, 97)
+shape = SubResource("Shape_bay2")
 
 [node name="BossArena" type="Node3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -0.6, 69)

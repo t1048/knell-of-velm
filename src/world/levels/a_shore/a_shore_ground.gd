@@ -8,6 +8,9 @@ const UNDER := 0.35  ## 石の床の下に隠す深さ m
 const ARENA := Vector2(23, 69)
 const ARENA_RADIUS := 13.0
 const ARENA_Y := -0.6
+const SHOAL_Y := -0.22  ## 闘技場のまわりの浅瀬。水面（−0.3）のすぐ上下。岩の輪の外まで続き、下りられる溝を作らない
+const SHOAL_RISE := 2.5  ## 闘技場の縁から、浅瀬まで上がる長さ m
+const SHOAL_END := 6.0  ## 縁からここまで浅瀬。その先は海の底へ下がる m
 
 ## 石か板の床の部屋: [x0, z0, x1, z1, 床の y]。板の床（桟道）の下は海なので低く書く
 const FLOORS: Array[Array] = [
@@ -47,6 +50,8 @@ static func get_height(x: float, z: float, inside: Vector2) -> float:
 		return 3.0 + 0.10 * _wave(x, z) * _fade(x, z, -52, 20, -20, 36)
 	if _is_in(inside, 10, 54, 36, 84):
 		return _get_arena(x, z)
+	if _is_shoal(inside):
+		return maxf(_get_arena(x, z), _get_land(x, z))
 	for cover: Array in COVERS:
 		if _is_in(inside, cover[0], cover[1], cover[2], cover[3]):
 			return cover[4]
@@ -66,7 +71,7 @@ static func get_height(x: float, z: float, inside: Vector2) -> float:
 
 ## 2 = 岩、3 = 砂。
 static func get_layer(inside: Vector2, normal: Vector3) -> int:
-	if _is_beach(inside) or _is_in(inside, -52, 20, -20, 36) or _is_in(inside, 10, 54, 36, 84):
+	if _is_beach(inside) or _is_in(inside, -52, 20, -20, 36) or _is_in(inside, 10, 54, 36, 84) or _is_shoal(inside):
 		return 3
 	return 3 if normal.y > 0.9 and _get_land(inside.x, inside.y) < 0.6 else 2
 
@@ -77,6 +82,11 @@ static func _is_in(at: Vector2, x0: float, z0: float, x1: float, z1: float) -> b
 
 static func _is_beach(at: Vector2) -> bool:
 	return _is_in(at, -52, 60, -20, 86) or _is_in(at, -20, 56, -8, 82)
+
+
+## 闘技場の四角の外で、岩の輪の下になる所。西と南。
+static func _is_shoal(at: Vector2) -> bool:
+	return _is_in(at, 2, 54, 10, 90) or _is_in(at, 10, 84, 38, 90)
 
 
 static func _is_roof(inside: Vector2) -> bool:
@@ -100,11 +110,12 @@ static func _get_beach(x: float, z: float) -> float:
 	return rough * edge - 0.45 * smoothstep(80.0, 86.0, z) + 0.35 * smoothstep(62.5, 60.0, z) * smoothstep(-21.0, -24.0, x)
 
 
-## 渡し守の浅瀬: 平らな底。外へ出ると少し下がる。東の口だけ、弔鐘台の石段の高さ 0 まで上がる。
+## 渡し守の浅瀬: 平らな底。縁の外は砂の浅瀬に上がり、岩の輪の下まで続く。東の口だけ、弔鐘台の石段の高さ 0 まで上がる。
 static func _get_arena(x: float, z: float) -> float:
 	var out := Vector2(x, z).distance_to(ARENA)
 	var bed := ARENA_Y + 0.05 * _wave(x * 1.3, z * 1.3) * smoothstep(ARENA_RADIUS, ARENA_RADIUS - 3.0, out)
-	bed = lerpf(bed, -1.1, smoothstep(ARENA_RADIUS + 1.0, ARENA_RADIUS + 4.0, out))
+	bed = lerpf(bed, SHOAL_Y + 0.08 * _wave(x * 1.7, z * 1.7), smoothstep(ARENA_RADIUS, ARENA_RADIUS + SHOAL_RISE, out))
+	bed = lerpf(bed, BED, smoothstep(ARENA_RADIUS + SHOAL_END, ARENA_RADIUS + SHOAL_END + 4.0, out))
 	if z < 60.0 and absf(x - 22.0) < 3.5:
 		bed = ARENA_Y
 	var ramp := smoothstep(32.0, 35.6, x) * smoothstep(5.0, 3.0, absf(z - 69.0))

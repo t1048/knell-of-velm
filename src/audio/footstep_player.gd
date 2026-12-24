@@ -1,6 +1,7 @@
 class_name FootstepPlayer
 extends Node3D
 ## 足音 = 床の音 1 つ + 足の音 1 つ（audio.md 3.2）。床は材質（衝突体の meta「surface」）、足は「だれの足か」で選ぶ。
+## 屋外の地面（meta「water_y」がある床）は、足もとが水面より低ければ水、水から出ていれば砂。輪としぶき（WaterFeet）と同じ境にする。
 ## 体の子として CombatSounds が 1 つ付ける。
 
 const FLOOR_MASK := 0b11  ## world と world_low
@@ -8,6 +9,7 @@ const LIFT := 0.5
 const DEPTH := 1.0
 const DEFAULT := "stone"
 const WATER := "water"
+const DRY := "sand"  ## 水の床のうち、水から出ている所
 const GEAR := &"step_gear"  ## 主人公。真鍮の鳴りはここだけにある
 const BOOT := &"step_boot"
 const GIANT := &"step_giant"
@@ -28,7 +30,7 @@ func step(_foot: StringName) -> void:
 	if ground.is_empty():
 		return
 	var at: Vector3 = ground["position"] + Vector3.UP * 0.1
-	var surface := str((ground["collider"] as Object).get_meta(&"surface", DEFAULT))
+	var surface := _get_surface(ground["collider"] as Object, (ground["position"] as Vector3).y)
 	var floor_id := StringName("step_" + surface)
 	var enemy := _actor as EnemyBase
 	if enemy == null:
@@ -43,6 +45,15 @@ func step(_foot: StringName) -> void:
 		var mix := AudioManager.get_mix()
 		AudioManager.play_step(floor_id, at, mix.enemy_step_db, mix.enemy_step_pitch)
 	AudioManager.play_sfx_at(foot, at)
+
+
+func _get_surface(ground: Object, bed: float) -> String:
+	var surface := str(ground.get_meta(&"surface", DEFAULT))
+	if not ground.has_meta(&"water_y"):
+		return surface
+	if WaterFeet.get_water_height(ground, bed) - bed >= WaterFeet.SHALLOWEST:
+		return WATER
+	return DRY if surface == WATER else surface
 
 
 ## 大きな体は重い足。人の大きさなら、敵の種類で分ける。

@@ -7,6 +7,7 @@ extends Node3D
 
 enum Place { OUTSIDE, HOME, MIDDLE, FAR }
 
+const GROUP := &"region_gate"
 const PASSAGE_ROOM := &"crypt"
 const PASSAGE_AMBIENCE := &"passage"
 const LEAVE_MARGIN := 0.4  ## 通路を出たとみなす、箱からの距離 m
@@ -35,6 +36,7 @@ var _zone: AmbienceZone
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_level = _find_level()
 	if _level == null or not _level.region_id in [region_a, region_b]:
 		push_error("RegionGate %s: 置いた区域が、結ぶ区域のどちらでもない" % name)
@@ -74,6 +76,21 @@ func get_place() -> Place:
 	return _place
 
 
+## その点が通路の中なら、どちらの区域の側か。中央なら今の区域。通路の外なら &""。
+func get_region_at(at: Vector3) -> StringName:
+	match _find_box(at):
+		Place.HOME, Place.MIDDLE:
+			return _level.region_id
+		Place.FAR:
+			return _far_region
+	return &""
+
+
+## 中央か。ここの響き溜まりは、どちらの区域からも見えて拾える。
+func is_middle(at: Vector3) -> bool:
+	return _find_box(at) == Place.MIDDLE
+
+
 func _physics_process(_delta: float) -> void:
 	var loader := Game.get_loader()
 	var player := Game.get_player()
@@ -108,14 +125,21 @@ func _update_load(loader: LevelLoader, distance: float) -> void:
 
 
 func _find_place(at: Vector3) -> Place:
+	var inside := _find_box(at)
+	if inside != Place.OUTSIDE:
+		return inside
 	var point := at + Vector3.UP * 0.5
-	for index: int in _boxes.size():
-		if _boxes[index].has_point(point):
-			return _box_places[index]
 	if _place != Place.OUTSIDE:  # 境目で行き来しても、出入りを繰り返さない
 		for box: AABB in _boxes:
 			if box.grow(LEAVE_MARGIN).has_point(point):
 				return _place
+	return Place.OUTSIDE
+
+
+func _find_box(at: Vector3) -> Place:
+	for index: int in _boxes.size():
+		if _boxes[index].has_point(at + Vector3.UP * 0.5):
+			return _box_places[index]
 	return Place.OUTSIDE
 
 

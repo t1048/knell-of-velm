@@ -3,6 +3,7 @@ extends Interactable
 ## 打ち直す三つの鐘（architecture.md 5.9、world.md 7 章）。丸太を引いて打つと、鳴って印が立ち、胴の印と割れ目が青白く光る。
 ## 2 度目からは、鳴って揺れるだけ（印・知らせ・保存は初めの 1 回）。敵は眠りもひるみもしない。
 ## 一つだけでは誰も眠らないため（story.md 1.1）。軸は tools/blender/world/README.md 7 章。
+## 案内は、台の正面の側（+Z の 180 度）ならどこでも出る。打つ所から離れているか、脚や丸太の陰にいれば、正面へ歩いて回ってから打つ。
 
 const PALE := Color("#A9E4F0")
 const RELEASE := 1.8  ## strike_bell の長さ。ここから丸太は自分の重さで揺れる 秒
@@ -14,6 +15,12 @@ const LAMP_ENERGY := 1.2
 const MARK_GLOW := 1.6
 const CONTACT := Vector3(0.0, 1.75, 1.0)  ## 丸太が胴に当たる所
 const LIP := Vector3(0.0, 1.25, 0.0)  ## 裾
+const BEHIND := 0.45  ## 台の真横から、これだけ裏でも正面の側とみなす m
+const SIDE := Vector2(2.3, 0.3)  ## 脚の外を回る点（横・手前）m
+const FRONT := Vector2(0.9, 2.75)  ## 丸太の先を回る点
+const LEG_IN := 0.52  ## これより中にいれば、脚の間から前へ出られる m
+const ARRIVED := 0.15  ## 歩いて着いたとみなす距離 m
+const WALK_LIMIT := 3.0  ## 1 つの点へ着けなければ、やめる 秒
 
 @export var flag_id: StringName  ## 鳴らした印。&"a.bell.rung" など。頭の a・b・c で、胴の印・音・知らせが決まる
 
@@ -21,7 +28,10 @@ var _bell_swing: Pendulum
 var _striker_swing: Pendulum
 var _light: BellLight
 var _held: bool = false
+var _walking: bool = false
 var _mark_look: ShaderMaterial
+var _comes_round: bool = false  ## 使う人が打つ所の近くにいない。使うと、まず正面へ回る
+var _approach := InteractData.new()  ## その間の使い方。体の動きは無く、その場で鐘を向く
 
 @onready var _track := PropTrack.find(&"strike_bell", &"toll_bell_striker_degrees")
 @onready var _bell := $Look/toll_bell_bell as MeshInstance3D
@@ -55,10 +65,68 @@ func is_rung() -> bool:
 	return GameState.has_flag(flag_id)
 
 
+# --- 選ばれる ---
+
+## 主人公の側は、これを呼んだ後で get_action を見る。
+func can_interact(player: Player) -> bool:
+	var at := to_local(player.global_position)
+	var data := DataDB.get_interaction(action)
+	_comes_round = Vector2(at.x, at.z).distance_to(data.stand) > data.reach
+	return at.z > -BEHIND and not _walking
+
+
+func get_action() -> InteractData:
+	return _approach if _comes_round else super()
+
+
+## 脚と丸太をよけて正面へ歩き、そのまま打つ。着けなければ、操作を返すだけ。
+func _come_round(player: Player) -> void:
+	_walking = true
+	Game.set_scripted(true)
+	var there := true
+	for point: Vector2 in _get_way(to_local(player.global_position)):
+		there = there and await _walk_to(player, point)
+	_walking = false
+	if not is_instance_valid(player) or not player.is_alive():
+		return
+	Game.set_scripted(false)
+	player.set_control_enabled(true)
+	_comes_round = false
+	if there:
+		player.get_current_state().machine.force(Player.INTERACT, {"target": self, "stand": get_stands(player)[0]})
+
+
+## 打つ所までに通る点（この物の x・z）。
+func _get_way(from: Vector3) -> Array[Vector2]:
+	var way: Array[Vector2] = []
+	var side := signf(from.x) if from.x != 0.0 else 1.0
+	if from.z < 1.0 and absf(from.x) > LEG_IN and absf(from.x) < SIDE.x:
+		way.append(Vector2(SIDE.x * side, maxf(SIDE.y, from.z)))
+	if from.z < FRONT.y:
+		way.append(Vector2(FRONT.x * side, FRONT.y))
+	way.append(DataDB.get_interaction(action).stand)
+	return way
+
+
+func _walk_to(player: Player, point: Vector2) -> bool:
+	var goal := to_global(Vector3(point.x, 0.0, point.y))
+	player.walk_scripted(Transform3D(global_basis.orthonormalized(), goal))
+	var left := WALK_LIMIT
+	while left > 0.0 and is_instance_valid(player) and player.get_state() == Player.SCRIPTED:
+		var gap := goal - player.global_position
+		if Vector2(gap.x, gap.z).length() <= ARRIVED:
+			return true
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+	return false
+
+
 # --- 使われている間 ---
 
 ## 手前から寄ると、カメラが鐘の裏に残る。背後へ戻して、鐘と体の両方を見せる。
 func begin_use(_player: Player) -> void:
+	if _comes_round:
+		return
 	Game.get_camera().recenter()
 	_held = true
 	set_physics_process(true)
@@ -77,6 +145,9 @@ func end_use(_used: bool) -> void:
 
 
 func interact(player: Player) -> void:
+	if _comes_round:
+		_come_round.call_deferred(player)  # 主人公の状態の途中で、状態を替えない
+		return
 	super(player)
 	var first := not is_rung()
 	_bell_swing.kick(SWING)

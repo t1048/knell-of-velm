@@ -5,7 +5,7 @@
 | 物 | 置く所 | 書く値 | 向きと広さ |
 |---|---|---|---|
 | `rest_bell.tscn` 灯鐘 | `Interactables` | `bell_id`（`data/regions.json` の `bells` の ID） | 原点は床。+Z が使う人の側。復帰と移動では手前 2.2 m に、鐘を向いて立つ。手前 3 m・左右 1.5 m を平らに空ける。休む間のカメラは斜め前 4.5 m（`rest_view.gd`）なので、正面から左右どちらか 58 度の側も空いていると見え方がよい |
-| `toll_bell.tscn` 三つの鐘 | `Interactables` | `flag_id`（`a.bell.rung`・`b.bell.rung`・`c.bell.rung`）。頭の文字で、胴の印・音・知らせが決まる | 立つ所は手前 3.075 m。手前 4 m・左右 2 m を平らに空ける |
+| `toll_bell.tscn` 三つの鐘 | `Interactables` | `flag_id`（`a.bell.rung`・`b.bell.rung`・`c.bell.rung`）。頭の文字で、胴の印・音・知らせが決まる | 立つ所は手前 3.075 m。案内は、正面の側の半円（半径 4.2 m）ならどこでも出て、離れた所や脚の陰から使うと、正面へ歩いて回ってから打つ。手前 4 m・左右 2.7 m を平らに空ける |
 | `echo_pool.tscn` 響き溜まり | **置かない** | — | `LevelRoot` が `GameState` のとおりに出し入れする |
 | `kill_zone.gd` 落下死の領域 | `Zones` に `Area3D` を置いて付け、`CollisionShape3D` を子に置く | 深い水なら `water` を入れ、`water_y` に水面の高さ | **上の面は、落ちる縁の 1.5 m ほど下**。水なら水面の下 6 m まで含める。立てる床を入れない |
 

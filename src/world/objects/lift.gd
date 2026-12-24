@@ -107,9 +107,9 @@ func send(to_top: bool) -> void:
 	set_physics_process(true)
 
 
-## 休息・復帰（グループ resettable）。誰かが乗っていれば、そのまま。
+## 休息・復帰（グループ resettable）。動いている途中でも戻す。誰かが乗っていれば、そのまま。
 func reset() -> void:
-	if _step == Step.RESTING and not _has_rider():
+	if not _has_rider():
 		_snap(_get_home())
 
 

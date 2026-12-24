@@ -3,6 +3,7 @@ extends Node
 ## 響き溜まりを置く所 = 最後に 0.5 秒以上立っていた、動かない床の上（architecture.md 8.2 の落下死）。
 ## 主人公の子に置くだけで動く。死んだとき、死に方によらず get_region と get_position を GameState.drop_echoes へ渡す。
 ## 立っている間は 0.2 秒ごとに更新するので、床の上で死んだときは、ほぼその場になる。
+## 境の通路の中では、立っている側の区域の床として覚える（区域が入れ替わる前後でも変わらない）。だから、どちらから行っても拾える。
 ## 縁のきわは選ばず、まわり EDGE m にも床が続く所だけを覚える（溜まりの半分が、穴の上へはみ出さない）。
 
 const STAND_TIME := 0.5
@@ -15,7 +16,7 @@ const SIDES := 6  ## まわりの床を調べる向きの数
 const DROP := 1.0  ## これより低い所へ落ちる側を、縁とみなす m（階段の途中は縁でない）
 
 var _body: CharacterBody3D
-var _region: StringName  ## 今いる区域
+var _region: StringName  ## 最後に入った区域。境の通路の中では、まだ前の区域のまま
 var _stood: float = 0.0
 var _air: float = 0.0
 var _wait: float = 0.0
@@ -48,7 +49,7 @@ func _physics_process(delta: float) -> void:
 func reset() -> void:
 	_stood = 0.0
 	_wait = 0.0
-	_safe_region = _region
+	_safe_region = _find_region(_body.global_position)
 	_safe_position = _body.global_position
 
 
@@ -67,8 +68,16 @@ func _sample() -> void:
 	var hit := _cast(at + Vector3.UP * REACH, at + Vector3.DOWN * REACH)
 	if not hit.is_empty() and hit["collider"] is StaticBody3D and not hit["collider"] is AnimatableBody3D \
 			and not _is_near_edge(at):
-		_safe_region = _region
+		_safe_region = _find_region(at)
 		_safe_position = hit["position"]
+
+
+func _find_region(at: Vector3) -> StringName:
+	for node: Node in get_tree().get_nodes_in_group(RegionGate.GROUP):
+		var region := (node as RegionGate).get_region_at(at)
+		if region != &"":
+			return region
+	return _region
 
 
 ## 壁や手すりのある側は、落ちないので見ない。

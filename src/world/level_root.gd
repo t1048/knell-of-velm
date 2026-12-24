@@ -187,11 +187,20 @@ func _place_echo_pool() -> void:
 		_echo_pool.vanish()
 	_echo_pool = null
 	var pool := GameState.get_echo_pool()
-	if pool.is_empty() or pool["region"] != region_id:
+	if pool.is_empty() or not _holds_pool(pool["region"], pool["position"]):
 		return
 	_echo_pool = ECHO_POOL.instantiate() as EchoPool
 	_echo_pool.position = pool["position"]
 	_get_part(^"Interactables").add_child(_echo_pool)
+
+
+## この区域の溜まりか。境の通路の中央の物は、両方の区域に置く（入れ替わる前と後のどちらでも見える）。
+func _holds_pool(region: StringName, at: Vector3) -> bool:
+	if region == region_id:
+		return true
+	return find_children("*", "RegionGate", true, false).any(func(node: Node) -> bool:
+		var gate := node as RegionGate
+		return region in [gate.region_a, gate.region_b] and gate.is_middle(at))
 
 
 # --- 中身 ---
