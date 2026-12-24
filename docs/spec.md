@@ -416,8 +416,8 @@
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
-| CHR-21 | 沈王オルドレンのモデル | B | tools/blender/、assets/characters/oldren/ | CHR-20 | B | 進行中 |
-| CHR-22 | オルドレンの共通の動き 9 と 1 段階目の技 5 | B | 同上 | CHR-21 | B | 未 |
+| CHR-21 | 沈王オルドレンのモデル | B | tools/blender/、assets/characters/oldren/ | CHR-20 | B | 済 |
+| CHR-22 | オルドレンの共通の動き 9 と 1 段階目の技 5 | B | 同上 | CHR-21 | B | 進行中 |
 | CHR-23 | オルドレンの 2 段階目の技 4 と段階の切り替え 1 | B | 同上 | CHR-22 | B | 未 |
 | BOS-4 | オルドレンの 1 段階目 | A | src/bosses/oldren/、data/ | BOS-3b、CHR-22 | G | 未 |
 | BOS-5 | オルドレンの 2 段階目（鐘の衝撃波・拍に合わせる） | A | src/bosses/oldren/、data/ | BOS-4、CHR-23 | G | 未 |
