@@ -100,5 +100,11 @@ func _on_mode_changed(mode: Game.Mode) -> void:
 	_active = mode == Game.Mode.PLAYING
 	_moved = Vector2.ZERO
 	_trail.clear()
-	if capture_mouse:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _active else Input.MOUSE_MODE_VISIBLE
+	if not capture_mouse:
+		return
+	if _active:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif mode in [Game.Mode.DEAD, Game.Mode.LOADING, Game.Mode.SCRIPTED]:
+		Input.mouse_mode = Input.MOUSE_MODE_CONFINED_HIDDEN  # 画面が開けば UiRoot が出す
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

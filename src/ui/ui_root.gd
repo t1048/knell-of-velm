@@ -7,12 +7,14 @@ signal screen_changed(top: StringName)
 
 const DISCONNECTED := &"disconnected"
 const PAUSE := &"pause"
+const DEATH := &"death"
 ## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
 ## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: UI-3〜7・END-1）。
 const SCREENS: Dictionary[StringName, String] = {
 	&"title": "res://src/ui/title/title_screen.gd",
 	&"slots": "res://src/ui/slots/slots_screen.gd",
 	&"message": "res://src/ui/message/message_screen.gd",
+	&"death": "res://src/ui/message/death_screen.gd",
 	&"dialogue": "res://src/ui/message/dialogue_screen.gd",
 	&"rest": "res://src/ui/rest/rest_screen.gd",
 	&"level_up": "res://src/ui/rest/level_up_screen.gd",
@@ -30,6 +32,7 @@ var _notice: DisconnectedScreen  ## 切断の知らせ。積み重ねに入れ�
 var _navigator := UiNavigator.new()
 var _dark: bool = false  ## 暗転に入ってから、明け始めるまで。画面の操作を受けない
 var _fade_serial: int = 0
+var _left: bool = false  ## 窓から離れている
 
 @onready var _screens: Control = $Screens
 @onready var _fader: ColorRect = $Fader
@@ -39,6 +42,14 @@ func _ready() -> void:
 	InputDevice.gamepad_lost.connect(_on_gamepad_lost)
 	InputDevice.kind_changed.connect(func(_kind: InputDevice.Kind) -> void: _sync_mouse())
 	Game.mode_changed.connect(_on_mode_changed)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_left = true
+		_pause_if_left()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_left = false
 
 
 # --- 積み重ね ---
@@ -134,7 +145,7 @@ func show_toast(_text: String, _icon: Texture2D = null) -> void:
 	pass
 
 
-## kind は &"region" &"death" &"boss_down" &"bell"。
+## kind は &"region" &"boss_down" &"bell"。死亡だけは画面 death（DeathScreen）で、Game が開く。
 # STUB: UI-3 … 今は表示しない。
 func show_banner(_kind: StringName, _text: String) -> void:
 	pass
@@ -152,7 +163,7 @@ func _process(delta: float) -> void:
 ## 切断の知らせが出ている間は、知らせが先に受け取るので、ここへは来ない。
 func _input(event: InputEvent) -> void:
 	if _stack.is_empty():
-		if event.is_action_pressed(&"pause") and Game.get_mode() == Game.Mode.PLAYING and _has_file(PAUSE):
+		if event.is_action_pressed(&"pause") and Game.get_mode() == Game.Mode.PLAYING:
 			get_viewport().set_input_as_handled()
 			open_screen(PAUSE)
 		return
@@ -229,20 +240,18 @@ func _has_file(id: StringName) -> bool:
 	return SCREENS.has(id) and ResourceLoader.exists(SCREENS[id])
 
 
-## 使っていたコントローラーが外れた。遊んでいる間なら止める。会話・休息・題の画面では、知らせだけを重ねる。
+## 使っていたコントローラーが外れた。遊んでいる間なら止める。会話・休息・死亡・題の画面では、知らせだけを重ねる。
 func _on_gamepad_lost() -> void:
-	if _notice != null:
-		return
-	var playing := Game.get_mode() == Game.Mode.PLAYING
-	var screen := open_screen(DISCONNECTED) as DisconnectedScreen
-	screen.answered.connect(_on_reconnected.bind(playing))
+	if _notice == null:
+		(open_screen(DISCONNECTED) as DisconnectedScreen).answered.connect(_on_reconnected)
 
 
-## 遊んでいる途中だったら、いきなり動き出さないよう、ポーズを開いて戻る（ui.md 6.12）。
-func _on_reconnected(was_playing: bool) -> void:
+## 遊びを止めているのがこの知らせだけなら、いきなり動き出さないよう、ポーズを開いて戻る（ui.md 6.12）。
+## 出ている間に復帰や休息が終わって、遊びに戻っていたときも同じ。
+func _on_reconnected() -> void:
 	_notice.close()
 	_notice = null
-	if was_playing and _stack.is_empty() and _has_file(PAUSE):
+	if Game.get_mode() == Game.Mode.PAUSED and _stack.is_empty():
 		open_screen(PAUSE)
 	else:
 		_notify()
@@ -289,12 +298,21 @@ func _sync_pause() -> void:
 func _on_mode_changed(mode: Game.Mode) -> void:
 	if mode == Game.Mode.PLAYING:
 		_sync_pause.call_deferred()
+		_pause_if_left.call_deferred()
 	_sync_mouse.call_deferred()
 
 
-## 画面が出ている間、コントローラーで操作していればマウスの矢印を消す。遊んでいる間の矢印は CameraInput が決める。
+## 窓から離れている間は、遊びを進めない。休息や死亡の途中で離れたら、遊びに戻った所で止める。
+## マウスを捕まえていない確認用の場面（capture_mouse が false）では止めない。
+func _pause_if_left() -> void:
+	var is_real := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or DisplayServer.get_name() == "headless"
+	if _left and is_real and _notice == null and _stack.is_empty() and Game.get_mode() == Game.Mode.PLAYING:
+		open_screen(PAUSE)
+
+
+## 画面が出ている間、コントローラーで操作していればマウスの矢印を消す。遊んでいる間と死亡の矢印は CameraInput が決める。
 func _sync_mouse() -> void:
-	if _stack.is_empty() and _notice == null or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if get_top() in [&"", DEATH] or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		return
 	var wanted := Input.MOUSE_MODE_VISIBLE if InputDevice.get_kind() == InputDevice.Kind.KEYBOARD else Input.MOUSE_MODE_HIDDEN
 	if Input.mouse_mode != wanted:

@@ -20,7 +20,7 @@
 [ext_resource type="Script" path="res://src/audio/ambience_zone.gd" id="18_ambience_zone"]
 [ext_resource type="Script" path="res://src/world/objects/kill_zone.gd" id="19_kill_zone"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="20_enemy_director"]
-[ext_resource type="Script" path="res://src/world/levels/a_shore/a_shore.gd" id="21_a_shore"]
+[ext_resource type="Script" path="res://src/world/level_root.gd" id="21_a_shore"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.0471, 0.0902, 0.1255, 1)

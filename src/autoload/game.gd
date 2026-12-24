@@ -1,6 +1,7 @@
 extends Node
 ## 進行の流れ（architecture.md 3.3・8.2）。タイトル・開始・死亡・休息・移動・結末・ポーズ。
-# STUB: GAM-1 … 今はタイトルの表示、ポーズと演出の切り替え、区域と灯鐘への移動、休息、死亡で残響を落とす所まで、debug の直接起動だけ。
+## 時間の掛かる流れは _begin_run の番号を持つ。新しい流れが始まったら、古いほうは await の後で番号の違いに気づいてやめる。
+# STUB: END-1 … 結末（play_ending）。
 
 @warning_ignore_start("unused_parameter")
 
@@ -13,6 +14,12 @@ const SPOT_ARG := "--at="  ## 始める所。Markers の下の名前か、灯鐘
 const PLAYER_SCENE := "res://src/player/player.tscn"
 const START := &"start"  ## 開始点の印の、いつもの名前
 const FADE_SECONDS := 0.4
+const JOURNEY_FADE := Vector2(0.8, 1.2)  ## 旅の始まり。暗くなる秒と、明ける秒
+const RESPAWN_FADE := Vector2(0.5, 0.7)
+const TITLE_FADE := Vector2(0.5, 0.5)
+const DARK_SECONDS := 0.25  ## 置いてから明け始めるまで。敵とカメラが落ち着くのを待つ
+const DEATH_WAIT := 1.0  ## 倒れてから、死亡の画面まで。残りの長さは DeathScreen が決める
+const DEATH_SCREEN := &"death"
 const REST_SCREEN := &"rest"
 # STUB: UI-4 … 灯鐘のメニュー（src/ui/rest/rest_screen.gd）ができたら使わなくなる。消してよい。
 const REST_SECONDS := 1.2  ## メニューが無い間、ひざまずいている秒
@@ -22,6 +29,8 @@ var _main: Node
 var _player: Player
 var _resting: bool = false  ## 灯鐘を打ってから、立ち始めるまで
 var _menu_open: bool = false  ## 休息のメニューを開いている
+var _run: int = 0  ## 今の流れの番号
+var _debug_start: Array[StringName] = []  ## --level で始めた区域と場所。灯鐘を打つまでは、倒れてもここへ戻る
 
 
 func _init() -> void:
@@ -31,6 +40,11 @@ func _init() -> void:
 func _ready() -> void:
 	Events.player_died.connect(_on_player_died)
 	Events.enemy_died.connect(_on_enemy_died)
+	# 拾得・扉・近道・ボス・区域の移動。写すのは次のフレームなので、同じフレームで変えた物は全部入る（save.md 2 章）。
+	Events.item_gained.connect(SaveManager.request_autosave.unbind(2))
+	Events.flag_changed.connect(SaveManager.request_autosave.unbind(2))
+	Events.boss_ended.connect(SaveManager.request_autosave.unbind(2))
+	Events.region_entered.connect(SaveManager.request_autosave.unbind(1))
 
 
 ## main.gd が起動時に 1 回呼ぶ。ここからタイトルか、--level の区域へ進む。
@@ -66,21 +80,39 @@ func get_loader() -> LevelLoader:
 	return _get_part(^"World/LevelLoader") as LevelLoader
 
 
+## 新しい旅。枠にあった物は消える。最初の記録が書けなくても始まり、SaveManager が後で書き直す。タイトルからだけ。
 func new_game(slot: int) -> void:
-	pass
+	if _mode == Mode.TITLE:
+		SaveManager.start_slot(slot)
+		_start_journey()
 
 
+## 続きから。読めなければ何も起きず、枠（SaveManager.get_active_slot）も替わらない。タイトルからだけ。
 func continue_game(slot: int) -> void:
-	pass
+	if _mode == Mode.TITLE and SaveManager.load_slot(slot):
+		_start_journey()
 
 
+## 保存して枠を離れ、区域と主人公を片付けて、題の画面へ。暗くなるまで、世界は止めておく。
 func return_to_title() -> void:
-	get_tree().paused = false
-	_set_mode(Mode.TITLE)
+	var run := _begin_run()
 	var ui := get_ui()
+	if _mode != Mode.TITLE:
+		get_tree().paused = true
+		_set_mode(Mode.LOADING)
+		@warning_ignore("redundant_await")
+		await ui.fade_out(TITLE_FADE.x)
+		if run != _run:
+			return
+		SaveManager.request_autosave()
+		SaveManager.set_active_slot(0)
+		_clear_world()
+		get_tree().paused = false
+	_set_mode(Mode.TITLE)
 	if ui != null:
 		ui.close_all()
 		ui.open_screen(&"title")
+		ui.fade_in(TITLE_FADE.y)
 
 
 ## PLAYING と PAUSED の間だけ。
@@ -101,6 +133,7 @@ func set_scripted(active: bool) -> void:
 func rest_at(bell_id: StringName) -> void:
 	if _mode != Mode.PLAYING or _player == null:
 		return
+	var run := _begin_run()
 	_resting = true
 	set_scripted(true)
 	GameState.set_last_bell(bell_id)
@@ -111,34 +144,38 @@ func rest_at(bell_id: StringName) -> void:
 	SaveManager.request_autosave()
 	while _player.get_state() == Player.INTERACT and not _player.is_kneeling():
 		await get_tree().physics_frame
-	if not _resting or _mode != Mode.SCRIPTED:
-		_resting = false
-	elif _player.is_kneeling() and ResourceLoader.exists(UiRoot.SCREENS[REST_SCREEN]):
+		if run != _run:
+			return
+	if not _resting:
+		return
+	if _player.is_kneeling() and ResourceLoader.exists(UiRoot.SCREENS[REST_SCREEN]):
 		get_ui().open_screen(REST_SCREEN, {"bell": bell_id})
 		_menu_open = true
 	else:
-		await get_tree().create_timer(REST_SECONDS, false, true).timeout
-		finish_rest()
+		if await _wait(REST_SECONDS, run):
+			finish_rest()
 
 
 ## 休息の終わり。立ち終わると操作が戻る。画面 rest は閉じるだけでよい（閉じたことは、ここで見ている）。
 func finish_rest() -> void:
 	if not _resting:
 		return
+	var run := _run
 	_resting = false
 	_menu_open = false
 	if _player.is_kneeling():
 		await _player.stand_up()
-	set_scripted(false)
+	if run == _run:
+		set_scripted(false)
 
 
-## 灯鐘の移動。暗転して、その灯鐘の前に立つ。
+## 灯鐘の移動。打ったことのある灯鐘だけ。暗転して、その前に立つ。着いた灯鐘が、次に倒れたときに戻る所になる。
+## 開いている画面は、暗くなってから閉じる。
 func travel_to(bell_id: StringName) -> void:
-	var region_id := ProgressData.find_region(bell_id)
-	if region_id == &"":
-		push_error("Game: data/regions.json に無い灯鐘: " + bell_id)
+	if not GameState.is_bell_lit(bell_id):
+		push_error("Game: 打っていない灯鐘へは渡れない: " + bell_id)
 		return
-	await go_to(region_id, bell_id)
+	await go_to(ProgressData.find_region(bell_id), bell_id)
 
 
 ## &"knell"（弔鐘）か &"silence"（沈黙）。
@@ -151,14 +188,24 @@ func quit_game() -> void:
 	get_tree().quit()
 
 
-## 残響は、倒れたその場で落とす（save.md 2 章）。直後に終了しても取り消せない。
-# STUB: GAM-1 … Mode.DEAD、知らせ、暗転、復帰はまだ無い。
+## 残響は、倒れたその場で落として書く（save.md 2 章）。直後に終了しても取り消せない。
+## その後: 倒れるのを見せる → 死亡の画面（ボタンで早められる）→ 暗転 → 戻る所に立つ。
 func _on_player_died(_position: Vector3) -> void:
 	if _player == null:
 		return
 	var ground := _player.get_safe_ground()
 	GameState.drop_echoes(ground.get_region(), ground.get_position())
 	SaveManager.request_autosave(true)
+	var run := _begin_run()
+	_set_mode(Mode.DEAD)
+	var spot := _get_resume_spot()
+	get_loader().preload_region(spot[0])  # 別の区域へ戻るなら、待つ間に読んでおく
+	if not await _wait(DEATH_WAIT, run):
+		return
+	var screen := get_ui().open_screen(DEATH_SCREEN) as DeathScreen
+	await screen.finished
+	if run == _run:
+		await _enter(spot[0], spot[1], RESPAWN_FADE)
 
 
 ## 通常の敵の残響。ボスの分は、倒した印と同じフレームで、ボスの側が足す（save.md 2 章）。
@@ -184,21 +231,76 @@ func _get_part(path: NodePath) -> Node:
 	return _main.get_node_or_null(path) if is_instance_valid(_main) else null
 
 
-## 暗転して、区域 region_id の spot_id（灯鐘の ID か Markers の名前）に主人公を置く。await できる。
-## 灯鐘の移動・復帰・続きから・はじめるの共通の道。敵は戻る。開けなければタイトルへ。
+## 暗転して、区域 region_id の spot_id（灯鐘の ID か Markers の名前）に主人公を置く。await できる。敵は戻る。開けなければタイトルへ。
 func go_to(region_id: StringName, spot_id: StringName) -> void:
-	if _mode == Mode.LOADING:
-		return
+	if _mode != Mode.LOADING:
+		await _enter(region_id, spot_id, Vector2(FADE_SECONDS, FADE_SECONDS))
+
+
+func _start_journey() -> void:
+	var spot := _get_resume_spot()
+	_enter(spot[0], spot[1], JOURNEY_FADE)
+
+
+## 戻る所の [区域, 場所]。最後の灯鐘。まだ 1 つも打っていなければ、始まりの区域の開始点。
+func _get_resume_spot() -> Array[StringName]:
+	var bell := GameState.get_last_bell()
+	if bell == &"" and not _debug_start.is_empty():
+		return _debug_start
+	var region := GameState.get_resume_region()
+	return [region, bell if bell != &"" else DataDB.get_region(region).start_marker]
+
+
+## 灯鐘の移動・復帰・続きから・はじめるの共通の道。fade は、暗くなる秒と明ける秒。
+## 明け始めると同時に操作を返す。そこから先は、いつ倒れても普段どおりの死亡になる。
+func _enter(region_id: StringName, spot_id: StringName, fade: Vector2) -> void:
+	var run := _begin_run()
+	var ui := get_ui()
 	_set_mode(Mode.LOADING)
 	@warning_ignore("redundant_await")
-	await get_ui().fade_out(FADE_SECONDS)
+	await ui.fade_out(fade.x)
+	if run != _run:
+		return
+	ui.close_all()
+	get_tree().paused = false
+	GameState.refill()
 	var placed: bool = await _place_player(region_id, spot_id)
+	if run != _run:
+		return
 	if not placed:
 		return_to_title()
-	@warning_ignore("redundant_await")
-	await get_ui().fade_in(FADE_SECONDS)
-	if placed:
+		return
+	if GameState.is_bell_lit(spot_id):
+		GameState.set_last_bell(spot_id)
+	SaveManager.request_autosave()
+	if await _wait(DARK_SECONDS, run):
 		_set_mode(Mode.PLAYING)
+		@warning_ignore("redundant_await")
+		await ui.fade_in(fade.y)
+
+
+## 新しい流れを始める。前の流れ（休息・死亡・移動）は、ここで無効になる。
+func _begin_run() -> int:
+	_run += 1
+	_resting = false
+	_menu_open = false
+	return _run
+
+
+## 遊びの時間で待つ。その間にほかの流れが始まったら false。
+func _wait(seconds: float, run: int) -> bool:
+	await get_tree().create_timer(seconds, false, true).timeout
+	return run == _run
+
+
+## 区域と主人公を無くす。暗転の中で呼ぶ。
+func _clear_world() -> void:
+	get_loader().unload()
+	_debug_start = []
+	if _player != null:
+		_player.get_parent().remove_child(_player)
+		_player.queue_free()
+		_player = null
 
 
 ## 区域を開き、床と敵がそろってから立たせる。その間、体は止めておく（床の無い所で落ちない）。
@@ -238,7 +340,8 @@ func _start_debug_level(level_id: StringName) -> void:
 		spot = region.start_marker
 		if spot == &"" and not region.bells.is_empty():
 			spot = region.bells.keys()[0]
-	await go_to(level_id, spot if spot != &"" else START)
+	_debug_start = [level_id, spot if spot != &"" else START]
+	await go_to(_debug_start[0], _debug_start[1])
 
 
 ## シーンがまだ無ければ null。

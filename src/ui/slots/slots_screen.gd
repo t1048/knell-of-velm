@@ -57,19 +57,21 @@ func _show_hints() -> void:
 func _on_accepted(card: SlotCard) -> void:
 	match card.get_state():
 		"empty":
-			Journey.start(ui, card.slot)
+			Game.new_game(card.slot)
 		"ok":
 			if _replace:
 				_delete(card)
-			elif not Journey.resume(ui, card.slot):  # 開いている間に壊れた
+				return
+			Game.continue_game(card.slot)
+			if SaveManager.get_active_slot() != card.slot:  # 開いている間に壊れた
 				card.refresh()
 				_show_hints()
 		"broken":
 			if await ui.ask(&"confirm_broken"):
-				Journey.start(ui, card.slot)
+				Game.new_game(card.slot)
 		_:
 			if await ui.ask(&"confirm_newer"):
-				Journey.start(ui, card.slot)
+				Game.new_game(card.slot)
 
 
 func _delete(card: SlotCard) -> void:

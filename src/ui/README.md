@@ -59,4 +59,4 @@ func open(params: Dictionary) -> void:
 - `_process` を上書きしたら `super(delta)` を呼ぶ。忘れると、開く動きが始まらず透明のままになる。
 - `_init` を上書きしたら `super()` を呼ぶ。忘れると `page` が木に入らない。
 - `HintBar.set_hints` に変数を渡すときの型は `Array[Array]`。
-- 旅を始める・続けるのは `Journey`。`fade_out` を呼んだ瞬間から操作を受けないので、連打で二重に始まらない。
+- 旅を始める・続ける・タイトルへ戻るのは `Game.new_game`・`continue_game`・`return_to_title`。画面は暗くなってから `Game` が閉じる。呼んだ瞬間から操作を受けないので、連打で二重に始まらない。`continue_game` が読めなかったときは、`SaveManager.get_active_slot()` がその枠にならない。

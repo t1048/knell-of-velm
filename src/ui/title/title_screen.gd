@@ -85,7 +85,8 @@ func _draw_name(on: Control) -> void:
 
 
 func _on_resume() -> void:
-	if not Journey.resume(ui, _latest):  # 開いている間に壊れた
+	Game.continue_game(_latest)
+	if SaveManager.get_active_slot() != _latest:  # 開いている間に壊れた
 		_refresh()
 		ui.open_screen(&"slots")
 
@@ -94,7 +95,7 @@ func _on_resume() -> void:
 func _on_new() -> void:
 	for slot: int in range(1, SaveManager.SLOTS + 1):
 		if SaveManager.get_slot_info(slot)["state"] == "empty":
-			Journey.start(ui, slot)
+			Game.new_game(slot)
 			return
 	ui.open_screen(&"slots", {"replace": true})
 

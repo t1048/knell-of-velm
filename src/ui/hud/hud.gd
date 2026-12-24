@@ -126,6 +126,7 @@ func _on_player_spawned(player: Player) -> void:
 	_set_art(GameState.get_current_art(), true)
 	_echoes.set_total(GameState.get_echoes())
 	_fight = 0.0
+	_boss = false  # ボス戦の途中でタイトルへ戻った後
 	for part: HudPart in [_bars, _bell, _slots]:
 		part.bump()
 
