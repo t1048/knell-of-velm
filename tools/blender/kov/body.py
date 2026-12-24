@@ -171,7 +171,7 @@ def ragged_tube(pts, keys, rows, sides, mat, weights, hem=.05, seed=1, disp=None
     d = norm((P[-1] - P[-2]).mean(axis=0))
     P[-1] += d * hem * n
     P[-2] += d * hem * n * .35
-    return thick(P, th, mat, True, flip=_grid_flip(P), name=name).weight(weights)
+    return thick(P, th, mat, True, flip=_grid_flip(P), name=name, strip=.3).weight(weights)
 
 
 def gauntlet(rig, mat, cuff=0.062, length=0.17, th=0.004):
@@ -385,7 +385,7 @@ def cloak(rig, mat, inner_mat, top_z=1.425, hem_z=0.27, width=0.40, depth=0.25, 
 
 
 def panel(rig, mat, th0, th1, base, top_z, hem_z, chains, col_th, seg_v, flare=0.05, pleats=3, nu=13, nv=13, amp=.012, parent="Hips",
-          seed=5, off=.0, point=0.0, th=.005, inner_mat=None, wet=True, ragged=0.0, inner="full", name=""):
+          seed=5, off=.0, point=0.0, th=.005, inner_mat=None, wet=True, ragged=0.0, inner="full", name="", strip=1.0):
     """腰から垂れる布 1 枚。base は腰の Loft (t = z)。角度 th0..th1 (度) の範囲。ragged は裾の破れの深さ (m)、inner="strip" は裏を省く。"""
     ths = np.linspace(th0, th1, nu)
     H, V = np.meshgrid(ths, np.linspace(0, 1, nv), indexing="xy")
@@ -399,7 +399,7 @@ def panel(rig, mat, th0, th1, base, top_z, hem_z, chains, col_th, seg_v, flare=0
     f = pleat(q * pleats + .25 * noise2(q * 3, V * 1.5, seed) + .1) * amp * (.25 + V * 1.0)
     P = ref * [1, 1, 0] + outd * (flare * V ** .8 + f)[..., None]
     P[..., 2] = z
-    p = thick(P, th, mat, inner=inner, inner_mat=inner_mat or mat, rim=.001, ref=[0, 0, hem_z], name=name)
+    p = thick(P, th, mat, inner=inner, inner_mat=inner_mat or mat, rim=.001, ref=[0, 0, hem_z], name=name, strip=strip)
     p.weight(by_grid(P, cloth_weights(col_th, H, V, chains, rig, seg_v, parent, .12)))
     if wet:
         p.tint(wet=lambda q: np.clip((.80 - q[:, 2]) / .5, 0, 1))

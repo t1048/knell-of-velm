@@ -1,21 +1,23 @@
 """動きの数値確認。Blender を起動せず数秒で終わる。numpy の入った Python (Blender 同梱のもの) で動かす。
-  "D:/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe" tools/blender/check_clips.py [クリップ名 ...] [--wrist]
+  "D:/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe" tools/blender/check_clips.py [クリップ名 ...] [--wrist] [--character=player]
 --wrist: 右手首の曲げ・ひねりをコマごとに出す (ひねりが 100 度を超える所は、手が裏返っている)
 """
 import os
 import sys
+from importlib import import_module
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 import numpy as np  # noqa: E402
 from kov import anim, pose  # noqa: E402
-import player_clips  # noqa: E402
-import player_model  # noqa: E402
 
-rig, _ = player_model.build_parts()
+ID = next((a.split("=")[1] for a in sys.argv if a.startswith("--character=")), "player")
+if ID != "player":
+    anim.HELD.clear()           # 剣と盾の端の点検は主人公だけ
+rig, _ = import_module(ID + "_model").build_parts()
 sway = anim.Sway(rig)
 names = [a for a in sys.argv[1:] if not a.startswith("--")]
-for clip in player_clips.build():
+for clip in import_module(ID + "_clips").build():
     if names and clip.name not in names:
         continue
     s = pose.Solver(rig)

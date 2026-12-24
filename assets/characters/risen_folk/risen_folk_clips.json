@@ -1,0 +1,76 @@
+{
+  "character": "risen_folk",
+  "clips": {
+    "idle": {
+      "length": 2.8,
+      "loop": true
+    }
+  },
+  "sway": [
+    {
+      "root": "Veil_1",
+      "end": "Veil_2",
+      "limit": 100
+    },
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 95
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 95
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 72
+    },
+    {
+      "root": "RagR_1",
+      "end": "RagR_2",
+      "limit": 120
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Hood",
+    "Creel",
+    "Salt",
+    "Shawl",
+    "Skirt"
+  ],
+  "colors": [
+    "a",
+    "b",
+    "c"
+  ],
+  "looks": {
+    "fisher": {
+      "color": "a",
+      "parts": [
+        "Hood",
+        "Creel"
+      ]
+    },
+    "salted": {
+      "color": "b",
+      "parts": [
+        "Salt"
+      ]
+    },
+    "towns": {
+      "color": "c",
+      "parts": [
+        "Shawl",
+        "Skirt"
+      ]
+    }
+  }
+}

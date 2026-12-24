@@ -5,6 +5,11 @@ extends Node3D
 ##   --mode=sheet         コマ並びの画像を docs/screenshots/<out>/ に出して終わる (既定)
 ##   --mode=demo          待機 -> 走り -> 斬り -> 回避 を、ゲームと同じ速さで進めながら続けて再生して終わる
 ##   --out=a0             画像を置くフォルダ
+##   --weapons=なし        手に持たせる物。none で素手、名前,名前 で右手,左手 (assets/characters/weapons/)。
+##                        書かなければ、主人公は直剣と盾、ほかは素手
+##   --look=fisher        <ID>_clips.json の looks にある姿 (色と部品の組)。書かなければ最初の姿
+##   --color=b --parts=Hood,Salt   色と部品を直接選ぶ (--look より優先。--parts=none で体だけ)
+##   --mode=lineup        色違い x 部品の一覧と、暗い所で主人公と並べた遠目の輪郭を撮る (looks のあるキャラクターだけ)
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
 ## 体の前は -Z、glb の中のモデルは +Z を向く。ゲームと同じく Visual を Y 180 度回して合わせる。
@@ -13,7 +18,7 @@ const COLS: int = 6
 const CELL: Vector2i = Vector2i(320, 360)
 const TIME_LIMIT_SEC: float = 90.0
 
-var _character: String = "player"
+var character: String = "player"
 var _mode: String = "sheet"
 var _out: String = "a0"
 var _body: Node3D
@@ -24,22 +29,44 @@ var _camera: Camera3D
 var _clips: Dictionary = {}
 var _elapsed: float = 0.0
 var _shadow: bool = true
+var _weapons: PackedStringArray = []
+var _weapons_set: bool = false
+var _look_name: String = ""
+var _color: String = ""
+var _parts: PackedStringArray = []
+var _parts_set: bool = false
+var info: Dictionary = {}
+var environment: Environment
+var suns: Array[DirectionalLight3D] = []
+var floor_mesh: MeshInstance3D
 
 
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--character="):
-			_character = arg.get_slice("=", 1)
+			character = arg.get_slice("=", 1)
 		elif arg.begins_with("--mode="):
 			_mode = arg.get_slice("=", 1)
 		elif arg.begins_with("--out="):
 			_out = arg.get_slice("=", 1)
+		elif arg.begins_with("--weapons="):
+			_weapons = _names(arg.get_slice("=", 1))
+			_weapons_set = true
+		elif arg.begins_with("--look="):
+			_look_name = arg.get_slice("=", 1)
+		elif arg.begins_with("--color="):
+			_color = arg.get_slice("=", 1)
+		elif arg.begins_with("--parts="):
+			_parts = _names(arg.get_slice("=", 1))
+			_parts_set = true
 		elif arg == "--no-shadow":
 			_shadow = false
 		elif arg == "--clean":
 			get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 			get_viewport().scaling_3d_scale = 1.0
 			get_viewport().msaa_3d = Viewport.MSAA_4X
+	if not _weapons_set and character == "player":
+		_weapons = ["keeper_sword", "keeper_shield"]
 	_build_stage()
 	if not _load_character():
 		get_tree().quit(1)
@@ -47,6 +74,11 @@ func _ready() -> void:
 	_report()
 	if _mode == "demo":
 		await _run_demo()
+	elif _mode == "lineup":
+		if info.has("looks"):
+			await (load("res://tools/preview/character_lineup.gd") as GDScript).new().run(self)
+		else:
+			push_error("looks が無い: " + character)
 	else:
 		await _run_sheets()
 	get_tree().quit(0)
@@ -82,11 +114,12 @@ func _build_stage() -> void:
 	env.fog_density = 0.02
 	var world := WorldEnvironment.new()
 	world.environment = env
+	environment = env
 	add_child(world)
 	_add_sun(Vector3(-42, -148, 0), Color(1.0, 0.95, 0.86), 1.7, true)
 	_add_sun(Vector3(-25, 35, 0), Color(0.55, 0.80, 0.95), 1.1, false)
 
-	var floor_mesh := MeshInstance3D.new()
+	floor_mesh = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(80, 80)
 	floor_mesh.mesh = plane
@@ -118,11 +151,12 @@ func _add_sun(degrees: Vector3, color: Color, energy: float, shadow: bool) -> vo
 	sun.shadow_enabled = shadow and _shadow
 	sun.directional_shadow_max_distance = 20.0
 	add_child(sun)
+	suns.append(sun)
 
 
 func _load_character() -> bool:
-	var folder: String = "res://assets/characters/%s/" % _character
-	var scene := load(folder + _character + ".glb") as PackedScene
+	var folder: String = "res://assets/characters/%s/" % character
+	var scene := load(folder + character + ".glb") as PackedScene
 	if scene == null:
 		push_error("読めない: " + folder)
 		return false
@@ -138,29 +172,55 @@ func _load_character() -> bool:
 	if _player == null or _skeleton == null:
 		push_error("AnimationPlayer か Skeleton3D が無い")
 		return false
-	var text: String = FileAccess.get_file_as_string(folder + _character + "_clips.json")
+	var text: String = FileAccess.get_file_as_string(folder + character + "_clips.json")
 	var parsed: Variant = JSON.parse_string(text)
 	if parsed is Dictionary:
-		_clips = (parsed as Dictionary).get("clips", {})
+		info = parsed
+		_clips = info.get("clips", {})
 	for clip: String in _clips:
 		if not _player.has_animation(clip):
 			push_error("クリップが無い: " + clip)
 			return false
 		if _clips[clip].get("loop", false):
 			_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
-	_attach(&"WeaponR", "res://assets/characters/weapons/keeper_sword.glb")
-	_attach(&"WeaponL", "res://assets/characters/weapons/keeper_shield.glb")
+	for i: int in mini(_weapons.size(), 2):
+		_attach([&"WeaponR", &"WeaponL"][i], "res://assets/characters/weapons/%s.glb" % _weapons[i])
+	return _dress_from_arguments(model)
+
+
+static func _names(text: String) -> PackedStringArray:
+	return PackedStringArray() if text == "none" else text.split(",", false)
+
+
+func _dress_from_arguments(model: Node) -> bool:
+	var looks: Dictionary = info.get("looks", {})
+	if looks.is_empty():
+		return true
+	var look_name: String = _look_name if _look_name != "" else str(looks.keys()[0])
+	if not looks.has(look_name):
+		push_error("looks に無い姿: " + look_name)
+		return false
+	var color: String = _color if _color != "" else str(looks[look_name]["color"])
+	dress(model, info, color, _parts if _parts_set else PackedStringArray(looks[look_name]["parts"]))
 	return true
+
+
+## 色と部品を選ぶ。色の素材は、体の中に隠した Colors メッシュの面が 1 色ずつ持っている。
+static func dress(model: Node, table: Dictionary, color: String, parts: PackedStringArray) -> void:
+	var swatch := model.find_child("Colors", true, false) as MeshInstance3D
+	swatch.visible = false
+	var material: Material = swatch.mesh.surface_get_material((table["colors"] as Array).find(color))
+	for part: String in [str(table["body"])] + Array(table["parts"]):
+		var mesh := model.find_child(part, true, false) as MeshInstance3D
+		mesh.visible = part == str(table["body"]) or parts.has(part)
+		mesh.set_surface_override_material(0, material)
 
 
 func _attach(bone: StringName, path: String) -> void:
 	if _skeleton.find_bone(bone) < 0 or not ResourceLoader.exists(path):
 		push_error("武器を付けられない: " + path)
 		return
-	var holder := BoneAttachment3D.new()
-	_skeleton.add_child(holder)
-	holder.bone_name = bone
-	holder.add_child((load(path) as PackedScene).instantiate())
+	hold(_visual, bone, path)
 
 
 func _report() -> void:
@@ -193,7 +253,7 @@ func _measure_slip(clip: String) -> void:
 		var rest: float = _skeleton.get_bone_global_rest(_skeleton.find_bone(bone)).origin.y
 		var track: Array[float] = []
 		for i: int in steps + 1:
-			_pose(clip, length * i / steps)
+			pose(clip, length * i / steps)
 			var now: Vector3 = _bone_position(bone)
 			now.z -= speed * length * i / steps
 			if now.y - rest < 0.004:
@@ -217,18 +277,26 @@ func _extent_mm(values: PackedFloat32Array) -> float:
 	return snappedf((sorted[-1] - sorted[0]) * 1000.0, 0.1)
 
 
+func get_model() -> Node:
+	return _visual.get_child(0)
+
+
+func set_fov(degrees: float) -> void:
+	_camera.fov = degrees
+
+
 func _bone_position(bone: StringName) -> Vector3:
 	return _skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone(bone)).origin
 
 
-func _look(azimuth: float, height: float, distance: float, target: Vector3) -> void:
+func look(azimuth: float, height: float, distance: float, target: Vector3) -> void:
 	# azimuth 0 = 正面 (体の前 -Z の側)、90 = 体の左、180 = 背中
 	var a: float = deg_to_rad(azimuth)
 	_camera.position = target + Vector3(-sin(a) * distance, height, -cos(a) * distance)
 	_camera.look_at(target)
 
 
-func _shot(size: Vector2i) -> Image:
+func shot(size: Vector2i) -> Image:
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img: Image = get_viewport().get_texture().get_image()
@@ -240,7 +308,7 @@ func _shot(size: Vector2i) -> Image:
 	return img
 
 
-func _save(shots: Array[Image], cols: int, file_name: String) -> void:
+func save(shots: Array[Image], cols: int, file_name: String) -> void:
 	var cell: Vector2i = shots[0].get_size()
 	var rows: int = ceili(float(shots.size()) / cols)
 	var sheet := Image.create(cols * (cell.x + 4), rows * (cell.y + 4), false, Image.FORMAT_RGB8)
@@ -251,7 +319,7 @@ func _save(shots: Array[Image], cols: int, file_name: String) -> void:
 	print("SAVED ", dir + "/" + file_name, " err=", sheet.save_png(dir + "/" + file_name))
 
 
-func _pose(clip: String, time: float) -> void:
+func pose(clip: String, time: float) -> void:
 	_player.play(clip)
 	_player.seek(time, true)
 	_player.pause()
@@ -259,32 +327,39 @@ func _pose(clip: String, time: float) -> void:
 
 func _run_sheets() -> void:
 	var first: String = _clips.keys()[0]
-	_pose(first, 0.0)
+	pose(first, 0.0)
 	var views: Array[Image] = []
 	for azimuth: float in [0.0, 40.0, 90.0, 180.0]:
-		_look(azimuth, 0.25, 4.0, Vector3(0, 0.92, 0))
-		views.append(await _shot(Vector2i(440, 720)))
-	_save(views, 4, "godot_%s_views.png" % _character)
+		look(azimuth, 0.25, 4.0, Vector3(0, 0.92, 0))
+		views.append(await shot(Vector2i(440, 720)))
+	save(views, 4, "godot_%s_views.png" % character)
 	views.clear()
-	_look(-50.0, 0.1, 1.0, _bone_position(&"WeaponR"))
-	views.append(await _shot(Vector2i(560, 560)))
-	_look(160.0, 0.25, 1.0, _bone_position(&"WeaponL") + Vector3(0, 0, 0))
-	views.append(await _shot(Vector2i(560, 560)))
-	_look(25.0, 0.0, 1.5, Vector3(0, 1.5, 0))
-	views.append(await _shot(Vector2i(560, 560)))
-	_look(200.0, 1.0, 3.2, Vector3(0, 1.1, 0))
-	views.append(await _shot(Vector2i(560, 560)))
-	_save(views, 4, "godot_%s_close.png" % _character)
+	look(-50.0, 0.1, 1.0, _bone_position(&"WeaponR"))
+	views.append(await shot(Vector2i(560, 560)))
+	look(160.0, 0.25, 1.0, _bone_position(&"WeaponL") + Vector3(0, 0, 0))
+	views.append(await shot(Vector2i(560, 560)))
+	look(25.0, 0.0, 1.5, Vector3(0, 1.5, 0) if character == "player" else _bone_position(&"Head") + Vector3(0, 0.08, 0))
+	views.append(await shot(Vector2i(560, 560)))
+	look(200.0, 1.0, 3.2, Vector3(0, 1.1, 0))
+	views.append(await shot(Vector2i(560, 560)))
+	save(views, 4, "godot_%s_close.png" % character)
 	for clip: String in _clips:
 		var shots: Array[Image] = []
 		var length: float = _player.get_animation(clip).length
 		var looped: bool = _clips[clip].get("loop", false)
 		for azimuth: float in [35.0, 90.0]:
 			for i: int in COLS * 2:
-				_pose(clip, length * i / (COLS * 2.0 if looped else COLS * 2.0 - 1.0))
-				_look(azimuth, 0.35, 4.2, Vector3(0, 0.95, 0))
-				shots.append(await _shot(CELL))
-		_save(shots, COLS, "godot_clip_%s.png" % clip)
+				pose(clip, length * i / (COLS * 2.0 if looped else COLS * 2.0 - 1.0))
+				look(azimuth, 0.35, 4.2, Vector3(0, 0.95, 0))
+				shots.append(await shot(CELL))
+		save(shots, COLS, "godot_clip_%s.png" % clip)
+
+
+func hold(body: Node3D, bone: StringName, path: String) -> void:
+	var holder := BoneAttachment3D.new()
+	body.find_child("Skeleton3D", true, false).add_child(holder)
+	holder.bone_name = bone
+	holder.add_child((load(path) as PackedScene).instantiate())
 
 
 ## 体を実際に進めながら続けて再生する。--write-movie と一緒に使うと動画になる。
@@ -306,9 +381,9 @@ func _run_demo() -> void:
 				_body.position.z = start - _travel(info, time)
 				x = _body.position.z
 				if pass_index == 0:
-					_look(150.0, 0.95, 4.4, Vector3(0, 1.0, x))
+					look(150.0, 0.95, 4.4, Vector3(0, 1.0, x))
 				else:
-					_look(62.0, 0.35, 4.6, Vector3(0, 0.95, x))
+					look(62.0, 0.35, 4.6, Vector3(0, 0.95, x))
 
 
 func _travel(info: Dictionary, time: float) -> float:

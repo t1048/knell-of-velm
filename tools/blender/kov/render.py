@@ -8,8 +8,15 @@ from mathutils import Vector
 TMP = os.path.join(tempfile.gettempdir(), "kov_shot.png")
 
 
+STAGE = []
+
+
 def stage(floor=True):
+    """床・灯り・カメラを置く。前に置いた分は片付ける (灯りが重なると明るすぎる)。"""
     sc = bpy.context.scene
+    for o in STAGE:
+        bpy.data.objects.remove(o)
+    before = set(sc.collection.objects)
     sc.render.engine = "BLENDER_EEVEE"
     sc.eevee.taa_render_samples = 6
     sc.view_settings.view_transform = "AgX"
@@ -54,6 +61,7 @@ def stage(floor=True):
     cam.data.lens = 70
     sc.collection.objects.link(cam)
     sc.camera = cam
+    STAGE[:] = [o for o in sc.collection.objects if o not in before]
     return cam, rigp
 
 

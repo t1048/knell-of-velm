@@ -142,8 +142,9 @@ for a, b in (("run_f", "run_l"), ("run_f", "run_r"), ("run_b", "run_l"), ("run_b
         mix = {k: nlerp(la[k], lb[k], .5) if k[1] == "rotation" else (la[k] + lb[k]) / 2 for k in la if k in lb}
         length = (clips[a].length + clips[b].length) / 2
         print(f"{a}+{b}: " + " | ".join(f"{s} {v:.1f} m/s 向き {h:.0f} 度, ずれ {e:.0f}, 床から {z:.0f}" for s, (v, h, e, z) in zip("LR", drift(mix, length))))
-print("== 布 ==  外套の先が体のいちばん高い所より上に出た最大 (mm)、体が立っているコマで付け根より上、終わりの付け根からの傾き (度)")
-for name, c in clips.items():
+if "CloakA_1" in index:
+    print("== 布 ==  外套の先が体のいちばん高い所より上に出た最大 (mm)、体が立っているコマで付け根より上、終わりの付け根からの傾き (度)")
+for name, c in clips.items() if "CloakA_1" in index else ():
     loc, cache = c.local(np.linspace(0, 1, 60)), {}
     R, head = world(loc, "Head", 60, cache)
     top = np.max([(head + R[:, :, 1] * .30)[:, 1]] + [world(loc, b, 60, cache)[1][:, 1] for b in ("Hips", "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot")], axis=0)

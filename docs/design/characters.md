@@ -7,10 +7,11 @@
 ## 1. 全体の流れ
 
 ```
-形 (player_model.py)          寸法と部品の並び
+実行 (build_<ID>.py → kov/build.py)   下の全部を順に行う。キャラクターごとに書くのは 10 行ほど
+形 (<ID>_model.py)            寸法と部品の並び
   └ 部品 (kov/mesh.py, body.py)  格子の点 → 面・UV・重み・汚れの値
 素材 (kov/materials.py)       手続きの素材 → 色 / 遮蔽・粗さ・金属 / 法線 の 3 枚へ焼く
-動き (player_clips.py)        腰・背骨・手先・足先の指示（キー）
+動き (<ID>_clips.py)          腰・背骨・手先・足先の指示（キー）
   └ 姿勢 (kov/pose.py)          IK で全部の骨を解く
   └ 布   (kov/anim.py Sway)     揺れ骨を物理で計算して焼く
 書き出し (kov/export.py)      assets/characters/<ID>/<ID>.glb と <ID>_clips.json
@@ -30,12 +31,16 @@
 | `kov/anim.py` | `Clip`、布の物理 `Sway`、Action への書き込み、数値の要約 | そのまま |
 | `kov/clips.py` | `idle`・`locomotion`・`roll` の生成関数、`keyed`、時刻の読み込み `times` | そのまま。構え（stance）と速さを渡す |
 | `kov/render.py`、`kov/export.py` | 確認画像、`.glb` の書き出し | そのまま |
-| `player_model.py`、`player_clips.py`、`build_player.py` | 主人公だけの形・動き・実行 | 写して敵用に書き換える |
+| `kov/build.py` | 組み立ての流れ全部（形 → 焼き込み → 部品分け → 動き → 書き出し → 確認画像）と、共通の引数 | そのまま。`Character` を 1 つ書いて `run()` を呼ぶ |
+| `player_model.py`、`player_clips.py`、`build_player.py` | 主人公だけの形・動き・実行 | 鎧を着る相手を作るときの手本 |
+| `risen_folk_model.py`、`risen_folk_clips.py`、`build_risen_folk.py` | 潮起きの民の形・待機・実行 | **敵を足すときの手本**（色違いと、付け外しする部品がある） |
 | `player_attacks.py` | 主人公の直剣の 2 段目以降・強・走り・回避後と、盾の動き | 技を書くときの手本 |
 | `player_reactions.py` | 主人公の被弾 4・致命 2・回復 | 倒れ・死亡・致命を書くときの手本 |
 | `weapons_model.py`、`build_weapons.py` | 武器と盾、回復で手に持つ小瓶（`clear_vial`。主人公のフォルダへ出る） | 関数を足す |
 | `set_import.py` | Godot が glb から取り出した画像を VRAM 圧縮の設定にする | フォルダを渡す |
-| `check_clips.py` | 動きの数値確認（Blender を起動しない。約 4 秒） | クリップと形の import を差し替える |
+| `check_clips.py` | 動きの数値確認（Blender を起動しない。約 4 秒） | `--character=<ID>` |
+| `check_glb.py` | 書き出した glb の確認（長さ・ループ・速さ・足の滑り） | `<ID>` を渡す |
+| `compare_glb.py` | 2 つの glb の三角形・頂点・骨・クリップの差 | 共通部品（`kov/`）を直した後、前からあるキャラクターで使う |
 | `check_moves.py` | 攻撃の届く距離・刃の高さ・連撃のつなぎ目の確認（Blender を起動しない。数秒） | 名前の接頭辞と武器の長さを変える |
 | `check_floor.py` | 倒れる動きが床へめり込む深さを、実際のメッシュで測る | 形と重みのファイル名を変える |
 | `moves_fallback.json` | `data/moves/<ID>.json` ができるまでの時刻の控え | できたら使われない |
@@ -51,6 +56,17 @@ $b = 'D:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
 & $b --background --python tools/blender/build_player.py -- --reuse            # 形はそのまま、動きと glb だけ（約 10 秒）
 & $b --background --python tools/blender/build_player.py -- --reuse --no-glb --sheets sword_light_1   # コマ並びの画像
 & 'D:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe' tools/blender/check_clips.py --wrist   # 数値だけ
+& $b --background --python tools/blender/build_risen_folk.py -- --look --tag v1   # 民の形だけ（約 25 秒）
+& $b --background --python tools/blender/build_risen_folk.py -- --looks           # 民を全部 + 焼いた後の姿 3 通りの画像（約 45 秒）
+```
+
+- 引数はどのキャラクターでも同じ。一覧は `kov/build.py` の先頭。
+- **`kov/` を直したら、主人公が変わっていないことを確かめる**（約 45 秒。`assets` も、`--reuse` が使う前回の形も書き換えない）:
+
+```powershell
+$t = 'D:/Document/repo/knell-of-velm/tools/blender/_tmp/new_player'
+& $b --background --python tools/blender/build_player.py -- --bake 256 --out $t
+& 'D:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe' tools/blender/compare_glb.py assets/characters/player/player.glb $t/player.glb   # 「違い 0 件」
 ```
 
 - 攻撃と致命を直したら `check_moves.py`（同じ Python）も動かす。
@@ -77,7 +93,8 @@ Godot での確認は 6 章。
 - モデルの前（+Z）と体の前（−Z）の差は、`Visual` ノードの Y 180 度回転 1 か所で吸収する（architecture.md 1 章）。確認用シーンも同じ形で合わせている。
 - 単位は m。足の裏が 0、主人公の兜の頂が 1.80（上の輪まで 1.83）。
 - 基準姿勢は、腕を約 45 度下げた A の形で、**手は柄を握った形**。指の骨の角度 0 が握りで、開くときだけ指を回す。
-- 骨は 69 本: `Root`、`SkeletonProfileHumanoid` の名前の体 22 本、指 16 本（各手: 人差し 3・中指 3・親指 2。中指の骨が中・薬・小の 3 本を動かす）、`WeaponR`・`WeaponL`、揺れ骨 28 本。`Root` は動かさない。
+- **武器を持たない敵の手**は、`rig.open_hands()` を呼んでから `body.claw_hand` で作る。指を伸ばした鉤爪の形が、角度 0 になる（骨の名前と数は同じ）。
+- 骨は 69 本（主人公。敵は揺れ骨の数だけ違う）: `Root`、`SkeletonProfileHumanoid` の名前の体 22 本、指 16 本（各手: 人差し 3・中指 3・親指 2。中指の骨が中・薬・小の 3 本を動かす）、`WeaponR`・`WeaponL`、揺れ骨 28 本。`Root` は動かさない。
 - 揺れ骨: 外套 `CloakA_1..3`〜`CloakE_1..3`（右から左へ 5 列）、腰布 `SkirtFL_`・`SkirtFR_`・`SkirtL_`・`SkirtR_`・`SkirtBL_`・`SkirtBR_` の各 1..2、胸の小鐘 `ChestBell1`。
 - **体格を変えても、骨の向きは変えず長さだけを変える**（`Build`）。だから同じ指示から、どの体格の動きも作れる。Godot の BoneMap によるリターゲットは使わない。
 
@@ -109,6 +126,8 @@ Godot での確認は 6 章。
 
 - 頂点の値 `edge`（縁からの距離）が全部品に自動で付く。素材の関数はこれを使い、縁の擦れ、縁に沿う彫り線、布の縁取りを描く。`wet`・`wear` は `.tint()` で付ける。
 - 敵の色替えは `LIBRARY` に 1 行足すだけでよい。関数は `metal`・`cloth`・`leather`・`plain`。
+- 濡れた布は `cloth` の `rough` を 1.0 にする。既定（0.86）のままだと、濡れた所が金属のように照る。
+- 色違いは、model に `COLORS = {"b": {素材名: (関数, 引数)}, ...}` を書くと、色の画像だけが 1 枚ずつ増える（法線と粗さは共有）。暗い所では色相より**明るさの差**で見分けがつくので、暗い・中間・明るいの 3 段にする。
 - 焼く画像: 主人公は 2048、武器は 1024。通常敵は 1024、ボスは 2048 を目安にする。よく見える部品は `.density(1.4)`、見えない裏は `.density(0.5)`。
 - 色は暗めに作る。Blender の確認画像より、Godot のほうが影が暗く青い。最後は必ず Godot で色を見る。
 
@@ -117,10 +136,10 @@ Godot での確認は 6 章。
 | 対象 | 三角形 | 揺れ骨 |
 |---|---|---|
 | 主人公 | 15,000〜30,000（今は約 30,000） | 28 |
-| 通常敵 | 8,000〜15,000 | 12 まで |
+| 通常敵 | 8,000〜15,000（民は 8,600〜9,600） | 12 まで |
 | ボス | 20,000〜35,000 | 30 まで |
 
-減らすときは、`Loft` の列・行の数と `cloak(nu, nv)` を下げる。`thick(inner="strip")` は裏を省く既定。
+減らすときは、`Loft` の列・行の数と `cloak(nu, nv)` を下げる。`thick(inner="strip")` は裏を省く既定。升の大きい布では `strip=.3` も付ける（9 章）。
 
 ## 5. 動きの作り方
 
@@ -262,6 +281,7 @@ Godot での確認は 6 章。
   - 1 回きりのクリップは、最後の 1/4 で垂れた形へ戻る
 - クリップごとの調整は `Clip` の `wind`（風。落下は下から）、`gust`（はためき）、`drag`（移動の引きずり。短い跳びは 0.2、走り攻撃は 0.45）、`weight`（重さの倍率。体が前へ倒れて裾が流れ続ける `guard_break` は 2.4）、`lead`（前の技の布の流れを引き継ぐ）、`cling`・`relax`（5.2d）、`after`（計算の後で揺れ骨を書き換える関数）。
 - 転がりの間は、外套が体の上を越えて反対側へ回るので、数コマだけ体より上に出る。直立のクリップでは出ない。
+- **短い布の値の決め方**: まっすぐ下へ垂れるのは、`stiff × 2.2 × 列の長さ（m）≒ grav` のとき。`stiff` が足りないと、親が傾いたときに真下を通り越して横へ跳ねる（長さ 0.2 m なら `stiff=15, grav=5.5`）。
 - 値は `rig.add_chain(名前, 親, 点の並び, stiff=…, damp=…, grav=…, r=…, limit=…, …)` で渡す。
 - 列の一覧は `<ID>_clips.json` の `sway` に出る。`data/moves/<ID>.json` の `sway` を書くときに写す。
 - **クリップに焼いた動きが正。** ゲームでは `AnimDriver` が、クリップが知らない分（体の向き直り、ループ中の走り出しと止まり）だけを、`sway` の列ごとに小さく足す（architecture.md 4.6）。`SpringBoneSimulator3D` は、焼いた骨の動きにも反応して二重に揺れるので使わない。
@@ -278,7 +298,16 @@ Godot での確認は 6 章。
 
 ## 6. Godot での確認
 
-`tools/preview/character_preview.tscn` が、`<ID>.glb` と武器を読み、4 方向・拡大・各クリップ 12 コマ × 2 方向を撮って自動で終わる。
+`tools/preview/character_preview.tscn` が、`<ID>.glb` と武器を読み、4 方向・拡大・各クリップ 12 コマ × 2 方向を撮って自動で終わる。引数（`'--'` の後ろ）:
+
+| 引数 | 意味 |
+|---|---|
+| `--character=<ID>` | 既定は `player` |
+| `--mode=sheet`／`demo`／`lineup` | コマ並び（既定）／続けて再生（主人公のクリップ名を使う）／**敵の見分け**: 色 × 部品の一覧、6 体と主人公の並び（明るい所と暗い所）、12 m と 20 m の遠目と白黒の輪郭 |
+| `--weapons=none`、`--weapons=名前,名前` | 右手,左手に持たせる物（`assets/characters/weapons/`）。書かなければ、主人公は直剣と盾、ほかは素手 |
+| `--look=salted` | `<ID>_clips.json` の `looks` にある姿。書かなければ最初の姿 |
+| `--color=b --parts=Hood,Salt` | 色と部品を直接選ぶ。`--parts=none` で体だけ |
+| `--out=<フォルダ>` | `docs/screenshots/<フォルダ>/` |
 
 ```powershell
 $env:GODOT_BIN = 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe'
@@ -300,27 +329,50 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_sheet.log"
 
 ## 7. 敵 1 体を足す手順
 
-例は「潮起きの民 `risen_folk`」。所要の目安は、形 1 回・動き 1 回の別の依頼に分ける。
+手本は潮起きの民（`risen_folk`）。形（1〜7）と動き（8〜10）は別の依頼に分ける。
 
-1. **読む**: vision.md 6 章、combat.md の該当の行（身長・武器・技）、architecture.md 12.4 のクリップの一覧。
-2. **体格**: `Build` の長さを、身長 ÷ 1.80 倍から始めて直す。猫背や長い腕は、長さと構えで出す（骨の向きは変えない）。
+1. **読む**: vision.md 6 章、combat.md の該当の行（身長・武器・技）、architecture.md 12.4 のクリップの一覧、この文書の 4・8・9 章。
+2. **実行ファイル** `build_<ID>.py`: `build_risen_folk.py` を写し、名前を変える。これで焼き込み・書き出し・確認画像・引数が全部そろう。
    ```python
-   rig = Rig(Build(thigh=.40, shin=.39, arm=.31, forearm=.29, shoulder_w=.175))
+   build.run(build.Character("<ID>", <ID>_model, <ID>_clips.build, shots="<行 ID>",
+       held=[("weapons/<武器>", "WeaponR")],          # 確認画像だけで持たせる。glb には入らない。素手なら書かない
+       closeups=[(横の角度, 見下ろし, (x, y, z), 距離), ...]))
    ```
-3. **形**: `player_model.py` を写して `<ID>_model.py` を作り、`build_parts()` が `(rig, parts)` を返すようにする。
-   - 胴は `TORSO` の表を書き換える（高さは `Build` の関節に合わせる）。
-   - 手・脚・靴は `body.hand`・`trousers`・`boot`・`sleeve` をそのまま呼び、素材の名前だけ変える。
+3. **構え** `<ID>_clips.py`: 形より先に、待機の構え `STANCE` を 1 つ決めて `idle` を返す。`--look` は、この待機の姿勢で形を撮る（基準姿勢では、猫背や長い腕の見え方が分からない）。猫背のときは `clips.lean(腰, 背骨, 値)` を通すと、手・肘・剣の向きを世界の値で書ける。長さは `times("<ID>")` から読む。
+4. **形** `<ID>_model.py`: `build_parts()` が `(rig, parts)` を返す。
+   - **体格**は `Rig(Build(...))`。身長 ÷ 1.80 倍から始める。`Build` は体を起こした長さなので、猫背の敵は高めに作る（民は起こして 1.74 m、構えで約 1.5 m）。
+   - 胴は `TORSO` の表を書き換える（高さは `Build` の関節に合わせる）。手足は `body.sleeve`・`trousers`・`boot`・`hand` か、破れた服なら `body.ragged_tube`、素手なら `claw_hand` を呼ぶ。
    - 輪郭で種類が分かる部品を 1 つ以上、専用に作る（頭と背中が効く）。顔は布・面・塩で隠す。
-4. **素材**: `LIBRARY` に色違いを足し、`MATERIALS` に使う名前を並べる。
-5. **実行ファイル**: `build_player.py` を写して `build_<ID>.py` にし、`player_model`・`player_clips`・出力先・`Player`・`CACHE`・画像の名前の接頭辞・`character` を変える。2 体目を作るときに、共通の部分を `kov/build.py` へ移すと、以後は各 20 行で済む。
-6. **形を見る**: `--look` を 3 回以上。前・斜め・横・後ろの画像を開き、直した点を書く。敵は暗い所に出るので、小さく縮めても種類が分かるかを見る。
-7. **動き**: `<ID>_clips.py` に構えを 1 つ決め、`idle`・`locomotion` に渡す。技は `sword_light_1` を手本に `keyed` で書く。時刻は `times("<ID>")` から読む（`data/moves/<ID>.json` が無ければ `moves_fallback.json` に足す）。
-   - 武器を持たない手は、`handR`・`blade` をそのまま「手首の向き」として使う。両手武器は `handL` を、`handR` から柄に沿ってずらした位置にする（関数はまだ無い。最初に要る人が `clips.py` へ足す）。
-   - よろけ・倒れは、`ground=1` と `hips_rot` で作る（`roll` が手本）。
-8. **数値**: `check_clips.py` の import を差し替えて、5.4 の目安に入れる。
-9. **コマ並び**: `--reuse --no-glb --sheets` の画像を開いて直す。
-10. **書き出しと Godot**: `<ID>.glb` を作り、6 章の手順（初回は `set_import.py` も）で `--character=<ID>`。ERROR 0 と、画像が Blender と同じ姿勢であることを確かめる。
-11. **コミット**: スクリプト、`.glb`、取り込みが作った画像と `.import`、`<ID>_clips.json`。
+   - **付け外しする部品**は、`parts` を辞書にする: `{"Body": [...], "Hood": [...], ...}`。先頭が体で、残りは glb の中で別のメッシュになる（骨と画像は共通）。揺れ骨は体と共用し、部品のために増やさない。
+5. **素材と色**: `EXTRA`（このキャラクターだけの素材）、`MATERIALS`（使う名前）、`COLORS`（色違い）、`LOOKS`（姿の例 = 色と部品の組）。何人も使う素材だけ `kov/materials.py` の `LIBRARY` に足す。
+6. **形を見る**: `--look --tag v1` を 3 回以上。直した点を書く。焼いた後（`--looks`）にしか見えない欠陥（裏の帯の影、照り）があるので、最後の 1 回は焼いて見る。
+7. **Godot で見る**: 取り込み → `set_import.py` → 取り込み（6 章）→ `--mode=lineup` と `--mode=sheet`。暗い所で小さくしても、輪郭で主人公と前の敵から見分けられること。
+8. **動き**: 技は `sword_light_1` を手本に `keyed` で書く。時刻は `times("<ID>")` から（`data/moves/<ID>.json` が無ければ `moves_fallback.json` に足す）。
+   - 武器を持たない手は、`handR`・`blade`（親指の向き）と、`handL`・`shield`（手の甲の向き）を、手首の向きとして使う。
+   - 両手武器は `handL` を、`handR` から柄に沿ってずらした位置にする（関数はまだ無い。最初に要る人が `clips.py` へ足す）。
+   - よろけ・倒れは、`ground=1` と `hips_rot` で作る（手本は `player_reactions.py`）。
+9. **数値とコマ並び**: `check_clips.py --character=<ID>` を 5.4 の目安に入れ、`--reuse --no-glb --sheets <名>` の画像を開いて直す。`--wear <姿>` で、撮る姿を選ぶ（長い裾や大きな塩は、動きで突き抜けやすい。全部の姿で見る）。
+10. **書き出し**: glb を作り、`check_glb.py <ID>` と 7 の撮影。ERROR 0 と、画像が Blender と同じ姿勢であることを確かめる。
+11. **コミット**: スクリプト、`.glb`、取り込みが作った画像と `.import`、`<ID>_clips.json`。`kov/` を直したら、2 章の比べ方で主人公が変わっていないことも確かめる。
+
+### 7.1 ゲームでの姿の選び方（色違いと部品）
+
+`<ID>_clips.json` に `body`（体のメッシュ名）、`parts`（付け外しする部品）、`colors`（色の名前）、`looks`（例）が出る。色の素材は、体の中に隠した小さなメッシュ `Colors` の面が、`colors` と同じ順に 1 色ずつ持つ。選び終えたら `Colors` は消してよい。
+
+```gdscript
+func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
+	var swatch := model.find_child("Colors", true, false) as MeshInstance3D
+	var material: Material = swatch.mesh.surface_get_material(color_index)
+	for part: String in ["Body", "Hood", "Creel", "Salt", "Shawl", "Skirt"]:
+		var mesh := model.find_child(part, true, false) as MeshInstance3D
+		if part != "Body" and not wear.has(part):
+			mesh.queue_free()          # 使わない部品は、隠すより消すほうが軽い
+			continue
+		mesh.set_surface_override_material(0, material)
+	swatch.queue_free()
+```
+
+`tools/preview/character_preview.gd` の `dress` が、動く実例（消さずに隠す版）。
 
 ## 8. 見た目の合格基準
 
@@ -351,6 +403,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_sheet.log"
 | 剣や盾の帯の縁が、遠目でギザギザに見える | 幅 1 px 未満の明るい縁を、縮小した内部解像度（0.77 倍）で描いている。UV の詰め方や影ではなかった | 素材では、縁を細かくしすぎない。ゲーム側は MSAA 2x か時間方向のアンチエイリアスを検討する |
 | 横向きの細かい傷がちらつく | 刀身を横切る細かい凹凸 | 傷は長い方向へ流す（`metal` の `scratch`）|
 | 待機の背中で、外套の紋の横に黒い点が出る | 腰の重ね帯のいちばん下の板が、背中側でも外へ開いていて、角が外套を突き抜けた | 背中側（95〜130 度から後ろ）で開きを抑えた。外套の下の部品は、背中側を体に寄せる |
+| 焼いた後、布の表に四角い影が出る | 縁の裏の帯（`thick` の strip）が、曲がった布の表へ突き抜けた。升が大きいと帯も広い | 升の大きい布は `strip=.3` |
+| 腰の後ろに、色の違う四角が出る | 上着の筒の下端が、上に重ねた裾を突き抜けた | 隠れる端は内側へ絞る（民の `torso`） |
+| 部品を外すと、体に濃い影が残る | 部品を付けたまま遮蔽を焼いた | `kov/build.py` が、部品を 4 m ずつ離して焼き、後で戻す |
+| 確認画像が明るすぎる | 1 回の実行で `render.stage()` を 2 度呼び、灯りが重なった | `stage` が前の灯りを片付ける |
 | 布を押し戻すと、裾が水平まで跳ね上がる | 押した量が、次の計算で速度になる | 押した分だけ前の位置（`prev`）も動かす |
 
 ## 10. 主人公の記録（A0）
@@ -358,3 +414,12 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_sheet.log"
 - 形: 鐘形の兜（上の輪・いぼ・帯・閉じた面頬）、胸の割れた小鐘、真鍮の胸当て・肩当て・籠手・すね当て、黒い鉄の腰板、藍の袖と腰布、青緑の外套と肩の重ね布（背に割れた鐘と波の紋、裾に潮の白い線）。
 - 盾は鐘の輪郭、直剣は鍔と柄頭が鐘。物語の中心を、遠目でも分かる形で繰り返す。
 - 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）。残りは spec.md の CHR-6 から。
+
+## 11. 潮起きの民の記録（CHR-4）
+
+- 物語: 潮に沈んでいた町の人。弔い布で顔を包まれ、息を吸ったまま布が口に張り付いている。恐ろしさは長い腕と爪、哀れさは猫背・かしげた首・片方だけの靴で見せる。
+- 体 `Body`（全員）: 弔い布の頭と前へ垂れる布の端、破れた上着と裾、胴着、腰の縄、左は肘まで・右は手首までの袖、骨ばった手と爪、左は長靴・右は巻き布、左肩の塩の殻と貝、海藻。
+- 部品: `Hood` 頭巾と短い掛け布、`Creel` 魚籠と紐、`Salt` 左肩から背・こめかみの大きな結晶、`Shawl` 頭からかぶる肩掛け、`Skirt` 長い裾。どの組み合わせも付けられる。`Hood` と `Shawl` は同時に付けない。
+- 姿の例: `fisher`（Hood + Creel）、`salted`（Salt）、`towns`（Shawl + Skirt）。色は `a` 藍鼠（暗い）、`b` 海藻の緑（中間）、`c` 灰白（明るい）。色と部品は自由に混ぜられるので、3 色 × 3 姿で 9 通り。
+- 揺れ骨 12: `Veil_`（顎の布）、`SkirtFL_`・`SkirtFR_`・`SkirtBL_`・`SkirtBR_`（裾。長い裾も同じ骨）、`RagR_`（右の袖口の切れ端）。各 2 本。骨は全部で 53 本。
+- 動き: `idle`（確認用。猫背でゆっくり左右に揺れる）だけ。CHR-5 が残り 12 を足す。`Skirt` の前は膝の少し下まであるので、大きく踏み込む技では太ももとの突き抜けを `--wear towns` で見る。

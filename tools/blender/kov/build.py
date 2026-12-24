@@ -11,7 +11,7 @@ blender --background --python tools/blender/build_<ID>.py -- [引数]
   --close 名前@秒@横@縦@高さ@距離,...  拡大画像を <--close-name>.png に並べる
   --shots 名  確認画像を置くフォルダ docs/screenshots/<名>/
   --no-glb   glb を書き出さない (動きの下見)
-  --out 先   glb を assets でなく、このフォルダへ書く (作り直して比べるとき)
+  --out 先   glb と中間生成物を、assets と _tmp でなく、このフォルダへ書く (作り直して比べるとき。普段の --reuse に影響しない)
 """
 import json
 import os
@@ -61,8 +61,9 @@ class Job:
         self.ch = ch
         self.node = ch.node or "".join(w.capitalize() for w in ch.id.split("_"))
         self.shots = os.path.join(ROOT, "docs", "screenshots", opt("--shots", ch.shots))
-        self.cache = os.path.join(TMP, ch.id + ".blend")
-        self.out = opt("--out", os.path.join(ROOT, "assets", "characters", ch.id))
+        self.out = os.path.abspath(opt("--out", os.path.join(ROOT, "assets", "characters", ch.id)))
+        self.work = os.path.join(self.out, "work") if "--out" in ARGS else TMP
+        self.cache = os.path.join(self.work, ch.id + ".blend")
         self.colors = ["a"] + list(getattr(ch.model, "COLORS", {}))
         self.looks = getattr(ch.model, "LOOKS", {})
         self.held_done = False
@@ -95,7 +96,7 @@ class Job:
         print("bones", len(self.rig.bones), "dims", tuple(round(x, 3) for x in ob.dimensions))
 
     def bake(self):
-        images = materials.bake(self.obs[0], opt("--bake", self.ch.bake), 12, os.path.join(TMP, "bake"), self.ch.id, getattr(self.ch.model, "COLORS", None), getattr(self.ch.model, "EXTRA", None))
+        images = materials.bake(self.obs[0], opt("--bake", self.ch.bake), 12, os.path.join(self.work, "bake"), self.ch.id, getattr(self.ch.model, "COLORS", None), getattr(self.ch.model, "EXTRA", None))
         self.extra_mats = images.get("materials", {})
 
     def split(self):

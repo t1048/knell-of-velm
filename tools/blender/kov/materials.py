@@ -4,7 +4,11 @@
 m 単位の UV (metric) が使えるので、縁の擦れ・彫り線・縫い目を部品の形に合わせて描ける。
 """
 import os
-import bpy
+
+try:
+    import bpy
+except ModuleNotFoundError:    # check_clips.py は、Blender を起動せずに素材の名前だけを読む
+    bpy = None
 
 
 class S:

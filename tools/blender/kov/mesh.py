@@ -212,11 +212,12 @@ def border_distance(P, closed_u=False):
 
 
 def thick(P, th, mat, closed_u=False, inner="strip", rim=0.0, rim_w=0.012, ref=None, flip=None, holes=None,
-          inner_mat=None, hole_mat=None, name=""):
+          inner_mat=None, hole_mat=None, name="", strip=1.0):
     """格子に厚み th を付ける。P は外側の面。
     inner: "strip" 縁の裏だけ (見えない裏を省く) / "full" 裏を全部 / "none"
     rim:   縁を外へ盛り上げる高さ。rim_w はその幅
-    holes: (行-1, 列) の真偽。True の升をくり抜き、壁を付ける"""
+    holes: (行-1, 列) の真偽。True の升をくり抜き、壁を付ける
+    strip: 縁の裏の帯の幅 (隣の升の何割か)。升の大きい布では小さくする (帯が表へ突き抜けて、四角い影に見える)"""
     P = np.asarray(P, float).copy()
     nv, nu = P.shape[:2]
     n = grid_normals(P, closed_u)
@@ -231,7 +232,7 @@ def thick(P, th, mat, closed_u=False, inner="strip", rim=0.0, rim_w=0.012, ref=N
         r = th * 0.5
         rows = [pts, pts + tan * r * 0.6 - nn * r, pts - nn * th]
         if inner == "strip":
-            rows.append(pts - nn * (th * 1.02) + inward)
+            rows.append(pts - nn * (th * 1.02) + inward * strip)
         R = np.stack(rows)
         e = np.zeros(R.shape[:2])
         q = sheet(R, inner_mat or mat, closed, flip=False, edge=e)
@@ -433,11 +434,11 @@ def split(ob, sizes, names, shifts):
     """assemble で 1 つにしたメッシュを、頂点の数 sizes の順に分ける。shifts はそれぞれを動かす量。UV・重み・素材は保つ。"""
     import bmesh
     import bpy
-    out, start = [], 0
+    out, start, whole = [], 0, ob.data
     for n, size, d in zip(names, sizes, shifts):
         o = ob if n == names[0] else ob.copy()
-        o.data = ob.data.copy()
-        o.name = o.data.name = n
+        o.data = whole.copy()
+        o.name = n
         if o != ob:
             bpy.context.scene.collection.objects.link(o)
         out.append((o, start, start + size, d))
@@ -454,6 +455,9 @@ def split(ob, sizes, names, shifts):
         used = {g.group for v in o.data.vertices for g in v.groups}
         for g in [g for g in o.vertex_groups if g.index not in used][::-1]:
             o.vertex_groups.remove(g)
+    bpy.data.meshes.remove(whole)
+    for o, *_ in out:
+        o.data.name = o.name
     return [o for o, *_ in out]
 
 
