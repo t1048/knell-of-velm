@@ -19,7 +19,7 @@ Godot を使う前にスキル `godot-game-dev` の `SKILL.md` を読む。
 |---|---|
 | リポジトリ = Godot のプロジェクト | `D:/Document/repo/knell-of-velm` |
 | Godot | 4.8 stable（.NET 版。C# は使わない）`D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe` |
-| Blender | 5.3 `D:\Program Files\Blender Foundation\5.3\blender.exe` |
+| Blender | 5.3 `D:\Program Files\Blender Foundation\Blender 5.3\blender.exe` |
 | Python の部品 | リポジトリ直下の `.venv`（`uv venv` と `uv pip install`）。PC 全体へは入れない |
 | 書き出しテンプレート | **まだ入っていない**（spec.md のリスク R-08） |
 
@@ -39,7 +39,7 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_import.log"; $LASTEXITCODE
 python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 # Blender（同時に 1 本）
-& 'D:\Program Files\Blender Foundation\5.3\blender.exe' --background --python <script.py>
+& 'D:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --python <script.py>
 
 # 遊ぶ（人が使う。窓が出る）
 & 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64.exe' --path $proj
