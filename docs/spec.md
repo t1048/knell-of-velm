@@ -408,9 +408,9 @@
 | WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 済 |
 | WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 済 |
 | WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 済 |
-| REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 進行中 |
+| REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 済 |
 | GATE-2a | 区切り 2 の確認だけ 前半: 街・武器・店・転がり | 審 | docs/test-report.md | WLD-10、FX-2 | G | 進行中 |
-| GATE-2b | 同 後半: 墓所・イゼル・ガルムの再確認 | 審 | docs/test-report.md | WLD-13 | G | 未 |
+| GATE-2b | 同 後半: 墓所・イゼル・ガルムの再確認 | 審 | docs/test-report.md | WLD-13 | G | 進行中 |
 | FIX-3 | GATE-2 と REV-3 の所見をまとめて直す | A | 所見の場所 | GATE-2a、GATE-2b、REV-3 | G | 未 |
 | PLAY-3 | **ディレクターのプレイ 3**: 区域 B・C とイゼル | 遊 | — | REV-3、AUD-6b、AUD-5b | 人 | 未 |
 
