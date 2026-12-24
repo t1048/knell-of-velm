@@ -316,7 +316,7 @@
 | UI-1 | HUD の戦闘部分（体力・スタミナ・ゲージ・回復数・ロックオンの印） | A | src/ui/hud/ | CORE-6、DOC-3 | G | 済 |
 | AUD-1 | 音の再生の仕組み（バス・プール・曲の切替・無い ID の扱い） | A | src/autoload/audio_manager.gd、src/audio/ | CORE-6、DOC-4 | G | 済 |
 | AUD-2 | 戦いの効果音と `kos/foley.py`、`sounds.json` の始まり（27 ID・55 本） | B | tools/audio/、assets/audio/sfx/、data/sounds.json | DOC-4 | 音 | 済 |
-| AUD-2b | 足音・体・鐘技・民の音（25 ID・60 本） | B | 同上 | AUD-2 | 音 | 未 |
+| AUD-2b | 足音・体・鐘技・民の音（25 ID・60 本） | B | 同上 | AUD-2 | 音 | 進行中 |
 | FX-1 | 手応え（火花・飛沫・受け流しの輪・停止・揺れ・振動の接続） | A | src/fx/、src/autoload/fx.gd | PLY-2、CAM-1 | G | 済 |
 | REV-1 | M1 の審査（コードを読む。1 回） | 審 | （所見だけ） | PLY-4、CAM-2、UI-1、AUD-1、FX-1 | 文 | 済 |
 | FIX-1 | REV-1 の差し戻し 3 件と申し送り 6 件を直す | A | src/player/、src/ui/、src/enemies/、src/save/ | REV-1 | G | 済 |
@@ -331,7 +331,7 @@
 | INP-2 | 設定の保存と適用・割り当ての変更 | A | src/autoload/settings.gd | INP-1 | G | 未 |
 | SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 済 |
 | SAV-2 | セーブ 3 枠（書く順・予備・壊れたファイル・版） | A | src/autoload/save_manager.gd、src/save/ | SAV-1 | G | 済 |
-| SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 未 |
+| SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 済 |
 | WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 済 |
 | KIT-1a | 材質と、共通の建物の部品 17（石壁・床・階段・柱・扉・丸天井） | B | tools/blender/world/、assets/world/ | DOC-3 | B | 済 |
 | KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 済 |
@@ -342,20 +342,20 @@
 | PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 済 |
 | PLY-6 | 鐘技 2 種と共鳴ゲージ、広がる輪 `RingWave` | A | src/player/、src/fx/ | PLY-5 | G | 済 |
 | UI-2 | 画面の土台とテーマ・タイトル・セーブ枠 | A | src/ui/ | DOC-3、INP-1、SAV-2 | G | 済 |
-| UI-3 | 会話・碑文・確認・お知らせ・区域名（ボタンの絵の差し込み） | A | src/ui/message/ | UI-2、DOC-2 | G | 進行中 |
-| UI-4 | 灯鐘のメニュー・レベルアップ・移動 | A | src/ui/rest/ | UI-2、GAM-1 | G | 未 |
+| UI-3 | 会話・碑文・確認・お知らせ・区域名（ボタンの絵の差し込み） | A | src/ui/message/ | UI-2、DOC-2 | G | 済 |
+| UI-4 | 灯鐘のメニュー・レベルアップ・移動 | A | src/ui/rest/ | UI-2、GAM-1 | G | 済 |
 | UI-5 | ポーズ・所持品・能力・記録 | A | src/ui/pause/ | UI-2、SAV-3 | G | 未 |
 | UI-6 | 設定と割り当ての画面・切断の画面 | A | src/ui/settings/ | UI-2、INP-2 | G | 未 |
 | CHR-7 | 潮起きの兵のモデル | B | tools/blender/、assets/characters/risen_soldier/ | CHR-5 | B | 済 |
-| CHR-8 | 兵のクリップ 16 | B | tools/blender/、assets/characters/risen_soldier/ | CHR-7 | B | 進行中 |
-| ENM-2 | 兵（盾・横への回り込み・崩し） | A | src/enemies/risen_soldier/、data/ | ENM-1、CHR-8 | G | 未 |
+| CHR-8 | 兵のクリップ 16 | B | tools/blender/、assets/characters/risen_soldier/ | CHR-7 | B | 済 |
+| ENM-2 | 兵（盾・横への回り込み・崩し） | A | src/enemies/risen_soldier/、data/ | ENM-1、CHR-8 | G | 済 |
 | CHR-9 | 渡し守ガルムのモデルと大櫂 | B | tools/blender/、assets/characters/garum/ | CHR-5 | B | 済 |
 | CHR-10 | ガルムのクリップ 16 | B | tools/blender/、assets/characters/garum/ | CHR-9 | B | 済 |
-| BOS-1 | ボスの基礎・闘技場・霧・体力の棒 | A | src/bosses/、src/ui/hud/boss_bar* | ENM-1、GAM-1、UI-1 | G | 進行中 |
-| BOS-2 | ガルムの技 7 つ | A | src/bosses/garum/、data/ | BOS-1、CHR-10 | G | 未 |
-| CHR-11 | NPC 3 人のモデル | B | tools/blender/、assets/characters/（eda・tolk・pilgrim） | CHR-5 | B | 未 |
-| CHR-12 | NPC のクリップ 6 | B | 同上 | CHR-11 | B | 未 |
-| NPC-1 | 会話の仕組みとエダ（レベルアップ） | A | src/npc/、data/text/dialogue.json | UI-3、UI-4、CHR-12 | G | 未 |
+| BOS-1 | ボスの基礎・闘技場・霧・体力の棒 | A | src/bosses/、src/ui/hud/boss_bar* | ENM-1、GAM-1、UI-1 | G | 済 |
+| BOS-2 | ガルムの技 7 つ | A | src/bosses/garum/、data/ | BOS-1、CHR-10 | G | 済 |
+| CHR-11 | NPC 3 人のモデル | B | tools/blender/、assets/characters/（eda・tolk・pilgrim） | CHR-5 | B | 済 |
+| CHR-12 | NPC のクリップ 6 | B | 同上 | CHR-11 | B | 済 |
+| NPC-1 | 会話の仕組みとエダ（レベルアップ） | A | src/npc/、data/text/dialogue.json | UI-3、UI-4、CHR-12 | G | 進行中 |
 | KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 済 |
 | WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 済 |
 | WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 未 |
@@ -384,7 +384,7 @@
 | FX-2 | 火・塩・鐘の波・残響の回収・水面の効果 | A | src/fx/ | FX-1 | G | 未 |
 | UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 未 |
 | NPC-2 | トルクと巡礼（場所の移り変わり・分岐） | A | src/npc/、data/text/dialogue.json | NPC-1、UI-7 | G | 未 |
-| KIT-3 | 区域 B の背景部品（家・屋根・水路・橋・昇降機） | B | tools/blender/world/、assets/world/b_town/ | KIT-2 | B | 未 |
+| KIT-3 | 区域 B の背景部品（家・屋根・水路・橋・昇降機） | B | tools/blender/world/、assets/world/b_town/ | KIT-2 | B | 進行中 |
 | WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 未 |
 | WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 未 |
 | WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
