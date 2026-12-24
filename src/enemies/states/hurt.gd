@@ -1,0 +1,29 @@
+extends EnemyState
+## ひるみ。当て直されるたびに始めからやり直す。params: hit … HitData。
+
+const DELAY := Vector2(0.2, 0.5)  ## ひるんだ後、次に攻めるまでの最短 秒
+
+var _time: float = 0.0
+
+
+func enter(_from: StringName, params: Dictionary) -> void:
+	var hit: HitData = params["hit"]
+	_time = 0.0
+	enemy.get_anim().play_clip(&"hit_light", 0.05)
+	motor.start_shove(hit.direction,
+			tuning.push_light if hit.weight == Defs.HitWeight.LIGHT else tuning.push_heavy)
+
+
+func decide() -> void:
+	if _time >= looks.get_length(&"hit_light") - TIME_EPSILON:
+		brain.delay_attack(randf_range(DELAY.x, DELAY.y))
+		resume()
+
+
+func physics_update(delta: float) -> void:
+	_time += delta
+	motor.shove(delta)
+
+
+func uses_gait() -> bool:
+	return false

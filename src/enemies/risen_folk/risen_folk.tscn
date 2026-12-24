@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="2_hitbox"]
+[ext_resource type="Script" path="res://src/enemies/hitbox_group.gd" id="3_group"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_claw"]
+radius = 0.13
+height = 0.4
+
+[node name="RisenFolk" instance=ExtResource("1_enemy")]
+actor_id = &"risen_folk"
+lock_height = 1.15
+
+[node name="hand_r" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+script = ExtResource("2_hitbox")
+actor = NodePath("../..")
+bone_name = &"RightHand"
+shape = SubResource("Capsule_claw")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="hand_l" type="Node3D" parent="Hitboxes" index="1" node_paths=PackedStringArray("actor")]
+script = ExtResource("2_hitbox")
+actor = NodePath("../..")
+bone_name = &"LeftHand"
+shape = SubResource("Capsule_claw")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="hands" type="Node" parent="Hitboxes" index="2" node_paths=PackedStringArray("members")]
+script = ExtResource("3_group")
+members = [NodePath("../hand_r"), NodePath("../hand_l")]
+
+[node name="Looks" parent="." index="8"]
+outfits = PackedStringArray("Hood", "Hood,Creel", "Hood,Salt", "Salt", "Creel,Salt", "Shawl", "Shawl,Skirt", "Hood,Skirt", "Skirt,Creel")

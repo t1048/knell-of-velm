@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://src/main/test_room.gd" id="1_room"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="2_director"]
 [ext_resource type="PackedScene" path="res://src/main/lock_dummy.tscn" id="3_dummy"]
+[ext_resource type="Script" path="res://src/enemies/enemy_spawn.gd" id="4_spawn"]
+[ext_resource type="NavigationMesh" path="res://src/main/test_room_nav.tres" id="5_nav"]
 
 [sub_resource type="Shader" id="Shader_stone"]
 code = "shader_type spatial;
@@ -585,25 +587,38 @@ light_color = Color(0.4, 0.68, 0.78, 1)
 light_energy = 0.6
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("5_nav")
 
 [node name="Spawns" type="Node3D" parent="."]
 
-[node name="Enemy1" type="Marker3D" parent="Spawns"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8)
+[node name="Folk1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -7.5)
+script = ExtResource("4_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"test.spawn.folk_01"
+region_scale_id = &"a_shore"
+
+[node name="Folk2" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 0, -12.5)
+script = ExtResource("4_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"test.spawn.folk_02"
+region_scale_id = &"a_shore"
+
+[node name="Folk3" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7, 0, -7)
+script = ExtResource("4_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"test.spawn.folk_03"
+region_scale_id = &"a_shore"
+start_dormant = true
 
 [node name="LockDummies" type="Node3D" parent="."]
-editor_description = "STUB: ENM-1 … ロックオンと、盾・受け流し・被弾の確認用の仮の相手。民が置けるようになったら消す"
+editor_description = "防げない攻撃（赤橙の光）を確かめるための仮の相手。防げない技を持つ敵（ENM-5）が来たら消す"
 
 [node name="Still" parent="LockDummies" instance=ExtResource("3_dummy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.5, 0, 5)
 attacks = true
-
-[node name="Stroller" parent="LockDummies" instance=ExtResource("3_dummy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.5, 0, -9.5)
-stroll = 3.0
-
-[node name="OnTerrace" parent="LockDummies" instance=ExtResource("3_dummy")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.2, 2.8, -4.1)
 
 [node name="Interactables" type="Node3D" parent="."]
 

@@ -2,7 +2,7 @@ extends ActorBase
 ## 検証用の部屋に置く、仮の相手。ロックオンと、盾・受け流し・被弾の確認に使う。
 ## attacks が true なら、近くの主人公へ、弱 → 強 → 受け流し不可 の順に決まった間隔で杖を振る。
 ## 振りかぶりの間、杖が光る: 白 = 弱、青 = 強、赤橙 = 盾も受け流しも効かない（combat.md 11 章）。
-# STUB: ENM-1 … 民が置けるようになったら、lock_dummy.gd・lock_dummy.tscn と test_room.tscn の LockDummies を消す。
+# STUB: ENM-5 … 防げない技を持つ鐘割りが来たら、lock_dummy.gd・lock_dummy.tscn と test_room.tscn の LockDummies を消す。
 # 消すものなので、技の値は data/ でなくここに書く。
 
 const HEALTH := 200.0

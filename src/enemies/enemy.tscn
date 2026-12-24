@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/enemies/enemy_base.gd" id="base"]
+[ext_resource type="Script" path="res://src/core/health.gd" id="health"]
+[ext_resource type="Script" path="res://src/core/poise.gd" id="poise"]
+[ext_resource type="Script" path="res://src/core/hurtbox.gd" id="hurtbox"]
+[ext_resource type="Script" path="res://src/core/state_machine.gd" id="machine"]
+[ext_resource type="Script" path="res://src/core/anim_driver.gd" id="anim"]
+[ext_resource type="Script" path="res://src/enemies/enemy_brain.gd" id="brain"]
+[ext_resource type="Script" path="res://src/enemies/enemy_senses.gd" id="senses"]
+[ext_resource type="Script" path="res://src/enemies/enemy_motor.gd" id="motor"]
+[ext_resource type="Script" path="res://src/enemies/enemy_combat.gd" id="combat"]
+[ext_resource type="Script" path="res://src/enemies/enemy_look.gd" id="looks"]
+[ext_resource type="Script" path="res://src/enemies/states/dormant.gd" id="s_dormant"]
+[ext_resource type="Script" path="res://src/enemies/states/wake.gd" id="s_wake"]
+[ext_resource type="Script" path="res://src/enemies/states/idle.gd" id="s_idle"]
+[ext_resource type="Script" path="res://src/enemies/states/patrol.gd" id="s_patrol"]
+[ext_resource type="Script" path="res://src/enemies/states/alert.gd" id="s_alert"]
+[ext_resource type="Script" path="res://src/enemies/states/chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://src/enemies/states/circle.gd" id="s_circle"]
+[ext_resource type="Script" path="res://src/enemies/states/attack.gd" id="s_attack"]
+[ext_resource type="Script" path="res://src/enemies/states/recover.gd" id="s_recover"]
+[ext_resource type="Script" path="res://src/enemies/states/hurt.gd" id="s_hurt"]
+[ext_resource type="Script" path="res://src/enemies/states/stagger.gd" id="s_stagger"]
+[ext_resource type="Script" path="res://src/enemies/states/search.gd" id="s_search"]
+[ext_resource type="Script" path="res://src/enemies/states/return.gd" id="s_return"]
+[ext_resource type="Script" path="res://src/enemies/states/death.gd" id="s_death"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="CapsuleShape3D" id="Capsule_hurt"]
+radius = 0.34
+height = 1.6
+
+[node name="Enemy" type="CharacterBody3D" groups=["enemy", "lockable"]]
+collision_layer = 8
+collision_mask = 271
+script = ExtResource("base")
+faction = 1
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("Capsule_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("health")
+
+[node name="Poise" type="Node" parent="."]
+script = ExtResource("poise")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("receiver")]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("hurtbox")
+receiver = NodePath("..")
+
+[node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, 0)
+shape = SubResource("Capsule_hurt")
+
+[node name="Hitboxes" type="Node3D" parent="."]
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("brain")
+
+[node name="Senses" type="Node" parent="."]
+script = ExtResource("senses")
+
+[node name="Motor" type="Node" parent="."]
+script = ExtResource("motor")
+
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("combat")
+
+[node name="Looks" type="Node" parent="."]
+script = ExtResource("looks")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("machine")
+initial_state = &"idle"
+
+[node name="dormant" type="Node" parent="StateMachine"]
+script = ExtResource("s_dormant")
+
+[node name="wake" type="Node" parent="StateMachine"]
+script = ExtResource("s_wake")
+
+[node name="idle" type="Node" parent="StateMachine"]
+script = ExtResource("s_idle")
+
+[node name="patrol" type="Node" parent="StateMachine"]
+script = ExtResource("s_patrol")
+
+[node name="alert" type="Node" parent="StateMachine"]
+script = ExtResource("s_alert")
+
+[node name="chase" type="Node" parent="StateMachine"]
+script = ExtResource("s_chase")
+
+[node name="circle" type="Node" parent="StateMachine"]
+script = ExtResource("s_circle")
+
+[node name="attack" type="Node" parent="StateMachine"]
+script = ExtResource("s_attack")
+
+[node name="recover" type="Node" parent="StateMachine"]
+script = ExtResource("s_recover")
+
+[node name="hurt" type="Node" parent="StateMachine"]
+script = ExtResource("s_hurt")
+
+[node name="stagger" type="Node" parent="StateMachine"]
+script = ExtResource("s_stagger")
+
+[node name="search" type="Node" parent="StateMachine"]
+script = ExtResource("s_search")
+
+[node name="return" type="Node" parent="StateMachine"]
+script = ExtResource("s_return")
+
+[node name="death" type="Node" parent="StateMachine"]
+script = ExtResource("s_death")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("anim")

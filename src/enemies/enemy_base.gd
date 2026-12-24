@@ -1,44 +1,159 @@
 class_name EnemyBase
 extends ActorBase
-## 敵の基礎（architecture.md 5.2）。種類の違いは data/enemies.json と data/moves/<ID>.json で表す。
-# STUB: ENM-1 … 今は動かず、安全な既定値を返す。
-
-@warning_ignore_start("unused_parameter", "unused_signal")
+## 敵の基礎（architecture.md 5.2、combat.md 12 章）。種類の違いは data/enemies.json と data/moves/<ID>.json で表す。
+## シーンは src/enemies/enemy.tscn を継ぎ、判定の部位と服の組だけを足す。
+## 1 刻みの順番: 判断（EnemyBrain → 状態の decide）→ 状態の動き → move_and_slide → 床の判定 → 足の運び。
 
 signal aggro_changed(active: bool)
 
-@export var region_scale_id: StringName  ## data/regions.json の倍率
-@export var patrol_path: NodePath
+const DORMANT := &"dormant"
+const WAKE := &"wake"
+const IDLE := &"idle"
+const PATROL := &"patrol"
+const ALERT := &"alert"
+const CHASE := &"chase"
+const CIRCLE := &"circle"
+const ATTACK := &"attack"
+const RECOVER := &"recover"
+const HURT := &"hurt"
+const STAGGER := &"stagger"  ## 体幹の崩れと、受け流された後
+const SEARCH := &"search"
+const RETURN := &"return"
+const DEATH := &"death"
+
+const LOCKABLE := &"lockable"
+const CORPSE_MASK := 0b11  ## 倒れた体が触れるのは床だけ: world と world_low
+const BACK_ANGLE := 60.0  ## 攻撃の向きと自分の前の差がこれ以内なら、背後から受けた。度
+const CUE_UNGUARDABLE := &"cue_unguardable"
+
+@export var region_scale_id: StringName  ## data/regions.json の倍率。空なら等倍
+@export var patrol_path: NodePath  ## Path3D か、Marker3D を子に並べたノード
 @export var start_dormant: bool = false  ## 伏せて待ち、近づくと起きる
+@export var look_seed: int = 0  ## 色・服・速さの癖を決める。同じ値なら同じ姿
 
 var _data := EnemyData.new()
+var _region := RegionData.new()
+var _target: ActorBase
+var _aggro: bool = false
+var _home: Transform3D
+var _layer: int = 0
+var _mask: int = 0
+var _hurt_layer: int = 0
+var _state: EnemyState
+var _director: EnemyDirector
+
+@onready var _brain := $Brain as EnemyBrain
+@onready var _senses := $Senses as EnemySenses
+@onready var _motor := $Motor as EnemyMotor
+@onready var _combat := $Combat as EnemyCombat
+@onready var _looks := $Looks as EnemyLook
+@onready var _hurtbox := $Hurtbox as Hurtbox
+
+
+func _ready() -> void:
+	super()
+	_home = global_transform
+	_layer = collision_layer
+	_mask = collision_mask
+	_hurt_layer = _hurtbox.collision_layer
+	_director = _find_director()
+	_looks.setup(self)
+	_motor.setup(self)
+	_senses.setup(self)
+	_combat.setup(self)
+	_brain.setup(self)
+	get_anim().action_event.connect(_on_action_event)
+	hit_received.connect(_on_hit_received)
+	died.connect(_on_died)
+	_machine.transitioned.connect(_on_transitioned)
+	if _data.id == &"":
+		setup(_find_data(), DataDB.get_region(region_scale_id) if region_scale_id != &"" else RegionData.new())
+	Fx.add_trails(self)
+	reset_to_spawn()
+	if _director != null:
+		_director.register(self)
+
+
+func _exit_tree() -> void:
+	if _director != null:
+		_director.unregister(self)
+
+
+func _physics_process(delta: float) -> void:
+	var stopped := is_frozen()
+	super(delta)
+	if not stopped:
+		_motor.after_move(delta)
+		if _state.uses_gait():
+			_looks.show_gait()
+
+
+func _think(delta: float) -> void:
+	_brain.think(delta)
+	_state.decide()
+
+
+## 種類の値。ボスは別の表から読む。
+func _find_data() -> EnemyData:
+	return DataDB.get_enemy(actor_id)
 
 
 func setup(data: EnemyData, region: RegionData) -> void:
 	_data = data
+	_region = region
+	if is_node_ready():
+		reset_to_spawn()
 
 
-## 休息・死亡で最初の状態へ。
+## 休息・死亡で最初の状態へ。倒れていても、休んでいても、置いた場所・満タンの体力で戻る。
 func reset_to_spawn() -> void:
-	pass
+	set_resting(false)
+	show()
+	global_transform = _home
+	velocity = Vector3.ZERO
+	collision_layer = _layer
+	collision_mask = _mask
+	_hurtbox.collision_layer = _hurt_layer
+	_freeze_ticks = 0
+	_set_anim_frozen(false)
+	_health.setup(ceilf(_data.health * _region.health_mult))
+	_poise.setup(_data.poise, _data.poise_regen_delay, _data.poise_regen)
+	_combat.finish()
+	_motor.reset()
+	_senses.reset()
+	_brain.reset()
+	set_target(null)
+	_machine.force(get_rest_state())
+	_looks.reset()
+	reset_physics_interpolation()
 
 
+# --- 相手 ---
+
+## null で忘れる。
 func set_target(target: ActorBase) -> void:
-	pass
+	_target = target
+	var active := target != null
+	if not active:
+		_brain.drop_turn()
+	if active != _aggro:
+		_aggro = active
+		aggro_changed.emit(active)
 
 
 ## 無ければ null。
 func get_target() -> ActorBase:
-	return null
+	return _target if is_instance_valid(_target) else null
 
 
 func is_aggro() -> bool:
-	return false
+	return _aggro and is_alive()
 
 
 ## 技を 1 つ始める。始められなければ false。
 func start_move(move_id: StringName) -> bool:
-	return false
+	var move := DataDB.get_move(actor_id, move_id)
+	return move != null and is_alive() and _machine.request(ATTACK, {"move": move})
 
 
 func get_enemy_data() -> EnemyData:
@@ -46,4 +161,176 @@ func get_enemy_data() -> EnemyData:
 
 
 func get_echo_reward() -> int:
-	return 0
+	return roundi(_data.echoes * _region.echo_mult)
+
+
+## 区域の倍率を掛けた、技の攻撃力。
+func get_damage(move: MoveData) -> float:
+	return move.damage * _region.attack_mult
+
+
+func get_state() -> StringName:
+	return _machine.get_current()
+
+
+## 正面の致命を受ける姿勢か（体幹が崩れたか、受け流された）。
+func is_staggered() -> bool:
+	return get_state() == STAGGER
+
+
+func is_dormant() -> bool:
+	return get_state() == DORMANT
+
+
+## 落下など、命中でない死。
+func kill() -> void:
+	_health.damage(_health.get_maximum())
+
+
+# --- 休む（遠い敵の処理を止める。EnemyDirector が決める） ---
+
+## 気づいていない間と、倒れ切った後だけ休める。
+func can_rest() -> bool:
+	return not _aggro and _state != null and _state.can_rest()
+
+
+func set_resting(resting: bool) -> void:
+	if resting == is_resting():
+		return
+	# 止まっている間は、体も当たりも物理から外れる（CollisionObject3D の disable_mode の既定）。
+	process_mode = Node.PROCESS_MODE_DISABLED if resting else Node.PROCESS_MODE_INHERIT
+	if not resting:
+		reset_physics_interpolation()
+
+
+func is_resting() -> bool:
+	return process_mode == Node.PROCESS_MODE_DISABLED
+
+
+# --- 状態と部品が使う ---
+
+func get_brain() -> EnemyBrain:
+	return _brain
+
+
+func get_senses() -> EnemySenses:
+	return _senses
+
+
+func get_motor() -> EnemyMotor:
+	return _motor
+
+
+func get_combat() -> EnemyCombat:
+	return _combat
+
+
+func get_looks() -> EnemyLook:
+	return _looks
+
+
+func get_poise() -> Poise:
+	return _poise
+
+
+func get_current_state() -> EnemyState:
+	return _state
+
+
+## 区域に 1 つ。無ければ null（同時に攻める数を絞らない）。
+func get_director() -> EnemyDirector:
+	return _director
+
+
+func get_home() -> Transform3D:
+	return _home
+
+
+## 何も起きていないときの状態。
+func get_rest_state() -> StringName:
+	if start_dormant:
+		return DORMANT
+	return PATROL if not patrol_path.is_empty() else IDLE
+
+
+func heal_full() -> void:
+	_health.heal(_health.get_maximum())
+	_poise.restore_full()
+
+
+## 声。<voice>_<kind> の音 ID を鳴らす。
+func speak(kind: String) -> void:
+	if _data.voice != &"":
+		AudioManager.play_sfx_at(StringName("%s_%s" % [_data.voice, kind]), get_lock_point())
+
+
+## 技の予備動作が始まった。防げない技なら、赤橙の光と合図の音を出す。
+func warn(move: MoveData) -> void:
+	if not move.active.is_empty() and not move.is_guardable(0):
+		Fx.warn_flash(self, move.active[0].x)
+		AudioManager.play_sfx_at(CUE_UNGUARDABLE, get_lock_point())
+
+
+# --- 命中 ---
+
+## 通常敵は、受け流されると崩れと同じ姿勢で止まる。体幹を 0 にするので、HUD の印も崩れになる。
+func on_parried(by: ActorBase) -> void:
+	super(by)
+	if is_alive():
+		_poise.set_armor(0.0)
+		_poise.damage(_poise.get_current())
+		_machine.force(STAGGER)
+
+
+func _mitigate(hit: HitData) -> float:
+	var cut := _data.cut_physical
+	if hit.damage_type == Defs.DamageType.RESONANCE:
+		cut = _data.cut_resonance
+	elif hit.damage_type == Defs.DamageType.FIRE:
+		cut = _data.cut_fire
+	var from_back := rad_to_deg(get_facing().angle_to(hit.direction)) <= BACK_ANGLE
+	return hit.damage * (1.0 - cut) * (_data.back_mult if from_back else 1.0)
+
+
+func _on_hit_received(hit: HitData, result: HitResult) -> void:
+	if result.outcome == Defs.Outcome.KILLED:
+		_motor.start_shove(hit.direction, DataDB.get_enemy_tuning().push_heavy)
+	if result.outcome != Defs.Outcome.HIT:
+		return
+	if is_instance_valid(hit.attacker):
+		_brain.notice(hit.attacker, &"hit")
+	if result.just_broken:
+		_machine.force(STAGGER, {"hit": hit})
+	elif _state.resists_hurt() or hit.poise_damage <= 0.0 or _poise.get_armor() > 0.0:
+		return
+	elif _data.flinches or hit.weight != Defs.HitWeight.LIGHT:
+		_machine.force(HURT, {"hit": hit})
+
+
+func _on_died(_actor: ActorBase) -> void:
+	set_resting(false)
+	set_target(null)
+	# 体は床に残し、ほかの体と攻撃には触れなくする。ロックオンは is_alive を見て外れる。
+	collision_layer = 0
+	collision_mask = CORPSE_MASK
+	_hurtbox.collision_layer = 0
+	_machine.force(DEATH)
+	Events.enemy_died.emit(self, get_echo_reward())
+
+
+func _on_transitioned(_from: StringName, to: StringName) -> void:
+	_state = _machine.get_node(NodePath(String(to))) as EnemyState
+
+
+func _on_action_event(event_name: StringName, value: String) -> void:
+	if event_name == &"sfx":
+		AudioManager.play_sfx_at(StringName(value), get_lock_point())
+
+
+func _find_director() -> EnemyDirector:
+	var node := get_parent()
+	while node != null:
+		if node is LevelRoot:
+			return (node as LevelRoot).get_director()
+		node = node.get_parent()
+	return null

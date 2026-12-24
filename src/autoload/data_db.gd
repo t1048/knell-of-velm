@@ -22,6 +22,7 @@ var _weapons: Dictionary[StringName, WeaponData] = {}
 var _shields: Dictionary[StringName, ShieldData] = {}
 var _arts: Dictionary[StringName, BellArtData] = {}
 var _enemies: Dictionary[StringName, EnemyData] = {}
+var _enemy_tuning := EnemyTuning.new()
 var _bosses: Dictionary[StringName, BossData] = {}
 var _regions: Dictionary[StringName, RegionData] = {}
 var _items: Dictionary[StringName, ItemData] = {}
@@ -120,6 +121,11 @@ func get_enemy(id: StringName) -> EnemyData:
 	return _enemies[id]
 
 
+## 全部の敵に共通の値（data/enemies.json の common）。
+func get_enemy_tuning() -> EnemyTuning:
+	return _enemy_tuning
+
+
 func get_boss(id: StringName) -> BossData:
 	if not _bosses.has(id):
 		_missing("ボス", id)
@@ -192,7 +198,11 @@ func _load_all() -> void:
 	_fill(_weapons, "data/weapons.json", _table(weapon_file, "data/weapons.json", "weapons"), WeaponData.from_dict)
 	_fill(_shields, "data/weapons.json", _table(weapon_file, "data/weapons.json", "shields"), ShieldData.from_dict)
 	_fill(_arts, "data/bell_arts.json", _read_table("data/bell_arts.json", "arts"), BellArtData.from_dict)
-	_fill(_enemies, "data/enemies.json", _read_table("data/enemies.json", "enemies"), EnemyData.from_dict)
+	var enemy_file := _read_file("data/enemies.json", ["common", "enemies"])
+	var common := _table(enemy_file, "data/enemies.json", "common")
+	if not common.is_empty():
+		_enemy_tuning = EnemyTuning.from_dict(_label("common", "data/enemies.json"), common)
+	_fill(_enemies, "data/enemies.json", _table(enemy_file, "data/enemies.json", "enemies"), EnemyData.from_dict)
 	_fill(_bosses, "data/bosses.json", _read_table("data/bosses.json", "bosses"), BossData.from_dict)
 	for id: StringName in _bosses:
 		for index: int in _bosses[id].phases.size():

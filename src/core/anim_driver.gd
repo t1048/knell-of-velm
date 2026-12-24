@@ -86,6 +86,16 @@ func play_loop(clip: StringName, speed_scale: float = 1.0, blend: float = 0.15) 
 	_begin(clip, null, true, maxf(speed_scale, 0.0), blend, start)
 
 
+## ループの位置を、1 周の中の割合（0〜1）で決める。群れの動きがそろって見えないようにする。
+func set_loop_phase(share: float) -> void:
+	if not _loop or _length <= 0.0:
+		return
+	_time = fposmod(share, 1.0) * _length
+	_next_event = 0
+	while _next_event < _events.size() and _events[_next_event]["time"] <= _time:
+		_next_event += 1
+
+
 func play_action(move: MoveData, blend: float = 0.08) -> void:
 	if move != null:
 		_begin(move.clip, move, false, 1.0, blend)
