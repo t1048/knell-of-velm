@@ -2,21 +2,19 @@ extends RefCounted
 ## character_preview.gd の --mode=oldren。沈王オルドレンを撮る。
 ##   godot_oldren_looks.png   1 段階目（上）と 2 段階目（下）を 6 方向から
 ##   godot_oldren_glow.png    胸の光 0・50・100% と、弔い布がほどける 0・35・70・100%
-##   godot_oldren_close.png   頭と王冠、胸、右手の握り、左の素手、両手の握り（下見の動き）、背中
+##   godot_oldren_close.png   頭と王冠、胸、右手の握り、左の素手、両手の握り（崩れ）、背中
 ##   godot_oldren_wait.png    待機のコマ並び（斜め前と横）
 ##   godot_oldren_cast.png    鐘割り・ガルム・イゼル・主人公との並び。大鐘楼の明るさ、明るい前と後ろ、白黒の輪郭
 ##   godot_oldren_hall.png    大鐘楼の明るさの 8・14・25 m（1920x1080 の真ん中を縮めずに切り出す）。行 = 1 段階目、2 段階目、ガルム
-##   godot_oldren_sit.png     背を向けて座った姿（登場の始まり）。霧の入口 16 m、8 m、近くの斜め後ろ
+##   godot_oldren_sit.png     背を向けて座った姿（登場の始まり。クリップ intro の 0 秒）。霧の入口 16 m、8 m、近くの斜め後ろ
 ##   godot_oldren_sword.png   両手剣と、拾える王の剣
 ## --clips=looks,glow,close,wait,cast,hall,sit,sword で選ぶ。--resolution 1920x1080 で動かす。
-## 下見の動き（座る・両手の握り）は、クリップ intro がまだ無い間だけ docs/screenshots/chr21/try/oldren.glb（build_oldren.py -- --reuse --try --out …）から読む。
 
 const Preview = preload("res://tools/preview/character_preview.gd")
 const Lancer = preload("res://tools/preview/lancer_stage.gd")
 const ID := "oldren"
 const TONGUE := Color("#A9E4F0")  ## art.md 1 章の青白（鳴った鐘と同じ色）
 const TONGUE_ENERGY: float = 3.4
-const TRY_FILE := "res://docs/screenshots/chr21/try/oldren.glb"
 
 var _p: Preview
 var _extra: Array[Node3D] = []
@@ -96,36 +94,11 @@ func _king(number: int, at: Vector3 = Vector3.ZERO, yaw: float = 0.0) -> Node3D:
 	return body
 
 
-## 下見の動きの入った glb。無ければ null。
-func _trial(clip: String, number: int, at: Vector3 = Vector3.ZERO, yaw: float = 0.0) -> Node3D:
-	var path: String = ProjectSettings.globalize_path(TRY_FILE)
-	if not FileAccess.file_exists(path):
-		push_warning("下見の glb が無い: " + path)
-		return null
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_file(path, state) != OK:
-		return null
-	var body: Node3D = _put(doc.generate_scene(state) as Node3D, at, yaw)
-	_at(body, clip, 0.0)
-	phase(body, number)
-	var real: Node = (load("res://assets/characters/oldren/oldren.glb") as PackedScene).instantiate()  # 実行中に読んだ glb には画像が付かないので、素材を借りる
-	for part: String in ["Body", "Shroud", "Bare"]:
-		var from := (real.find_child(part, true, false) as MeshInstance3D).mesh
-		for i: int in from.get_surface_count():
-			(body.find_child(part, true, false) as MeshInstance3D).set_surface_override_material(i, from.surface_get_material(i))
-	real.free()
-	return body
-
-
+## 登場の始まり: 背を向けて座り、剣は右の床に刺さっている。
 func _seated(at: Vector3 = Vector3.ZERO, yaw: float = 0.0) -> Node3D:
 	var body: Node3D = _king(1, at, yaw)
-	if (body.find_child("AnimationPlayer", true, false) as AnimationPlayer).has_animation("intro"):
-		_at(body, "intro", 0.0)
-		return body
-	_extra.erase(body)
-	body.free()
-	return _trial("try_sit", 1, at, yaw)
+	_at(body, "intro", 0.0)
+	return body
 
 
 func _stand(id: String, at: Vector3, yaw: float = 0.0) -> Node3D:
@@ -232,11 +205,11 @@ func _close() -> void:
 		_p.look(spot[1], spot[2], spot[3], _bone(body, spot[0]) if spot[0] is StringName else spot[0])
 		shots.append(await _p.shot(Vector2i(560, 560)))
 	await _clear()
-	body = _trial("try_brace", 1)
-	if body != null:
-		for spot: Array in [[&"WeaponR", -70.0, 0.25, 2.4], [Vector3(0, 0.95, 0), 40.0, 0.4, 6.0]]:
-			_p.look(spot[1], spot[2], spot[3], _bone(body, spot[0]) if spot[0] is StringName else spot[0])
-			shots.append(await _p.shot(Vector2i(560, 560)))
+	body = _king(1)
+	_at(body, "stagger", 1.3)
+	for spot: Array in [[&"WeaponR", -70.0, 0.25, 2.4], [Vector3(0, 0.95, 0), 40.0, 0.4, 6.0]]:
+		_p.look(spot[1], spot[2], spot[3], _bone(body, spot[0]) if spot[0] is StringName else spot[0])
+		shots.append(await _p.shot(Vector2i(560, 560)))
 	_p.save(shots, 4, "godot_oldren_close.png")
 
 
@@ -304,8 +277,7 @@ func _hall() -> void:
 
 ## 登場の始まり（story.md 9.1）: 大鐘の真下で、背を向けて座っている。霧の入口 (0, −45) から 16 m。
 func _sit() -> void:
-	if _seated(Vector3.ZERO, 180.0) == null:
-		return
+	_seated()
 	_shade()
 	var shots: Array[Image] = []
 	_p.set_fov(60.0)
@@ -318,12 +290,10 @@ func _sit() -> void:
 	_p.save(shots, 3, "godot_oldren_sit.png")
 
 
-## 2 本の剣を立てて並べる。沈王の剣は、下見の座った姿で床に刺さっている物を使う。
+## 2 本の剣を立てて並べる。沈王の剣は、登場の始まりで床に刺さっている物を使う。
 func _sword() -> void:
 	_tower(true)
-	var body: Node3D = _seated()
-	if body == null:
-		return
+	var body: Node3D = _seated(Vector3.ZERO, 180.0)
 	var hilt: Vector3 = _bone(body, &"WeaponR")
 	var small: Node3D = (load("res://assets/characters/weapons/royal_sword.glb") as PackedScene).instantiate()
 	_p.add_child(small)

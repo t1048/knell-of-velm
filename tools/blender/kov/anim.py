@@ -248,7 +248,7 @@ class Sway:
                         prev += mv * min(cling, 1)
                     if cling > 0:                                   # 尻より上は、腰の板の上に載せる
                         q2 = new - hp
-                        over = smoothstep(-.26, -.12, q2 @ hb[:, 2]) * lie * [0, 1, 1, 1][:self.n + 1]
+                        over = smoothstep(-.26, -.12, q2 @ hb[:, 2]) * lie * np.minimum(np.arange(self.n + 1), 1)
                         mv = (np.maximum(.235 - q2 @ hb[:, 1], 0) * over)[..., None] * hb[:, 1]
                         new += mv
                         prev += mv
@@ -265,7 +265,7 @@ class Sway:
                     if cling > 0:                                   # 伏せた背に乗った外套は、布の摩擦で横へ滑らない。腰の左右の位置を保つ
                         lat = norm(hb[:, 0])
                         side = (new - hp) @ lat - self.rest[..., 0]
-                        mv = ((side - np.clip(side, -.05, .05)) * lie * [0, .5, 1, 1][:self.n + 1])[..., None] * lat
+                        mv = ((side - np.clip(side, -.05, .05)) * lie * np.minimum(np.arange(self.n + 1) * .5, 1))[..., None] * lat
                         new -= mv
                         prev -= mv
                     stand = float(smoothstep(.2, .7, hb[2, 2]))         # 転がりの間は、前の腰布も後ろと同じ扱いにする

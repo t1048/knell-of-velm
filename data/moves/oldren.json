@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "character": "oldren",
+  "clips": {
+    "idle": { "length": 2.8, "loop": true },
+    "walk_f": { "length": 1.1, "loop": true, "speed": 1.6, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "run_f": { "length": 0.75, "loop": true, "speed": 4.0, "events": [[0.0, "foot", "L"], [0.375, "foot", "R"]] },
+    "strafe_l": { "length": 1.1, "loop": true, "speed": 1.6, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "strafe_r": { "length": 1.1, "loop": true, "speed": 1.6, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "stagger": { "length": 2.6, "loop": false, "events": [[0.36, "foot", "R"], [0.62, "brace", "sword"], [0.62, "knee", "R"], [2.42, "foot", "R"], [2.54, "foot", "L"]] },
+    "crit_victim_front": { "length": 2.4, "loop": false, "events": [[2.05, "foot", "R"], [2.33, "foot", "L"]] },
+    "death": { "length": 3.4, "loop": false, "events": [[0.0, "sfx", "oldren_die"], [0.07, "drop", "sword"], [0.36, "foot", "R"], [0.62, "knee", "R"], [2.62, "sit", "body"]] },
+    "intro": { "length": 6.0, "loop": false, "events": [[0.0, "sfx", "oldren_intro"], [1.05, "foot", "L"], [1.32, "foot", "R"], [4.6, "listen", "bell"], [4.96, "foot", "R"], [5.18, "foot", "L"], [5.4, "draw", "sword"], [5.7, "foot", "R"], [5.86, "foot", "L"]] },
+    "king_double": { "length": 2.35, "loop": false },
+    "king_overhead": { "length": 2.45, "loop": false },
+    "king_thrust": { "length": 1.9, "loop": false },
+    "king_leap": { "length": 2.7, "loop": false },
+    "king_backcut": { "length": 1.55, "loop": false }
+  },
+  "moves": {
+    "king_double": {
+      "clip": "king_double", "active": [[0.65, 0.8], [1.25, 1.42]], "hitbox": "sword",
+      "track_until": 0.53, "lunge": [0.61, 1.42, 1.0],
+      "damage": 150.0, "poise": 42.0, "guard_stamina": 38.0,
+      "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
+      "range": [0.0, 3.4], "angle": 60.0, "weight_ai": 1.2, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "oldren_quick_voice"], [0.32, "foot", "R"], [0.62, "sfx", "swing_king"], [0.77, "foot", "L"], [0.9, "aim", "on"], [1.13, "aim", "off"], [1.22, "sfx", "swing_king"], [1.33, "foot", "R"], [2.09, "foot", "L"], [2.25, "foot", "R"]]
+    },
+    "king_overhead": {
+      "clip": "king_overhead", "active": [[1.15, 1.31]], "hitbox": "sword",
+      "track_until": 1.03, "lunge": [1.13, 1.31, 0.9],
+      "damage": 230.0, "poise": 70.0, "guard_stamina": 60.0,
+      "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
+      "range": [1.2, 3.6], "angle": 35.0, "weight_ai": 0.8, "cooldown": 3.0,
+      "events": [[0.0, "sfx", "oldren_heavy_voice"], [1.12, "sfx", "swing_king"], [1.29, "foot", "L"], [1.41, "foot", "R"], [2.25, "foot", "L"], [2.35, "foot", "R"]]
+    },
+    "king_thrust": {
+      "clip": "king_thrust", "active": [[0.7, 0.86]], "hitbox": "sword",
+      "track_until": 0.58, "lunge": [0.67, 0.86, 2.9],
+      "damage": 180.0, "poise": 48.0, "guard_stamina": 42.0,
+      "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
+      "range": [2.7, 6.0], "angle": 25.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "oldren_thrust_voice"], [0.67, "sfx", "swing_king"], [0.86, "foot", "R"], [0.95, "foot", "L"], [1.48, "foot", "R"], [1.76, "foot", "L"]]
+    },
+    "king_leap": {
+      "clip": "king_leap", "active": [[1.2, 1.38]], "hitbox": "sword",
+      "track_until": 0.74, "lunge": [0.76, 1.2, 6.4],
+      "damage": 210.0, "poise": 75.0, "guard_stamina": 55.0,
+      "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
+      "range": [5.0, 9.8], "angle": 25.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "oldren_heavy_voice"], [0.32, "foot", "R"], [1.17, "sfx", "swing_king"], [1.2, "sfx", "slam_ground"], [1.21, "foot", "L"], [1.25, "foot", "R"], [2.24, "foot", "R"], [2.44, "foot", "L"]]
+    },
+    "king_backcut": {
+      "clip": "king_backcut", "active": [[0.5, 0.64]], "hitbox": "sword",
+      "track_until": 0.38, "lunge": [0.56, 0.94, -2.4],
+      "damage": 130.0, "poise": 36.0, "guard_stamina": 32.0,
+      "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.06,
+      "range": [0.0, 3.0], "angle": 60.0, "weight_ai": 0.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "oldren_quick_voice"], [0.47, "sfx", "swing_king"], [0.96, "foot", "R"], [1.0, "foot", "L"], [1.45, "foot", "R"], [1.49, "foot", "L"]]
+    }
+  },
+  "sway": [
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBL_1", "end": "SkirtBL_1", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBR_1", "end": "SkirtBR_1", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "Veil_1", "end": "Veil_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 },
+    { "root": "Lock_1", "end": "Lock_2", "stiffness": 1.4, "drag": 0.5, "gravity": 1.0 }
+  ]
+}

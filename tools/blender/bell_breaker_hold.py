@@ -73,14 +73,15 @@ def _angle(A, B):
     return np.degrees(np.arccos(np.clip((np.einsum("nij,kij->nk", A, B) - 1) / 2, -1, 1)))
 
 
-def wrists(m, clip, S, grain=15):
+def wrists(m, clip, S, grain=15, rest=None, ends=None):
     """肘の向きと、手が柄のまわりで回る角度を、手と前腕がコマの間で飛ばないように選ぶ (手首が裏返らない)。
     kov/polearm.py の elbows は指示の値の近さで選ぶが、こちらは手と前腕の向きそのものの近さで選ぶ。槌の頭が下から上へ回るときに、親指の向きが大きく変わるため。
-    待機から始まり待機で終わるクリップでは、両端も待機の手に近い組を選ぶ。結果は _tmp/elbows/ に控える。"""
+    待機から始まり待機で終わるクリップでは、両端も待機の手に近い組を選ぶ。結果は _tmp/elbows/ に控える。
+    rest: 待機での、手の回し角 (度。既定は鐘割りの右手 52・左手 0)。ends: 待機の手に寄せる端 (0 = 始め、-1 = 終わり)。書かなければ、武器を床に立てているかで決める。"""
     sv, side_, s = m.solver, "Right" if S == "R" else "Left", -1 if S == "R" else 1
     T = np.linspace(0, clip.length, int(np.ceil(clip.length * grain)) + 1)
     c = clip.sample(T)
-    key = hashlib.sha1(("wrists6" + S + open(pose.__file__, encoding="utf8").read() + repr(m.rig.build)).encode())
+    key = hashlib.sha1(("wrists6" + S + ("" if rest is None and ends is None else f"{rest}{ends}") + open(pose.__file__, encoding="utf8").read() + repr(m.rig.build)).encode())
     for k in sorted(c):
         key.update(k.encode() + np.round(c[k], 6).tobytes())
     path = os.path.join(CACHE, key.hexdigest() + ".npy")
@@ -107,8 +108,8 @@ def wrists(m, clip, S, grain=15):
             F.append(np.array(f))
             H.append(np.array(h))
         sv.report = {}
-        rest = 52.0 if S == "R" else 0.0
-        for i in (0, -1) if float(c["poleL"][0, 0]) < .5 and float(c["poleL"][-1, 0]) < .5 and (S == "L" or c["blade"][-1, 2] < -.5) else (0,):
+        rest = rest if rest is not None else 52.0 if S == "R" else 0.0
+        for i in ends if ends is not None else (0, -1) if float(c["poleL"][0, 0]) < .5 and float(c["poleL"][-1, 0]) < .5 and (S == "L" or c["blade"][-1, 2] < -.5) else (0,):
             cost[i] += (A / 20)**2 + ((B - rest) / 20)**2
         step = ((A[:, None] - A[None]) / 45)**2 + ((B[:, None] - B[None]) / 50)**2      # 160 度と −200 度は同じ向きだが、間を補うと 1 周してしまう
         best, back = cost[0], []

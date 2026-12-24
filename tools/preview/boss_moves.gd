@@ -13,6 +13,8 @@ const STILLS: Dictionary[String, Array] = {
 	"death": [0.0, 0.4, 1.0, 1.4, 1.9, 2.16, 2.5, 2.7, 3.0, 3.4],
 	"izel intro": [0.0, 1.9, 2.3, 2.6, 2.8, 3.1, 3.4, 3.7, 4.0, 4.3],  # story.md 9.1 の秒
 	"izel death": [0.0, 0.15, 0.3, 0.6, 0.8, 1.0, 1.4, 1.8, 2.2, 3.0],
+	"oldren intro": [0.0, 1.0, 1.4, 2.0, 4.35, 4.6, 5.0, 5.4, 5.65, 6.0],
+	"oldren death": [0.0, 0.16, 0.42, 0.64, 1.0, 1.5, 2.22, 2.62, 3.0, 3.4],
 }
 
 var _p: Preview
@@ -114,6 +116,8 @@ func _tells() -> void:
 			var move: Dictionary = _moves.get(id, {})
 			var gap: float = 4.0 if move.is_empty() else clampf((float(move["range"][0]) + float(move["range"][1])) * 0.5, 1.5, 7.0)
 			var time: float = 0.0 if move.is_empty() else float(move["active"][0][0]) - 0.05
+			if not move.is_empty() and move.has("lunge") and float(move["active"][0][0]) - float(move["lunge"][0]) > 0.3:  # 跳び込みは、踏み切りの前に止まる
+				time = float(move["lunge"][0]) - 0.1
 			if move.is_empty():
 				_p.pose("idle", 0.0)
 			else:

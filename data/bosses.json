@@ -95,7 +95,8 @@
       "sight_range": 40, "sight_angle": 180, "leash_range": 60,
       "special": {
         "toll_speed": 9, "toll_thickness": 0.8, "toll_beat": 2.4, "toll_double_below": 0.5, "toll_double_interval": 1.0,
-        "slam_ring_radius": 5, "slam_ring_delay": 0.35
+        "slam_ring_radius": 5, "slam_ring_delay": 0.35,
+        "charge_keep": 1.5
       },
       "rules": [
         { "on": "close", "distance": 2.6, "hold": 3.0, "moves": ["king_backcut"], "phase": 1, "rest": 3.0 },
@@ -108,7 +109,7 @@
         },
         {
           "health": 3800, "poise": 300, "wait": [0.35, 0.9], "camera_distance": 6.6, "clip": "phase_change",
-          "moves": ["king_double", "king_overhead", "king_thrust", "king_leap", "bell_toll", "toll_slam", "tide_sweep", "king_frenzy"]
+          "moves": ["king_double", "king_overhead", "king_thrust", "king_leap"]
         }
       ]
     }
