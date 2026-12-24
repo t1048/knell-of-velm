@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://src/main/test_room.gd" id="1_room"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="2_director"]
+[ext_resource type="PackedScene" path="res://src/main/lock_dummy.tscn" id="3_dummy"]
 
 [sub_resource type="Shader" id="Shader_stone"]
 code = "shader_type spatial;
@@ -589,6 +590,19 @@ light_energy = 0.6
 
 [node name="Enemy1" type="Marker3D" parent="Spawns"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8)
+
+[node name="LockDummies" type="Node3D" parent="."]
+editor_description = "STUB: ENM-1 … ロックオンの確認用の仮の相手。民が置けるようになったら消す"
+
+[node name="Still" parent="LockDummies" instance=ExtResource("3_dummy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8)
+
+[node name="Stroller" parent="LockDummies" instance=ExtResource("3_dummy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.5, 0, -9.5)
+stroll = 3.0
+
+[node name="OnTerrace" parent="LockDummies" instance=ExtResource("3_dummy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.2, 2.8, -4.1)
 
 [node name="Interactables" type="Node3D" parent="."]
 
