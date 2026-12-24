@@ -112,7 +112,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - `hitbox` は体のシーンの `Hitboxes` の下のノード名。主人公は `weapon`。民は `hand_r`（右手）と `hands`（両手）。飛び道具や輪だけの技には書かない。
 - 主人公の `next` は、`cancel_attack` 以降に軽攻撃を押したときの技。連撃の最後・強・走り・回避後は 1 段目に戻る。強攻撃は、どの技からも武器の `heavy` へつながる。
 - 鐘技の `active` は `[[発動, 発動]]`。響撃は衝撃波を出す時刻、清鐘は強化が始まる時刻。威力・範囲・強化の値は `bell_arts.json`。
-- `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
+- `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`、死亡の `fall_knee`（膝）・`fall_helm`（兜）・`fall_bell`（胸の小鐘）。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
 - `sway` に書けるのは `root`・`end`・`stiffness`・`drag`・`gravity`・`radius`。数は省略できる（既定 1.0・0.4・1.0。`radius` は今は使わない）。ここが足すのは、体の向き直りと走り出し・止まりの分だけで、布の揺れの本体はクリップに焼いてある。Blender が出す `<ID>_clips.json` の `limit` は写さない。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
 
@@ -173,7 +173,13 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `backstab_range` | 数 | 背後攻撃が届く距離 m |
 | `hurt_cancel_dodge` | 数 | 軽いよろけから回避できる時刻 |
 | `knockdown_poise` | 数 | 体幹が 0 になった技の体幹ダメージがこれ以上なら倒れる |
-| `knockdown_invuln` | 数 | 倒れてから無敵が続く秒 |
+| `knockdown_invuln` | 数 | 倒れてから無敵が続く秒。切れると同時に回避できる |
+| `hurt_light_push` | [a, b] | 軽いよろけで押される [距離 m, 進み切るまでの秒]。初期値 [0.15, 0.12] |
+| `hurt_heavy_push` | [a, b] | 重いよろけと死亡。形は同じ。初期値 [0.8, 0.25] |
+| `knockdown_push` | [a, b] | 倒れ。形は同じ。初期値 [2.0, 0.42] |
+| `guard_hit_cancel` | 数 | 盾で受けた反動から、攻撃・回避・受け流しへ移れる時刻 秒。初期値 0.2 |
+| `guard_push` | [a, b] | 盾で受けたときに押される [距離 m, 秒]。初期値 [0.25, 0.15] |
+| `guard_break_push` | [a, b] | 盾を崩されたとき。形は同じ。初期値 [0.7, 0.3] |
 | `heal_at` | 数 | 回復が始まり、回数が減る時刻。前に攻撃を受けると中断 |
 | `heal_cancel` | 数 | 回避・移動へ移れる時刻 |
 

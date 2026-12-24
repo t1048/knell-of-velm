@@ -367,7 +367,7 @@ func is_sprint_held() -> bool
 func is_heavy_held() -> bool
 ```
 
-中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerVisual`（武器の付け替え、胸の小鐘の揺れ）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
+中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerDefense`（盾の構え、受けた攻撃への反応の選び方）、`PlayerVisual`（武器の付け替え、胸の小鐘の揺れ）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
 
 - シーンは `src/player/player.tscn`。`GameState` に書くのは回復数・武器の選択・残響だけで、必ず `GameState` の関数を通す。
 - 押しっぱなしの移動は、イベントでなく物理フレームごとの `Input.get_vector` で読む。
