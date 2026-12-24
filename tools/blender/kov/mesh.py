@@ -461,6 +461,15 @@ def split(ob, sizes, names, shifts):
     return [o for o, *_ in out]
 
 
+def fuse(ob, others):
+    """others を ob に混ぜて 1 つのメッシュにする。重みは骨の名前で合わさる。"""
+    import bpy
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o == ob or o in others)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.join()
+
+
 def palette(name, materials, arm, at):
     """色違いの素材を glb に載せるための、素材 1 つにつき三角形 1 枚の小さなメッシュ。体の中に隠れ、ゲームは素材を受け取ったら消す。"""
     import bpy

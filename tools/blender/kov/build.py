@@ -3,7 +3,8 @@
 キャラクターごとの build_<ID>.py は Character を 1 つ書いて run() を呼ぶだけ (手本は build_risen_folk.py)。
 blender --background --python tools/blender/build_<ID>.py -- [引数]
   (引数なし)  形 -> 焼き込み -> 動き -> glb をすべて行う
-  --look     形だけ作り、確認画像を出して終わる
+  --look     形だけ作り、確認画像を出して終わる。--fast を付けると、全部の姿を 1 回の描画に並べる (約 20 秒。大きさは --px 440)。--at も一緒に並ぶ。さらに --clay で、素材を省いて形だけを見る (約 6 秒)
+  --wear 姿  --look・--looks・--sheets などで撮る姿を 1 つに絞る (下見が速くなる)
   --looks    焼いた後の姿 (色違いと部品の組み合わせ) を並べた画像も出す (--reuse と一緒に使うと速い)
   --bake N   焼く画像の大きさ (既定は Character.bake)
   --reuse    前回の形と焼き込み (tools/blender/_tmp/<ID>.blend) を使い、動きと書き出しだけやり直す
@@ -47,6 +48,7 @@ class Character:
       COLORS      (任意) 色違い {"b": {素材名: (関数, 引数)}, ...}。元の色は "a"。色の画像だけが増える
       (clips のモジュールに HITBOX があれば、技の判定の形として <ID>_clips.json へ写す)
       GLOW        (任意) 光らせる所 {新しい素材の名前: [素材名, ...]}。画像は体と同じ物を使い、glb の中で別の面 (surface) になる
+      FUSE        (任意) [部品の名前, ...]。影を焼く間だけ離し、焼いた後は体と 1 つのメッシュにする部品 (兜・武器など、いつも付ける物。描画の回数が減る)
       LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
     clips は Clip の並びを返す関数 (引数 only に名前の並びを受け、モジュールに全部の名前 NAMES があると、クリップごとに並行に計算して速くなる)。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
     id: str
@@ -95,7 +97,7 @@ class Job:
                 tris[p.name or p.mat[0]] = tris.get(p.name or p.mat[0], 0) + p.tris()
             print("TRIS", g, sum(tris.values()), tris)
         for n, (c, on) in self.looks.items():
-            print("TRIS 姿", n, sum(p.tris() for g in [next(iter(groups)), *on] for p in groups[g]))
+            print("TRIS 姿", n, sum(p.tris() for g in [next(iter(groups)), *getattr(m, "FUSE", []), *on] for p in groups[g]))
         mats = materials.make(m.MATERIALS, getattr(m, "EXTRA", None))
         self.arm = self.rig.to_armature(self.node + "Rig")
         joined = [mesh.join(ps, g) for g, ps in groups.items()]
@@ -123,16 +125,24 @@ class Job:
         """1 つに詰めて焼いたメッシュを、部品ごとに分けて元の位置へ戻し、骨につなぐ。"""
         if len(self.names) > 1:
             self.obs = mesh.split(self.obs[0], self.sizes, self.names, [(-APART * i, 0, 0) for i in range(len(self.names))])
+        inside = [ob for ob in self.obs if ob.name in getattr(self.ch.model, "FUSE", [])]
+        if inside:
+            mesh.fuse(self.obs[0], inside)
+            self.obs = [ob for ob in self.obs if ob not in inside]
+            self.names = self._loose(self.names)
         for ob in self.obs:
             ob.parent = self.arm
             ob.modifiers.new("Armature", "ARMATURE").object = self.arm
         if len(self.colors) > 1 and getattr(self, "extra_mats", None):
             self.obs.append(mesh.palette("Colors", [self.obs[0].data.materials[0], *self.extra_mats.values()], self.arm, self.rig["Hips"].head))
 
+    def _loose(self, names):
+        return [n for n in names if n not in getattr(self.ch.model, "FUSE", [])]
+
     def load(self):
         bpy.ops.wm.open_mainfile(filepath=self.cache)
         self.rig, parts = self.ch.model.build_parts()
-        self.names = list(parts) if isinstance(parts, dict) else [self.node]
+        self.names = self._loose(parts) if isinstance(parts, dict) else [self.node]
         self.arm = bpy.data.objects[self.node + "Rig"]
         self.obs = [bpy.data.objects[n] for n in self.names + ["Colors"] if n in bpy.data.objects]
 
@@ -215,9 +225,23 @@ class Job:
     def _save(self, shots, cols, name):
         render.contact(shots, cols, os.path.join(self.shots, name + ".png"))
 
+    def look_fast(self, tag):
+        """全部の姿を 6 方向から、1 回の描画に並べる (形を直すときの下見)。"""
+        cells = []
+        for n in [n for n in self.looks if "--wear" not in ARGS or n == opt("--wear", "")] or [None]:
+            if self.looks:
+                self.wear(n)
+            snap = self.snap(self.clips[0].name, 0) if self.ch.stand else []
+            cells += [(az, snap) for az in map(float, opt("--az", "0,40,90,140,180,270").split(","))]
+            cells += [(float(az), self.snap(c, float(t))) for c, t, az in (x.split("@") for x in opt("--at", "").split(",") if x)]
+        px = opt("--px", 440)
+        render.grid(cells, 6, os.path.join(self.shots, f"look_{self.ch.id}_{tag}.png"), px=(px, int(px * 1.08)), clay="--clay" in ARGS, **self._cell())
+
     def look(self, tag):
+        if "--fast" in ARGS and self.ch.stand:
+            return self.look_fast(tag)
         st, prefix = render.stage(), "look" if not self.ch.stand else "look_" + self.ch.id
-        for n in self.looks or [None]:
+        for n in [n for n in self.looks if "--wear" not in ARGS or n == opt("--wear", "")] or [None]:
             if self.looks:
                 self.wear(n)
             t = f"{prefix}_{tag}" + (f"_{n}" if n else "")
@@ -315,7 +339,7 @@ def run(ch):
     if "--no-glb" in ARGS and "--reuse" in ARGS:        # 下見は、画像を出すクリップだけ計算する
         want = [x.split("@")[0] for f in ("--sheets", "--close", "--at") if f in ARGS for x in ARGS[ARGS.index(f) + 1:][:1] for x in x.split(",")]
     elif "--look" in ARGS:
-        want = ["idle"]
+        want = ["idle"] + [x.split("@")[0] for x in opt("--at", "").split(",") if x]
     if "only" in inspect.signature(ch.clips).parameters:    # only を取り、NAMES を持つ動きは、並行に計算する
         names = sys.modules[ch.clips.__module__].NAMES
         clips = job.solve([n for n in names if not want or n in want] or names)
@@ -330,7 +354,7 @@ def run(ch):
         if "--look" in ARGS:
             job.split()
             if ch.stand:
-                job.animate(clips[:1])
+                job.animate(clips if "--at" in ARGS else clips[:1])
             job.look(opt("--tag", "geo"))
             lap("確認画像")
             return

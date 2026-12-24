@@ -79,7 +79,7 @@ def heap(m):
 
 def crit_victim(m, L, back=False, name=None):
     """致命を受ける。0.48 秒までは崩れた姿勢 (背後からなら無防備な立ち姿)、0.55 秒に刺さり切り、1.08 秒まで刃に支えられ、
-    1.25 秒に抜けて、膝から崩れ、うずくまって終わる。主人公の側の値は player_reactions.py と characters.md 5.2e。
+    1.25 秒に抜けて、膝から崩れ、うずくまって終わる。主人公の側の値は player_reactions.py と animation.md 6 章。
     Manner.butt のある相手 (正面だけ) は倒れず、武器にすがって立ち直る (_crit_braced)。"""
     if m.butt:
         return _crit_braced(m, L, name or "crit_victim_front")

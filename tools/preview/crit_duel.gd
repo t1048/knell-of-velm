@@ -2,7 +2,7 @@ extends RefCounted
 ## character_preview.gd の --mode=duel。致命の一撃を、主人公の実物 (直剣と盾) と 2 体並べて撮る。
 ##   godot_<ID>_crit_front.png / _crit_back.png        全体の流れ 12 コマ (横から)
 ##   godot_<ID>_crit_front_close.png / _back_close.png  刺さる・押し込む・抜ける時刻の拡大 (横からと斜め前から)
-## 2 体の体の中心の距離は、相手の Hips までの約束 (characters.md 5.2e) と同じ。同じ時刻のコマを、両方に同時に当てる。
+## 2 体の体の中心の距離は、相手の Hips までの約束 (animation.md 6 章) と同じ。同じ時刻のコマを、両方に同時に当てる。
 
 const Preview = preload("res://tools/preview/character_preview.gd")
 const FLOW: Array[float] = [0.0, 0.30, 0.46, 0.50, 0.55, 0.70, 0.90, 1.08, 1.18, 1.25, 1.45, 1.80]

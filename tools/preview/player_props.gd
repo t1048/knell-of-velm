@@ -1,6 +1,6 @@
 extends RefCounted
 ## character_preview.gd の --mode=props。主人公が物に触れるクリップを、実物の鐘・扉・梃子と並べて撮る。
-## 物は player_clips.json の props の表のとおりに動かす。ゲームで動かすときの手本。置き方の値は characters.md 5.2i。
+## 物は player_clips.json の props の表のとおりに動かす。ゲームで動かすときの手本。置き方の値は animation.md 8 章。
 ##   --clips= で選ぶ: rest,kneel,toll,door_2,door_4,lever,pickup,arts,rope,swap
 
 const Preview = preload("res://tools/preview/character_preview.gd")

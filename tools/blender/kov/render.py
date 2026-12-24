@@ -110,9 +110,10 @@ def contact(shots, cols, path, gap=4):
     print("saved", path)
 
 
-def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7, up=.86):
+def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7, up=.86, clay=False):
     """1 回の描画で、たくさんの姿勢を並べる (下見用。shot を並べるより約 5 倍速い)。
-    cells: [(横の角度, [(メッシュ, 置き方の行列), ...]), ...]。真横から見た正投影なので、床からの高さをそのまま読める。"""
+    cells: [(横の角度, [(メッシュ, 置き方の行列), ...]), ...]。真横から見た正投影なので、床からの高さをそのまま読める。
+    clay=True は素材の代わりに 1 色ずつで塗る (形だけを見る。シェーダーの準備を待たない)。"""
     from mathutils import Matrix
     cam, lights = stage(floor=False)
     sc, made = bpy.context.scene, []
@@ -155,7 +156,12 @@ def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7, up=.86):
     sc.render.image_settings.file_format = "PNG"
     os.makedirs(os.path.dirname(path), exist_ok=True)
     sc.render.filepath = path
+    if clay:
+        sc.render.engine = "BLENDER_WORKBENCH"
+        sh = sc.display.shading
+        sh.light, sh.color_type, sh.show_cavity, sh.show_shadows, sh.cavity_type = "STUDIO", "MATERIAL", True, True, "BOTH"
     bpy.ops.render.render(write_still=True)
+    sc.render.engine = "BLENDER_EEVEE"
     print("saved", path)
     for o in made:
         bpy.data.objects.remove(o)

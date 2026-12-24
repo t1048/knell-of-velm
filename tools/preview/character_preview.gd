@@ -10,6 +10,7 @@ extends Node3D
 ##   --look=fisher        <ID>_clips.json の looks にある姿 (色と部品の組)。書かなければ最初の姿
 ##   --color=b --parts=Hood,Salt   色と部品を直接選ぶ (--look より優先。--parts=none で体だけ)
 ##   --mode=lineup        色違い x 部品の一覧と、暗い所で主人公と並べた遠目の輪郭を撮る (looks のあるキャラクターだけ)
+##   --mode=cast          主人公・兵・民・ガルムを 1 列に並べ、種類の見分けを撮る (character_lineup.gd。--character は risen_soldier でよい)
 ##   --mode=duel          致命の一撃を、主人公の実物と 2 体並べて撮る (crit_victim_* のあるキャラクターだけ)。--distance=1.1,0.9 で正面と背後の距離を変える
 ##   --mode=herd          6 体を、始まりと速さ (±10%) をずらして並べ、群れで同じ動きに見えないかを撮る (looks のあるキャラクターだけ)
 ##   --mode=props         主人公の道具と演出のクリップを、実物の鐘・扉・梃子・綱と並べて撮る。--clips=rest,rope などで場面を選ぶ (player_props.gd)
@@ -96,6 +97,8 @@ func _ready() -> void:
 		await (load("res://tools/preview/player_props.gd") as GDScript).new().run(self)
 	elif _mode == "herd":
 		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().herd(self)
+	elif _mode == "cast":
+		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().cast(self)
 	elif _mode == "lineup":
 		if info.has("looks"):
 			await (load("res://tools/preview/character_lineup.gd") as GDScript).new().run(self)

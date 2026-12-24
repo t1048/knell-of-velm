@@ -94,8 +94,8 @@ def _grid_flip(P):
     return _tube_flip(P)
 
 
-def hand(rig, mat, finger_r=0.0117):
-    """柄を握った左手。指の骨の角度 0 が握り。"""
+def hand(rig, mat, finger_r=0.0117, detail=1):
+    """柄を握った左手。指の骨の角度 0 が握り。detail=0 は通常敵用 (約 960 → 約 440 三角形)。"""
     h = rig.hand["Left"]
     k, al, th, pa, w0 = h["k"], h["along"], h["thumb"], h["palm"], h["wrist"]
     keys = [(0, -0.012, .026, .021, .020), (1, 0.012, .028, .021, .021), (2, 0.040, .038, .021, .018), (3, 0.066, .0435, .020, .0125),
@@ -106,14 +106,14 @@ def hand(rig, mat, finger_r=0.0117):
     P = np.concatenate([P, np.repeat(P[-1:].mean(axis=1, keepdims=True), 10, 1)])
     wr = rig["LeftHand"].head
     parts = [sheet(P, mat, True, flip=_grid_flip(P)).weight(by_joints([("LeftLowerArm", wr, al), ("LeftHand", None, None)], 0.02))]
-    degs = np.array([126, 100, 70, 38, 4, -38, -74, -108, -134])
+    degs = np.array([126, 100, 70, 38, 4, -38, -74, -108, -134] if detail else [126, 92, 38, -20, -74, -134])
     for i, off in enumerate((0.0325, 0.0110, -0.0105, -0.0310)):
         path = np.array([rig.finger_point("Left", d, off) for d in degs])
         size = (1.0, 1.05, 1.0, 0.88)[i]
         rr = finger_r * k * size * pchip([-136, -110, -38, 0, 38, 70, 104, 128], [.80, .92, 1.0, .95, 1.06, .98, 1.12, 1.0], degs)
         C = h["C"] + h["handle"] * off * k
         up = norm(path - C)
-        p = tube(path, rr, mat, 6, 1.0, up=up)
+        p = tube(path, rr, mat, 6 if detail else 5, 1.0, up=up, caps=bool(detail))
         f = "Index" if i == 0 else "Middle"
 
         def wf(V, C=C, f=f):
@@ -125,11 +125,11 @@ def hand(rig, mat, finger_r=0.0117):
     tp = np.array(rig.thumb_path("Left"))
     base = w0 + (al * 0.006 + th * 0.012 + pa * 0.004) * k
     ctrl = np.vstack([base, tp])
-    s = np.linspace(0, 1, 9)
+    s = np.linspace(0, 1, 9 if detail else 6)
     path = pchip(np.linspace(0, 1, 5), ctrl, s)
     rr = finger_r * k * np.interp(s, [0, .3, .6, .8, 1], [1.5, 1.45, 1.12, 1.15, .92])
     j0, j1 = rig["LeftThumbProximal"], rig["LeftThumbDistal"]
-    parts.append(tube(path, rr, mat, 8, up=al).weight(by_joints(
+    parts.append(tube(path, rr, mat, 8 if detail else 6, up=al).weight(by_joints(
         [("LeftHand", j0.head, j0.dir), ("LeftThumbProximal", j1.head, norm(j0.dir + j1.dir)), ("LeftThumbDistal", None, None)], 0.014)))
     return join(parts, "hand")
 

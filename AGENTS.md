@@ -9,7 +9,7 @@
 3. [docs/spec.md](docs/spec.md) — 自分の行（5 章）と、関係する受け入れ基準（2 章）
 4. [docs/design/architecture.md](docs/design/architecture.md) — 1〜3 章と、自分の部品の節。データを触るなら 9 章、制作なら 12 章
 5. [docs/design/combat.md](docs/design/combat.md) — 戦闘・敵・ボス・カメラ・技の動きに触れる人だけ、該当する章
-6. 制作の人は `docs/design/characters.md`（A0 が作る）、ほかの設計書は spec.md 6 章の目次から
+6. 制作の人は `docs/design/characters.md`（形・骨格・取り込み・敵を足す手順）と `docs/design/animation.md`（動きの作り方）、ほかの設計書は spec.md 6 章の目次から
 
 Godot を使う前にスキル `godot-game-dev` の `SKILL.md` を読む。
 
@@ -61,7 +61,7 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 ## 5. 持ち分と Git
 
 - 変更してよいのは、自分の行の「持ち分」のフォルダだけ。`project.godot`・`default_bus_layout.tres`・`export_presets.cfg` は CORE・AUD-1・REL だけが触る。必要になったら報告に書く。
-- `git add` はファイル名を名指しする。**`git add -A`、`git add .`、`stash`、`reset`、`checkout` による破棄は禁止**（隣のワーカーの作業が消える）。
+- `git add` はファイル名を名指しする。`git commit` もパスを名指しする（`git commit -m "…" -- <パス>`。パスなしのコミットは、隣のワーカーが登録中の物を巻き込む）。**`git add -A`、`git add .`、`stash`、`reset`、`checkout` による破棄は禁止**（隣のワーカーの作業が消える）。
 - `index.lock` で失敗したら、数秒待って再試行する。ロックを消さない。
 - この PC は過去に突然落ちている。区切りごとにコミットする。日本語の 1 行と、末尾に `Co-Authored-By: <自分のモデル名> <noreply@anthropic.com>`（別の会社のモデルなら自分の名前）。
 - push はしない。`.gd.uid` と `.import` は、対応するファイルと一緒にコミットする。

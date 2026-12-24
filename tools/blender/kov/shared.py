@@ -34,6 +34,7 @@ class Manner:
     hold: dict = field(default_factory=dict)    # 武器・盾の構え (水平の胸の座標)。素手で両腕を垂らすなら書かない
     limp: dict = field(default_factory=dict)    # 腕が垂れたときの武器・盾の向き。書かない分は LIMP
     tip: float = .93                        # 右手の武器の、握りから先までの長さ (m)。垂れたときに先が床へ入らないよう寝かせる
+    upright: tuple = ()                     # 盾の上を向ける向き (胸の座標)。(0, 0, 1) なら、前腕が傾いても腕が垂れても、背の高い盾が縦のまま。書かなければ前腕に合わせて傾く
     pole: float = 0.0                       # 両手武器: 左手が握る所。右手の握りから刃先の向きへ何 m (負 = 石突きの側)。0 なら片手
     butt: float = 0.0                       # 両手武器: 右手の握りから石突きまで (m)。0 でないと倒れない相手になる: 崩れでは武器を杖にして片膝で耐え、致命の後も立ち直る (鐘割り・ボス)
     loose: float = .25                      # 腕の遅れ。0 = 体に付いて動く、1 = 振り子のように遅れて揺れる
@@ -53,6 +54,8 @@ class Manner:
             hips=(.010 * s, (.0018 * h - .005) * k, -self.crouch * k), hips_rot=(.28 * h, 7 * s, 3 * s), spine=(.72 * h, -8 * s, -5 * s), head=self.head,
             footL=(self.width * k * .9, self.step[0] * k, 0), footR=(-self.width * k * 1.1, self.step[1] * k, 0), footL_rot=(0, self.toes[0], 0), footR_rot=(0, self.toes[1], 0),
             kneeL=(.10 + .004 * abs(self.toes[0]), -1, 0), kneeR=(-.10 - .008 * abs(self.toes[1]), -1, 0))
+        if self.upright:
+            self.stance["gripL"] = self.upright
         if self.pole:
             self.stance["poleL"] = (1, self.pole)
         self.limp = {**LIMP, **self.limp}

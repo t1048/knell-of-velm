@@ -355,6 +355,8 @@ def make(names, extra=None, suffix=""):
         if m.node_tree is None:
             m.use_nodes = True
         fn, kw = lib[n]
+        tone = kw.get("light") or kw.get("base") or kw.get("color") or (.6, .65, .65)
+        m.diffuse_color = (*(x**.6 for x in tone), 1)              # 形だけを見る下見 (render.grid の clay) の色
         g = Graph(m)
         fn(g, **kw)
         GRAPHS[n + suffix] = g

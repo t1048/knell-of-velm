@@ -3,7 +3,7 @@
 
 手が触れる物は、世界の位置で書いて pin で留める。座標は体の中心から見た Blender の値 (前 = -Y)。
 物の側の動き (綱・丸太・扉・梃子) は、手と同じ式から props の表にして player_clips.json へ出す。
-ゲームも確認の場面も、この表のとおりに物を動かせば、手と離れない。物と体の並べ方は characters.md 5.2i。
+ゲームも確認の場面も、この表のとおりに物を動かせば、手と離れない。物と体の並べ方は animation.md 8 章。
 """
 import numpy as np
 from kov.anim import Clip
