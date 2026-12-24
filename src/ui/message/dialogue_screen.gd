@@ -5,17 +5,18 @@ extends UiScreen
 ##   name … 話し手の名前
 ##   lines … 文の並び（Array か PackedStringArray）。1 つが 1 回の送り。34 字 × 3 行まで
 ##   choices … 省略できる。最後の文の後に、板の中に並べる物 [[ID, 文言のキー], …]。3 つまで。いちばん下が「離れる」
-## 決定の 1 回目で文を全部出し、2 回目で次へ。戻るは残りを飛ばして終える（店や強化を開かない）。攻撃を受けても、そこで終わる。
+## 決定の 1 回目で文を全部出し、2 回目で次へ。戻るは残りを飛ばして終える（店や強化を開かない）。攻撃を受けるか、外から閉じられても、そこで終わる（INTERRUPTED）。
 ## 使い方（操作を止めるのは呼ぶ側）:
 ##   Game.set_scripted(true)
 ##   var result: StringName = await (Game.get_ui().open_screen(&"dialogue", {…}) as DialogueScreen).finished
 ##   Game.set_scripted(false)
 
-## result は、最後まで聞いた DONE・飛ばした SKIPPED・選んだ物の ID のどれか。閉じてから出るので、すぐ次の画面を開いてよい。
+## result は、最後まで聞いた DONE・飛ばした SKIPPED・聞けなかった INTERRUPTED・選んだ物の ID のどれか。閉じてから出るので、すぐ次の画面を開いてよい。
 signal finished(result: StringName)
 
 const DONE := &"done"
 const SKIPPED := &"skipped"
+const INTERRUPTED := &"interrupted"  ## 攻撃を受けた・倒れた・区域が替わった。自分で飛ばしたのではないので、聞いたことにしない
 const NAME := Rect2(320, 740, 480, 48)
 const BOARD := Rect2(320, 800, 1280, 208)
 const TEXT_AT := Vector2(48, 24)
@@ -75,12 +76,12 @@ func open(params: Dictionary) -> void:
 		_show_line()
 
 
-## 答えないまま外から閉じられた（倒れた・区域が替わった）ら、飛ばしたのと同じ。
+## 答えないまま外から閉じられた（倒れた・区域が替わった）。
 func close() -> void:
 	super()
 	if not _done:
 		_done = true
-		finished.emit(SKIPPED)
+		finished.emit(INTERRUPTED)
 
 
 func accept() -> void:
@@ -178,7 +179,7 @@ func _show_choices() -> void:
 ## 操作できないまま倒されないよう、攻撃を受けたら終える。
 func _on_hit_landed(_hit: HitData, result: HitResult) -> void:
 	if result.outcome not in [Defs.Outcome.NONE, Defs.Outcome.EVADED] and is_instance_valid(result.target) and result.target is Player:
-		_finish(SKIPPED)
+		_finish(INTERRUPTED)
 
 
 func _finish(result: StringName) -> void:

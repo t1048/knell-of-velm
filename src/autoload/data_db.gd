@@ -7,12 +7,13 @@ extends Node
 const MOVES_DIR := "res://data/moves"
 const PLAYER := &"player"
 const SHIELD := &"keeper_shield"
-const NPCS: Array[StringName] = [&"eda", &"tolk", &"pilgrim"]  ## 敵でもボスでもなく、クリップだけを持つ
 const FORMAT := 1
 const CLIP_KEYS: Array[String] = ["length", "loop", "speed", "events"]
 const SWAY_NAMES: Array[String] = ["root", "end"]
 const SWAY_NUMBERS: Array[String] = ["stiffness", "drag", "gravity", "radius"]
 const SHOP_KEYS: Array[String] = ["item", "price", "stock"]
+const DIALOGUE_KINDS: Array[String] = ["lead", "first", "stage", "aside", "repeat"]
+const DIALOGUE_LISTS: Array[String] = ["places", "needs", "unless", "repeats", "lines"]
 
 var _player := PlayerTuning.new()
 var _interactions: Dictionary[StringName, InteractData] = {}
@@ -25,6 +26,7 @@ var _arts: Dictionary[StringName, BellArtData] = {}
 var _enemies: Dictionary[StringName, EnemyData] = {}
 var _enemy_tuning := EnemyTuning.new()
 var _bosses: Dictionary[StringName, BossData] = {}
+var _npcs: Dictionary[StringName, NpcData] = {}
 var _regions: Dictionary[StringName, RegionData] = {}
 var _items: Dictionary[StringName, ItemData] = {}
 var _shop: Array[Dictionary] = []
@@ -142,6 +144,14 @@ func get_boss(id: StringName) -> BossData:
 	return _bosses[id]
 
 
+## 話せる人（data/npcs.json）。
+func get_npc(id: StringName) -> NpcData:
+	if not _npcs.has(id):
+		_missing("話せる人", id)
+		return NpcData.new()
+	return _npcs[id]
+
+
 func get_region(id: StringName) -> RegionData:
 	if not _regions.has(id):
 		_missing("区域", id)
@@ -160,10 +170,10 @@ func get_growth() -> GrowthData:
 	return _growth
 
 
-## 表にある ID の全部。kind は &"weapon"・&"art"・&"region"・&"item"。並びはファイルの順。
+## 表にある ID の全部。kind は &"weapon"・&"art"・&"region"・&"item"・&"dialogue"。並びはファイルの順。
 func get_ids(kind: StringName) -> Array[StringName]:
 	var tables: Dictionary[StringName, Dictionary] = {
-		&"weapon": _weapons, &"art": _arts, &"region": _regions, &"item": _items,
+		&"weapon": _weapons, &"art": _arts, &"region": _regions, &"item": _items, &"dialogue": _dialogues,
 	}
 	var ids: Array[StringName] = []
 	ids.assign(tables[kind].keys())
@@ -229,18 +239,14 @@ func _load_all() -> void:
 		for index: int in _bosses[id].phases.size():
 			_bosses[id].phases[index].id = StringName("%s#%d" % [id, index + 1])
 	_fill(_regions, "data/regions.json", _read_table("data/regions.json", "regions"), RegionData.from_dict)
+	_fill(_npcs, "data/npcs.json", _read_table("data/npcs.json", "npcs"), NpcData.from_dict)
 	_load_moves()
 	# ここから下は、作る担当がまだ先にいるファイル。無くても誤りにしない。
 	_fill(_items, "data/items.json", _read_table("data/items.json", "items", false), ItemData.from_dict)
 	_load_shop("data/shop.json")
 	_load_texts("data/text/ui.json", "text")
 	_load_texts("data/text/notes.json", "notes")
-	var dialogues := _read_table("data/text/dialogue.json", "dialogue", false)
-	for id: String in dialogues:
-		if dialogues[id] is Dictionary:
-			_dialogues[StringName(id)] = dialogues[id]
-		else:
-			_error("data/text/dialogue.json", id, "{ } の形でない")
+	_load_dialogues("data/text/dialogue.json")
 
 
 ## 型の from_dict が出す文面にファイル名も入れるための、読み込みの間だけの ID。
@@ -306,7 +312,7 @@ func _load_moves() -> void:
 		var path := "data/moves/" + file
 		var character := StringName(file.get_basename())
 		var root := _read_file(path, ["character", "clips"], ["moves", "sway"])
-		if character != PLAYER and not _enemies.has(character) and not _bosses.has(character) and not NPCS.has(character):
+		if character != PLAYER and not _enemies.has(character) and not _bosses.has(character) and not _npcs.has(character):
 			_error(path, "", "このファイル名の敵・ボス・NPC がいない")
 		if root.has("character") and str(root["character"]) != String(character):
 			_error(path, "character", "ファイル名と違う: %s" % root["character"])
@@ -395,6 +401,36 @@ func _load_shop(path: String) -> void:
 			_error(path, "shop[%d].item" % index, "data/items.json にない: %s" % row["item"])
 		else:
 			_shop.append({"item": StringName(row["item"] as String), "price": int(row["price"]), "stock": int(row["stock"])})
+
+
+## 会話 1 つは { }。キーは data/README.md の「会話」。
+func _load_dialogues(path: String) -> void:
+	var rows := _read_table(path, "dialogue", false)
+	for id: String in rows:
+		if not rows[id] is Dictionary:
+			_error(path, id, "{ } の形でない")
+			continue
+		var row: Dictionary = rows[id]
+		for key: String in row:
+			if DIALOGUE_LISTS.has(key):
+				if not row[key] is Array or not (row[key] as Array).all(func(each: Variant) -> bool: return each is String):
+					_error(path, "%s.%s" % [id, key], "文字の並びでない")
+					row[key] = []
+			elif key not in ["who", "kind", "flag"]:
+				_error(path, "%s.%s" % [id, key], "知らないキー")
+		if not _npcs.has(StringName(str(row.get("who")))):
+			_error(path, id + ".who", "data/npcs.json にない: %s" % row.get("who"))
+		if not DIALOGUE_KINDS.has(str(row.get("kind"))):
+			_error(path, id + ".kind", "%s のどれでもない: %s" % ["・".join(DIALOGUE_KINDS), row.get("kind")])
+		if (row.get("lines", []) as Array).is_empty():
+			_error(path, id + ".lines", "文がない")
+		for flag: String in [row.get("flag", "a.npc.none")] + row.get("needs", []) + row.get("unless", []):
+			if not ProgressData.is_flag(flag):
+				_error(path, id, "印の形が違う: %s" % flag)
+		for other: String in row.get("repeats", []):
+			if not rows.has(other):
+				_error(path, id + ".repeats", "ない会話: %s" % other)
+		_dialogues[StringName(id)] = row
 
 
 func _load_texts(path: String, key: String) -> void:

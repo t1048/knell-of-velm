@@ -1,0 +1,225 @@
+{
+  "format": 1,
+  "dialogue": {
+    "eda_01": { "who": "eda", "kind": "first", "places": ["a_e"], "flag": "a.npc.eda_01", "repeats": ["eda_01_r1", "eda_01_r2"], "lines": [
+      "鳴らし手の兜なんて、久しぶりに見たよ。\nその外套、ずいぶん潮を吸ってるね。",
+      "ゆうべの時化で、下の墓の口が割れたろう。\n風が入って、胸の鐘が鳴ったんだ。ここまで聞こえたよ。",
+      "火のそばへおいで。……ああ、寒くはないんだね。",
+      "私はエダ。岸守だよ。網を編んで、来た人に火を貸してる。",
+      "あんたが拾ってくる残響はね、糸の代わりになる。\n外套に編み込めば、そのぶん丈夫になるよ。",
+      "東の門は、向こうから閂が下りてる。\n西の墓地を回ってごらん。船着き場へ抜けられるはずだよ。"
+    ] },
+    "eda_01_r1": { "who": "eda", "kind": "repeat", "lines": [
+      "糸を足すかい。"
+    ] },
+    "eda_01_r2": { "who": "eda", "kind": "repeat", "lines": [
+      "風が南へ回った。石段は足もとが滑るよ。"
+    ] },
+    "eda_02": { "who": "eda", "kind": "stage", "places": ["a_e"], "needs": ["a.shortcut.pier_gate"], "flag": "a.npc.eda_02", "repeats": ["eda_02_r1", "eda_02_r2"], "lines": [
+      "門が開いたね。錆びた閂は、私の力じゃ動かなくて。",
+      "浜に一人、海を向いて立ってるのがいたろう。\n雨の日も、あそこなんだ。",
+      "後ろを通っても、あの人は振り向かないよ。\n……いや、いい。網の目を数えてたんだった。"
+    ] },
+    "eda_02_r1": { "who": "eda", "kind": "repeat", "lines": [
+      "船着き場の霧、朝になっても晴れないね。"
+    ] },
+    "eda_02_r2": { "who": "eda", "kind": "repeat", "lines": [
+      "糸なら、まだあるよ。"
+    ] },
+    "eda_03": { "who": "eda", "kind": "stage", "places": ["a_e"], "needs": ["a.bell.rung"], "flag": "a.npc.eda_03", "repeats": ["eda_03_r1", "eda_03_r2"], "lines": [
+      "鳴ったね、岸の鐘。鍋のふたが震えて、しばらく止まらなかった。",
+      "ガルムは、釣りをいつも多く寄こす人でね。\n数え直すのが面倒なのさ。みんな黙って返しに行ったよ。",
+      "潮が引いて、街への水路が歩ける。\nトルクという鋳掛けが、まだ炉に火を入れてるはずだよ。",
+      "パンがあるよ。かびた所は取ってある。\n……いらないか。そうだろうね。"
+    ] },
+    "eda_03_r1": { "who": "eda", "kind": "repeat", "lines": [
+      "今日は網がよく締まる。空気が乾いたね。"
+    ] },
+    "eda_03_r2": { "who": "eda", "kind": "repeat", "lines": [
+      "街の水は冷たいよ。私の足ならね。"
+    ] },
+    "eda_04": { "who": "eda", "kind": "stage", "places": ["a_e"], "needs": ["b.bell.rung"], "flag": "a.npc.eda_04", "repeats": ["eda_04_r1", "eda_04_r2"], "lines": [
+      "二つ目が聞こえた。街の鐘は、岸のより少し高いんだ。",
+      "むかしは夕方に、岸、街、墓所、塔と鳴ってね。\n子どもは寝床で、指を折って数えたものさ。",
+      "小さい子は、三本目でもう寝てる。\n四つ目を聞いたって言い張る子ほど、よく寝てたよ。",
+      "トルクに会ったら、東の小屋が空いてると言っておくれ。\n……声がないんだったね。指でもさしておいで。"
+    ] },
+    "eda_04_r1": { "who": "eda", "kind": "repeat", "lines": [
+      "あの小屋、戸の建て付けが悪いんだよ。トルクなら直すか。"
+    ] },
+    "eda_04_r2": { "who": "eda", "kind": "repeat", "lines": [
+      "荷を背負った子に会ったかい。足が速いからね、あの子は。"
+    ] },
+    "eda_05": { "who": "eda", "kind": "stage", "places": ["a_e"], "needs": ["c.bell.rung"], "flag": "a.npc.eda_05", "repeats": ["eda_05_r1", "eda_05_r2"], "lines": [
+      "三つだ。三つ鳴ると、手が止まるね。次を待ってしまって。",
+      "墓所の歌が、やんだろう。\nイゼルとは、夜中に箱を運んだことがあるんだ。二人で。",
+      "軽くてね。帰り道のほうが、腕が重かった。",
+      "荷を背負った子に会ったら、袖を見てやっておくれ。\n十五年前に長めに縫ったのが、まだ余ってるんだよ。"
+    ] },
+    "eda_05_r1": { "who": "eda", "kind": "repeat", "lines": [
+      "網は、あと一段で終わる。終わらせてないだけでね。"
+    ] },
+    "eda_05_r2": { "who": "eda", "kind": "repeat", "lines": [
+      "大扉が開いて、北風が入るようになった。灰が舞って困るよ。"
+    ] },
+    "eda_06": { "who": "eda", "kind": "stage", "places": ["a_e"], "needs": ["d.boss.oldren"], "flag": "a.npc.eda_06", "repeats": ["eda_06_r1", "eda_06_r2"], "lines": [
+      "塔の歌も、やんだね。",
+      "鳴らすのかい、とは聞かないよ。\n聞いたら、どっちかを頼んでしまうから。",
+      "浜の人ね。あれは、うちの人だ。\n二十年前に舟ごといなくなって、十五年前に帰ってきた。",
+      "一度もこっちを向かない。\n呼べば向くのかもしれないけど、まだ呼んでないんだ。"
+    ] },
+    "eda_06_r1": { "who": "eda", "kind": "repeat", "lines": [
+      "火は見てる。行っておいで。"
+    ] },
+    "eda_06_r2": { "who": "eda", "kind": "repeat", "lines": [
+      "網ができたら、浜へ下りるよ。どっちにしてもね。"
+    ] },
+    "eda_wall": { "who": "eda", "kind": "aside", "places": ["a_e"], "needs": ["a.pickup.note_02"], "flag": "a.npc.eda_wall", "lines": [
+      "礼拝堂の横の壁、割ったのかい。\nあれは私が塗ったんだ。塩と貝を練ってね。",
+      "ふたに釘を打たないでくれって、頼まれてたんだよ。\nだから、打たなかった。",
+      "打っておけばよかったのかねえ。今でも、雨の晩に考える。"
+    ] },
+    "tolk_01": { "who": "tolk", "kind": "first", "places": ["b_b"], "flag": "b.npc.tolk_01", "repeats": ["tolk_01_r1", "tolk_01_r2"], "lines": [
+      "客か。そこの板は踏むな。底が抜けてる。",
+      "俺はトルク。鍋でも剣でも直す。\n鍋は、もう誰も持ってこない。",
+      "鐘片を出せ。割れた鐘のかけらだ。\n刃に打ち込むと、よく鳴る。鳴る刃は欠けない。",
+      "代金は残響でいい。炉にくべると、炭より長くもつ。"
+    ] },
+    "tolk_01_r1": { "who": "tolk", "kind": "repeat", "lines": [
+      "見るだけなら、ただだ。"
+    ] },
+    "tolk_01_r2": { "who": "tolk", "kind": "repeat", "lines": [
+      "炉が冷める。決めろ。"
+    ] },
+    "tolk_01b": { "who": "tolk", "kind": "first", "places": ["a_e"], "flag": "b.npc.tolk_01", "repeats": ["tolk_01_r1", "tolk_01_r2"], "lines": [
+      "あんたが鳴らし手か。この小屋を借りてる。戸は俺が直した。",
+      "俺はトルク。鍋でも剣でも直す。\n鍋は、もう誰も持ってこない。",
+      "鐘片を出せ。割れた鐘のかけらだ。\n刃に打ち込むと、よく鳴る。鳴る刃は欠けない。",
+      "代金は残響でいい。炉にくべると、炭より長くもつ。"
+    ] },
+    "tolk_03": { "who": "tolk", "kind": "stage", "places": ["a_e"], "needs": ["b.shortcut.lift_to_shore"], "flag": "b.npc.tolk_03", "repeats": ["tolk_03_r1", "tolk_03_r2"], "lines": [
+      "上は乾いてるな。炉の引きがいい。",
+      "腰の鐘か。預かり物だ。五つとも直してある。\n取りに来ないだけだ。",
+      "街で、籠を背負ったのに会ったろう。三つ目の持ち主だ。\n殴るなとは言わん。寄ってくるんだからな。",
+      "あいつら、槌の音には来ない。鐘の音にだけ来る。\n寝る時間を聞きに来るんだと、俺は思ってる。"
+    ] },
+    "tolk_03_r1": { "who": "tolk", "kind": "repeat", "lines": [
+      "戸は直した。次は、あんたの刃だ。"
+    ] },
+    "tolk_03_r2": { "who": "tolk", "kind": "repeat", "lines": [
+      "潮で鉄が泣く。毎日磨け。"
+    ] },
+    "tolk_04": { "who": "tolk", "kind": "stage", "places": ["a_e"], "needs": ["c.bell.rung"], "flag": "b.npc.tolk_04", "repeats": ["tolk_04_r1", "tolk_04_r2"], "lines": [
+      "三つ目が鳴って、槌が止まった。勝手にだ。",
+      "岸の大扉は、親父が吊った。五十年、油を差してない。\nそれで開いたなら、いい仕事だ。",
+      "塔の鐘の裾に、鉄が四本噛ませてある。先は斜めだ。\n強く揺すれば、抜けるように打った。"
+    ] },
+    "tolk_04_r1": { "who": "tolk", "kind": "repeat", "lines": [
+      "親父は、蝶番にだけはうるさかった。"
+    ] },
+    "tolk_04_r2": { "who": "tolk", "kind": "repeat", "lines": [
+      "塔へ行くなら、刃を見せてからにしろ。"
+    ] },
+    "tolk_05": { "who": "tolk", "kind": "stage", "places": ["a_e"], "needs": ["d.boss.oldren"], "flag": "b.npc.tolk_05", "repeats": ["tolk_05_r1", "tolk_05_r2"], "lines": [
+      "そうか。あの歌、下手だったが、毎晩聞こえた。",
+      "鐘が鳴ったら、こいつらは墓へ返しに行く。\n鳴らなければ、取りに来るまで待つ。",
+      "どっちでも磨いておく。\n打つ物があるなら出せ。手を動かしていたい。"
+    ] },
+    "tolk_05_r1": { "who": "tolk", "kind": "repeat", "lines": [
+      "炉は落とさない。いつもどおりだ。"
+    ] },
+    "tolk_05_r2": { "who": "tolk", "kind": "repeat", "lines": [
+      "五つある。数えなくても、五つだ。"
+    ] },
+    "tolk_ledger": { "who": "tolk", "kind": "aside", "needs": ["b.pickup.note_01"], "flag": "b.npc.tolk_ledger", "lines": [
+      "棚の帳面を見たな。",
+      "城の注文は、いつも用途が書いてある。\nあれだけは、聞くなと書いてあった。だから聞かなかった。",
+      "聞けばよかった。四本とも、よく打てたんだ。"
+    ] },
+    "tolk_cleaver": { "who": "tolk", "kind": "aside", "needs": ["b.pickup.cleaver"], "flag": "b.npc.tolk_cleaver", "lines": [
+      "その鉈、塩漬け蔵のだな。俺が研いだ。豚用だ。",
+      "柄の巻きが緩い。振る前に握り直せ。"
+    ] },
+    "tolk_pot": { "who": "tolk", "kind": "aside", "needs": ["b.npc.pilgrim_02"], "flag": "b.npc.tolk_pot", "lines": [
+      "鍋が一つ来た。荷を背負った子どもが置いていった。",
+      "十五年ぶりの鍋だ。直す所がない。\n底が一度も焦げてない。",
+      "あいつ、何を食って歩いてたんだ。"
+    ] },
+    "pilgrim_hello": { "who": "pilgrim", "kind": "lead", "places": ["b_o", "c_f", "d_h"], "unless": ["a.npc.pilgrim_01", "b.npc.pilgrim_02", "c.npc.pilgrim_03", "c.npc.pilgrim_izel", "d.npc.pilgrim_04", "d.npc.pilgrim_name", "d.npc.pilgrim_05"], "lines": [
+      "旅の者です。名前は、思い出せたら名乗ります。"
+    ] },
+    "pilgrim_01": { "who": "pilgrim", "kind": "stage", "places": ["a_j"], "unless": ["a.bell.rung"], "flag": "a.npc.pilgrim_01", "repeats": ["pilgrim_01_r1", "pilgrim_01_r2"], "lines": [
+      "あ、足もとに気をつけてください。小さいお墓があるんです。",
+      "名前がなくて、誰のかは知りません。\n通るたびに塩を払っています。朝には、また積もっています。",
+      "旅の者です。私の名前も、思い出せたら名乗ります。\n鍋と毛布と帆布は、エダさんが持たせてくれました。",
+      "この扉、鐘が三つ鳴ると開くそうですよ。\n押してみたら、手の跡だけ付きました。"
+    ] },
+    "pilgrim_01_r1": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "塩は、手で払うのがいちばんです。箒だと石が傷むので。"
+    ] },
+    "pilgrim_01_r2": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "荷物ですか。もう慣れました。鍋がいちばん重いです。"
+    ] },
+    "pilgrim_02": { "who": "pilgrim", "kind": "stage", "places": ["b_o"], "needs": ["a.bell.rung"], "flag": "b.npc.pilgrim_02", "repeats": ["pilgrim_02_r1", "pilgrim_02_r2"], "lines": [
+      "塔の窓が見えますか。上から二つ目です。\n夕方、あそこがいちばん長く明るいんです。……今は、暗いですね。",
+      "あの窓まで、階段が二百十二段あります。\n途中で一度座りたくなる段も、言えます。登った覚えは、ないのに。",
+      "岸のお墓、あれは鳥です。\n掘ったわけじゃなくて、急に、そうだったなと思って。",
+      "鍋は街に置いてきました。おなかが空かないので。"
+    ] },
+    "pilgrim_02_r1": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "高い所は平気です。暗い所のほうが、苦手で。"
+    ] },
+    "pilgrim_02_r2": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "鎖につかまると、手が錆びますよ。"
+    ] },
+    "pilgrim_03": { "who": "pilgrim", "kind": "stage", "places": ["c_f"], "needs": ["b.shortcut.lift_to_shore"], "flag": "c.npc.pilgrim_03", "repeats": ["pilgrim_03_r1", "pilgrim_03_r2"], "lines": [
+      "すみません、少しここにいさせてください。\n暗いのが苦手で、足が止まってしまって。",
+      "霧の向こうの人、ずっと同じ歌です。\n三つ目で止まって、また初めから。",
+      "続きを思い出そうとして、だめでした。\n私、いつもその前に寝てしまっていたみたいです。",
+      "毛布は、上で横になっていた人に掛けてきました。\n寒くないんです、私。エダさんには内緒にしてください。"
+    ] },
+    "pilgrim_03_r1": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "歌っている人に、挨拶をするべきでしょうか。"
+    ] },
+    "pilgrim_03_r2": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "足音が一人ぶんだと、よく響きますね。"
+    ] },
+    "pilgrim_izel": { "who": "pilgrim", "kind": "stage", "places": ["c_f"], "needs": ["c.boss.izel"], "flag": "c.npc.pilgrim_izel", "repeats": ["pilgrim_izel_r1", "pilgrim_izel_r2"], "lines": [
+      "歌が、やみましたね。",
+      "あの人に、手を洗ってもらったことがあります。\n冷たいね、と言って、長いこと握っていました。"
+    ] },
+    "pilgrim_izel_r1": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "お湯を使ってくれたんです。もったいないのに。"
+    ] },
+    "pilgrim_izel_r2": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "もう少ししたら、明るいほうへ行きます。"
+    ] },
+    "pilgrim_04": { "who": "pilgrim", "kind": "stage", "places": ["d_h"], "needs": ["c.bell.rung"], "flag": "d.npc.pilgrim_04", "repeats": ["pilgrim_04_r1", "pilgrim_04_r2"], "lines": [
+      "帆布も、下に置いてきました。\n夜に張る物ですから。寝ない人には、要りませんよね。",
+      "階段は、二百十二段で合っていました。座りたくなる段も。",
+      "上で歌っている人に、もう起きていますと言いに来たんです。\nここまで来て、まだ言えていません。",
+      "先に行ってください。私は、もう少し練習します。\nおはようございます、だけなんですけど。"
+    ] },
+    "pilgrim_04_r1": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "「おはようございます」。……声が小さいですね。"
+    ] },
+    "pilgrim_04_r2": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "ここの窓は、朝がいちばんきれいです。"
+    ] },
+    "pilgrim_name": { "who": "pilgrim", "kind": "aside", "places": ["d_h"], "needs": ["c.pickup.note_02"], "flag": "d.npc.pilgrim_name", "lines": [
+      "いま、胸の鐘が鳴りました。何か言おうとしましたか。",
+      "すみません。鐘の言葉は、わからなくて。\nでも、短い言葉でしたね。三つくらいの。"
+    ] },
+    "pilgrim_05": { "who": "pilgrim", "kind": "stage", "places": ["d_h"], "needs": ["d.boss.oldren"], "flag": "d.npc.pilgrim_05", "repeats": ["pilgrim_05_r1", "pilgrim_05_r2"], "lines": [
+      "静かですね。",
+      "言いそびれました。",
+      "鐘を鳴らすなら、寝る支度をします。\n鳴らさないなら、朝ごはんを考えます。二人ぶんで、足りますか。"
+    ] },
+    "pilgrim_05_r1": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "ここで待っています。急がなくて、いいですよ。"
+    ] },
+    "pilgrim_05_r2": { "who": "pilgrim", "kind": "repeat", "lines": [
+      "上は冷えるそうです。外套の前を、閉めてください。"
+    ] }
+  }
+}

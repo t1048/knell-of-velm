@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://src/bosses/boss_arena.gd" id="37_arena"]
 [ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_kit.tres" id="35_kit"]
 [ext_resource type="PackedScene" path="res://src/world/objects/inscription.tscn" id="36_read"]
+[ext_resource type="PackedScene" path="res://src/npc/npc.tscn" id="38_npc"]
+[ext_resource type="PackedScene" path="res://src/npc/hearth.tscn" id="39_hearth"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.0471, 0.0902, 0.1255, 1)
@@ -128,6 +130,10 @@ hidden = PackedStringArray("hut_8_a", "hut_8_b")
 turned = Dictionary[String, float]({
 "hut_8_door": 70
 })
+
+[node name="EdaFire" parent="Props/e" instance=ExtResource("39_hearth")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 3, 24)
+kit = ExtResource("35_kit")
 
 [node name="TolkHutDoor" type="Node3D" parent="Props/e"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 17.5)
@@ -301,6 +307,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 3, 20.05)
 script = ExtResource("34_note")
 text_key = &"locked_hut"
 until_flags = Array[StringName]([&"b.shortcut.lift_to_shore"])
+
+[node name="Eda" parent="Interactables" instance=ExtResource("38_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3, 23)
+npc_id = &"eda"
+place = &"a_e"
 
 [node name="FogIn" parent="Interactables" instance=ExtResource("32_fog")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, -0.6, 56)

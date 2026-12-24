@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "npcs": {
+    "eda": { "name": "npc_eda", "loop": "idle", "talk": "talk", "opens": "level_up", "body": [0.42, 1.2], "eye": 1.05, "head_turn": 50 },
+    "tolk": { "name": "npc_tolk", "loop": "work", "talk": "talk", "menu": { "shop": "menu_shop", "forge": "menu_forge", "leave": "menu_leave" }, "body": [0.35, 1.6], "eye": 1.45, "head_turn": 45 },
+    "pilgrim": { "name": "npc_pilgrim", "loop": "idle", "talk": "talk", "body": [0.32, 1.4], "eye": 1.25, "head_turn": 55 }
+  }
+}

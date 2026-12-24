@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/npc/hearth.gd" id="1_hearth"]
+[ext_resource type="Shader" path="res://src/npc/hearth_flame.gdshader" id="2_flame"]
+[ext_resource type="PackedScene" path="res://assets/world/common/rock_4.glb" id="3_stone"]
+[ext_resource type="PackedScene" path="res://assets/world/a_shore/post_3.glb" id="4_log"]
+
+[sub_resource type="ShaderMaterial" id="Flame"]
+shader = ExtResource("2_flame")
+
+[node name="Hearth" type="Node3D"]
+script = ExtResource("1_hearth")
+stone = ExtResource("3_stone")
+log_part = ExtResource("4_log")
+flame = SubResource("Flame")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+light_color = Color(1, 0.6039, 0.3137, 1)
+light_energy = 1.1
+omni_range = 4.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
