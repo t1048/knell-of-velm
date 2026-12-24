@@ -7,11 +7,13 @@
       "walk_speed": 1.5, "run_speed": 3.6,
       "keep_distance": [2.5, 4.4],
       "sight_range": 40, "sight_angle": 180, "leash_range": 60,
-      "special": { "wave_speed": 11 },
+      "special": { "wave_speed": 11, "wave_width": 2.6 },
       "rules": [
         { "on": "close", "distance": 2.4, "hold": 4.0, "moves": ["oar_shove"], "rest": 3.0 },
         { "on": "far", "distance": 6.0, "hold": 2.0, "moves": ["row_charge", "oar_thrust", "splash_wave"], "rest": 4.0 },
-        { "on": "chain", "after_move": "oar_combo", "moves": ["oar_slam"], "chance": 0.5, "below": 0.5 }
+        { "on": "chain", "after_move": "oar_shove", "moves": ["row_away"], "chance": 0.75 },
+        { "on": "chain", "after_move": "oar_shove", "moves": ["oar_sweep", "oar_combo"], "chance": 0.9 },
+        { "on": "chain", "after_move": "oar_combo", "moves": ["oar_slam"], "chance": 0.5, "phase": 2 }
       ],
       "intro": {
         "clip": "intro", "seconds": 5.0, "camera_until": 4.5, "blend_out": 0.7,
@@ -20,20 +22,25 @@
           { "at": 1.1, "eye": [3.2, 0.5, 5.0], "eye_to": [3.0, 0.6, 4.6], "look": [0.2, 1.1, 0.4], "fov": 46 },
           { "at": 2.45, "eye": [0.9, 1.5, 5.2], "eye_to": [0.4, 1.6, 3.9], "look": [0.1, 1.75, 0.0], "fov": 44 }
         ],
-        "cues": [[1.4, "fx", "splash,2.4"], [1.4, "shake", "0.35,0.35"]]
+        "cues": [[0.0, "mist", "1.5"], [1.4, "shake", "0.35,0.35"]]
       },
       "defeat": {
-        "seconds": 4.6, "camera_until": 3.2, "blend_out": 1.0,
+        "seconds": 4.6, "camera_until": 3.6, "blend_out": 1.0,
         "shots": [
           { "at": 0.0, "of": "view", "eye": [3.0, 1.8, 4.4], "eye_to": [2.5, 1.2, 3.4], "look": [0, 1.5, 0], "look_to": [0, 0.9, 0], "fov": 50, "blend": 1.0 }
         ],
-        "cues": [[3.0, "banner", ""], [4.5, "open", ""]]
+        "cues": [[2.7, "vanish", ""], [3.0, "banner", ""], [4.5, "open", ""]]
       },
       "phases": [
         {
-          "health": 2000, "poise": 180, "wait": [0.5, 1.2],
-          "moves": ["oar_sweep", "oar_slam", "oar_combo", "oar_thrust", "row_charge", "splash_wave", "oar_shove"],
-          "weights": { "oar_shove": 0 }
+          "health": 3800, "poise": 280, "wait": [0.5, 1.2],
+          "moves": ["oar_sweep", "oar_slam", "oar_combo", "oar_thrust", "row_charge", "splash_wave", "oar_shove", "row_away"],
+          "weights": { "oar_shove": 0, "row_away": 0 }
+        },
+        {
+          "start_below": 0.5, "clip": "intro", "clip_from": 3.3, "wait": [0.45, 1.0],
+          "moves": ["oar_sweep", "oar_slam", "oar_combo", "oar_thrust", "row_charge", "splash_wave", "oar_shove", "row_away"],
+          "weights": { "oar_shove": 0, "row_away": 0, "oar_combo": 1.4 }
         }
       ]
     },

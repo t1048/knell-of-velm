@@ -104,9 +104,10 @@ func play_action(move: MoveData, blend: float = 0.08) -> void:
 		_begin(move.clip, move, false, 1.0, blend)
 
 
-## 技でない 1 回再生。
-func play_clip(clip: StringName, blend: float = 0.10) -> void:
-	_begin(clip, null, false, 1.0, blend)
+## 技でない 1 回再生。from 秒を渡すと、途中から始める（それより前の events は出ない）。
+func play_clip(clip: StringName, blend: float = 0.10, from: float = 0.0) -> void:
+	var length: float = _clips.get(clip, {}).get("length", 0.0)
+	_begin(clip, null, false, 1.0, blend, clampf(from / length, 0.0, 1.0) if length > 0.0 else 0.0)
 
 
 ## クリップの time 秒の姿勢で止める。知らせ（events）は出さない。次の動きを始めると解ける。

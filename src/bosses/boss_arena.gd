@@ -49,6 +49,7 @@ var _hint: SkipHint
 var _held: bool = false  ## 操作を止めている
 var _banner: String  ## 撃破の知らせの文
 var _bannered: bool = false
+var _vanishing: bool = false
 var _fence: StaticBody3D
 
 
@@ -233,7 +234,7 @@ func _finish_defeat(at_once: bool = false) -> void:
 	_open()
 	if not _bannered:
 		_show_banner(LATE_BANNER if at_once else 0.0)
-	if not keeps_corpse:
+	if not keeps_corpse and (at_once or not _vanishing):
 		_vanish(at_once)
 
 
@@ -256,19 +257,24 @@ func _show_banner(wait: float) -> void:
 
 ## 体が薄れながら沈む。
 func _vanish(at_once: bool) -> void:
-	_place_relic()
+	var body := _boss
+	if not _vanishing:
+		_place_relic()
+	_vanishing = true
 	if not at_once:
-		var meshes := _boss.find_children("*", "GeometryInstance3D", true, false)
-		var from := _boss.global_position.y
+		var meshes := body.find_children("*", "GeometryInstance3D", true, false)
+		var from := body.global_position.y
+		body.begin_vanish(VANISH_TIME)
 		var fade := create_tween()
 		fade.tween_method(func(done: float) -> void:
 			for mesh: GeometryInstance3D in meshes:
 				if is_instance_valid(mesh):
 					mesh.transparency = done
-			_boss.global_position.y = from - VANISH_SINK * done, 0.0, 1.0, VANISH_TIME)
+			if is_instance_valid(body):
+				body.global_position.y = from - VANISH_SINK * done, 0.0, 1.0, VANISH_TIME)
 		await fade.finished
-	if is_instance_valid(_boss):
-		_boss.queue_free()
+	if is_instance_valid(body):
+		body.queue_free()
 	_boss = null
 
 
@@ -294,6 +300,9 @@ func _on_cue(cue_name: StringName, value: String) -> void:
 				_show_banner(0.0)
 		&"open":
 			_open()
+		&"vanish":
+			if not keeps_corpse and not _vanishing:
+				_vanish(false)
 		_:
 			_boss.play_cue(cue_name, value)
 

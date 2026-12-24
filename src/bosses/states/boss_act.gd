@@ -1,7 +1,7 @@
 class_name BossActState
 extends BossState
 ## 演出の動き（登場・段階の変わり目）。攻撃を受けず、動かない。
-## params: clip … クリップ。blend … つなぎの秒。wait … true なら、終わりの姿勢で次の指示を待つ。
+## params: clip … クリップ。blend … つなぎの秒。from … 始める秒。wait … true なら、終わりの姿勢で次の指示を待つ。
 
 var _clip: StringName
 var _wait: bool = false
@@ -12,7 +12,7 @@ func enter(_from: StringName, params: Dictionary) -> void:
 	_clip = params["clip"]
 	_wait = params.get("wait", false)
 	_over = false
-	enemy.get_anim().play_clip(_clip, params.get("blend", 0.1))
+	enemy.get_anim().play_clip(_clip, params.get("blend", 0.1), params.get("from", 0.0))
 
 
 func decide() -> void:

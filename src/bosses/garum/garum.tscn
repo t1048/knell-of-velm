@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/bosses/boss.tscn" id="boss"]
-[ext_resource type="Script" path="res://src/bosses/sample_boss/sample_boss.gd" id="script"]
+[ext_resource type="Script" path="res://src/bosses/garum/garum_moves.gd" id="script"]
 [ext_resource type="Script" path="res://src/core/hitbox.gd" id="hitbox"]
 [ext_resource type="Script" path="res://src/bosses/boss_glow.gd" id="glow"]
+[ext_resource type="Script" path="res://src/bosses/garum/garum_water.gd" id="water"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.55
@@ -25,8 +26,7 @@ height = 0.6
 radius = 0.45
 height = 0.9
 
-[node name="SampleBoss" instance=ExtResource("boss")]
-editor_description = "STUB: BOS-1 … 検証用。後で消す"
+[node name="Garum" instance=ExtResource("boss")]
 script = ExtResource("script")
 actor_id = &"garum"
 lock_height = 1.6
@@ -40,6 +40,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("Capsule_hurt")
 
 [node name="oar" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+editor_description = "水かきだけ。柄には当たりを付けない（懐は安全）"
 script = ExtResource("hitbox")
 actor = NodePath("../..")
 bone_name = &"WeaponR"
@@ -63,3 +64,6 @@ local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 [node name="Glow" type="Node" parent="."]
 script = ExtResource("glow")
 materials = Array[StringName]([&"oar_glow"])
+
+[node name="Water" type="Node" parent="."]
+script = ExtResource("water")

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://src/bosses/garum/water_ring.gdshader" id="ring"]
+
+[sub_resource type="ShaderMaterial" id="m_ring"]
+render_priority = 1
+shader = ExtResource("ring")
+
+[sub_resource type="PlaneMesh" id="q_ring"]
+material = SubResource("m_ring")
+size = Vector2(2, 2)
+
+[node name="WaterRing" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 14
+seconds = 0.9
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_ring")

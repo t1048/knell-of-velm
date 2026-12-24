@@ -79,7 +79,8 @@ func start_phase() -> void:
 func think(delta: float) -> void:
 	super(delta)
 	_since += delta
-	if _boss.is_fighting() and _enemy.get_target() != null:
+	# 崩れと致命の間は数えない（反撃の隙に踏み込んだ人を、立ち直りざまに罰しない）。
+	if _boss.is_fighting() and _enemy.get_target() != null and not _enemy.get_state() in [EnemyBase.STAGGER, EnemyBase.CRITICAL]:
 		for watch: Watch in _watches:
 			_update(watch, delta)
 
@@ -158,6 +159,8 @@ func rest() -> void:
 	_wait = randf_range(data.wait.x, data.wait.y)
 	_since = 0.0
 	drop_turn()
+	if _last == &"":
+		return  # 技の途中で始めの姿へ戻された
 	var move := DataDB.get_move(_enemy.actor_id, _last)
 	if move == null or _enemy.get_anim().get_time() < _enemy.get_looks().get_length(move.clip) - 0.01:
 		return
@@ -244,7 +247,8 @@ func _update(watch: Watch, delta: float) -> void:
 	watch.rest = maxf(watch.rest - delta, 0.0)
 	var on := _is_met(rule)
 	if watch.pending > 0.0:
-		watch.pending -= delta
+		if _enemy.get_state() != EnemyBase.ATTACK:
+			watch.pending -= delta  # 技の途中で決めた答えは、振り終わるまで取っておく
 		if (on or rule.on == BossRuleData.DRINK) and _answer(watch):
 			watch.pending = 0.0
 		return

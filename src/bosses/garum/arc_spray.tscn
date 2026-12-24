@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/fx/burst.gdshader" id="burst"]
+[ext_resource type="Shader" path="res://assets/fx/burst_draw.gdshader" id="burst_draw"]
+
+[sub_resource type="ShaderMaterial" id="move"]
+render_priority = 0
+shader = ExtResource("burst")
+shader_parameter/speed = Vector2(0.8, 2.6)
+shader_parameter/spread = 52
+shader_parameter/radius = 1.0
+shader_parameter/gravity = 9.8
+shader_parameter/drag = 0.9
+shader_parameter/life = Vector2(0.25, 0.5)
+shader_parameter/size = Vector2(0.018, 0.05)
+shader_parameter/grow = 1.4
+shader_parameter/puff_share = 0.0
+shader_parameter/puff_size = Vector2(0.16, 0.34)
+shader_parameter/puff_speed = 0.6
+shader_parameter/puff_gravity = 0.55
+
+[sub_resource type="ShaderMaterial" id="draw"]
+render_priority = 2
+shader = ExtResource("burst_draw")
+shader_parameter/tint = Color(0.66, 0.77, 0.8, 1)
+shader_parameter/tint_end = Color(0.4, 0.53, 0.57, 1)
+shader_parameter/energy = 0.95
+shader_parameter/opacity = 0.8
+shader_parameter/puff_opacity = 0.32
+shader_parameter/stretch = 0.06
+shader_parameter/softness = 0.7
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("draw")
+
+[node name="ArcSpray" type="GPUParticles3D"]
+cast_shadow = 0
+emitting = false
+amount = 60
+lifetime = 0.5
+local_coords = false
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-4, -2, -4, 8, 8, 8)
+process_material = SubResource("move")
+draw_pass_1 = SubResource("quad")

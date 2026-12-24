@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://src/world/objects/fog_gate.tscn" id="32_fog"]
 [ext_resource type="PackedScene" path="res://src/world/objects/pickup.tscn" id="33_pickup"]
 [ext_resource type="Script" path="res://src/world/objects/locked_note.gd" id="34_note"]
+[ext_resource type="Script" path="res://src/bosses/boss_arena.gd" id="37_arena"]
 [ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_kit.tres" id="35_kit"]
 [ext_resource type="PackedScene" path="res://src/world/objects/inscription.tscn" id="36_read"]
 
@@ -307,7 +308,6 @@ flag_id = &"a.boss.garum"
 
 [node name="FogOut" parent="Interactables" instance=ExtResource("32_fog")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, 69)
-editor_description = "STUB: BOS-1 … 闘技場ができたら passable を false にする（ガルムを倒すまで通さない）。今は、鐘 A まで歩けるように通す"
 flag_id = &"a.boss.garum"
 
 [node name="PickupEcho01" parent="Interactables" instance=ExtResource("33_pickup")]
@@ -496,6 +496,17 @@ script = ExtResource("19_kill_zone")
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/Under"]
 shape = SubResource("Shape_7")
+
+[node name="BossArena" type="Node3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -0.6, 69)
+script = ExtResource("37_arena")
+boss_id = &"garum"
+defeat_flag = &"a.boss.garum"
+entry_gate = NodePath("../../Interactables/FogIn")
+exit_gate = NodePath("../../Interactables/FogOut")
+player_start = NodePath("../../Markers/garum_player_start")
+boss_start = NodePath("../../Markers/garum")
+keeps_corpse = false
 
 [node name="Markers" type="Node3D" parent="."]
 

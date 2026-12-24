@@ -10,6 +10,7 @@ var health: float = 0.0
 var poise: float = 0.0  ## 0 なら前の段階のまま
 var start_below: float = 0.0  ## 前の段階の体力の割合がこれ以下になったら始まる。0 なら、尽きたら始まる
 var clip: StringName  ## 変わり目の動き。その間は無敵。空なら、その場で変わる
+var clip_from: float = 0.0  ## clip を途中から始める秒
 var scene: BossSceneData  ## 変わり目の演出。無ければ null（操作を止めない）
 var moves: Array[StringName] = []  ## この段階で使う技 ID
 var unlock_below: Dictionary[StringName, float] = {}  ## 技 ID → この段階の体力の割合がこれ以下で使う

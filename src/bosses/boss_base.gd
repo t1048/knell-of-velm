@@ -152,6 +152,11 @@ func play_cue(cue_name: StringName, value: String) -> void:
 	push_warning("%s: 知らない合図: %s %s" % [name, cue_name, value])
 
 
+## 倒した後、体が薄れて消え始めた。消え方に足す物があれば上書きする。
+func begin_vanish(_seconds: float) -> void:
+	pass
+
+
 func is_fighting() -> bool:
 	return _progress == Progress.FIGHT
 
@@ -210,7 +215,7 @@ func _advance() -> void:
 	(_brain as BossBrain).start_phase()
 	if next.clip != &"":
 		clear_shots()
-		_machine.force(ACT, {"clip": next.clip, "blend": 0.15, "wait": false})
+		_machine.force(ACT, {"clip": next.clip, "blend": 0.25, "from": next.clip_from, "wait": false})
 	phase_changed.emit(_phase)
 
 
