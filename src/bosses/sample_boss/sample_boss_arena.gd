@@ -4,10 +4,13 @@ extends BossArena
 
 const BOSS_ARG := "--boss="
 const OPEN_FLOOR := &"oldren"
+const BELL := "res://src/world/objects/great_bell.tscn"
 
 
 func _ready() -> void:
 	super()
+	if boss_id == OPEN_FLOOR:
+		_hang_bell()
 	_clear_floor.call_deferred()
 
 
@@ -25,6 +28,14 @@ func _choose(id: StringName) -> void:
 	boss_id = id
 	relic = null  # シーンに書いてあるのは、初めに書いてあるボスの物
 	keeps_corpse = id == OPEN_FLOOR
+
+
+## 沈王の時だけ、場の真ん中に大鐘を吊る。
+func _hang_bell() -> void:
+	var bell := (load(BELL) as PackedScene).instantiate() as GreatBell
+	bell.defeat_flag = defeat_flag
+	add_child(bell)
+	bell.position = Vector3.UP * GreatBell.ABOVE_FLOOR
 
 
 ## 沈王の場には、隠れる物が無い。塩の柱を外し、柱の所で切れている敵の道（柱が折れた時の物）をつなぐ。

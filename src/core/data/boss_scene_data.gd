@@ -7,7 +7,7 @@ extends DataRow
 ## カメラ 1 つ。点は [右, 上, 前] m で、of の足元と向きから測る。
 class Shot:
 	var at: float = 0.0
-	var of: StringName = &"boss"  ## boss … ボスから。前 = ボスの正面。player … 主人公から。前 = 主人公の正面。view … ボスから。前 = 始まりのカメラの側
+	var of: StringName = &"boss"  ## boss … ボスから。前 = ボスの正面。player … 主人公から。前 = 主人公の正面。view … ボスから。前 = 始まりのカメラの側。arena … 場の中心から。前 = ボスの側
 	var eye: Vector3
 	var eye_to: Vector3  ## 次の shot まで（最後は演出の終わりまで）に、ここへ動く。書かなければ動かない
 	var look: Vector3
@@ -17,7 +17,7 @@ class Shot:
 
 
 const SHOT_KEYS: Array[String] = ["at", "of", "eye", "eye_to", "look", "look_to", "fov", "blend"]
-const ORIGINS: Array[StringName] = [&"boss", &"player", &"view"]
+const ORIGINS: Array[StringName] = [&"boss", &"player", &"view", &"arena"]
 
 var clip: StringName  ## 演出の間のボスの動き。撃破では使わない（death が先に始まっている）
 var seconds: float = 0.0  ## 演出の長さ

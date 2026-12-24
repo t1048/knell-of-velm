@@ -8,6 +8,7 @@ signal finished
 
 const WALL_MASK := 1
 const CHEST := 1.4  ## ボスの音が鳴る、足元からの高さ m
+const NEAR_CENTER := 1.0  ## ボスが場の中心からこれより近ければ、向きは体の正面で決める m
 const WALL_ROOM := 0.3  ## 壁から離す m。この太さの球で探る
 
 var _scene: BossSceneData
@@ -46,6 +47,7 @@ func play(scene: BossSceneData, boss: BossBase, with_camera: bool, snap: bool) -
 		var eye := Game.get_camera().get_camera().global_position
 		_frames[&"boss"] = _frame_at(boss.global_position, boss.get_facing())
 		_frames[&"view"] = _frame_at(boss.global_position, eye - boss.global_position)
+		_frames[&"arena"] = _find_arena_frame()
 		_frames[&"player"] = _find_player_frame()
 	set_process(true)
 	_process(0.0)
@@ -128,6 +130,14 @@ func _frame_at(at: Vector3, forward: Vector3) -> Transform3D:
 func _find_player_frame() -> Transform3D:
 	var player := Game.get_player()
 	return _frame_at(player.global_position, player.get_facing())
+
+
+## 場の中心の床。前はボスの側。ボスが真ん中にいれば、ボスの正面。
+func _find_arena_frame() -> Transform3D:
+	var center := (get_parent() as Node3D).global_position
+	var way := _boss.global_position - center
+	way.y = 0.0
+	return _frame_at(center, way if way.length() > NEAR_CENTER else _boss.get_facing())
 
 
 func _keep_out_of_walls(look: Vector3, eye: Vector3) -> Vector3:

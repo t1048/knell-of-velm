@@ -95,7 +95,7 @@
       "sight_range": 40, "sight_angle": 180, "leash_range": 60,
       "special": {
         "toll_speed": 9, "toll_thickness": 0.8, "toll_beat": 2.4, "toll_double_below": 0.5, "toll_double_interval": 1.0,
-        "slam_ring_radius": 5, "slam_ring_delay": 0.35,
+        "slam_ring_radius": 5, "slam_ring_delay": 0.35, "slam_ring_share": 0.6,
         "charge_keep": 1.5, "aim_turn": 300, "walk_in": 2.0, "flee_speed": 2.0, "leap_from": 5.0, "side_overhead": 0.3
       },
       "rules": [
@@ -126,13 +126,12 @@
         {
           "health": 3800, "poise": 300, "wait": [0.35, 0.9], "camera_distance": 6.6, "clip": "phase_change",
           "moves": ["king_double", "king_overhead", "king_thrust", "king_leap", "bell_toll", "toll_slam", "tide_sweep", "king_frenzy"],
-          "weights": { "bell_toll": 0, "toll_slam": 0, "tide_sweep": 0, "king_frenzy": 0 },
           "scene": {
             "seconds": 6.0, "camera_until": 5.5, "blend_out": 0.7,
             "shots": [
-              { "at": 0.0, "eye": [3.0, 1.0, 3.4], "eye_to": [2.5, 0.8, 2.9], "look": [0.0, 1.2, 0.3], "fov": 46, "blend": 0.4 },
-              { "at": 2.35, "eye": [-2.2, 0.6, 2.9], "eye_to": [-1.9, 0.6, 2.6], "look": [0.0, 1.3, 0.3], "look_to": [0.0, 1.6, 0.2], "fov": 48 },
-              { "at": 4.35, "eye": [1.7, 0.7, 4.6], "eye_to": [1.4, 0.7, 4.2], "look": [0.0, 1.9, 0.0], "fov": 52 }
+              { "at": 0.0, "eye": [2.2, 1.5, 3.6], "eye_to": [1.9, 1.3, 3.1], "look": [0.0, 1.7, 0.3], "look_to": [0.0, 1.5, 0.3], "fov": 46, "blend": 0.4 },
+              { "at": 1.75, "of": "arena", "eye": [-6.2, 0.9, -9.0], "eye_to": [-5.0, 0.9, -9.6], "look": [0.0, 4.9, 0.0], "fov": 62 },
+              { "at": 4.3, "eye": [1.5, 0.5, 4.4], "eye_to": [1.2, 0.5, 5.0], "look": [0.0, 2.0, 0.0], "look_to": [0.0, 3.4, 0.0], "fov": 58 }
             ]
           }
         }
