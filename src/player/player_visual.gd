@@ -15,6 +15,8 @@ const RATE_MIN := 0.35  ## 走り出しで足が止まって見えないよう�
 const RATE_MAX := 1.3
 const TWIST_MAX := 45.0  ## 見た目だけを進む向きへひねる角度の上限 度
 const TWIST_SPEED := 540.0  ## 度/秒
+const AT_EASE := &"at_ease"  ## data/weapons.json の grips のうち、クリップでなく、話す間の持ち方
+const EASE_SECONDS := 0.35  ## 話し始めに、武器を下ろす秒
 
 var _anim: AnimDriver
 var _character: StringName
@@ -31,6 +33,7 @@ var _grip_to: Vector2
 var _grip_time: float = 0.0
 var _grip_blend: float = 0.0
 var _grip_upper: bool = false  ## _grip_to が、上半身に重ねた動きのものか
+var _at_ease: bool = false  ## 話している。武器を相手へ向けない
 var _base_yaw: float = 0.0  ## AnimDriver.setup が入れた向き
 var _twist: float = 0.0
 var _wanted_twist: float = 0.0
@@ -65,6 +68,7 @@ func reset() -> void:
 	_twist = 0.0
 	_wanted_twist = 0.0
 	stop_overlay()
+	_at_ease = false
 	show_vial(false)
 	show_weapons(true)
 	_anim.rotation.y = _base_yaw
@@ -107,7 +111,14 @@ func _read_grips(weapon: WeaponData) -> void:
 	_apply_grip()
 
 
+## 話す間は true。剣先を下ろし、長い槍は立てて、相手の体へ向けない。
+func set_at_ease(active: bool) -> void:
+	_at_ease = active
+
+
 func _find_grip() -> Vector2:
+	if _at_ease and _overlay == &"":
+		return _grips.get(AT_EASE, _grip_default)
 	return _grips.get(_overlay if _overlay != &"" else _anim.get_clip(), _grip_default)
 
 
@@ -116,7 +127,7 @@ func _update_grip(delta: float) -> void:
 	var wanted := _find_grip()
 	if wanted != _grip_to:
 		var upper := _overlay != &""
-		_grip_blend = AnimUpperLayer.FADE if upper or _grip_upper else _anim.get_blend()
+		_grip_blend = AnimUpperLayer.FADE if upper or _grip_upper else EASE_SECONDS if _at_ease else _anim.get_blend()
 		_grip_upper = upper
 		_grip_from = _grip
 		_grip_to = wanted

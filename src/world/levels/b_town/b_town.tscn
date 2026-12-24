@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://src/world/objects/kill_zone.gd" id="20_kill_zone"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="21_enemy_director"]
 [ext_resource type="Script" path="res://src/world/level_root.gd" id="22_level_root"]
+[ext_resource type="Script" path="res://src/npc/npc_presence.gd" id="60_presence"]
+[ext_resource type="PackedScene" path="res://src/npc/npc.tscn" id="61_npc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.0471, 0.0824, 0.1412, 1)
@@ -148,7 +150,12 @@ far = Array[StringName]([&"tower", &"shore"])
 [node name="q" type="Node3D" parent="Props"]
 
 
-[node name="Ember" type="Node3D" parent="Props/b"]
+[node name="TolkHome" type="Node3D" parent="Props/b"]
+script = ExtResource("60_presence")
+npc_id = &"tolk"
+place = &"b_b"
+
+[node name="Ember" type="Node3D" parent="Props/b/TolkHome"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 74, 0, 44.5)
 script = ExtResource("3_part_look")
 part = ExtResource("4_forge_set")
@@ -217,7 +224,12 @@ sky_mode = 1
 [node name="b" type="Node3D" parent="Lights"]
 
 
-[node name="Forge" type="OmniLight3D" parent="Lights/b"]
+[node name="TolkHome" type="Node3D" parent="Lights/b"]
+script = ExtResource("60_presence")
+npc_id = &"tolk"
+place = &"b_b"
+
+[node name="Forge" type="OmniLight3D" parent="Lights/b/TolkHome"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73.35, 0.95, 43.28)
 light_color = Color(1.0000, 0.5412, 0.2275, 1)
 light_energy = 2.0
@@ -439,6 +451,18 @@ door = NodePath("../Clockmaker")
 part = ExtResource("15_wall_crack_2")
 kit = ExtResource("1_b_town_kit")
 
+[node name="Tolk" parent="Interactables" instance=ExtResource("61_npc")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 74.08, 0, 45.1)
+npc_id = &"tolk"
+place = &"b_b"
+hidden_parts = PackedStringArray("Anvil")
+
+[node name="Pilgrim" parent="Interactables" instance=ExtResource("61_npc")]
+transform = Transform3D(-0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, -0.990268, 23, 12, -24)
+npc_id = &"pilgrim"
+place = &"b_o"
+hidden_parts = PackedStringArray("Pot")
+
 [node name="Zones" type="Node3D" parent="."]
 
 
@@ -633,10 +657,10 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 66, 6, -33)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 85, 6, -15)
 
 [node name="npc_tolk" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 74, 0, 45)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 72.25, 0, 45.1)
 
 [node name="npc_pilgrim_2" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 12, -24)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.5, 12, -25.8)
 
 [node name="read_market" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -2)

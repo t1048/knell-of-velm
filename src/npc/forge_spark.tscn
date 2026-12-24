@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/burst.gdshader" id="burst"]
+[ext_resource type="Shader" path="res://assets/fx/burst_draw.gdshader" id="burst_draw"]
+[ext_resource type="Shader" path="res://assets/fx/glint.gdshader" id="glint"]
+
+[sub_resource type="ShaderMaterial" id="move"]
+render_priority = 0
+shader = ExtResource("burst")
+shader_parameter/speed = Vector2(1.4, 4.6)
+shader_parameter/spread = 78.0
+shader_parameter/radius = 0.03
+shader_parameter/gravity = 9.8
+shader_parameter/drag = 2.0
+shader_parameter/life = Vector2(0.12, 0.28)
+shader_parameter/size = Vector2(0.008, 0.016)
+
+[sub_resource type="ShaderMaterial" id="draw"]
+render_priority = 0
+shader = ExtResource("burst_draw")
+shader_parameter/tint = Color(1.0, 0.72, 0.38, 1)
+shader_parameter/tint_end = Color(0.8, 0.2, 0.04, 1)
+shader_parameter/energy = 2.2
+shader_parameter/opacity = 1.0
+shader_parameter/stretch = 0.035
+shader_parameter/softness = 0.5
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("draw")
+
+[sub_resource type="ShaderMaterial" id="m_glint"]
+render_priority = 0
+shader = ExtResource("glint")
+shader_parameter/tint = Color(1.0, 0.7, 0.36, 1)
+shader_parameter/energy = 1.5
+shader_parameter/ends = 0.3
+
+[sub_resource type="QuadMesh" id="q_glint"]
+material = SubResource("m_glint")
+size = Vector2(0.3, 0.3)
+
+[node name="ForgeSpark" type="Node3D"]
+editor_description = "鋳掛けの槌の火花（Npc が打つ時刻に出す）。0.3 秒で消えるので、続く 2 打を 1 つで出せる"
+script = ExtResource("effect")
+pool_size = 1
+seconds = 0.29
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+process_material = SubResource("move")
+draw_pass_1 = SubResource("quad")
+
+[node name="Glint" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_glint")

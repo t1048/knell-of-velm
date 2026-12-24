@@ -5,6 +5,7 @@
       "name": "鐘守の直剣",
       "description": "素直に三度つながる剣。\n古い綱を切り、新しい綱に替えるための物。\n柄に、綱の跡が残っている。",
       "power": 100, "strength_scale": 1.0, "resonance_scale": 0.3, "critical": 3.0, "blade_length": 0.95, "stop_distance": 0.9,
+      "grips": { "at_ease": [-32, 0] },
       "light": ["sword_light_1", "sword_light_2", "sword_light_3"],
       "heavy": "sword_heavy", "run": "sword_run", "dodge": "sword_dodge"
     },
@@ -13,6 +14,7 @@
       "description": "遅くて重い。相手の構えを崩しやすい。\n塩漬け蔵の道具。柄に豚の脂がしみている。\n刃だけは、よく研いである。",
       "power": 152, "strength_scale": 1.4, "resonance_scale": 0.0, "critical": 2.6, "blade_length": 1.0, "stop_distance": 0.95,
       "blade_radius": 0.16, "blade_edge": [0.05, 0.17],
+      "grips": { "at_ease": [-28, 0] },
       "light": ["cleaver_light_1", "cleaver_light_2"],
       "heavy": "cleaver_heavy", "run": "cleaver_run", "dodge": "cleaver_dodge"
     },
@@ -24,7 +26,7 @@
       "grip": [15, 0],
       "grips": {
         "dodge_f": [15, 0.5], "dodge_l": [15, 0.5], "dodge_r": [15, 0.5], "weapon_swap": [30, 0.7],
-        "crit_front": [0, 0.65], "crit_back": [0, 0.65]
+        "crit_front": [0, 0.65], "crit_back": [0, 0.65], "at_ease": [103, 0.55]
       },
       "light": ["spear_light_1", "spear_light_2"],
       "heavy": "spear_heavy", "run": "spear_run", "dodge": "spear_dodge"
@@ -33,6 +35,7 @@
       "name": "王の剣",
       "description": "溜めた強攻撃が、響きの波を放つ。\n抜くとよく鳴るので、子が寝る部屋では\n抜かなかった。のちに、墓の床へ立てた。",
       "power": 118, "strength_scale": 0.8, "resonance_scale": 1.2, "critical": 3.2, "blade_length": 1.1, "stop_distance": 1.05,
+      "grips": { "at_ease": [-25, 0] },
       "light": ["sword_light_1", "sword_light_2", "sword_light_3"],
       "heavy": "royal_heavy", "run": "sword_run", "dodge": "sword_dodge",
       "wave_mult": 1.2, "wave_range": 5.0, "wave_angle": 20, "wave_speed": 16.0, "wave_height": 1.4, "wave_thickness": 0.7, "wave_poise": 20

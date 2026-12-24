@@ -138,6 +138,7 @@ func rest_at(bell_id: StringName) -> void:
 	GameState.set_last_bell(bell_id)
 	GameState.refill()
 	_player.restore()
+	NpcRoster.settle()
 	get_loader().get_current().reset_actors()
 	Events.bell_rested.emit(bell_id)
 	SaveManager.request_autosave()
@@ -264,6 +265,7 @@ func _enter(region_id: StringName, spot_id: StringName, fade: Vector2, greets: b
 	ui.close_all()
 	get_tree().paused = false
 	GameState.refill()
+	NpcRoster.settle()
 	var placed: bool = await _place_player(region_id, spot_id)
 	if run != _run:
 		return

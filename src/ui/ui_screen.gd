@@ -5,6 +5,7 @@ extends Control
 ## _process を上書きするときは super(delta) を呼ぶ。
 
 signal selection_changed(item: UiItem)
+signal closed  ## 閉じ始めた。消える動き（CLOSE_SECONDS）はこの後に続くので、待つ側はすぐ先へ進める
 
 const OPEN_SECONDS := 0.18
 const CLOSE_SECONDS := 0.12
@@ -46,6 +47,7 @@ func open(params: Dictionary) -> void:
 ## 消える動きの後、自分で消える。
 func close() -> void:
 	_closing = true
+	closed.emit()
 
 
 ## コントローラーの最初の位置。押せる物が無い画面は null。

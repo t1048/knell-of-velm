@@ -170,10 +170,10 @@ func get_growth() -> GrowthData:
 	return _growth
 
 
-## 表にある ID の全部。kind は &"weapon"・&"art"・&"region"・&"item"・&"dialogue"。並びはファイルの順。
+## 表にある ID の全部。kind は &"weapon"・&"art"・&"region"・&"item"・&"dialogue"・&"npc"。並びはファイルの順。
 func get_ids(kind: StringName) -> Array[StringName]:
 	var tables: Dictionary[StringName, Dictionary] = {
-		&"weapon": _weapons, &"art": _arts, &"region": _regions, &"item": _items, &"dialogue": _dialogues,
+		&"weapon": _weapons, &"art": _arts, &"region": _regions, &"item": _items, &"dialogue": _dialogues, &"npc": _npcs,
 	}
 	var ids: Array[StringName] = []
 	ids.assign(tables[kind].keys())
@@ -515,6 +515,16 @@ func _check_references() -> void:
 	for id: StringName in _items:
 		if (_items[id].kind == &"weapon" and not _weapons.has(id)) or (_items[id].kind == &"art" and not _arts.has(id)):
 			_error("data/items.json", "%s.kind" % id, "同じ ID の武器か鐘技がない")
+	for id: StringName in _npcs:
+		for place: StringName in _npcs[id].places:
+			var flag := _npcs[id].places[place]
+			if flag != &"" and not ProgressData.is_flag(flag):
+				_error("data/npcs.json", "%s.places.%s" % [id, place], "印の形が違う: %s" % flag)
+	for id: StringName in _dialogues:
+		var who := StringName(str(_dialogues[id].get("who")))
+		for place: String in _dialogues[id].get("places", []):
+			if _npcs.has(who) and not _npcs[who].places.has(StringName(place)):
+				_error("data/text/dialogue.json", "%s.places" % id, "data/npcs.json の places にない部屋: %s" % place)
 	if _growth.upgrade_shards.size() != _growth.upgrade_echoes.size():
 		_error("data/growth.json", "upgrade_echoes", "upgrade_shards と数が違う")
 

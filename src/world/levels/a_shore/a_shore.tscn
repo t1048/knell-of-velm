@@ -31,6 +31,9 @@
 [ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_sky.tres" id="50_sky"]
 [ext_resource type="Script" path="res://src/world/mist_sheet.gd" id="51_mist"]
 [ext_resource type="Script" path="res://src/world/moon_pool.gd" id="52_pool"]
+[ext_resource type="Script" path="res://src/npc/npc_presence.gd" id="60_presence"]
+[ext_resource type="PackedScene" path="res://assets/world/b_town/forge_set.glb" id="61_forge"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_ember.tres" id="62_ember"]
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = ExtResource("50_sky")
@@ -61,6 +64,15 @@ fog_depth_curve = 1.0
 
 [sub_resource type="BoxShape3D" id="Shape_1"]
 size = Vector3(1.24, 1.98, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_forge1"]
+size = Vector3(1.5, 2.4, 1.2)
+
+[sub_resource type="BoxShape3D" id="Shape_forge2"]
+size = Vector3(0.36, 0.7, 0.36)
+
+[sub_resource type="BoxShape3D" id="Shape_forge3"]
+size = Vector3(2.34, 2.05, 0.45)
 
 [sub_resource type="BoxShape3D" id="Shape_shore1"]
 size = Vector3(100, 19, 74)
@@ -148,15 +160,6 @@ turned = Dictionary[String, float]({
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2, 3, 24)
 kit = ExtResource("35_kit")
 
-[node name="TolkHutDoor" type="Node3D" parent="Props/e"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 17.5)
-script = ExtResource("1_part_look")
-part = ExtResource("6_hut_8")
-hidden = PackedStringArray("hut_8_a", "hut_8_b")
-turned = Dictionary[String, float]({
-"hut_8_door": 3
-})
-
 [node name="Body" type="StaticBody3D" parent="Props/e/EdaHutDoor"]
 collision_mask = 0
 metadata/surface = &"wood"
@@ -165,13 +168,108 @@ metadata/surface = &"wood"
 transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 0.392052, 1, 1.88739)
 shape = SubResource("Shape_1")
 
-[node name="Body" type="StaticBody3D" parent="Props/e/TolkHutDoor"]
+[node name="TolkAway" type="Node3D" parent="Props/e"]
+script = ExtResource("60_presence")
+npc_id = &"tolk"
+place = &"a_e"
+while_away = true
+
+[node name="Door" type="Node3D" parent="Props/e/TolkAway"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 3, 27)
+script = ExtResource("1_part_look")
+part = ExtResource("6_hut_8")
+hidden = PackedStringArray("hut_8_a", "hut_8_b")
+turned = Dictionary[String, float]({
+"hut_8_door": 3
+})
+
+[node name="Body" type="StaticBody3D" parent="Props/e/TolkAway/Door"]
 collision_mask = 0
 metadata/surface = &"wood"
 
-[node name="Shape1" type="CollisionShape3D" parent="Props/e/TolkHutDoor/Body"]
+[node name="Shape1" type="CollisionShape3D" parent="Props/e/TolkAway/Door/Body"]
 transform = Transform3D(0.99863, 0, 0.052336, 0, 1, 0, -0.052336, 0, 0.99863, 0.79915, 1, 2.43755)
 shape = SubResource("Shape_1")
+
+[node name="TolkHome" type="Node3D" parent="Props/e"]
+script = ExtResource("60_presence")
+npc_id = &"tolk"
+place = &"a_e"
+
+[node name="Door" type="Node3D" parent="Props/e/TolkHome"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 3, 27)
+script = ExtResource("1_part_look")
+part = ExtResource("6_hut_8")
+hidden = PackedStringArray("hut_8_a", "hut_8_b")
+turned = Dictionary[String, float]({
+"hut_8_door": 70
+})
+
+[node name="Body" type="StaticBody3D" parent="Props/e/TolkHome/Door"]
+collision_mask = 0
+metadata/surface = &"wood"
+
+[node name="Shape1" type="CollisionShape3D" parent="Props/e/TolkHome/Door/Body"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 0.392052, 1, 1.88739)
+shape = SubResource("Shape_1")
+
+[node name="Forge" type="Node3D" parent="Props/e/TolkHome"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.25, 3, 24.75)
+script = ExtResource("1_part_look")
+part = ExtResource("61_forge")
+hidden = PackedStringArray("forge_set_a", "forge_set_ember")
+material = ExtResource("35_kit")
+
+[node name="Body" type="StaticBody3D" parent="Props/e/TolkHome/Forge"]
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Shape1" type="CollisionShape3D" parent="Props/e/TolkHome/Forge/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.22, 1.2, -0.4)
+shape = SubResource("Shape_forge1")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props/e/TolkHome/Forge/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.77, 1.025, -0.775)
+shape = SubResource("Shape_forge3")
+
+[node name="Anvil" type="StaticBody3D" parent="Props/e/TolkHome/Forge"]
+collision_layer = 2
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Shape2" type="CollisionShape3D" parent="Props/e/TolkHome/Forge/Anvil"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.35, 0.56)
+shape = SubResource("Shape_forge2")
+
+[node name="Ember" type="Node3D" parent="Props/e/TolkHome"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.25, 3, 24.75)
+script = ExtResource("1_part_look")
+part = ExtResource("61_forge")
+hidden = PackedStringArray("forge_set_a", "forge_set_b")
+material = ExtResource("62_ember")
+
+[node name="Smoke" type="Node3D" parent="Props/e/TolkHome"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.89, 7.35, 25.22)
+script = ExtResource("1_part_look")
+part = ExtResource("3_rest_bell")
+hidden = PackedStringArray("rest_bell_base", "rest_bell_marks", "rest_bell_bell", "rest_bell_crust")
+material = ExtResource("4_a_shore_hearth")
+
+[node name="ForgeLight" type="OmniLight3D" parent="Props/e/TolkHome"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 3.95, 23.53)
+light_color = Color(1, 0.5412, 0.2275, 1)
+light_energy = 1.6
+omni_range = 5.5
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="HutLight" type="OmniLight3D" parent="Props/e/TolkHome"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 4, 26)
+light_color = Color(1, 0.6039, 0.3137, 1)
+light_energy = 1.0
+omni_range = 5.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
 
 [node name="SaltWall" parent="Props/g" instance=ExtResource("31_break")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 6, 0)
@@ -580,16 +678,32 @@ flag_id = &"a.shortcut.pier_gate"
 open_side_only = true
 bolted = true
 
-[node name="TolkHut" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 3, 20.05)
+[node name="TolkAway" type="Node3D" parent="Interactables"]
+script = ExtResource("60_presence")
+npc_id = &"tolk"
+place = &"a_e"
+while_away = true
+
+[node name="TolkHut" type="Area3D" parent="Interactables/TolkAway"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.75, 3, 27.8)
 script = ExtResource("34_note")
 text_key = &"locked_hut"
-until_flags = Array[StringName]([&"b.shortcut.lift_to_shore"])
 
 [node name="Eda" parent="Interactables" instance=ExtResource("38_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 3, 23)
 npc_id = &"eda"
 place = &"a_e"
+
+[node name="Tolk" parent="Interactables" instance=ExtResource("38_npc")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.33, 3, 25.35)
+npc_id = &"tolk"
+place = &"a_e"
+hidden_parts = PackedStringArray("Anvil")
+
+[node name="Pilgrim" parent="Interactables" instance=ExtResource("38_npc")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -5.5, 3, 4)
+npc_id = &"pilgrim"
+place = &"a_j"
 
 [node name="FogIn" parent="Interactables" instance=ExtResource("32_fog")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, -0.6, 56)
@@ -781,7 +895,7 @@ indoor = true
 shape = SubResource("Shape_hut")
 
 [node name="HutTolk" type="Area3D" parent="Zones"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4.4, 17.5)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.5, 4.4, 27)
 script = ExtResource("18_ambience_zone")
 indoor = true
 
@@ -879,10 +993,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 3, 23)
 
 [node name="npc_tolk" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 3, 21)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.5, 3, 25.35)
 
 [node name="npc_pilgrim_1" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3, 7.5)
 
 [node name="read_move" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -58, 0, 68)
