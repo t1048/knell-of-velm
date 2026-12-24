@@ -393,7 +393,7 @@
 | NPC-2 | トルクと巡礼（場所の移り変わり・分岐）。岸のトルクの小屋の移動（D-026）と、話す間に主人公の剣先が人を向かない直し | A | src/npc/、data/text/dialogue.json | NPC-1、UI-7 | G | 済 |
 | KIT-3 | 区域 B の背景部品（家・屋根・水路・橋・昇降機） | B | tools/blender/world/、assets/world/b_town/ | KIT-2 | B | 済 |
 | WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 済 |
-| WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 進行中 |
+| WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 済 |
 | WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
 | AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 済 |
 | AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 済 |
@@ -404,7 +404,7 @@
 | BOS-3a | イゼル 前半: 体・刃の技 4・登場と撃破 | A | src/bosses/izel/、data/ | BOS-2、PLY-6、CHR-20 | G | 済 |
 | BOS-3b | イゼル 後半: 塩柱・輪・塩片の効果と、壊れる柱 | A | 同上、src/fx/ | BOS-3a、KIT-4 | G | 進行中 |
 | KIT-4 | 区域 C の背景部品（塩の柱・棺・聖堂） | B | tools/blender/world/、assets/world/c_crypt/ | KIT-3 | B | 済 |
-| WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 未 |
+| WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 進行中 |
 | WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 未 |
 | WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 未 |
 | REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 未 |
