@@ -3,6 +3,12 @@ extends BossArena
 ## 最後のボスができたら、フォルダごと消す。
 
 const BOSS_ARG := "--boss="
+const OPEN_FLOOR := &"oldren"
+
+
+func _ready() -> void:
+	super()
+	_clear_floor.call_deferred()
 
 
 ## 裏のスレッドから、木に入る前にも呼ばれる。
@@ -18,3 +24,15 @@ func _choose(id: StringName) -> void:
 		return
 	boss_id = id
 	relic = null  # シーンに書いてあるのは、初めに書いてあるボスの物
+	keeps_corpse = id == OPEN_FLOOR
+
+
+## 沈王の場には、隠れる物が無い。塩の柱を外し、柱の所で切れている敵の道（柱が折れた時の物）をつなぐ。
+func _clear_floor() -> void:
+	if boss_id != OPEN_FLOOR:
+		return
+	for pillar: Node in get_tree().get_nodes_in_group(SaltPillar.GROUP):
+		var passage := pillar.find_children("*", "NavigationRegion3D", true, false)[0] as NavigationRegion3D
+		passage.reparent(self)
+		passage.enabled = true
+		pillar.queue_free()

@@ -10,7 +10,7 @@
     "stagger": { "length": 2.6, "loop": false, "events": [[0.36, "foot", "R"], [0.62, "brace", "sword"], [0.62, "knee", "R"], [2.42, "foot", "R"], [2.54, "foot", "L"]] },
     "crit_victim_front": { "length": 2.4, "loop": false, "events": [[2.05, "foot", "R"], [2.33, "foot", "L"]] },
     "death": { "length": 3.4, "loop": false, "events": [[0.0, "sfx", "oldren_die"], [0.07, "drop", "sword"], [0.36, "foot", "R"], [0.62, "knee", "R"], [2.62, "sit", "body"]] },
-    "intro": { "length": 6.0, "loop": false, "events": [[0.0, "sfx", "oldren_intro"], [1.05, "foot", "L"], [1.32, "foot", "R"], [4.6, "listen", "bell"], [4.96, "foot", "R"], [5.18, "foot", "L"], [5.4, "draw", "sword"], [5.7, "foot", "R"], [5.86, "foot", "L"]] },
+    "intro": { "length": 6.0, "loop": false, "events": [[0.0, "sfx", "oldren_intro"], [1.05, "foot", "L"], [1.32, "foot", "R"], [4.6, "listen", "bell"], [4.96, "foot", "R"], [5.18, "foot", "L"], [5.4, "draw", "sword"], [5.42, "sfx", "swing_king"], [5.7, "foot", "R"], [5.86, "foot", "L"]] },
     "phase_change": { "length": 6.0, "loop": false, "events": [[0.0, "sfx", "oldren_phase"], [0.0, "unwrap", "1,1.0"], [0.12, "knee", "R"], [1.0, "wedge", "1"], [1.9, "wedge", "2"], [2.8, "wedge", "3"], [3.7, "wedge", "4"], [4.4, "tongue", "1,0.6"], [5.0, "sfx", "oldren_toll"], [5.37, "foot", "R"], [5.53, "foot", "L"]] },
     "king_double": { "length": 2.35, "loop": false },
     "king_overhead": { "length": 2.45, "loop": false },
@@ -49,11 +49,11 @@
     },
     "king_leap": {
       "clip": "king_leap", "active": [[1.2, 1.38]], "hitbox": "sword",
-      "track_until": 0.74, "lunge": [0.76, 1.2, 6.4],
+      "track_until": 0.74, "lunge": [0.76, 1.2, 8.6],
       "damage": 210.0, "poise": 75.0, "guard_stamina": 55.0,
       "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
-      "range": [5.0, 9.8], "angle": 25.0, "weight_ai": 1.0, "cooldown": 0.0,
-      "events": [[0.0, "sfx", "oldren_heavy_voice"], [0.32, "foot", "R"], [1.17, "sfx", "swing_king"], [1.2, "sfx", "slam_ground"], [1.21, "foot", "L"], [1.25, "foot", "R"], [2.24, "foot", "R"], [2.44, "foot", "L"]]
+      "range": [3.2, 12.0], "angle": 25.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "oldren_heavy_voice"], [0.32, "foot", "R"], [1.17, "sfx", "swing_king"], [1.2, "sfx", "slam_ground"], [1.2, "strike", "land"], [1.21, "foot", "L"], [1.25, "foot", "R"], [2.24, "foot", "R"], [2.44, "foot", "L"]]
     },
     "king_backcut": {
       "clip": "king_backcut", "active": [[0.5, 0.64]], "hitbox": "sword",

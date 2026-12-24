@@ -4,7 +4,6 @@ extends BossBase
 ## 突進で塩の柱（SaltPillar）を折ってよろけること、登場の細い光（子の Lamp）と、撃破で体が白く固まること。
 ## 技の時刻は data/moves/izel.json、選び方・段階・演出は data/bosses.json。突進の進み方は states/boss_attack.gd。
 
-const CHEST_BELL := &"chest_bell"
 const CHANGE_VOICE := &"izel_dash_voice"  ## 段階の変わり目。ここから加わる三連突進と同じ、上がる声
 const CHANGE_CRACK := &"salt_shard"
 const CHANGE_SHARE := Vector2(0.25, 0.2)  ## 変わり目で、刃が砕けて縮む割合と秒。伸び直すのはクリップの blade
@@ -173,13 +172,6 @@ func _on_action_event(event_name: StringName, value: String) -> void:
 			_hard_rate = 1.0 / maxf(parts[1], 0.01)
 		&"foot" when get_state() == ATTACK:
 			Fx.spawn_sized(&"dust", _get_foot_point(value), Vector3.UP, STEP_DUST)
-
-
-## 主人公の胸の割れた小鐘が 1 回鳴る。歌が止まるのは、これを聞いたから。
-func _ring_chest_bell() -> void:
-	var player := Game.get_player()
-	if player != null:
-		AudioManager.play_sfx_at(CHEST_BELL, player.get_lock_point())
 
 
 func _drop_blade_dust() -> void:

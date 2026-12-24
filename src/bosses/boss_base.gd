@@ -14,6 +14,7 @@ const ACT := &"act"  ## 演出の動き。攻撃を受けない
 const REEL := &"reel"  ## 物に激しくぶつかった後のよろけ。使うボスだけが、シーンに状態を足す（states/boss_reel.gd）
 const BOSS := &"boss"
 const SHOT_GROUP := &"boss_shot"  ## ボスが撃った物（弾・輪・波）。撃破と変わり目で消える
+const CHEST_BELL := &"chest_bell"
 const CUE_PARRY := &"cue_parry"
 const PARRY_LEAD := 0.30  ## 受け流せる判定の、この秒前に合図を鳴らす
 const FLASH_LINGER := 0.1  ## 弾や輪を出すだけの判定でも、武器の光をこれだけ残す 秒
@@ -332,6 +333,13 @@ func _signal_attack() -> void:
 	_lit = lit
 	if _glow != null:
 		_glow.set_lit(lit)
+
+
+## 登場の合図 listen: 主人公の胸の割れた小鐘が 1 回鳴る。ボスの歌が止まるのは、これを聞いたから（イゼル・沈王）。
+func _ring_chest_bell() -> void:
+	var player := Game.get_player()
+	if player != null:
+		AudioManager.play_sfx_at(CHEST_BELL, player.get_lock_point())
 
 
 # --- 場の中に留める ---

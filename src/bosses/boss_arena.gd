@@ -22,6 +22,7 @@ const SKIP_FADE := Vector2(0.15, 0.35)  ## 登場を飛ばすときの、暗く�
 const BANNER_AT := 3.0  ## 撃破の演出を data に書いていないときの、知らせと霧の時刻
 const OPEN_AT := 4.5
 const LATE_BANNER := 2.0  ## 相打ちのとき、復帰してから知らせを出すまで 秒
+const WATCH_FROM := 3.0  ## 変わり目の演出の間、主人公がボスから離れて立つ距離 m
 const FENCE_SIDES := 32
 const FENCE_HEIGHT := 8.0
 
@@ -189,7 +190,7 @@ func _on_phase_changed(phase: int) -> void:
 		return
 	_met_phases[key] = true
 	_hold_player()
-	_player.walk_scripted(Transform3D(Basis.looking_at(_get_way_to_boss()), _player.global_position))
+	_player.walk_scripted(_get_watching_spot())
 	_scene.play(scene, _boss, true, true)
 
 
@@ -416,6 +417,17 @@ func _get_way_to_boss() -> Vector3:
 	var way := _boss.global_position - _player.global_position
 	way.y = 0.0
 	return way.normalized() if way.length_squared() > 0.0001 else _player.get_facing()
+
+
+## 変わり目を見る所。ボスに近すぎれば、絵の中で重ならないように下がる。縁の外へは出ない。
+func _get_watching_spot() -> Transform3D:
+	var way := _get_way_to_boss()
+	var spot := _player.global_position
+	var gap := _boss.global_position - spot
+	spot -= way * maxf(WATCH_FROM - Vector2(gap.x, gap.z).length(), 0.0)
+	var out := (spot - global_position) * Vector3(1.0, 0.0, 1.0)
+	spot -= out - out.limit_length(radius - INNER)
+	return Transform3D(Basis.looking_at(way), spot)
 
 
 ## 印の xz と、今の足元の高さ。
