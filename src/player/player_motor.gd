@@ -13,6 +13,7 @@ const SMOOTH_TIME := 0.07  ## 段差で跳んだ高さを、見た目だけ遅�
 const WEDGE_TIME := 0.25  ## 空中のまま動けない（急な坂の谷など）とき、これだけ待って床の扱いにする
 const WEDGE_PRESS := 2.0  ## その間、下へ押す速さ m/s
 const NUDGE_TIME := 0.12  ## 見た目のずれを入れる・戻す秒
+const EDGE_MARGIN := 0.05  ## 縁までの余裕 m
 const STILL := 0.002  ## 1 刻みの高さの変化がこれ未満なら、落ちていない m
 
 var _body: Player
@@ -93,6 +94,14 @@ func push(velocity: Vector3, delta: float) -> void:
 	_body.velocity.x = velocity.x
 	_body.velocity.z = velocity.z
 	_finish(delta)
+
+
+## 今の速さから止まるまでに通る所に、床が続いているか。上れる段と歩ける坂の分までの上り下りは、続いているとみなす。
+func can_stop_before_edge(direction: Vector3, speed: float, delta: float) -> bool:
+	var reach := speed * speed / (2.0 * _tuning.deceleration) + speed * delta + EDGE_MARGIN
+	var rise := Vector3.UP * (reach * tan(_body.floor_max_angle) + _tuning.step_height)
+	var at := _body.global_position + direction * reach
+	return not _cast_ray(at + rise, at - rise).is_empty()
 
 
 ## 攻撃の始まり。今の勢いを覚え、lunge が減速しながら使い切る（走りから急に止まらない）。

@@ -41,7 +41,7 @@ RECIPES: dict[str, Recipe] = {
     "wall_hint": Recipe(do.wall_hint, 0.4, 0.0), "wall_dull": Recipe(do.wall_dull), "wall_break": Recipe(do.wall_break, 0.4),
     "barrel_break": Recipe(do.barrel_break, 0.1), "fog_pass": Recipe(be.fog_pass, 0.4), "boss_down": Recipe(be.boss_down, 1.6, press=1.0),
     "fall_death": Recipe(be.fall_death, 0.12), "lift_move": Recipe(do.lift_move), "lift_stop": Recipe(do.lift_stop, 0.15),
-    "ui_move": Recipe(sc.ui_move, 0.03, 0.0), "ui_accept": Recipe(sc.ui_accept, 0.25, 0.0), "ui_cancel": Recipe(sc.ui_cancel, 0.05, 0.0),
+    "ui_move": Recipe(sc.ui_move, 0.03, 0.0), "ui_accept": Recipe(sc.ui_accept, 0.25, 0.0), "ui_cancel": Recipe(sc.ui_cancel, 0.15, 0.0),
     "ui_tab": Recipe(sc.ui_tab, 0.03, 0.0), "ui_slide": Recipe(sc.ui_slide, 0.03, 0.0), "ui_denied": Recipe(sc.ui_denied, 0.08, 0.0),
     "ui_open": Recipe(sc.ui_open, 0.12), "ui_close": Recipe(sc.ui_close, 0.10),
     "ui_text": Recipe(sc.ui_text, 0.02, 0.0, extra={"volume": -6}),  # 表の −30 は検査の下限より小さいので、volume で下げる

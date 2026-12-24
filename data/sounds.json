@@ -111,7 +111,7 @@
     "lift_stop": {"files": ["lift_stop"], "reach": "mid", "max": 1, "priority": 3},
     "ui_move": {"files": ["ui_move_a", "ui_move_b"], "reach": "flat", "max": 1, "priority": 2},
     "ui_accept": {"files": ["ui_accept"], "reach": "flat", "max": 1, "priority": 4},
-    "ui_cancel": {"files": ["ui_cancel"], "reach": "flat", "max": 1, "priority": 4},
+    "ui_cancel": {"files": ["ui_cancel"], "reach": "flat", "max": 2, "priority": 4},
     "ui_tab": {"files": ["ui_tab_a", "ui_tab_b"], "reach": "flat", "max": 1, "priority": 3},
     "ui_slide": {"files": ["ui_slide_a", "ui_slide_b", "ui_slide_c"], "reach": "flat", "max": 1, "priority": 2},
     "ui_denied": {"files": ["ui_denied"], "reach": "flat", "max": 1, "priority": 4},

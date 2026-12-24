@@ -28,17 +28,19 @@ var fall_delay: float = 0.12  ## 足が離れてからこの秒までは地上�
 var fall_height: Vector2 = Vector2(5.0, 14.0)  ## x = ダメージと land が始まる高さ m、y = 超えたら死亡
 var fall_damage: Vector2 = Vector2(0.1, 0.9)  ## fall_height の x と y での、最大体力に対する割合
 
-## 回避。travel は [時刻, 進んだ割合] の並び
+## 回避。travel は [時刻, 進んだ割合] の並び（間はなめらかにつなぐ）。スティックを離しているときの進み方で、最後は短くすべって止まる
 var dodge_invuln: Vector2 = Vector2(0.03, 0.38)
 var dodge_repeat_invuln: Vector2 = Vector2(0.03, 0.33)  ## 続けて転がったとき
 var dodge_repeat_time: float = 0.8  ## これだけ空けると元の無敵に戻る
-var dodge_distance: float = 3.8
-var dodge_travel: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.2, 0.6), Vector2(0.45, 1.0)]
+var dodge_distance: float = 3.53
+var dodge_travel: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.292, 0.801), Vector2(0.53, 1.0)]
+var dodge_run_at: float = 0.38  ## 進む向きへ倒したままなら、この時刻から走り（歩き）の速さを保ち、足も走りへつなぐ
 var dodge_cancel_action: float = 0.5  ## 攻撃・回避・受け流しへ移れる時刻
 var dodge_cancel_move: float = 0.58
 var backstep_invuln: Vector2 = Vector2(0.02, 0.22)
-var backstep_distance: float = 2.0
-var backstep_travel: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.15, 0.6), Vector2(0.35, 1.0)]
+var backstep_distance: float = 1.84
+var backstep_travel: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.19, 0.714), Vector2(0.42, 1.0)]
+var backstep_run_at: float = 0.27  ## dodge_run_at と同じ
 var backstep_cancel_action: float = 0.38
 var backstep_cancel_move: float = 0.44
 

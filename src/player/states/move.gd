@@ -17,10 +17,10 @@ var _stall: float = 0.0
 
 func enter(_from: StringName, _params: Dictionary) -> void:
 	_stall = 0.0
-	_sprinting = false
 
 
 func exit(_to: StringName) -> void:
+	_sprinting = false
 	player.get_looks().set_twist(0.0)
 	player.get_items().cancel_swap()
 
@@ -39,9 +39,18 @@ func allows(to: StringName) -> bool:
 
 func physics_update(delta: float) -> void:
 	var wish := player.get_wish()
+	_sprinting = _update_sprint(wish.length(), delta)
+	var gait := choose_gait(wish)
+	var ahead := _get_lock_way()
+	player.turn_toward(ahead if ahead != Vector3.ZERO else wish, tuning.turn_speed, delta)
+	player.get_motor().drive(wish.normalized() * gait["speed"], delta)
+	player.get_looks().set_twist(gait["twist"])
+	_animate(gait["clip"], wish != Vector3.ZERO, delta)
+
+
+## wish の向きへ動くときの、クリップ・速さ m/s・見た目のひねり。回避の終わりが、同じ速さへつなぐのにも使う。
+func choose_gait(wish: Vector3) -> Dictionary:
 	var tilt := wish.length()
-	var target := player.get_lock_target()
-	_sprinting = _update_sprint(tilt, delta)
 	_running = tilt >= tuning.run_threshold - (GAIT_MARGIN if _running else 0.0) and not _is_slow()
 	var guarding := is_guarding()
 	var clip := &"sprint"
@@ -54,26 +63,30 @@ func physics_update(delta: float) -> void:
 		speed = tuning.run_speed if _running else tuning.walk_speed
 	if _is_slow():
 		speed = tuning.heal_speed
-	var facing := wish
 	var twist := 0.0
-	if target != null and not _sprinting:
-		facing = target.global_position - player.global_position
-		facing.y = 0.0
-		if tilt > 0.0 and facing.length_squared() > 0.0001:
-			var strafe := _strafe(wish / tilt, facing.normalized())
-			if _running and not guarding:
-				speed = strafe["speed"]
-			if _running and not guarding or strafe["clip"] != &"run_f":
-				clip = strafe["clip"]
-			twist = strafe["twist"]
-	player.turn_toward(facing, tuning.turn_speed, delta)
-	player.get_motor().drive(wish.normalized() * speed, delta)
-	player.get_looks().set_twist(twist)
-	_animate(clip, tilt > 0.0, delta)
+	var ahead := _get_lock_way()
+	if tilt > 0.0 and ahead != Vector3.ZERO:
+		var strafe := _strafe(wish / tilt, ahead)
+		if _running and not guarding:
+			speed = strafe["speed"]
+		if _running and not guarding or strafe["clip"] != &"run_f":
+			clip = strafe["clip"]
+		twist = strafe["twist"]
+	return {"clip": clip, "speed": speed, "twist": twist}
 
 
 func is_guarding() -> bool:
 	return not _sprinting and player.get_input().is_guard_held() and not player.get_items().is_swapping()
+
+
+## ロックオン中に体を向ける、相手の向き（長さ 1）。相手がいないか、ダッシュの間は ZERO。
+func _get_lock_way() -> Vector3:
+	var target := player.get_lock_target()
+	if target == null or _sprinting:
+		return Vector3.ZERO
+	var way := target.global_position - player.global_position
+	way.y = 0.0
+	return way.normalized() if way.length_squared() > 0.0001 else Vector3.ZERO
 
 
 ## 飲みながらのゆっくりした歩き（use_item）。

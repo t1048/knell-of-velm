@@ -42,9 +42,11 @@ def ui_accept(take: int, sec: float) -> fo.Stack:
 
 
 def ui_cancel(take: int, sec: float) -> fo.Stack:
+    """高い F から低い A へ下りて閉じる。手で止めず、短い鐘が自分で消える。決定（D5 の 1 打）とは、始まりの高さも形も違う。"""
     s = fo.Stack(sec, stereo=True)
-    s.add("鐘", held(bell.ring(brass("D5", 2.6), sec, 0.6, "cancel"), 0.045, 0.022), 0.0, 0)
-    s.add("手", fo.cloth("ui_c", 0.10, 0.2, 1, 260, 1800), 0.035, -7)
+    s.add("鐘", soft_start(bell.ring(brass("F5", 0.55, -8.0, -46.0), sec, 0.5, "cancel1"), 0.002), 0.0, -6)
+    s.add("鐘", soft_start(bell.ring(brass("A4", 0.95, -6.0, -46.0), sec - 0.07, 0.6, "cancel2"), 0.004), 0.07, 0)
+    s.add("木", plank("ui_c", 1.3, 0.014), 0.07, -14)
     return s
 
 
