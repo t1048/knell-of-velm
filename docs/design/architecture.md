@@ -470,6 +470,7 @@ func request_attack(enemy: EnemyBase) -> bool
 func release_attack(enemy: EnemyBase) -> void
 func register(enemy: EnemyBase) -> void                # EnemyBase が自分で呼ぶ
 func get_awake_count() -> int                          # 起きている敵の数（確認用）
+func update_look(enemy: EnemyBase) -> void             # 離れた敵の影と形の細かさを切り替える
 
 class_name Projectile extends Node3D                   # 弾の土台。見た目は子クラスが足す（手本 FireShell）
 signal struck(target: Hurtbox, result: HitResult)
@@ -497,6 +498,7 @@ func reset() -> void
 種類の違いは `data/enemies.json` と `data/moves/<ID>.json` で表す。専用のコードが要るのは灯持ち（火の玉・火だまり）・鐘割り（輪の攻撃）・槍兵（間合いと突進）。シーンは `src/enemies/<ID>/<ID>.tscn`（`src/enemies/enemy.tscn` を継ぐ。足し方は [data/README.md](../../data/README.md)）。
 
 - 子の部品: `Brain`（判断）、`Senses`（感知）、`Motor`（道の探索・段・縁・落下）、`Combat`（技の判定）、`Guard`（盾。`guard_chance` が 0 なら何もしない）、`Looks`（色と部品・足の運び）。状態は `src/enemies/states/`。
+- 離れた敵の描き方（`EnemyLook.set_distance`。カメラからの距離）: 18 m を超えると影を落とさず、10.5 m を超えると粗い形へ早く替える。ボスには使わない。近くの形は変わらない。
 - `EnemyDirector` は `LevelRoot` の直下に置く。敵は親をたどって見つける。無ければ、順番なしで攻める。
 - 判定の開始と終わりが同じ技は、`EnemyCombat.fired(move, index, hit)` で知らせる。火の玉と輪はこれを聞いて出す。
 - `EnemySpawn` はグループ `resettable`。`reset()` で、倒した敵も同じ姿で戻る（作り直さない）。
@@ -950,7 +952,7 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 
 - 効果 1 種は `src/fx/effects/<ID>.tscn`（根は `FxEffect`）。`pool_size` の数だけ始めに作って使い回し、足りなければいちばん古い物を使い直す。足すときは `fx.gd` の `IDS` にも書く。
 - 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2、砕けた石の粉 `rubble` 2、壁を突いた塩 `salt_spray` 2、崩れ落ちる塩 `salt_fall` 4（FX-2 の残りは 3）、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
-- 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。`OmniLight3D` を直に置かない。鐘割りの割れ目の赤橙も、色を変えた `FireLight`。
+- 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。床と屋根（`SHELL_LAYER`）は、灯の影に描かない。`OmniLight3D` を直に置かない。鐘割りの割れ目の赤橙も、色を変えた `FireLight`。
 - 命中・着地・死亡の手応えは `FeelDirector`（`Fx` の子）が `Events` と主人公のシグナルを聞き、`data/feel.json` の 1 行を選んで、効果・揺れ・振動をまとめて 1 回出す。ほかの部品は、命中のために `shake` や `vibrate` を呼ばない。
 
 ## 6. 衝突レイヤー・グループ・ID・フラグの名前
