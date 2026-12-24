@@ -16,6 +16,10 @@ func enter(_from: StringName, _params: Dictionary) -> void:
 	_stall = 0.0
 
 
+func exit(_to: StringName) -> void:
+	player.get_looks().set_twist(0.0)
+
+
 func decide() -> void:
 	if player.try_dodge():
 		return
@@ -35,6 +39,7 @@ func physics_update(delta: float) -> void:
 		clip = &"run_f" if _running else &"walk_f"
 		speed = tuning.run_speed if _running else tuning.walk_speed
 	var facing := wish
+	var twist := 0.0
 	if target != null and not sprinting:
 		facing = target.global_position - player.global_position
 		facing.y = 0.0
@@ -44,8 +49,10 @@ func physics_update(delta: float) -> void:
 				speed = strafe["speed"]
 			if _running or strafe["clip"] != &"run_f":
 				clip = strafe["clip"]
+			twist = strafe["twist"]
 	player.turn_toward(facing, tuning.turn_speed, delta)
 	player.get_motor().drive(wish.normalized() * speed, delta)
+	player.get_looks().set_twist(twist)
 	_animate(clip, tilt > 0.0, delta)
 
 
@@ -61,15 +68,22 @@ func _update_sprint(tilt: float, delta: float) -> bool:
 
 
 ## 相手を向いたままの移動。前後と左右の速さを、向きに応じて楕円でつなぐ。
+## 斜めは近いほうのクリップを使い、見た目だけを進む向きへひねって足の滑りを消す（twist。度、左が正）。
 func _strafe(direction: Vector3, forward: Vector3) -> Dictionary:
 	var ahead := direction.dot(forward)
 	var side := direction.dot(forward.cross(Vector3.UP))  # 右が正
 	_sideways = absf(side) * (AXIS_MARGIN if _sideways else 1.0 / AXIS_MARGIN) > absf(ahead)
 	var along := tuning.lock_forward_speed if ahead >= 0.0 else tuning.lock_back_speed
 	var speed := 1.0 / Vector2(ahead / along, side / tuning.lock_side_speed).length()
+	var clip := &"run_f"
+	var heading := forward  # そのクリップが進む向き
 	if _sideways:
-		return {"speed": speed, "clip": &"run_r" if side > 0.0 else &"run_l"}
-	return {"speed": speed, "clip": &"run_f" if ahead >= 0.0 else &"run_b"}
+		clip = &"run_r" if side > 0.0 else &"run_l"
+		heading = forward.cross(Vector3.UP) * signf(side)
+	elif ahead < 0.0:
+		clip = &"run_b"
+		heading = -forward
+	return {"speed": speed, "clip": clip, "twist": rad_to_deg(heading.signed_angle_to(direction, Vector3.UP))}
 
 
 func _animate(clip: StringName, moving: bool, delta: float) -> void:

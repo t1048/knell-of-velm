@@ -14,7 +14,7 @@ func decide() -> void:
 
 
 func allows(_to: StringName) -> bool:
-	return _left <= 0.0
+	return _left <= 0.0001  # 刻みを足した誤差で 1 刻み延びないようにする
 
 
 func physics_update(delta: float) -> void:

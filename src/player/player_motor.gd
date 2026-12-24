@@ -207,6 +207,4 @@ func _smooth(moved: Vector3, delta: float) -> void:
 
 
 func _show_offset() -> void:
-	var anim := _body.get_anim()
-	if anim != null:
-		anim.position.y = _offset
+	_body.get_anim().position.y = _offset

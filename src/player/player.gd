@@ -43,6 +43,7 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if not stopped:
 		_motor.after_move(delta)
+		_looks.update(delta)
 
 
 func _think(delta: float) -> void:
@@ -63,6 +64,7 @@ func _is_invulnerable() -> bool:
 func spawn_at(at: Transform3D) -> void:
 	global_transform = at
 	_motor.reset()
+	_looks.reset()
 	_input.clear_buffer()
 	_health.setup(_health.get_maximum())
 	refresh_from_state()
@@ -108,7 +110,7 @@ func play_scripted(clip: StringName) -> void:
 	if _looks.is_loop(clip):
 		return
 	var left := _looks.get_length(clip)
-	while left > 0.0 and is_inside_tree() and get_state() == SCRIPTED:
+	while left > 0.0001 and is_inside_tree() and get_state() == SCRIPTED:
 		await get_tree().physics_frame
 		if not is_frozen() and can_process():
 			left -= get_physics_process_delta_time()

@@ -85,9 +85,7 @@ func _choose_roll() -> StringName:
 	elif absf(angle) > 45.0:
 		clip = &"dodge_l" if angle > 0.0 else &"dodge_r"
 		heading = 90.0 if angle > 0.0 else -90.0
-	# 代わりのクリップ（前転）を見せている間は、前転の向きに合わせる。
-	if player.get_looks().resolve(clip) == clip:
-		_facing = _direction.rotated(Vector3.UP, -deg_to_rad(heading))
+	_facing = _direction.rotated(Vector3.UP, -deg_to_rad(heading))
 	return clip
 
 
