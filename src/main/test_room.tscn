@@ -427,6 +427,99 @@ size = Vector3(4, 1.28, 0.45)
 [sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantStair4"]
 size = Vector3(4, 1.28, 0.45)
 
+[sub_resource type="BoxMesh" id="BoxMesh_s_WallEastSouth"]
+size = Vector3(1, 10, 15.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_WallEastSouth"]
+size = Vector3(1, 10, 15.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_WallEastCorner"]
+size = Vector3(1, 10, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_WallEastCorner"]
+size = Vector3(1, 10, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_WallEastLintel"]
+size = Vector3(1, 6.4, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_WallEastLintel"]
+size = Vector3(1, 6.4, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltFloor"]
+size = Vector3(16, 2, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltFloor"]
+size = Vector3(16, 2, 15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltLowFloor"]
+size = Vector3(5, 1, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltLowFloor"]
+size = Vector3(5, 1, 15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltStep1"]
+size = Vector3(0.45, 1.55, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltStep1"]
+size = Vector3(0.45, 1.55, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltStep2"]
+size = Vector3(0.45, 1.2, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltStep2"]
+size = Vector3(0.45, 1.2, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltStep3"]
+size = Vector3(0.45, 0.85, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltStep3"]
+size = Vector3(0.45, 0.85, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltWest"]
+size = Vector3(1, 7, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltWest"]
+size = Vector3(1, 7, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltSouth"]
+size = Vector3(22, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltSouth"]
+size = Vector3(22, 8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltEast"]
+size = Vector3(1, 8, 17)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltEast"]
+size = Vector3(1, 8, 17)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltRoof"]
+size = Vector3(22, 1, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltRoof"]
+size = Vector3(22, 1, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltLowRoof"]
+size = Vector3(6, 2, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltLowRoof"]
+size = Vector3(6, 2, 15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltPillar1"]
+size = Vector3(1.2, 5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltPillar1"]
+size = Vector3(1.2, 5, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s_SaltPillar2"]
+size = Vector3(1.2, 5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s_SaltPillar2"]
+size = Vector3(1.2, 5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dark_salt"]
+size = Vector3(20, 7, 15)
+
 [node name="TestRoom" type="Node3D"]
 script = ExtResource("1_room")
 region_id = &"test_room"
@@ -794,16 +887,184 @@ material_override = SubResource("ShaderMaterial_wall")
 shape = SubResource("BoxShape3D_a1x10x11")
 
 [node name="WallEastSouth" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -2.25)
 collision_mask = 0
 metadata/surface = &"stone"
 
 [node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEastSouth"]
-mesh = SubResource("BoxMesh_a1x10x19")
+mesh = SubResource("BoxMesh_s_WallEastSouth")
 material_override = SubResource("ShaderMaterial_wall")
 
 [node name="Shape" type="CollisionShape3D" parent="Geometry/WallEastSouth"]
-shape = SubResource("BoxShape3D_a1x10x19")
+shape = SubResource("BoxShape3D_s_WallEastSouth")
+
+[node name="WallEastCorner" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, 8.25)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEastCorner"]
+mesh = SubResource("BoxMesh_s_WallEastCorner")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallEastCorner"]
+shape = SubResource("BoxShape3D_s_WallEastCorner")
+
+[node name="WallEastLintel" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 5.8, 6.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEastLintel"]
+mesh = SubResource("BoxMesh_s_WallEastLintel")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallEastLintel"]
+shape = SubResource("BoxShape3D_s_WallEastLintel")
+
+[node name="SaltFloor" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -1, 6.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltFloor"]
+mesh = SubResource("BoxMesh_s_SaltFloor")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltFloor"]
+shape = SubResource("BoxShape3D_s_SaltFloor")
+
+[node name="SaltLowFloor" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, -1.9, 6.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltLowFloor"]
+mesh = SubResource("BoxMesh_s_SaltLowFloor")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltLowFloor"]
+shape = SubResource("BoxShape3D_s_SaltLowFloor")
+
+[node name="SaltStep1" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.225, -1.125, 12.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltStep1"]
+mesh = SubResource("BoxMesh_s_SaltStep1")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltStep1"]
+shape = SubResource("BoxShape3D_s_SaltStep1")
+
+[node name="SaltStep2" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.675, -1.3, 12.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltStep2"]
+mesh = SubResource("BoxMesh_s_SaltStep2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltStep2"]
+shape = SubResource("BoxShape3D_s_SaltStep2")
+
+[node name="SaltStep3" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.125, -1.475, 12.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltStep3"]
+mesh = SubResource("BoxMesh_s_SaltStep3")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltStep3"]
+shape = SubResource("BoxShape3D_s_SaltStep3")
+
+[node name="SaltWest" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.5, 11.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltWest"]
+mesh = SubResource("BoxMesh_s_SaltWest")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltWest"]
+shape = SubResource("BoxShape3D_s_SaltWest")
+
+[node name="SaltSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 1, 14.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltSouth"]
+mesh = SubResource("BoxMesh_s_SaltSouth")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltSouth"]
+shape = SubResource("BoxShape3D_s_SaltSouth")
+
+[node name="SaltEast" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 1, 6.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltEast"]
+mesh = SubResource("BoxMesh_s_SaltEast")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltEast"]
+shape = SubResource("BoxShape3D_s_SaltEast")
+
+[node name="SaltRoof" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 5.5, 7)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltRoof"]
+mesh = SubResource("BoxMesh_s_SaltRoof")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltRoof"]
+shape = SubResource("BoxShape3D_s_SaltRoof")
+
+[node name="SaltLowRoof" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 4, 6.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltLowRoof"]
+mesh = SubResource("BoxMesh_s_SaltLowRoof")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltLowRoof"]
+shape = SubResource("BoxShape3D_s_SaltLowRoof")
+
+[node name="SaltPillar1" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2.5, 2.6)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltPillar1"]
+mesh = SubResource("BoxMesh_s_SaltPillar1")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltPillar1"]
+shape = SubResource("BoxShape3D_s_SaltPillar1")
+
+[node name="SaltPillar2" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 2.5, 10.4)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/SaltPillar2"]
+mesh = SubResource("BoxMesh_s_SaltPillar2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/SaltPillar2"]
+shape = SubResource("BoxShape3D_s_SaltPillar2")
 
 [node name="WallEastOver" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 6.5, -12)
@@ -1227,6 +1488,13 @@ script = ExtResource("4_spawn")
 enemy_id = &"lantern_bearer"
 spawn_id = &"test.spawn.lantern_01"
 
+[node name="Lancer1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27, 0, 6.5)
+script = ExtResource("4_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"test.spawn.lancer_01"
+region_scale_id = &"a_shore"
+
 [node name="Breaker1" type="Marker3D" parent="Spawns"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0, 5)
 script = ExtResource("4_spawn")
@@ -1349,6 +1617,10 @@ script = ExtResource("1_dark")
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/Dark"]
 shape = SubResource("BoxShape3D_dark")
+
+[node name="SaltShape" type="CollisionShape3D" parent="Zones/Dark"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -0.5, 18.5)
+shape = SubResource("BoxShape3D_dark_salt")
 
 [node name="Basin" type="MeshInstance3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -0.03, -20)
