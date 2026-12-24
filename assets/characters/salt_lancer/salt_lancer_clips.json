@@ -4,6 +4,127 @@
     "idle": {
       "length": 2.8,
       "loop": true
+    },
+    "walk_f": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.7
+    },
+    "run_f": {
+      "length": 0.75,
+      "loop": true,
+      "speed": 4.2
+    },
+    "walk_b": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.5,
+      "heading": 180
+    },
+    "strafe_l": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.5,
+      "heading": 90
+    },
+    "strafe_r": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.5,
+      "heading": -90
+    },
+    "hit_light": {
+      "length": 0.5,
+      "loop": false
+    },
+    "stagger": {
+      "length": 2.6,
+      "loop": false,
+      "brace": 0.6
+    },
+    "crit_victim_front": {
+      "length": 2.4,
+      "loop": false,
+      "stab": 0.55,
+      "pull": 1.25
+    },
+    "crit_victim_back": {
+      "length": 2.4,
+      "loop": false,
+      "stab": 0.55,
+      "pull": 1.25
+    },
+    "rise": {
+      "length": 1.4,
+      "loop": false
+    },
+    "death": {
+      "length": 2.2,
+      "loop": false
+    },
+    "atk_thrust": {
+      "length": 1.5,
+      "loop": false,
+      "active": [
+        [
+          0.65,
+          0.78
+        ]
+      ],
+      "lunge": [
+        0.61,
+        0.78,
+        0.5
+      ]
+    },
+    "atk_double_thrust": {
+      "length": 1.95,
+      "loop": false,
+      "active": [
+        [
+          0.6,
+          0.71
+        ],
+        [
+          1.05,
+          1.17
+        ]
+      ],
+      "lunge": [
+        0.55,
+        1.17,
+        0.7
+      ]
+    },
+    "atk_sweep": {
+      "length": 1.8,
+      "loop": false,
+      "active": [
+        [
+          0.8,
+          1.0
+        ]
+      ],
+      "lunge": [
+        0.76,
+        1.0,
+        0.45
+      ]
+    },
+    "atk_charge": {
+      "length": 2.2,
+      "loop": false,
+      "active": [
+        [
+          0.9,
+          1.45
+        ]
+      ],
+      "lunge": [
+        0.88,
+        1.45,
+        4.6
+      ]
     }
   },
   "sway": [
@@ -50,6 +171,20 @@
   "glow": [
     "lancer_seam"
   ],
+  "hitbox": {
+    "spear": [
+      "WeaponR",
+      1.1,
+      2.02,
+      0.09
+    ],
+    "shaft": [
+      "WeaponR",
+      0.1,
+      2.02,
+      0.1
+    ]
+  },
   "looks": {
     "warden": {
       "color": "a",

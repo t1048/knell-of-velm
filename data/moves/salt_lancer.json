@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "character": "salt_lancer",
+  "clips": {
+    "idle": { "length": 2.8, "loop": true },
+    "walk_f": { "length": 1.1, "loop": true, "speed": 1.7, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "run_f": { "length": 0.75, "loop": true, "speed": 4.2, "events": [[0.0, "foot", "L"], [0.375, "foot", "R"]] },
+    "walk_b": { "length": 1.1, "loop": true, "speed": 1.5, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "strafe_l": { "length": 1.1, "loop": true, "speed": 1.5, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "strafe_r": { "length": 1.1, "loop": true, "speed": 1.5, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "hit_light": { "length": 0.5, "loop": false, "events": [[0.0, "sfx", "lancer_hurt"], [0.0, "seam", "0.5,0.05"], [0.14, "seam", "1.0,0.3"]] },
+    "stagger": { "length": 2.6, "loop": false, "events": [[0.0, "seam", "0.4,0.3"], [0.36, "foot", "R"], [0.6, "foot", "L"], [1.9, "seam", "1.0,0.6"], [2.42, "foot", "R"], [2.56, "foot", "L"]] },
+    "crit_victim_front": { "length": 2.4, "loop": false, "events": [[0.0, "seam", "0.4,0.0"], [0.55, "sfx", "lancer_hurt"], [0.55, "seam", "1.4,0.05"], [0.7, "seam", "0.3,0.5"]] },
+    "crit_victim_back": { "length": 2.4, "loop": false, "events": [[0.55, "sfx", "lancer_hurt"], [0.55, "seam", "1.4,0.05"], [0.7, "seam", "0.3,0.5"]] },
+    "rise": { "length": 1.4, "loop": false, "events": [[0.05, "seam", "1.0,0.8"], [0.42, "foot", "L"], [0.92, "foot", "R"], [1.24, "foot", "L"]] },
+    "death": { "length": 2.2, "loop": false, "events": [[0.0, "sfx", "lancer_die"], [0.0, "seam", "1.4,0.08"], [0.3, "seam", "0.6,0.5"], [1.1, "seam", "0.0,0.6"]] },
+    "atk_thrust": { "length": 1.5, "loop": false },
+    "atk_double_thrust": { "length": 1.95, "loop": false },
+    "atk_sweep": { "length": 1.8, "loop": false },
+    "atk_charge": { "length": 2.2, "loop": false }
+  },
+  "moves": {
+    "atk_thrust": {
+      "clip": "atk_thrust", "active": [[0.65, 0.78]], "hitbox": "spear",
+      "track_until": 0.53, "lunge": [0.61, 0.78, 0.5],
+      "damage": 110.0, "poise": 30.0, "guard_stamina": 30.0,
+      "guardable": true, "parryable": true, "weight": "light", "hit_stop": 0.07,
+      "range": [1.4, 3.4], "angle": 30.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "lancer_windup"], [0.62, "sfx", "swing_spear"], [0.69, "foot", "L"], [0.88, "foot", "R"], [1.29, "foot", "L"], [1.42, "foot", "R"]]
+    },
+    "atk_double_thrust": {
+      "clip": "atk_double_thrust", "active": [[0.6, 0.71], [1.05, 1.17]], "hitbox": "spear",
+      "track_until": 0.48, "lunge": [0.55, 1.17, 0.7],
+      "damage": 80.0, "poise": 24.0, "guard_stamina": 24.0,
+      "guardable": true, "parryable": [false, true], "weight": "light", "hit_stop": 0.06,
+      "range": [1.4, 3.3], "angle": 30.0, "weight_ai": 0.8, "cooldown": 3.0,
+      "events": [[0.0, "sfx", "lancer_windup"], [0.57, "sfx", "swing_spear"], [0.64, "foot", "L"], [0.81, "foot", "R"], [1.02, "sfx", "swing_spear"], [1.09, "foot", "L"], [1.27, "foot", "R"], [1.72, "foot", "L"], [1.87, "foot", "R"]]
+    },
+    "atk_sweep": {
+      "clip": "atk_sweep", "active": [[0.8, 1.0]], "hitbox": "shaft",
+      "track_until": 0.68, "lunge": [0.76, 1.0, 0.45],
+      "damage": 100.0, "poise": 36.0, "guard_stamina": 34.0,
+      "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
+      "range": [0.0, 2.6], "angle": 70.0, "weight_ai": 0.9, "cooldown": 1.5,
+      "events": [[0.0, "sfx", "lancer_windup"], [0.77, "sfx", "swing_spear"], [0.85, "foot", "L"], [1.02, "foot", "R"], [1.59, "foot", "L"], [1.71, "foot", "R"]]
+    },
+    "atk_charge": {
+      "clip": "atk_charge", "active": [[0.9, 1.45]], "hitbox": "spear",
+      "track_until": 0.78, "lunge": [0.88, 1.45, 4.6],
+      "damage": 130.0, "poise": 50.0, "guard_stamina": 45.0,
+      "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.1,
+      "range": [3.2, 7.0], "angle": 20.0, "weight_ai": 0.7, "cooldown": 6.0,
+      "events": [[0.0, "sfx", "lancer_windup"], [0.1, "seam", "2.2,0.55"], [0.38, "foot", "R"], [0.88, "sfx", "lancer_charge"], [1.01, "foot", "R"], [1.12, "foot", "L"], [1.23, "foot", "R"], [1.34, "foot", "L"], [1.45, "foot", "R"], [1.45, "seam", "1.0,0.5"], [2.04, "foot", "L"], [2.15, "foot", "R"]]
+    }
+  },
+  "sway": [
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBL_1", "end": "SkirtBL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBR_1", "end": "SkirtBR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "Tags_1", "end": "Tags_2", "stiffness": 0.8, "drag": 0.25, "gravity": 1.0 },
+    { "root": "Pennon_1", "end": "Pennon_1", "stiffness": 0.6, "drag": 0.3, "gravity": 1.0 }
+  ]
+}
