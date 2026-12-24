@@ -38,7 +38,7 @@
 | `risen_folk_model.py`、`risen_folk_clips.py`、`build_risen_folk.py` | 潮起きの民の形・動き 13・実行 | **敵を足すときの手本**（色違い、付け外しする部品、癖、素手の攻撃 3、伏せと起き上がり） |
 | `garum_model.py`、`garum_clips.py`、`build_garum.py` | 渡し守ガルムの形・待機と癖・実行 | **大きい相手と両手武器の手本**（animation.md 11 章・7.2） |
 | `garum_attacks.py`、`garum_rites.py` | ガルムの技 7 つ／登場と撃破 | **長い武器の技と、物語の身ぶりの手本**（animation.md 12 章） |
-| `risen_soldier_model.py`、`risen_soldier_clips.py`、`build_risen_soldier.py` | 潮起きの兵の形・待機と盾の構え・実行 | **剣と盾を持つ敵の手本**（7.3。武器を glb に入れて体と 1 つにする、縦のままの盾、軽い小物 `chip`） |
+| `risen_soldier_model.py`、`risen_soldier_clips.py`、`risen_soldier_attacks.py`、`build_risen_soldier.py` | 潮起きの兵の形・動き 14・技 3 つ・実行 | **剣と盾を持つ敵の手本**（7.3、animation.md 9.1。武器を glb に入れて体と 1 つにする、縦のままの盾、軽い小物 `chip`、起き上がり `rise`） |
 | `kov/polearm.py` | 長い武器の太刀筋を世界の方位と仰角で書く `strike`。手首の逃がし・面の向き・止まる間 | そのまま（animation.md 12 章） |
 | `player_attacks.py` | 主人公の直剣の 2 段目以降・強・走り・回避後と、盾の動き | 技を書くときの手本 |
 | `player_reactions.py` | 主人公の被弾 4・致命 2・回復 | 倒れ・死亡・致命を書くときの手本 |
@@ -186,7 +186,8 @@ Godot での確認は 6 章。
 | `--mode=sheet`／`demo`／`lineup` | コマ並び（既定）／続けて再生（主人公のクリップ名を使う）／**敵の見分け**: 色 × 部品の一覧、6 体と主人公の並び（明るい所と暗い所）、12 m と 20 m の遠目と白黒の輪郭 |
 | `--mode=props` | 主人公が物に触れるクリップを、実物の鐘・扉・梃子・仮の綱と並べて撮る。`--clips=rest,kneel,toll,door_2,door_4,lever,pickup,arts,rope,swap` で選ぶ |
 | `--mode=boss` | 大きい相手を区域 A の光で撮る: 6 方向、両手の握り・頭・武器の先（光らせた画像も）、待機のコマ並び、主人公と民と並べた大きさ、浅瀬の霧で 10 m と 25 m。`--clips=views,close,idle,scale,mist` で選ぶ。`REPORT 左手と柄` に、左手と柄のへだたりが出る |
-| `--mode=moves` | 大きい相手の技を、`data/moves` の時刻と前進のとおりに撮る: 構えの見分け（`tells`。主人公の目線と白黒の輪郭）、技ごとの 8 つの瞬間（判定の形を赤い線で重ねる）、移動・崩れ・登場・撃破。`--clips=tells,oar_sweep` で選ぶ |
+| `--mode=layer` | 歩き・横歩き・後ろ歩き・走りに、盾の構え `guard_idle` を上半身だけ重ねて撮る（ゲームと同じ `AnimDriver`）。`--clips=strafe_l` で選ぶ |
+| `--mode=moves` | 敵とボスの技を（撮る距離は背の高さで変わる）、`data/moves` の時刻と前進のとおりに撮る: 構えの見分け（`tells`。主人公の目線と白黒の輪郭）、技ごとの 8 つの瞬間（判定の形を赤い線で重ねる）、移動・崩れ・登場・撃破。`--clips=tells,oar_sweep` で選ぶ |
 | `--mode=cast` | 主人公・兵・民・ガルムを 1 列に並べて、種類の見分けを撮る（前と後ろ、暗い所、12 m と 20 m、白黒の輪郭） |
 | `--mode=duel` | 致命を主人公の実物と 2 体並べて撮る（animation.md 10 章）。`--distance=正面,背後` |
 | `--mode=herd` | 6 体を、始まりと速さ（±10%）をずらして並べる。歩き・待機・伏せ・起き上がり |
@@ -278,6 +279,7 @@ func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
 - model に `FUSE = ["Helm", "Sword", "Shield"]` と書くと、影を焼く間だけ離れ、焼いた後は体と 1 つのメッシュになる（描画の回数が増えない）。`LOOKS` には書かない。
 - **背の高い盾**は `Manner(upright=(0, .12, 1))`。前腕が傾いても腕が垂れても、盾が縦のまま立つ。書かないと前腕に合わせて傾く。値は胸の座標なので、前傾した分だけ 2 つ目を足す（前傾 17 度なら `.38`）。
 - `upright` を使うとき、盾の表の向きは `shield` でなく**前腕の向き**で決まる。正面へ向けるには、肘を外へ張り、手を体の真ん中まで回す（`handL` の x を −.07〜.03）。盾の形は、握りより外側へずらしておく（`SHIELD["shift"]`）。
+- 動きは animation.md 9.1。model に `HELD`（剣先と盾の四隅）と `BOARD`（盾の板の広がり）を書くと、`check_clips.py` が床への刺さりと、板を貫く物を見る。
 - 小さな板は `chip`（12 三角形）、角の見える物だけ `box`（64 三角形）。手は `body.hand(…, detail=0)`（約 440 三角形）。
 
 ## 8. 見た目の合格基準
@@ -377,9 +379,19 @@ func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
 - 大きさ: 鍔の兜の頂 1.76 m、冠の先 1.89 m（基準姿勢）。剣は握りから先まで 0.84 m（`SWORD_TIP`）。
 - 揺れ骨 12: `SkirtFL_`・`SkirtFR_`・`SkirtBL_`・`SkirtBR_`（外套の下半分も後ろの 2 列で動く）、`Veil_`（顔の布の端）、`Key_`（鍵）。各 2 本。骨は全部で 53 本。
 - 量: 番兵 13,470、近衛 13,994 三角形。画像 1024 が 4 枚（色 2・法線・粗さ）。
-- 動き: 確認用の `idle`（剣を右肩の前に立てる）と `guard_idle` だけ。癖は `MANNER` と `GUARD`（`risen_soldier_clips.py`）。
+- 動き 17（CHR-8）。時刻・前進・攻撃力は `data/moves/risen_soldier.json`、間合いと滑りの実測は animation.md 9.1。
+  - 移動: `walk_f`（剣を立てた行進。左足だけ塩の重さで少し引きずる）、`run_f`（盾を前に、剣を腰だめにして突っ込む）、`walk_b`・`strafe_l`・`strafe_r`（盾の構え `GUARD` のまま。`guard_idle` を重ねなくても構えて見える）。
+  - 盾: `guard_idle` は上半身に重ねる。`guard_hit` は全身のクリップで、盾の上の縁が手前へ倒れて胸まで押し込まれる。始めと終わりは `guard_idle` の姿勢。
+  - 技は盾の動きで見分ける: `atk_slash` は盾を戸のように開き、剣を右上に上げて止まる。`atk_double` は剣先が盾の陰へ消え、盾の右の縁から突きが出る。0.95〜1.06 秒に剣が兜の上で立って止まる所が、受け流しの合図。`atk_bash` は盾を抱え込んで横向きになり、剣は体の後ろへ。
+  - **攻めどき**（正面 1.8 m から、胸の中心が盾に隠れない間。計算値）: 斬りは初めから 1.35 秒まで、二段は 0.60〜0.75 秒と 1.15〜1.90 秒、盾打ちは 0.65〜1.05 秒。
+  - `stagger` 0.75〜2.05 秒は、盾の下の角が左の床に突き、胸が空く。`crit_victim_*` の後は、盾を屋根のようにかぶってうずくまる。`rise` は盾を起こして床に突き、その陰で左足・右足の順に立つ（0.45 秒から盾が正面を向く）。
+  - `death` は 1.3 秒から動かない。盾は体の左半分にかぶさる。
+- 致命（`check_actor.py crit`）: 刃と背骨のへだたりは、正面 0.04〜0.06 m、背後 0.03〜0.04 m（0.52〜1.20 秒）。
+- 床へのめり込み（`check_floor.py`）: 体と兜 25 mm 以下、盾の貝 28 mm 以下。倒れたときの後ろの裾だけ、死亡で 233 mm・致命で 119 mm 沈む（床に隠れる）。
 
-CHR-8 の人へ:
+ENM-2 の人へ:
 
-- 共通の `stagger` をそのまま当てた姿は、`--no-glb` か `--look` のときだけ `stagger` の名前で見られる（`PROBE`）。盾の下の角が床に着き、形はよいが、左の手首が 99 度まで曲がる（目安 75 度）。腕を垂らす所で、`gripL` の割合を 0.6 ほどへ下げるか、`handL` を前へ出して直す。
-- 腰を 0.2 m より深く落とす動きは、盾の下の端（握りから 0.59 m 下）が床へ入る。盾を寝かせるか、手を上げる。
+- 判定は `sword`（骨 `WeaponR` の +Y に沿って 0〜0.84 m、半径 0.07）と `shield`（骨 `WeaponL` の −0.40〜+0.35 m、半径 0.17）。同じ値が `risen_soldier_clips.json` の `hitbox` にある。
+- `weight_ai`・`cooldown`・`angle`・`lunge` は CHR-8 が置いた初めの値。行動を見て直してよい。`lunge` を変えたら Blender で作り直す（足が床に合わなくなる）。
+- `strafe_*` は 1.4 m/s、`walk_b` は 1.2 m/s のクリップ。1.6 m/s で動かすと、`AnimDriver` が再生を速めるので滑らない。
+- 音 `soldier_*` と `swing_shield` は AUD-4c が作る。それまで鳴らない。
