@@ -375,7 +375,7 @@ def step_giant(take: int, sec: float) -> fo.Stack:
 
 
 TELL, SWING = 0.012, 0.03  # 高さの揺らぎ。予備動作は、技の違いを崩さないよう小さく
-DUCK = {"duck": [-3, 0.7, 0.4]}  # 予備動作の声の間、曲を引く（audio.md 6.6）
+DUCK = {"duck": [-4, 0.7, 0.4]}  # 予備動作の声の間、曲を引く（audio.md 6.6）
 STEP = {"press": 5.0, "pitch": 0.06}
 RECIPES: dict[str, Recipe] = {
     "garum_voice": Recipe(garum_voice, 0.1, TELL, loud=-23, extra=DUCK), "garum_sweep_voice": Recipe(garum_sweep_voice, pitch=TELL, press=6, loud=-22, extra=DUCK),
