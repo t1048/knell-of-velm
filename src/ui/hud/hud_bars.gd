@@ -95,6 +95,10 @@ func advance(delta: float) -> void:
 	_pulse = fmod(_pulse + delta, PULSE) if is_low() else 0.0
 
 
+func _get_look() -> Array:
+	return [_shown, _shown_max, _lost, _stamina, _stamina_max, _shake, _pulse]
+
+
 func _draw() -> void:
 	var full := _get_health_length(_shown_max)
 	UiStyle.draw_band(self, Rect2(MIDDLE - GAP - full - 20.0, HEALTH_TOP - 6.0, (GAP + full + 20.0) * 2.0, 46.0))

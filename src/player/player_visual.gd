@@ -17,6 +17,8 @@ var _weapon: StringName
 var _base_yaw: float = 0.0  ## AnimDriver.setup が入れた向き
 var _twist: float = 0.0
 var _wanted_twist: float = 0.0
+var _parts: Array[GeometryInstance3D] = []  ## 体・武器・盾の、今ある全部
+var _clear: float = 0.0
 
 
 func setup(anim: AnimDriver, character: StringName) -> void:
@@ -25,7 +27,7 @@ func setup(anim: AnimDriver, character: StringName) -> void:
 	_anim.setup(character)
 	_base_yaw = _anim.rotation.y
 	_anim.attach_weapon(&"WeaponL", load(WEAPON_PATH % SHIELD) as PackedScene)
-	_join_light()
+	_collect_parts()
 
 
 ## 瞬間移動の後。
@@ -52,13 +54,25 @@ func show_weapon(id: StringName) -> void:
 	_weapon = id
 	var path := WEAPON_PATH % id
 	_anim.attach_weapon(&"WeaponR", load(path) as PackedScene if ResourceLoader.exists(path) else null)
-	_join_light()
+	_collect_parts()
 
 
-## 体・武器・盾を、ふだんの層に加えて HeroLight の層にも載せる。付け替えるたびに呼ぶ。
-func _join_light() -> void:
-	for mesh: Node in _anim.find_children("*", "MeshInstance3D", true, false):
-		(mesh as MeshInstance3D).layers |= LIGHT_LAYER
+## 0 = ふつう、1 = 見えない。カメラが近すぎるときに、毎フレーム呼んでよい。
+func set_transparency(clear: float) -> void:
+	if clear == _clear:
+		return
+	_clear = clear
+	for part: GeometryInstance3D in _parts:
+		part.transparency = clear
+
+
+## 見た目の部品を集め直す。付け替えるたびに呼ぶ。ふだんの層に加えて HeroLight の層にも載せ、透け具合をそろえる。
+func _collect_parts() -> void:
+	_parts.assign(_anim.find_children("*", "GeometryInstance3D", true, false))
+	for part: GeometryInstance3D in _parts:
+		if part is MeshInstance3D:
+			part.layers |= LIGHT_LAYER
+		part.transparency = _clear
 
 
 ## 移動の動き。speed は体の速さ m/s で、足の運びをそれに合わせる。

@@ -26,7 +26,6 @@ var _idle: float = 0.0  ## 視点に触っていない秒
 var _auto: float = 0.0  ## 背後へ回る今の速さ 度/秒
 var _homing: bool = false  ## 背後へ戻している途中
 var _home_yaw: float = 0.0
-var _faded: bool = false
 var _override: Node3D
 var _overriding: bool = false
 var _closeup: Vector3  ## 致命の間の、主人公から相手への向き。ZERO なら普段どおり
@@ -295,11 +294,7 @@ func _place(body: Vector3, turn: float, delta: float) -> void:
 ## 近すぎるときは主人公を薄くして、前が見えるようにする。
 func _fade(distance: float) -> void:
 	var clear := (1.0 - _tuning.fade_alpha) * (1.0 - smoothstep(_tuning.fade_distance.x, _tuning.fade_distance.y, distance))
-	if clear <= 0.0 and not _faded:
-		return
-	_faded = clear > 0.0
-	for part: Node in _target.get_anim().find_children("*", "GeometryInstance3D", true, false):
-		(part as GeometryInstance3D).transparency = clear
+	_target.get_looks().set_transparency(clear)
 
 
 func _on_player_spawned(player: Player) -> void:

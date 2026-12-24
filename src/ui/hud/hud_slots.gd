@@ -102,6 +102,10 @@ func advance(delta: float) -> void:
 	_icons[1].visible = GameState.get_owned_weapons().size() > 1
 
 
+func _get_look() -> Array:
+	return [_charges, _water, _weapon_picture, _weapon_level, _weapon_flip, _art_shown, _art_flip, art_ready]
+
+
 func _draw() -> void:
 	draw_line(Vector2(0, 1), Vector2(RECT.size.x, 1), UiStyle.ROPE, 4.0)
 	_begin_card(0, 0.0)

@@ -65,6 +65,10 @@ func advance(delta: float) -> void:
 	_swing = maxf(_swing - delta, 0.0)
 
 
+func _get_look() -> Array:
+	return [_shown, _maximum, _cost, _ring, _swing, cracked, is_art_ready()]
+
+
 func _draw() -> void:
 	if _ring > 0.0:
 		var spread := 1.0 - _ring / RING_TIME

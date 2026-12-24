@@ -49,6 +49,8 @@ func note_hit(target: ActorBase, damage: float) -> void:
 
 
 func advance(locked: ActorBase, delta: float) -> void:
+	if _entries.is_empty():
+		return
 	var camera := get_viewport().get_camera_3d()
 	for entry: Entry in _entries.duplicate():
 		entry.age += delta

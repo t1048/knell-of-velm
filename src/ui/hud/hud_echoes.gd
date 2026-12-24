@@ -48,6 +48,10 @@ func advance(delta: float) -> void:
 	_sink = maxf(_sink - delta, 0.0)
 
 
+func _get_look() -> Array:
+	return [roundi(_shown), _gain, _gain_left, _sink, _sunk]
+
+
 func _draw() -> void:
 	var depth := 1.0 - _sink / SINK_TIME if _sink > 0.0 else 0.0
 	var color := Color(UiStyle.TEXT, 1.0 - depth)
