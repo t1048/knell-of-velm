@@ -22,9 +22,10 @@
 | `growth.json` | `growth` | 成長の係数 | `GrowthData` |
 | `weapons.json` | `weapons`、`shields` | ID → 行 | `WeaponData`、`ShieldData` |
 | `bell_arts.json` | `arts` | ID → 行 | `BellArtData` |
-| `enemies.json` | `enemies` | ID → 行 | `EnemyData` |
+| `enemies.json` | `common`、`enemies` | 全部の敵に共通の値、ID → 行 | `EnemyTuning`、`EnemyData` |
 | `bosses.json` | `bosses` | ID → 行 | `BossData` |
 | `regions.json` | `regions` | ID → 行 | `RegionData` |
+| `sounds.json`、`music.json`（まだ無い）、`audio_mix.json` | `sounds`／`music`・`ambience`／`mix`・`rooms` | 音。キーは [音の設計](../docs/design/audio.md) 7 章と `src/audio/*_data.gd` | `SoundData`、`MusicData`・`AmbienceData`、`MixData`・`RoomData` |
 | `moves/<ID>.json` | `character`、`clips`、`moves`、`sway` | `character` はファイル名と同じ ID。`moves` と `sway` は省略できる | `MoveData` |
 | `items.json`（まだ無い） | `items` | ID → 行 | `ItemData` |
 | `shop.json`（まだ無い） | `shop` | `[{ "item": ID, "price": 整数, "stock": 整数 }, …]`。並びが画面の順 | 辞書 |
@@ -73,7 +74,14 @@
    ```
 
 5. **起動して確かめる**（下の「確かめ方」）。`誤り 0 件` で、「まだ無いファイル」に `data/moves/tide_hound.json` が出なければよい。
-6. Blender の動きは同じ `moves/tide_hound.json` を読んで作る。シーンは `src/enemies/tide_hound/tide_hound.tscn`。
+6. Blender の動きは同じ `moves/tide_hound.json` を読んで作る。シーンは次の 7 で作る。
+7. **シーン** `src/enemies/tide_hound/tide_hound.tscn` は `src/enemies/enemy.tscn` を継いだシーンにする。手本は `risen_folk.tscn`。感知・移動・行動・被弾・死亡は何も書かなくてよい。足すのは:
+   - 根の `actor_id`（ID）と `lock_height`（胸の高さ）。体の太さや高さが人と違えば、`Collision` と `Hurtbox/Shape` の形。
+   - `Hitboxes` の下に、技の `hitbox` と同じ名前の `Hitbox`（`actor` は `../..`、`bone_name`、`shape`、`local_offset`）。両手などをまとめて出すときは、判定と並べて `HitboxGroup` を置き、`members` に入れる。
+   - `Looks` の `outfits`（着せ方の候補。`"Hood,Creel"` のように部品のメッシュ名を並べる）。付け外しが無ければ空。
+   - 武器を持つ敵は、`_ready` の後に `get_anim().attach_weapon` を呼ぶスクリプトを根に付ける（`EnemyBase` を継ぐ）。
+   - 横歩き・後ろ歩きは、`clips` に `strafe_l`・`strafe_r`・`walk_b` があれば自動で使う。
+8. **置く**: 区域の `Spawns` に `EnemySpawn` を置く。`--level=test_room` で確かめるなら `test_room.tscn` の `Spawns` に足す。
 
 手順 3 だけ先に入れてもよい。`moves/<ID>.json` ができるまでは誤りにならず、「まだ無いファイル」に出る。
 
@@ -347,7 +355,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `cut_fire` | 数 | 既定 0.0 | 火の軽減 |
 | `walk_speed` | 数 | 必須 | m/s |
 | `run_speed` | 数 | 必須 | m/s |
-| `turn_speed` | 数 | 既定 180.0 | 予備動作の間の向き直り。度/秒 |
+| `turn_speed` | 数 | 既定 180.0 | 向きを変える速さ。予備動作の間も同じ。度/秒 |
 | `height` | 数 | 必須 | 身長 m |
 | `echoes` | 整数 | 必須 | 倒すと得る残響。区域の倍率の前 |
 | `moves` | [ID, …] | 必須 | 使う技 ID |
@@ -360,6 +368,10 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `wake_range` | 数 | 既定 4.0 | 伏せた敵が起きる距離 m |
 | `leash_range` | 数 | 既定 28.0 | 出現位置からこれより離れたら戻る m |
 | `lose_time` | 数 | 既定 5.0 | 見えないまま追う秒 |
+| `call_range` | 数 | 既定 5.0 | 気づいたとき、この距離の仲間へ知らせる m |
+| `run_beyond` | 数 | 既定 5.0 | 相手がこれより遠ければ走って追う m |
+| `weave` | 数 | 既定 0.0 | 歩いて寄るときの、左右へのよろめき。片側の度 |
+| `voice` | ID | 既定 空 | 声の音 ID の頭。`folk` なら `folk_alert`・`folk_idle` を鳴らす。空なら鳴らさない |
 | `guard_chance` | 数 | 既定 0.0 | 正面の軽攻撃を防ぐ確率。盾を持つ敵だけ |
 | `flinches` | 真偽 | 既定 true | 軽い攻撃でひるむか |
 | `critical_range` | 数 | 既定 1.9 | 正面の致命が届く距離 m |
@@ -367,6 +379,38 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `back_mult` | 数 | 既定 1.0 | 背後からの通常攻撃の倍率 |
 | `hit_fx` | ID | 既定 "splash" | 当たったときの効果。塩の敵は salt_burst |
 | `special` | {ID: 数} | 既定 空 | その敵のコードだけが読む数値（火の玉の速さなど） |
+
+## EnemyTuning — `data/enemies.json` の `common`
+
+行の ID を持たない 1 つの表。**全部のキーが必須。** 全部の敵とボスに効く。
+
+| キー | 形 | 意味 |
+|---|---|---|
+| `attack_limit` | 整数 | 同時に攻める数 |
+| `attack_gap` | 数 | 誰かが技を始めてから、別の敵が始めるまでの最短 秒 |
+| `offscreen_wait` | 数 | 画面の外の敵の、待つ時間の倍率 |
+| `approach_range` | 数 | この距離まで来たら、攻める順番を取る m |
+| `approach_time` | 数 | 順番を取ってから技を出せないまま持てる秒 |
+| `wait_ring` | [a, b] | 順番を待つ敵の間合い m。keep_distance と比べて遠いほう |
+| `spread_angle` | 数 | 囲むとき、隣の敵との間に空ける角度。相手から見た度 |
+| `alert_time` | 数 | 気づいて止まっている秒 |
+| `notice_sight` | [a, b] | 見え続けて気づくまでの秒。x = 目の前、y = 視界の端の距離 |
+| `notice_hear` | 数 | 走りを聴き続けて気づくまでの秒 |
+| `notice_close` | 数 | hear_walk の中に居続けて気づくまでの秒（背後も） |
+| `see_interval` | 数 | 視線を調べる間隔 秒 |
+| `memory_time` | 数 | 見えなくなっても、居場所が分かっている秒 |
+| `search_time` | 数 | 最後に見た所で探す秒 |
+| `return_notice` | 数 | 持ち場へ戻る間に気づき直すのは、追う限界のこの割合より近いときだけ |
+| `ledge_distance` | 数 | 落ちる場所の、これだけ手前で止まる m |
+| `charge_distance` | 数 | 前進がこれ以上の技は突進とみなし、縁で止まらない m |
+| `separation` | 数 | 仲間とこれより近いと離れる m |
+| `acceleration` | 数 | m/s² |
+| `deceleration` | 数 | m/s² |
+| `push_light` | [a, b] | ひるみで押される [距離 m, 秒] |
+| `push_heavy` | [a, b] | 重い攻撃・崩れ・死亡 |
+| `pace_spread` | 数 | 個体ごとの速さの違い。0.1 = ±10% |
+| `voice_interval` | [a, b] | 気づいていない敵の気配の音の間隔 秒 |
+| `rest_range` | [a, b] | 気づいていない敵は、主人公が y より遠いと休み、x より近いと起きる m |
 
 ## BossData — `data/bosses.json` のボス 1 体
 

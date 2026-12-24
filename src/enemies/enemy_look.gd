@@ -40,6 +40,8 @@ func setup(enemy: EnemyBase) -> void:
 ## 最初の状態へ戻した後。群れの動きの始まりをずらす。
 func reset() -> void:
 	_running = false
+	if _enemy.get_current_state().uses_gait():
+		_anim.play_loop(&"idle", _pace, 0.0)
 	_anim.set_loop_phase(_phase)
 
 

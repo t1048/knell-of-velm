@@ -599,7 +599,7 @@ spawn_id = &"test.spawn.folk_01"
 region_scale_id = &"a_shore"
 
 [node name="Folk2" type="Marker3D" parent="Spawns"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.5, 0, -12.5)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, -21.5)
 script = ExtResource("4_spawn")
 enemy_id = &"risen_folk"
 spawn_id = &"test.spawn.folk_02"

@@ -33,7 +33,7 @@ var ledge_distance: float = 0.6  ## 落ちる場所の、これだけ手前で�
 var charge_distance: float = 3.0  ## 前進がこれ以上の技は突進とみなし、縁で止まらない m
 var separation: float = 1.1  ## 仲間とこれより近いと離れる m
 var acceleration: float = 9.0  ## m/s²
-var deceleration: float = 14.0
+var deceleration: float = 14.0  ## m/s²
 var push_light: Vector2 = Vector2(0.25, 0.14)  ## ひるみで押される [距離 m, 秒]
 var push_heavy: Vector2 = Vector2(0.6, 0.25)  ## 重い攻撃・崩れ・死亡
 var pace_spread: float = 0.1  ## 個体ごとの速さの違い。0.1 = ±10%

@@ -303,6 +303,7 @@ func setup(character_id: StringName) -> void
 func play_loop(clip: StringName, speed_scale: float = 1.0, blend: float = 0.15) -> void
 func play_action(move: MoveData, blend: float = 0.08) -> void
 func play_clip(clip: StringName, blend: float = 0.10) -> void     # 技でない 1 回再生
+func set_loop_phase(share: float) -> void                          # ループの位置を 0〜1 で決める（群れの動きをずらす）
 func set_upper_body(clip: StringName, weight: float) -> void      # ガードなどを上半身へ重ねる
 func hold(active: bool) -> void                                    # 溜めの姿勢で止める
 func set_frozen(frozen: bool) -> void
@@ -389,6 +390,11 @@ func is_aggro() -> bool
 func start_move(move_id: StringName) -> bool           # 技を 1 つ始める
 func get_enemy_data() -> EnemyData
 func get_echo_reward() -> int
+func get_state() -> StringName                         # combat.md 12 章の状態の名前
+func is_staggered() -> bool                            # 正面の致命を受ける姿勢（崩れ・受け流された後）
+func kill() -> void                                    # 落下など、命中でない死
+func can_rest() -> bool                                # 休ませてよいか（気づいていない、または倒れ切った）
+func set_resting(resting: bool) -> void                # 処理を止める。呼ぶのは EnemyDirector
 
 class_name EnemyBrain extends Node                     # どの技をいつ使うか
 func think(delta: float) -> void
@@ -401,6 +407,8 @@ func can_hear(target: ActorBase) -> bool
 class_name EnemyDirector extends Node                  # 区域に 1 つ。同時に攻める数を絞る
 func request_attack(enemy: EnemyBase) -> bool
 func release_attack(enemy: EnemyBase) -> void
+func register(enemy: EnemyBase) -> void                # EnemyBase が自分で呼ぶ
+func get_awake_count() -> int                          # 起きている敵の数（確認用）
 
 class_name Projectile extends Node3D
 func launch(hit: HitData, from: Vector3, velocity: Vector3, homing_deg_per_sec: float, target: ActorBase) -> void
@@ -409,12 +417,20 @@ class_name EnemySpawn extends Marker3D                 # 区域のシーンに�
 @export var enemy_id: StringName
 @export var spawn_id: StringName                       # 例 &"a.spawn.folk_01"
 @export var start_dormant: bool = false
-@export var patrol_path: NodePath
+@export var patrol_path: NodePath                      # Path3D か、Marker3D を子に並べたノード
+@export var region_scale_id: StringName                # 空なら、置いた区域の倍率
 func spawn(into: Node3D) -> EnemyBase
 func reset() -> void
 ```
 
-種類の違いは `data/enemies.json` と `data/moves/<ID>.json` で表す。専用のコードが要るのは灯持ち（火の玉・火だまり）と鐘割り（輪の攻撃）だけ。シーンは `src/enemies/<ID>/<ID>.tscn`。
+種類の違いは `data/enemies.json` と `data/moves/<ID>.json` で表す。専用のコードが要るのは灯持ち（火の玉・火だまり）と鐘割り（輪の攻撃）だけ。シーンは `src/enemies/<ID>/<ID>.tscn`（`src/enemies/enemy.tscn` を継ぐ。足し方は [data/README.md](../../data/README.md)）。
+
+- 子の部品: `Brain`（判断）、`Senses`（感知）、`Motor`（道の探索・段・縁・落下）、`Combat`（技の判定）、`Looks`（色と部品・足の運び）。状態は `src/enemies/states/`。
+- `EnemyDirector` は `LevelRoot` の直下に置く。敵は親をたどって見つける。無ければ、順番なしで攻める。
+- 判定の開始と終わりが同じ技は、`EnemyCombat.fired(move, index, hit)` で知らせる。火の玉と輪はこれを聞いて出す。
+- `EnemySpawn` はグループ `resettable`。`reset()` で、倒した敵も同じ姿で戻る（作り直さない）。
+- `Navigation` のメッシュは `tools/world/bake_nav.gd` で焼く（横 0.15・縦 0.05・体の半径 0.45）。地図の目の細かさは `EnemyDirector` が合わせる。
+- ボスは `_find_data()` を上書きして `BossData` を返す。`on_parried` は通常敵では崩れになるので、これも上書きする。
 
 ### 5.3 ボス（`src/bosses/`、担当 BOS）
 
@@ -898,8 +914,9 @@ func get_dialogue(id: StringName) -> Dictionary
 ```
 
 起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
+func get_enemy_tuning() -> EnemyTuning                                     # data/enemies.json の common
 
-`PlayerTuning`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
+`PlayerTuning`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`EnemyTuning`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
 ## 10. セーブの形式と版
 

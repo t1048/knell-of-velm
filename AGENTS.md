@@ -95,6 +95,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - `_draw()` の中で `load()` した画像を変数に持たずに描くと、描く前に解放されて白い四角になる。メンバー変数に持つ。
 - PowerShell で `$a = if (…) { @('--headless') }` は文字列に戻り、`@a` で 1 文字ずつ渡る（窓が出てしまう）。`[string[]]$a = …` と型を付ける。
 
+- 体の `_physics_process` の途中で自分の `process_mode` を止めると、物理の空間から外れた体を動かして `Parameter "space" is null` になる。別のノードから止める（敵は `EnemyDirector`）。
+- ナビのメッシュの `cell_size` が地図の既定（0.25）と違うとエラーになる。`EnemyDirector` が合わせるので、区域には必ず置く。地形を変えたら `tools/world/bake_nav.gd` で焼き直す。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
