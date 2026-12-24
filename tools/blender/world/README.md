@@ -15,11 +15,12 @@
 | `slabs.py` | 区域 A の道具。`plate`（穴あき・割れ口つきの板石）、`Hull`（船体。板の段・肋骨・屋根に使い回す）、`ribbon_flat`（平らな面の溝と印）、`mark`（印の画像を貼る） |
 | `parts_graves.py`、`parts_boats.py`、`parts_coast.py`、`parts_hut.py`、`parts_gate.py` | 区域 A: 墓標・杭・網の棚／小舟・難破船／桟橋・水道橋／小屋／大扉 |
 | `town.py` | 区域 B の道具。`wall`（鐘の輪郭の穴があいた塗り壁）、`frame`（口の縁。1 区間 6 三角形）、`boards`（奥を塞ぐ板）、`bar`（断面を伸ばした角材）、`basket`（籠） |
+| `parts_salt.py`、`parts_choir.py`、`parts_crypt.py` | 区域 C: 塩の柱と結晶（`prism` = 角柱の結晶、`lit` = 面の向きの明るさ）／塩の像／棺・納骨の棚・書見台と祭壇 |
 | `parts_house.py`、`parts_roof.py`、`parts_canal.py`、`parts_wares.py`、`parts_forge.py` | 区域 B: 家／屋根・棟・煙突／水路・橋・水門／屋台・布・樽／炉と金床 |
-| `parts.py`、`parts_more.py`、`parts_shore.py`、`parts_town.py` | 部品の一覧（`parts_shore.py` は区域 A、`parts_town.py` は区域 B）: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `NOTES` |
+| `parts.py`、`parts_more.py`、`parts_shore.py`、`parts_town.py`、`parts_tomb.py` | 部品の一覧（`parts_shore.py` は区域 A、`parts_town.py` は区域 B、`parts_tomb.py` は区域 C）: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `NOTES` |
 | `check_kit.py` | 上限・寸法・境の一致・裏返り・歩く面の隙間と段の検査（Blender なしで約 5 秒） |
 | `build_kit.py` | Blender で `.glb` と `parts.json` を書き出す（約 3 秒） |
-| `tools/preview/kit_preview.tscn` | Godot で組んで撮る・明るさを測る（約 20 秒）。仕掛け・自然・遠景は `--shots=props --views=rest,toll,…`（`kit_props.gd`）、区域 A は `--shots=shore --views=graves,boats,…,beach,hits`（`kit_shore.gd`。`hits` は当たりの形を重ねる）、区域 B は `--shots=town --views=houses,…,street,rooftop,smithy,town_hits`（`kit_town.gd`。外套と床の色の差も測る） |
+| `tools/preview/kit_preview.tscn` | Godot で組んで撮る・明るさを測る（約 20 秒）。仕掛け・自然・遠景は `--shots=props --views=rest,toll,…`（`kit_props.gd`）、区域 A は `--shots=shore --views=graves,boats,…,beach,hits`（`kit_shore.gd`。`hits` は当たりの形を重ねる）、区域 B は `--shots=town --views=houses,…,street,rooftop,smithy,town_hits`（`kit_town.gd`。外套と床の色の差も測る）、区域 C は `--shots=crypt --views=pillars,…,izel,dark,gallery,ossuary,chapel`（`kit_crypt.gd`。環境光と床の明るさを 4 通り変えて、床と壁の境も測る） |
 | `tools/preview/roof_walk.tscn` | 屋根・棟・水路・橋を、本物の主人公の体で歩く検査（窓なし。16 項目、約 5 秒。不合格があれば終了コード 1） |
 
 ## 2. コマンド
@@ -79,6 +80,9 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | 鐘の胴に貼った帯が欠ける | 帯の分割が胴と違い、面の中へ沈んだ | 分割の数と `phase` を胴に合わせる |
 | 皿・籠の内側が見えない | `lathe` の `inside=True` は、外向きの面を裏返すだけ。下から上へ広がる形で `face=-1` を渡すと、外向きに戻る | 籠の内側は `inside=True, face=1` |
 | 塩の白さが、少しの値の差で急に変わる | `kit.gdshader` は、頂点色 B が 0.93〜1.0 の間だけ「いつも塩」を足す。区域 B は `salt` が 0.15 なので、0.9 ではほとんど白くならない | 必ず白くする縁は 0.97〜1.0 |
+| 結晶や像が石積みに見える | 層 `salt` の画像は、角ばった粒と太い溝の模様。大きな面では敷石に見える | 結晶は層 `crystal`、塩になった布は `salted`（`kit.py` の `LAYER`）。`salt` は、足もとに溜まった塩と、こぼれた塩だけ |
+| 塩が、暗い部屋で床と同じ灰色になる | 被せる塩は、明るさが約 0.35 倍まで落ちる | 層の番号の端数 0.5（`crystal`・`salted`）を、`kit.gdshader` が別に白く描く |
+| 環境光だけの部屋で、形が平らに見える | 面の向きでは明るさが変わらない | 向きごとの明るさを、頂点色 R に焼く（`parts_salt.lit`） |
 | 口の頂が尖って見える | 頂に角の点が来た | `bell()` の `dome` を奇数にし、頂に石を 1 個置く |
 
 ## 7. 仕掛け・自然・遠景の使い方（KIT-1b）
@@ -196,3 +200,46 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 - 火を入れるときだけ `forge_set_ember` を見せ、材質 `kit_glow` を複製して `color` #FF8A3A・`energy` 0.8 にする。光は `light` の値（art.md 4 章の炉と同じ）。部品そのものに暖色は無い。
 
 **藍の布**: 画像は足していない。`Mesh.face` の層に `dye`（布）か `ink`（桶の液）を書くと、`kit.gdshader` が灰に寄せた藍を掛ける（層の番号 + 0.25 が印）。
+
+## 10. 区域 C「塩の墓所」の部品の使い方（KIT-4）
+
+物語の筋: **人の手で丁寧に納めた物を、塩が静かに飲み込んでいく。** 人の仕事はそろっている（棚の段、穴の下の名、棺の紋と波、包みの綱）。塩はそろっていない（傾き、こぼれ、片側だけ）。この 2 つを必ず隣り合わせに置く。
+
+**区域の値**: `kit.tres` を複製して `wet` 0.2・`salt` 0.9・`moss` 0.1・`tide_top` −100。結晶と像は、区域の `salt` と `custom_data` に関わらず、いつも白い。
+
+| 部品 | 形違い | 置き方 |
+|---|---|---|
+| `salt_pillar` | a 太い 1 本・b 細い 1 本が寄り添う・**c 石の柱が片側から塩に飲まれている** | 向きは自由（どの角度でも）。天井 6 m では枝の先が天井に入る。C-b は石の柱 c を手前に、奥ほど a・b を増やすと、進むほど塩に飲まれて見える。c の塩は −X の側なので、見える側へ向ける。**聖堂 C-k は a・b だけ**（折れた後が塩だけのため） |
+| `salt_cluster` | a 真ん中から開く・**b 壁ぎわ（−Z が壁）**・c 低く広い | 下の「80 個の並べ方」 |
+| `coffin` | a 欠けのない身・b 足もとから塩が育つ | 頭は −Z、足は +Z（`small_coffin` と同じ）。ふたと中身は別のメッシュ。下の表 |
+| `shelf_4` | a・b・c（中身の並びと、柱の位置が違う） | −Z（z −0.4）を壁に付ける。下の「30 個の並べ方」 |
+| `statue_choir` | a 裾に低い結晶・b 左の肩から塩が育った・c 背中を大きな結晶が支える・**d 13 人目（冠と引き裾）** | +Z が正面。a・b・c は背の高さが違う（2.0・1.9・2.06 m）。c は背を壁へ。d は自動では選ばれない |
+| `lectern` | a 書見台・b 祭壇 | 読む人は +Z（`markers.reader`）。開いた本 `lectern_book`（と `_marks`）は別のメッシュ。長槍は `markers.spear` のあたりに立てかける |
+
+**80 個の結晶の並べ方**: 大きさ 0.6〜1.35 倍、向きは 360 度自由（b だけは壁に合わせて ±15 度）。壁ぎわは b、床の真ん中は小さい a（0.6〜0.7 倍）、柱や棺の陰は c。1 か所に、大（1.2）と小（0.6）を 0.5〜0.8 m 離して 2 個組にすると、同じ物に見えない。同じ間隔で並べない。通り道の真ん中へは置かない（当たりは高さ 0.7 m）。
+
+**30 個の棚の並べ方**: 同じ形を続けない。8 個なら a c b a b c a b の順（手本 `kit_crypt.gd` の `_shelves`）。段の高さはどの形も同じなので、線が通る。向かい合う列は、始まりの形を変える（a から / c から）。4 個に 1 か所は `wall_4` や口を挟み、前に小さな結晶か棺を置いて列を切る。拡大・縮小はしない（段の線がずれる）。
+
+**棺のふたと中身**（`parts.json` の `lid_states`・`fills`。位置と向きは棺の原点から）
+
+| 状態 | 置く物 |
+|---|---|
+| 閉じた | `coffin_lid_a`（か `_b` 割れたふた）と `_marks` を `closed` へ。中身は要らない |
+| ずれた | ふたを `shifted` へ、中に `coffin_fill_salt` |
+| 開いた | ふたを `open`（+X の側に立てかける）へ。当たりは `open_collision` を足す |
+
+- 中身: `salt` 平らな塩（だれも寝た跡がない）、`wrap` 布でくるみ綱で結んだ人、`left` 起き上がった跡。b の身には `salt` だけ（三角形の上限）。
+- ふたの形は身と自由に組める。動かすときは、`coffin_lid_*` の子に `_marks` がある。
+- 部屋の表から組む道具（`level_plan.gd` の `put`）は、`coffin_a`・`_b`（身）だけを置く。**ふたと中身を置く書き方（例 `"lid": "shifted", "fill": "salt"`）は、区域の担当（WLD-11）が足す。**
+
+**塩の柱が折れるとき**（聖堂 C-k。BOS-3）
+
+| メッシュ | 役割 |
+|---|---|
+| `salt_pillar_a`・`_b` | 折れる前。円柱の当たり（半径 0.6・高さ 6） |
+| `salt_pillar_hang` | 天井 9 m へ継ぐ塩（y 5.2〜9.0）。柱と同じ原点・同じ向きに置く。**折れても残す**（つららに見える） |
+| `salt_pillar_broken` | 折れた後の根元。`_a`・`_b` を隠して見せる。根もとの結晶の場所は折れる前と同じ |
+| `salt_pillar_shard_0`〜`7` | 破片。原点は真ん中。`shards` の `at`・`turn` から飛ばし、`rest_at`・`rest_turn` へ落ち着かせると、床に寝て見える（柱の中心から 1.25〜2.45 m） |
+
+- 根元の当たりは、縁から約 29 度で上がる低い台（高さ 0.3 m、`optional`）。`BossArena` の側で、円柱と入れ替える。破片には当たりを付けない。
+- 13 人目: イゼルの体を消し、**同じ位置・同じ向き**に `statue_choir_d` を出す。手・肘・頭の位置は、`death` の終わり（glb から計算）に合わせてある。人の glb は `Visual` で Y 180 度回るので、像も体の向きに対して 180 度回す。
