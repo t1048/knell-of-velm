@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "rooms": {
+    "south": {"x": [-4, 4], "z": [-8, 0], "side": "a", "walls": {"n": "none"}, "openings": [["s", 0, "arch_4"]], "y": 3, "height": 6, "ceiling": "flat", "squash": 0.93, "parts": [["pillar_6", -3, 0, -3, 0, {"tall": 0.93}], ["pillar_6", 3, 0, -3, 0, {"tall": 0.93}]]},
+    "middle": {"x": [-4, 4], "z": [-10, -8], "walls": {"n": "none", "s": "none"}, "y": 3, "height": 6, "ceiling": "flat", "squash": 0.93, "parts": [["pillar_6", -3, 0, -9, 0, {"tall": 0.93}], ["pillar_6", 3, 0, -9, 0, {"tall": 0.93}]]},
+    "north": {"x": [-4, 4], "z": [-18, -10], "side": "b", "walls": {"s": "none"}, "openings": [["n", 0, "arch_4"]], "y": 3, "height": 6, "ceiling": "flat", "squash": 0.93, "parts": [["pillar_6", -3, 0, -15, 0, {"tall": 0.93}], ["pillar_6", 3, 0, -15, 0, {"tall": 0.93}]]}
+  }
+}

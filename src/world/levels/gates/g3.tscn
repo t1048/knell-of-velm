@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/region_gate.gd" id="gate"]
+[ext_resource type="Script" path="res://src/world/region_gate_door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://src/world/levels/gates/g3_geometry.scn" id="geometry"]
+[ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
+
+[node name="G3" type="Node3D"]
+script = ExtResource("gate")
+region_a = &"b_town"
+region_b = &"c_crypt"
+flags_a = Array[StringName]([&"b.bell.rung"])
+
+[node name="Geometry" parent="." instance=ExtResource("geometry")]
+
+[node name="DoorA" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44, -0.6, -4)
+script = ExtResource("door")
+part = ExtResource("door_4")
+
+[node name="DoorB" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26, -6, 8)
+script = ExtResource("door")
+part = ExtResource("door_4")
+
+[node name="Lamp1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 3, -4)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -4)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, -2.6, 5)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0

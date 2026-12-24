@@ -66,6 +66,8 @@ func _build(path: String) -> bool:
 			triangles += int(plan.parts[batch.get_meta(&"id")]["triangles"][mesh_name]) * (batch.places.size() / PartBatch.STRIDE)
 			batch.remove_meta(&"id")
 		_add(geometry, looks, _make_occluder(room))
+		if room.roof.has_volume():
+			_add(geometry, looks, _make_roof(room.roof))
 		for body: StaticBody3D in _make_bodies(room):
 			solids += body.get_child_count()
 			if room.nav:
@@ -114,6 +116,17 @@ func _make_batch(plan: Plan, room: Plan.Room, mesh_name: String) -> PartBatch:
 	var small := part in SMALL or not part.begins_with("floor") and mesh.get_aabb().size.y < SMALL_HEIGHT
 	batch.visibility_range_end = (plan.draw.y if small else plan.draw.x) + room.box.size.length() / 2.0
 	return batch
+
+
+func _make_roof(box: AABB) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = box.size
+	var node := MeshInstance3D.new()
+	node.name = "Roof"
+	node.mesh = mesh
+	node.position = box.get_center()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	return node
 
 
 ## 床と壁の箱を 1 つの遮る形にまとめる。箱より少し小さくして、壁に接した物を消さない。

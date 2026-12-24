@@ -34,8 +34,9 @@ $proj  = 'D:/Document/repo/knell-of-velm'
 & "$skill/scripts/godot.ps1" --path $proj --import *> "$proj/_tmp_import.log"; $LASTEXITCODE
 python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_import.log"; $LASTEXITCODE
 
-# 起動の確認（120 フレームで自動で終わる）
-& "$skill/scripts/godot.ps1" --path $proj --quit-after 120 *> "$proj/_tmp_boot.log"; $LASTEXITCODE
+# 起動の確認（自動で終わる。約 5 秒）。タイトル。区域は '--' --level=sample_a などを足す
+# 区域は裏で読むので、コマ数が少ないと LOADING のまま終わる。ログに「Game: PLAYING」があることも見る
+& "$skill/scripts/godot.ps1" --path $proj --quit-after 600 *> "$proj/_tmp_boot.log"; $LASTEXITCODE
 python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 # Blender（同時に 1 本）

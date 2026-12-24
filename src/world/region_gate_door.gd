@@ -5,6 +5,7 @@ extends Node3D
 
 const OPEN_DEGREES := 82.0  ## 通路の壁より、葉の先が少し内側に残る角度
 const THICKNESS := 0.3
+const SEAL_COLOR := Color(0.012, 0.016, 0.02)
 const BODY_MASK := 0b1100  ## 主人公と敵の体
 
 @export var part: PackedScene  ## 名前が _door・_door_l・_door_r で終わるメッシュを持つ .glb
@@ -15,6 +16,7 @@ const BODY_MASK := 0b1100  ## 主人公と敵の体
 var _leaves: Array[Node3D] = []
 var _turns: Array[float] = []  ## 葉ごとの回る向き。1 か -1
 var _shape: CollisionShape3D
+var _seal := MeshInstance3D.new()  ## 閉じている間、葉のすき間から向こう（入れ替え中の区域）が見えないようにする板
 var _wanted: bool = false
 var _amount: float = 0.0  ## 0 = 閉、1 = 開
 var _side: float = 1.0  ## 開く側。1 なら扉の −Z の側
@@ -39,6 +41,15 @@ func _ready() -> void:
 	_shape.position = Vector3(box.get_center().x, box.get_center().y, 0.0)
 	body.add_child(_shape)
 	add_child(body)
+	_seal.mesh = QuadMesh.new()
+	(_seal.mesh as QuadMesh).size = Vector2(box.size.x + 0.12, box.size.y + 0.12)  # 縁は口の石の中へ入る
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.albedo_color = SEAL_COLOR
+	dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_seal.material_override = dark
+	_seal.position = box.get_center() * Vector3(1, 1, 0)
+	add_child(_seal)
 	set_physics_process(false)
 
 
@@ -89,6 +100,7 @@ func _physics_process(delta: float) -> void:
 
 func _pose() -> void:
 	var angle := deg_to_rad(OPEN_DEGREES) * smoothstep(0.0, 1.0, _amount) * _side
+	_seal.visible = _amount <= 0.0
 	for index: int in _leaves.size():
 		_leaves[index].rotation.y = angle * _turns[index]
 

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "rooms": {
+    "gate": {"x": [38, 44], "z": [-6, -2], "y": -0.6, "height": 6, "side": "a", "ceiling": "flat", "walls": {"w": "none"}, "openings": [["e", -4, "arch_4"]]},
+    "slope": {"x": [32, 38], "z": [-6, -2], "y": -3.6, "height": 9, "side": "a", "floor": "none", "ceiling": "flat", "walls": {"e": "none"}, "openings": [["w", -4, "gap", {"width": 4, "height": 6}]], "parts": [["stair_4", 35, 0, -4, -90]]},
+    "landing": {"x": [28, 32], "z": [-6, -2], "y": -3.6, "height": 6, "side": "a", "ceiling": "flat", "walls": {"w": "none", "e": "none"}},
+    "corner": {"x": [24, 28], "z": [-6, -2], "y": -3.6, "height": 6, "ceiling": "flat", "walls": {"e": "none", "s": "none"}},
+    "ledge": {"x": [24, 28], "z": [-2, 0], "y": -3.6, "height": 6, "side": "b", "ceiling": "flat", "walls": {"n": "none"}, "openings": [["s", 26, "gap", {"width": 4, "height": 3}]]},
+    "descent": {"x": [24, 28], "z": [0, 6], "y": -6, "height": 6, "side": "b", "floor": "none", "ceiling": "flat", "salt": 0.8, "walls": {"n": "none", "s": "none"}, "parts": [["stair_4", 26, 0, 3, 0, {"tall": 0.8}]]},
+    "foot": {"x": [24, 28], "z": [6, 8], "y": -6, "height": 6, "side": "b", "ceiling": "flat", "salt": 0.9, "walls": {"n": "none"}, "openings": [["s", 26, "arch_4"]]}
+  }
+}

@@ -1,0 +1,110 @@
+# 区域の作り方
+
+区域の担当は、これと [world.md](../../../docs/design/world.md) の自分の区域の章を読めば始められる。約束（署名と場面の形）は [architecture.md](../../../docs/design/architecture.md) 5.9・11 章。手本は `_sample/`（**見本。後で消す**: フォルダと、`data/regions.json` の `sample_a`・`sample_b` の 2 行）。
+
+## 1. 手順
+
+1. `<区域>/<区域>_rooms.json` に部屋の表を書く（2 章）。
+2. 組む。地形 `<区域>_geometry.scn` とナビ `<区域>_nav.res` ができる。**この 2 つは手で直さない。**
+3. 初めてなら `_sample/sample_a.tscn` を写して `<区域>.tscn` を作り、`region_id`・`far`・印・敵・光・`Zones` の通路を書き替える（3 章）。
+4. 取り込み → 撮影の道具で見る → 直したら 2 へ。部屋を 1 つ足すごとに見るのが、いちばん早い。
+
+```powershell
+$env:GODOT_BIN = 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe'
+$skill = 'C:/Users/kento/.claude/skills/godot-game-dev'; $proj = 'D:/Document/repo/knell-of-velm'
+# 組む（1 区域 1 秒ほど。, で続けて書ける）。表の誤りは全部並び、1 つでもあれば何も書かずに終了コード 1
+& "$skill/scripts/godot.ps1" --path $proj --script res://tools/world/build_level.gd --quit-after 20000 '--' --rooms=res://src/world/levels/_sample/sample_a_rooms.json *> "$proj/_tmp_build.log"; $LASTEXITCODE
+& "$skill/scripts/godot.ps1" --path $proj --import *> "$proj/_tmp_import.log"; $LASTEXITCODE
+# 撮る（場所ごとの 1 枚と、高さ 2.6 m で切った見取り図）。描画の回数が REPORT の行に出る
+python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position '-4000,-4000' --resolution 1920x1080 --quit-after 4000 res://tools/world/level_shot.tscn '--' --level=sample_a '--views=yard:0,2.4,26>0,1.4,0;hall:0,2.4,-10>0,1.5,-22' --top=72,2.6,-1,2 --out=wld2 *> "$proj/_tmp_shot.log"
+# 遊ぶ。--at は Markers の名前か灯鐘の ID（書かなければ区域の開始点か、最初の灯鐘）
+& 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64.exe' --path $proj '--' --level=sample_a --at=bell_s1
+```
+
+## 2. 部屋の表
+
+```json
+{
+  "format": 1,
+  "kit": "res://src/world/levels/b_town/b_town_kit.tres",
+  "draw": [80, 35],
+  "rooms": {
+    "hall": {
+      "x": [-8, 8], "z": [-24, -8], "y": 0, "height": 6,
+      "ceiling": "vault_4", "salt": 0.7,
+      "walls": { "s": "none", "w": "broken" },
+      "openings": [["n", 0, "arch_2"], ["e", -16, "gap", { "width": 4 }]],
+      "parts": [["pillar_6", -4, 0, -20, 0, { "tall": 0.835, "repeat": [0, 8, 2] }]],
+      "sees": ["yard"]
+    }
+  }
+}
+```
+
+**全体**: `kit` = 区域の材質（`kit.tres` の複製。手本 `_sample/sample_b_kit.tres`。書かなければ `kit.tres`）。`draw` = 描く限度 m の [建物, 小物]（world.md 13 章）。
+
+**部屋**: x・z は world.md の表の数をそのまま書く。2 m の倍数。
+
+| キー | 意味 | 書かないとき |
+|---|---|---|
+| `x`・`z` | [小さいほう, 大きいほう]。壁の中心線がこの線に乗る | 必須 |
+| `y`・`height` | 床の高さと、壁の高さ（3 の倍数） | 0・6 |
+| `floor`・`holes` | `"none"` で床なし。`holes` は床を抜く四角 `[[x0, z0, x1, z1]]` | 石床・なし |
+| `surface` | 足音の材質 `stone`・`water`・`sand`・`wood`・`metal` | `stone` |
+| `ceiling` | `vault_4`（丸天井。4 m の倍数の部屋だけ）・`flat`（平らな石）・`none`（空） | `none` |
+| `ceiling_at` | 天井の高さ（床から）。丸天井は曲面の付け根 | 丸 `height` − 1、平 `height` |
+| `walls` | 辺 `n`・`s`・`w`・`e` ごとに `wall`・`broken`（崩れた壁）・`parapet`（胸壁）・`none` | `wall` |
+| `openings` | `[辺, 中心の x か z, 部品, {…}]`。部品は `arch_2`・`arch_4`・`gap`（空けるだけ。`width`・`height`）。`up` = 床から口の下までの高さ | なし |
+| `parts` | `[部品, x, 床からの高さ, z, 向き, {…}]`。向きは度で、上から見て左回り | なし |
+| `sees` | 隣り合わないのに見える部屋（口の先の先、吹き抜けの下、窓の外） | なし |
+| `nav` | `false` で敵が入れない部屋（灯鐘の部屋） | `true` |
+| `salt`・`wet` | 部屋の全部の部品の塩・濡れ（0〜1） | 位置から決まる |
+| `squash` | 壁と天井だけを縦に縮める割合。上を別の床が通る所 | 1 |
+| `side` | 境の通路だけ。`"a"` か `"b"`。書かない部屋が中央 | — |
+
+`parts` の `{…}`: `variant`（形違い 0〜）、`tall`（縦だけ伸ばす）、`scale`、`tilt`（X 軸の傾き 度）、`salt`・`wet`・`light`、`repeat` `[dx, dz, 個数]`。
+
+**道具がやること**: 床・壁・天井を部品で埋める。続く床と壁の当たりを大きな箱にまとめる。部屋ごと・形ごとに 1 つの描画（`PartBatch`）にする。遮る形と、天井の影を作る。上の欠けた壁を、空の下だけに混ぜる。ナビを焼く。
+
+**決まり**
+
+- **隣り合う部屋の境の壁は、片方だけに書く。** もう片方のその辺は `none`。両方に書くと、同じ面が重なってちらつく。
+- 高さの違う部屋の境は、高いほうが壁を持ち、`["n", 12, "gap", { "width": 4, "height": 6 }]` のように下だけ空ける。
+- **丸天井の先に、壁なしで平らな天井や高い部屋をつなげない**（上に隙間ができる。道具が止める）。口のある壁を挟むか、両方 `flat` にする。
+- 境の通路の口（`arch_4`・`arch_2`）は**通路の側が持つ**。区域の壁は `["e", 8, "gap", { "width": 4 }]` で空ける。
+- 階段は、階段だけの部屋（床 `none`、`height` 9）にする。`stair_4` は +Z が低く −Z が高い。向き 90 で西へ、180 で南へ、−90 で東へ上がる。
+- `arch_2` は幅 4 m を使う。中心は、辺の端から 2 m の倍数の所。`arch_4` は、端から 2 か 3 m + 2 m の倍数（つまり 1 m 刻み）でよい。
+- 動く部品（扉・灯鐘・昇降機・霧・拾い物の光）は表に書けない。区域のシーンに置く。
+- 位置は 0.25 m の倍数、向きは 90 度単位が基本（模様のつながり）。瓦礫と岩は自由な向きでよい。
+
+## 3. 区域のシーン
+
+| 子 | 決まり |
+|---|---|
+| `Geometry` | `<区域>_geometry.scn` をそのまま置く |
+| `Props`・`Lights` | 子の名前を部屋の ID と同じにすると、部屋と一緒に見せ消しされる。部屋の明かりは `Lights/<部屋>/` に |
+| `Lights` | `WorldEnvironment` 1 つと、月・補助光の `DirectionalLight3D` 2 つを、この順で置く。値は art.md 4 章。読み込むときに `LevelSky` が引き取り、前の区域から 2 秒で移る |
+| `Navigation` | `navigation_mesh` に `<区域>_nav.res` |
+| `Spawns` | `EnemySpawn`。`spawn_id` は全区域で違う名前にする（倒した印に使う） |
+| `Zones` | 境の通路 `gates/g*.tscn` を**原点に**置く。`AmbienceZone` で部屋の響き |
+| `Markers` | 開始点 `start` と、灯鐘と同じ ID の印（`RestBell` ができるまでの立つ位置）。−Z が前 |
+
+根の `far` に、見える遠景を書く: `tower`・`chain_tower`・`town`・`shore`（`FarScenery`）。
+
+**戻り方**: 区域の物は、入るたびに作り直される。扉や拾い物は `_ready` で `GameState.has_flag` を読んで形を合わせる。敵は、歩いて行き来する間は倒れたまま、休息・死亡・灯鐘の移動で全区域が戻る。
+
+## 4. 境の通路
+
+`gates/g1.tscn`〜`g5.tscn`。形は world.md 7 章の寸法のとおりで、`<ID>_rooms.json` から組む。区域の側でするのは、`Zones` の原点に置くことと、壁に `gap` を空けることだけ。
+
+| ID | 区域の側の口（中心と、空ける幅） |
+|---|---|
+| G1 | A: 東の壁 (48, 68) 幅 4、床 0／B: 南の壁 (58, 50) 幅 4、床 0 |
+| G2 | B: 西の壁 (22, −12) 幅 4、床 0／A: 北の壁 (12, 12) 幅 4、床 3 |
+| G3 | B: 西の壁 (44, −4) 幅 4、床 −0.6／C: 北の壁 (26, 8) 幅 4、床 −6 |
+| G4 | C: 西の壁 (−52, 50) 幅 4、床 −12／A: 西の壁 (−60, 68) **幅 4・高さ 3**（`arch_2`）、床 0 |
+| G5 | A: 北の壁 (0, 0) 幅 4、床 3／D: 南の壁 (0, −18) 幅 4、床 3 |
+
+- 扉は、今いる区域の側だけが、近づくと開く。印（`flags_a`・`flags_b`）が全部立つまでは開かない。「押して開ける」「こちらからは開かない」の表示は WLD-4 が扉のそばに足す（印を立てれば、扉が開く）。
+- 扉の見た目は `RegionGateDoor.part`（`door_4`・`door_2`）。潮門・大扉の部品ができたら差し替える。葉のメッシュの名前は `_door`・`_door_l`・`_door_r` で終わらせる。
+- 新しい通路を作るときは、両端の部屋に `side` を書き、書かない部屋（中央）を 2 m 以上はさむ。扉から中央まで 8 m 以上。

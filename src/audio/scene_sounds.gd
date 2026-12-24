@@ -90,7 +90,11 @@ func _on_mode_changed(mode: Game.Mode) -> void:
 			_region_music = &""
 
 
+## 表に無い区域（検証用の部屋）では、曲も環境音も鳴らさない。
 func _on_region_entered(region_id: StringName) -> void:
+	if not DataDB.get_ids(&"region").has(region_id):
+		change_place(&"", 2.5, &"")
+		return
 	var region := DataDB.get_region(region_id)
 	change_place(region.ambience, 2.5, region.music)
 

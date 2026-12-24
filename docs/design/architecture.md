@@ -99,7 +99,7 @@ Main (Node, main.gd)
 ```
 
 - タイトルも `UiRoot` の画面。`change_scene_to_file` は使わない（音と状態を途切れさせないため）。
-- 検証用に `src/main/test_room.tscn`（1 部屋）を持つ。区域と同じ `LevelRoot` で作り、`--level=test_room` の引数（`OS.get_cmdline_user_args()`）でタイトルを飛ばして直接開ける。引数は debug ビルドでだけ有効。
+- 検証用に `src/main/test_room.tscn`（1 部屋）を持つ。区域と同じ `LevelRoot` で作り、`--level=test_room` の引数（`OS.get_cmdline_user_args()`）でタイトルを飛ばして直接開ける。`--level=<区域の ID>` でどの区域からも始められ、`--at=<灯鐘の ID か印>` で場所も選べる（書かなければ区域の開始点か、最初の灯鐘）。引数は debug ビルドでだけ有効。
 
 ### 3.3 `Game` の公開する約束
 
@@ -122,6 +122,7 @@ func set_scripted(active: bool) -> void     # 会話・休息・演出の間は 
 func rest_at(bell_id: StringName) -> void
 func finish_rest() -> void
 func travel_to(bell_id: StringName) -> void
+func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめるの共通の道。await できる
 func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）
 func quit_game() -> void
 ```
@@ -672,16 +673,26 @@ func get_position() -> Vector3
 ```gdscript
 class_name LevelRoot extends Node3D                    # 各区域のシーンの根
 @export var region_id: StringName
+@export var far: Array[StringName]                     # 見える遠景（FarScenery の名前）
 func get_marker(marker_id: StringName) -> Transform3D  # Markers の下の Marker3D
-func reset_actors() -> void                            # 敵を戻す。倒したボスは戻さない
+func has_marker(marker_id: StringName) -> bool
+func get_spawn_point(spot_id: StringName) -> Transform3D   # 灯鐘の ID なら RestBell.get_spawn、無ければ同じ名前の印
+func find_free_spot(at: Transform3D) -> Transform3D    # 真下の床の上で、敵から離れた所
+func reset_actors() -> void                            # 敵を戻す（全区域）。グループ resettable の reset() を呼ぶ。倒したボスは、ボスの部屋が印を見て戻さない
 func get_director() -> EnemyDirector
 
 class_name LevelLoader extends Node
-signal region_ready(region_id: StringName)
-func preload_region(region_id: StringName) -> void     # 裏で読む
-func enter_region(region_id: StringName) -> void       # 足して、前の区域を外す。await できる
+signal region_ready(region_id: StringName)             # 裏の用意が終わった
+signal region_changed(level: LevelRoot)
+func preload_region(region_id: StringName) -> void     # 裏で読んで組む。何度呼んでもよい
+func drop_preload(region_id: StringName) -> void
+func enter_region(region_id: StringName) -> void       # 直接の移動。前の区域を外してから足す。await の後、床も敵もそろっている。人は Game.go_to が置く
+func cross_region(region_id: StringName) -> void       # 境の通路での入れ替え。RegionGate だけが呼ぶ
+func unload() -> void                                  # タイトルへ戻るとき
 func get_current() -> LevelRoot
 func is_ready(region_id: StringName) -> bool
+func is_settled() -> bool                              # 移動の途中でなく、敵がそろった
+func get_sky() -> LevelSky                             # blend_to(environment, 秒) で、区域の中でも空気を変えられる
 
 class_name RestBell extends Interactable               # 灯鐘
 @export var bell_id: StringName
@@ -704,6 +715,9 @@ func set_open(open: bool, instant: bool) -> void
 class_name EchoPool extends Interactable               # 響き溜まり
 class_name KillZone extends Area3D                     # 落下死
 class_name RegionGate extends Node3D                   # 区域の境（11 章）
+@export var region_a: StringName                       # DoorA の側。region_b は DoorB の側
+@export var flags_a: Array[StringName]                 # この印が全部立つまで DoorA は開かない。flags_b も同じ
+class_name RegionGateDoor extends Node3D               # 通路の端の扉。part = door_2・door_4 など
 # AmbienceZone は 5.7
 class_name FinalChoice extends Interactable            # 結末
 @export var ending_id: StringName
@@ -713,9 +727,9 @@ class_name FinalChoice extends Interactable            # 結末
 
 ```text
 <region_id> (LevelRoot)
-├─ Geometry      … .glb の置き場と衝突（StaticBody3D）
-├─ Props         … 小物。MultiMesh を優先
-├─ Lights        … 光と WorldEnvironment
+├─ Geometry      … 部屋の表から組んだ <region_id>_geometry.scn（11 章。手で直さない）
+├─ Props         … 表に書けない小物。子の名前を部屋の ID にすると、部屋と一緒に見せ消しされる
+├─ Lights        … 光（同上）と WorldEnvironment・月・補助光（この 3 つは読み込むときに LevelSky が引き取る）
 ├─ Navigation    … NavigationRegion3D（焼いた結果を .tres で持つ）
 ├─ Spawns        … EnemySpawn
 ├─ Interactables … RestBell、Pickup、Door、碑文、NPC
@@ -765,7 +779,7 @@ func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（
 | 5 | `player_hurt` | プレイヤーの `Hurtbox` | 敵の `Hitbox`・飛び道具 |
 | 6 | `enemy_hurt` | 敵と壊れる物の `Hurtbox` | プレイヤーの `Hitbox`・響撃 |
 | 7 | `interactable` | `Interactable` | プレイヤーの調べる範囲 |
-| 8 | `trigger` | `KillZone`・`RegionGate`・`AmbienceZone`・`BossArena` の `Area3D`（mask は 3） | — |
+| 8 | `trigger` | `KillZone`・`AmbienceZone`・`BossArena` の `Area3D`（mask は 3） | — |
 | 9 | `arena_wall` | ボス戦の霧の壁 | 体 |
 
 `Hitbox` は体を持たず、調べるだけ。床の材質は `StaticBody3D` のメタデータ `surface`（`stone`・`water`・`sand`・`wood`・`metal`）。無ければ `stone`。
@@ -1001,10 +1015,22 @@ func get_enemy_tuning() -> EnemyTuning                                     # dat
 
 - **区域は 1 つだけ置く。** 境の通路を通る短い間だけ 2 つになる。4 区域は同じワールド座標で作り、`LevelRoot` は全部原点に置く。だから通路の両側がぴったり重なる。
 - **境（`RegionGate`）の形**: 長さ 14 m 以上の、曲がりか扉で先が見えない通路。
-  1. 手前の `Area3D` に入る → `preload_region`（`ResourceLoader.load_threaded_request`）。
-  2. 中央の `Area3D` に入る → 読み終わっていれば `enter_region`。まだなら奥の扉を閉じたままにし、重い扉を開ける動き（`push`、1.6 秒）の間に待つ。
-  3. 新しい区域を足し、1 フレーム後に前の区域を `queue_free` する。
+  1. 扉に 12 m まで近づく → `preload_region`。別のスレッドで読んで組み、出てくる敵の場面も読む。使わずに 26 m 離れたら捨てる。
+  2. 扉は、**今の区域の側だけ**が開く。中央を越えると後ろの扉を閉じ切り、向こうの用意ができていれば `cross_region`。まだなら密室で待つ。引き返せば後ろの扉がまた開く。
+  3. 同じフレームで新しい区域を足し、前の区域を見えなくする。当たりは 2 刻み後まで残す（足元の床が途切れない）。敵を 2 フレームに 1 体ずつ置き、そろったら前の扉が開く。前の区域は 1 フレーム 1.5 ms ずつ片付ける。
+  4. 主人公のいる側は、`Area3D` でなく通路の部屋の箱で調べる（入れ替えの瞬間に途切れない）。通路を出たときに `region_entered` を出す（同じ区域へ戻ったときも出る。区域名の表示は、前と違うときだけにする）。
+- **1 組だけの物**: 空・霧・環境光・月は `LevelSky`、遠景は `FarScenery` が持ち、区域が替わっても作り直さない。値は 2 秒で移る。
+- **倒した敵**: 歩いて行き来する間は倒れたまま。休息・死亡・灯鐘の移動で全区域が戻る。`LevelLoader` が覚え、保存はしない。
 - **灯鐘の移動・死亡の復帰**は暗転の中で入れ替える。先に古い区域を外してから新しい区域を足し、メモリの山を作らない。
+- **部屋の表**: 区域と通路の地形は `<ID>_rooms.json`（部屋の範囲・壁・口・天井・部品の ID と位置）から `tools/world/build_level.gd` が組む。書き方と手順は [src/world/levels/README.md](../../src/world/levels/README.md)。
+
+  ```json
+  "hall": { "x": [-8, 8], "z": [-24, -8], "y": 0, "height": 6, "ceiling": "vault_4",
+    "walls": { "s": "none" }, "openings": [["n", 0, "arch_2"]],
+    "parts": [["pillar_6", -4, 0, -20, 0, { "repeat": [0, 8, 2] }]], "sees": ["yard"] }
+  ```
+
+  床と壁は道具が部品で埋め、部屋ごと・形ごとに 1 つの `MultiMesh`（`PartBatch`）、部屋ごとの当たり・遮る形・ナビを作る。`LevelRoot` は、主人公とカメラのいる部屋から見える部屋（隣と `sees`）だけを描く。
 - **予算**（区域 1 つ）: 見えている三角形 60 万以下、描画回数 1,200 以下、テクスチャは 1 枚 1024 px 以下で VRAM 圧縮とミップマップあり、区域の合計 300 MB 以下。ゲーム全体のメモリ 2.5 GB 以下。
 - **光**: 影つきの平行光 1 + 影つきの点光源 2 まで。ほかは影なし、`distance_fade` あり。間接光は環境光と焼いた光（`LightmapGI`）か頂点色で作る。SDFGI・VoxelGI・SSR は使わない。体積霧は使わず、深さと高さの霧で作る。
 - **間引き**: 小物は `MultiMeshInstance3D`、`visibility_range_end`、`OccluderInstance3D`。画面外で 30 m より遠い敵は思考とアニメーションを止める。

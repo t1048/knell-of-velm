@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "rooms": {
+    "foot": {"x": [-54, -52], "z": [48, 52], "y": -12, "height": 6, "side": "a", "ceiling": "flat", "salt": 0.8, "walls": {"w": "none"}, "openings": [["e", 50, "arch_4"]]},
+    "climb_1": {"x": [-60, -54], "z": [48, 52], "y": -12, "height": 9, "side": "a", "floor": "none", "ceiling": "flat", "salt": 0.7, "walls": {"w": "none"}, "openings": [["e", 50, "gap", {"width": 4, "height": 6}]], "parts": [["stair_4", -57, 0, 50, 90]]},
+    "climb_2": {"x": [-66, -60], "z": [48, 52], "y": -9, "height": 9, "side": "a", "floor": "none", "ceiling": "flat", "salt": 0.6, "walls": {"w": "none"}, "openings": [["e", 50, "gap", {"width": 4, "height": 6}]], "parts": [["stair_4", -63, 0, 50, 90]]},
+    "corner": {"x": [-70, -66], "z": [48, 52], "y": -6, "height": 6, "ceiling": "flat", "walls": {"e": "none", "s": "none"}},
+    "climb_3": {"x": [-70, -66], "z": [52, 58], "y": -6, "height": 9, "side": "b", "floor": "none", "ceiling": "flat", "walls": {"s": "none"}, "openings": [["n", -68, "gap", {"width": 4, "height": 6}]], "parts": [["stair_4", -68, 0, 55, 180]]},
+    "climb_4": {"x": [-70, -66], "z": [58, 64], "y": -3, "height": 9, "side": "b", "floor": "none", "ceiling": "flat", "walls": {"s": "none"}, "openings": [["n", -68, "gap", {"width": 4, "height": 6}]], "parts": [["stair_4", -68, 0, 61, 180]]},
+    "head": {"x": [-70, -66], "z": [64, 70], "y": 0, "height": 6, "side": "b", "ceiling": "flat", "walls": {"n": "none"}, "openings": [["e", 68, "gap", {"width": 4}]]},
+    "tomb": {"x": [-66, -60], "z": [66, 70], "y": 0, "height": 6, "side": "b", "ceiling": "flat", "walls": {"w": "none"}, "openings": [["e", 68, "arch_2"]]}
+  }
+}

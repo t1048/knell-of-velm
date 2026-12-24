@@ -9,7 +9,7 @@ const OPENINGS: Dictionary[String, Vector2] = {"arch_2": Vector2(4, 3), "arch_4"
 ## 辺の名前: [壁の表が部屋の内を向く角度]
 const SIDES: Dictionary[String, float] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}
 const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "walls",
-	"openings", "parts", "sees", "nav", "side", "salt", "wet"]
+	"openings", "parts", "sees", "nav", "side", "salt", "wet", "squash"]
 const OPTION_KEYS: Array[String] = ["variant", "tall", "scale", "salt", "wet", "light", "repeat", "tilt"]
 
 
@@ -23,6 +23,9 @@ class Room:
 	var part_of: Dictionary[String, String] = {}  ## メッシュの名前 → 部品の ID
 	var solids: Array[Dictionary] = []  ## {"shape": Shape3D, "at": Transform3D, "layer": int, "surface": String}
 	var walls: Array[Dictionary] = []  ## 遮る箱 {"size": Vector3, "at": Transform3D}
+	var vault: float = INF  ## 丸天井の付け根の高さ。丸天井でなければ INF
+	var bare: PackedStringArray = []  ## 壁の無い辺と、gap の口のある辺
+	var roof: AABB  ## 天井の上に置く、影だけの板。天井が無ければ大きさ 0
 
 
 var errors: PackedStringArray = []
@@ -33,6 +36,7 @@ var draw: Vector2 = Vector2(110, 45)  ## 描く限度 m。x = 建物、y = 小�
 var count: int = 0
 
 var _where: String = ""
+var _covered: Array[AABB] = []  ## 天井のある部屋の箱
 var _shapes: Dictionary[String, Shape3D] = {}
 
 
@@ -46,9 +50,15 @@ func read(path: String) -> bool:
 	if table.has("draw"):
 		draw = Vector2(table["draw"][0], table["draw"][1])
 	for id: String in table["rooms"]:
+		var row: Dictionary = table["rooms"][id]
+		if row.get("ceiling", "none") != "none" and row.has("x") and row.has("z"):
+			_covered.append(AABB(Vector3(row["x"][0], row.get("y", 0.0), row["z"][0]),
+					Vector3(row["x"][1] - row["x"][0], row.get("height", 6.0), row["z"][1] - row["z"][0])).grow(0.5))
+	for id: String in table["rooms"]:
 		_where = id
 		_read_room(id, table["rooms"][id])
 	_link_neighbours()
+	_check_vaults()
 	return errors.is_empty()
 
 
@@ -66,7 +76,7 @@ func _read_room(id: String, row: Dictionary) -> void:
 	var x := Vector2(row["x"][0], row["x"][1])
 	var z := Vector2(row["z"][0], row["z"][1])
 	for value: float in [x.x, x.y, z.x, z.y]:
-		if fposmod(value, 2.0) != 0.0:
+		if not _is_step(value, 2.0):
 			_fail("部屋の端 %s が 2 m の格子に無い" % value)
 	if x.y <= x.x or z.y <= z.x:
 		_fail("x・z は [小さいほう, 大きいほう]")
@@ -82,8 +92,36 @@ func _read_room(id: String, row: Dictionary) -> void:
 		_lay_floor(room, y, row.get("holes", []), surface, look)
 	_lay_ceiling(room, y, height, row, look)
 	_build_walls(room, y, height, row, look)
+	_squash(room, y, row.get("squash", 1.0))
 	for part: Array in row.get("parts", []):
 		_put_row(room, y, part, look)
+
+
+## 壁と天井だけを縦に縮める。上を別の床（水道橋など）が通る所で、壁の頭がその床に出ないように。
+func _squash(room: Room, y: float, share: float) -> void:
+	if share == 1.0:
+		return
+	var flat := Transform3D(Basis.from_scale(Vector3(1, share, 1)), Vector3(0, y * (1.0 - share), 0))
+	for mesh_name: String in room.places:
+		var list := room.places[mesh_name]
+		for start: int in range(0, list.size(), PartBatch.STRIDE):
+			if mesh_name.begins_with("floor") and list[start + 7] <= y:
+				continue  # 床。平らな天井にも同じ部品を使うので、高さで見分ける
+			for column: int in 3:
+				list[start + 4 + column] *= share
+			list[start + 7] = y + (list[start + 7] - y) * share
+		room.places[mesh_name] = list
+	for solid: Dictionary in room.solids + room.walls:
+		var at: Transform3D = solid["at"]
+		if at.origin.y <= y:
+			continue
+		at.origin = flat * at.origin
+		solid["at"] = at
+		if solid.has("size"):
+			solid["size"] *= Vector3(1, share, 1)
+		elif solid["shape"] is BoxShape3D:
+			solid["shape"] = _box((solid["shape"] as BoxShape3D).size * Vector3(1, share, 1))
+	room.roof = flat * room.roof
 
 
 # --- 床と天井 ---
@@ -114,11 +152,14 @@ func _lay_ceiling(room: Room, y: float, height: float, row: Dictionary, look: Di
 		return
 	var start := room.box.position
 	var size := room.box.size
+	# 天井の部品は裏の面が無く、月の光が抜ける。壁の上に、影だけを落とす板をかぶせる。
+	room.roof = AABB(Vector3(start.x - 0.25, y + height - 0.12, start.z - 0.25), Vector3(size.x + 0.5, 0.1, size.z + 0.5))
 	if kind == "vault_4":
 		var at: float = y + float(row.get("ceiling_at", height - 1.0))
-		if fposmod(size.x, 4.0) != 0.0 or fposmod(size.z, 4.0) != 0.0:
+		if not _is_step(size.x, 4.0) or not _is_step(size.z, 4.0):
 			_fail("vault_4 の天井は、幅も奥行も 4 m の倍数の部屋だけ。ほかは flat")
 			return
+		room.vault = at
 		for i: int in int(size.x / 4.0):
 			for j: int in int(size.z / 4.0):
 				var center := Vector3(start.x + i * 4 + 2, at, start.z + j * 4 + 2)
@@ -191,6 +232,8 @@ func _build_walls(room: Room, y: float, height: float, row: Dictionary, look: Di
 		for opening: Array in row.get("openings", []):
 			if opening[0] == side:
 				cuts.append(_read_opening(opening, from, to, height))
+		if kind == "none" or cuts.any(func(cut: Dictionary) -> bool: return cut["part"] == "gap"):
+			room.bare.append(side)
 		if kind == "none":
 			if not cuts.is_empty():
 				_fail("壁の無い辺 %s に口がある" % side)
@@ -218,14 +261,14 @@ func _read_opening(row: Array, from: float, to: float, height: float) -> Diction
 		_fail("口の部品は arch_2・arch_4・gap: " + part)
 	var up: float = options.get("up", 0.0)
 	var half := size.x / 2
-	if part == "arch_4" and (fposmod(row[1] - half - from, 2.0) != 0.0 or row[1] - half < from or row[1] + half > to):
+	if part == "arch_4" and (not _is_step(row[1] - half - from, 2.0) or row[1] - half < from or row[1] + half > to):
 		half = 2.0  # 両わきの 1 m は壁より厚いので、壁をその中へ差し込める
 	var cut := {"part": part, "from": float(row[1]) - half, "to": float(row[1]) + half, "up": up, "height": size.y}
 	if cut["from"] < from or cut["to"] > to:
 		_fail("口 %s が壁からはみ出す（%s〜%s、壁は %s〜%s）" % [part, cut["from"], cut["to"], from, to])
-	if fposmod(cut["from"] - from, 2.0) != 0.0:
+	if not _is_step(cut["from"] - from, 2.0):
 		_fail("口 %s の中心 %s だと、壁が 2 m の格子に合わない（1 m ずらす）" % [part, row[1]])
-	if up + size.y > height:
+	if up + size.y > height + 0.01:
 		_fail("口 %s が壁より高い" % part)
 	return cut
 
@@ -255,22 +298,25 @@ func _fill(room: Room, side: String, kind: String, from: float, to: float, low: 
 	if kind != "wall":
 		_fail("walls は wall・broken・parapet・none: " + kind)
 		return
-	if fposmod(high - low, COURSE) != 0.0:
+	if not _is_step(high - low, COURSE):
 		_fail("壁の高さ %s が 3 m の倍数でない" % (high - low))
 		return
 	var bottom := low
 	while bottom < high - 0.01:
-		var tall := 6.0 if high - bottom >= 6.0 else 3.0
+		var tall := 6.0 if high - bottom >= 5.99 else 3.0
 		var at := from
 		while at + 4.0 <= to:
-			var top := look.merged({"top": bottom + tall >= high})
-			put(room, "wall_4h" if tall == 6.0 else "wall_4", _on_side(room, side, at + 2.0, bottom), yaw, top)
+			var place := _on_side(room, side, at + 2.0, bottom)
+			# 上の欠けた形は、壁の上に空しか無い所だけ。隣の部屋に天井があっても使わない。
+			var crown := place + Vector3.UP * tall
+			var open := bottom + tall >= high - 0.01 and not _covered.any(func(box: AABB) -> bool: return box.has_point(crown))
+			put(room, "wall_4h" if tall == 6.0 else "wall_4", place, yaw, look.merged({"top": open}))
 			at += 4.0
 		if at < to:
 			for step: int in int(tall / COURSE):
 				put(room, "wall_2", _on_side(room, side, at + 1.0, bottom + step * COURSE), yaw, look)
 		bottom += tall
-	_add_wall_box(room, side, from, to, low, high, 0.6 if high - low >= 6.0 else 0.5, 1)
+	_add_wall_box(room, side, from, to, low, high, 0.6 if high - low >= 5.99 else 0.5, 1)
 
 
 func _on_side(room: Room, side: String, along: float, y: float) -> Vector3:
@@ -336,7 +382,7 @@ func put(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary 
 	if kinds.is_empty():
 		_fail("%s は動く部品か仕掛け。表でなく、区域のシーンに置く" % part)
 		return {}
-	for value: float in [at.x, at.y, at.z]:
+	for value: float in [at.x, at.z]:
 		if absf(value * 4.0 - roundf(value * 4.0)) > 0.001:
 			_fail("%s の位置 %s が 0.25 m の倍数でない（模様が切れる）" % [part, at])
 			return {}
@@ -453,6 +499,45 @@ func _link_neighbours() -> void:
 			links[StringName(other_id)][String(room.id)] = true
 	for room: Room in rooms:
 		room.sees = PackedStringArray(links[room.id].keys())
+
+
+## 丸天井の縁は部屋の天辺より低い。壁の無い辺の先が、同じ高さの丸天井でないと、上に空が見える。
+func _check_vaults() -> void:
+	for room: Room in rooms:
+		if room.vault == INF:
+			continue
+		for other: Room in rooms:
+			var side := _get_touching_side(room, other)
+			var back := _get_touching_side(other, room)
+			if side == "" or not room.bare.has(side) or not other.bare.has(back):
+				continue
+			if not is_equal_approx(other.vault, room.vault):
+				_where = room.id
+				_fail("vault_4 の壁の無い辺 %s の先（%s）が、同じ高さの vault_4 でない。間に口のある壁を置くか、両方 flat にする" % [side, other.id])
+
+
+## other が room のどの辺に接しているか。接していなければ ""。
+func _get_touching_side(room: Room, other: Room) -> String:
+	if room == other:
+		return ""
+	var a := Rect2(room.box.position.x, room.box.position.z, room.box.size.x, room.box.size.z)
+	var b := Rect2(other.box.position.x, other.box.position.z, other.box.size.x, other.box.size.z)
+	if minf(a.end.x, b.end.x) - maxf(a.position.x, b.position.x) > 0.1:
+		if is_equal_approx(a.position.y, b.end.y):
+			return "n"
+		if is_equal_approx(a.end.y, b.position.y):
+			return "s"
+	if minf(a.end.y, b.end.y) - maxf(a.position.y, b.position.y) > 0.1:
+		if is_equal_approx(a.position.x, b.end.x):
+			return "w"
+		if is_equal_approx(a.end.x, b.position.x):
+			return "e"
+	return ""
+
+
+## value が step の倍数か。小数の丸めは許す。
+func _is_step(value: float, step: float) -> bool:
+	return absf(value - roundf(value / step) * step) < 0.001
 
 
 func _fail(message: String) -> void:

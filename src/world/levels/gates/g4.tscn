@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/region_gate.gd" id="gate"]
+[ext_resource type="Script" path="res://src/world/region_gate_door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://src/world/levels/gates/g4_geometry.scn" id="geometry"]
+[ext_resource type="PackedScene" path="res://assets/world/common/door_2.glb" id="door_2"]
+[ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
+
+[node name="G4" type="Node3D"]
+script = ExtResource("gate")
+region_a = &"c_crypt"
+region_b = &"a_shore"
+flags_b = Array[StringName]([&"c.shortcut.tomb_to_shore"])
+
+[node name="Geometry" parent="." instance=ExtResource("geometry")]
+
+[node name="DoorA" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52, -12, 50)
+script = ExtResource("door")
+part = ExtResource("door_4")
+
+[node name="DoorB" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, 0, 68)
+script = ExtResource("door")
+part = ExtResource("door_2")
+
+[node name="Lamp1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -8, 50)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="Lamp2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, -4.5, 50)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="Lamp3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, -2, 51)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="Lamp4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 3.5, 62)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="Lamp5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, 3.4, 68)
+light_color = Color(0.788, 0.847, 0.871, 1)
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
