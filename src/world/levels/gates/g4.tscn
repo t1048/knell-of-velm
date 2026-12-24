@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g4_geometry.scn" id="geometry"]
 [ext_resource type="PackedScene" path="res://assets/world/common/door_2.glb" id="door_2"]
 [ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
+[ext_resource type="Script" path="res://src/world/objects/door.gd" id="hand"]
 
 [node name="G4" type="Node3D"]
 script = ExtResource("gate")
@@ -23,6 +24,14 @@ part = ExtResource("door_4")
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, 0, 68)
 script = ExtResource("door")
 part = ExtResource("door_2")
+
+[node name="HandB" type="Area3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, 0, 68)
+script = ExtResource("hand")
+flag_id = &"c.shortcut.tomb_to_shore"
+open_side_only = true
+locked_text = &"locked_tomb"
+gate_door = NodePath("../DoorB")
 
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, -8, 50)

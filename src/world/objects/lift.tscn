@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/objects/lift.gd" id="1_lift"]
+[ext_resource type="PackedScene" path="res://assets/world/common/lift_6.glb" id="2_part"]
+[ext_resource type="PackedScene" path="res://assets/world/common/chain_4.glb" id="3_chain"]
+
+[node name="Lift" type="Node3D"]
+script = ExtResource("1_lift")
+part = ExtResource("2_part")
+chain = ExtResource("3_chain")

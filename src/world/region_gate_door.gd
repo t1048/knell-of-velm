@@ -13,6 +13,7 @@ const BODY_MASK := 0b1100  ## 主人公と敵の体
 @export var close_seconds: float = 0.6
 @export var sound: StringName = &"door_stone"
 
+var _look: Node3D
 var _leaves: Array[Node3D] = []
 var _turns: Array[float] = []  ## 葉ごとの回る向き。1 か -1
 var _shape: CollisionShape3D
@@ -23,10 +24,10 @@ var _side: float = 1.0  ## 開く側。1 なら扉の −Z の側
 
 
 func _ready() -> void:
-	var look := part.instantiate()
-	add_child(look)
+	_look = part.instantiate() as Node3D
+	add_child(_look)
 	var box := AABB()
-	for node: Node in look.find_children("*_door*", "MeshInstance3D", true, false):
+	for node: Node in _look.find_children("*_door*", "MeshInstance3D", true, false):
 		var leaf := node as MeshInstance3D
 		_leaves.append(leaf)
 		_turns.append(-1.0 if leaf.name.ends_with("_r") else 1.0)
@@ -64,6 +65,27 @@ func open(from: Vector3) -> void:
 	_wanted = true
 	_shape.disabled = true
 	set_physics_process(true)
+
+
+## 手で押して、開き始めの角度（度）だけ回す。閉じている間だけ効く。続きは open が開く。
+func push(degrees: float, from: Vector3) -> void:
+	if _wanted or degrees <= 0.0:
+		return
+	if _amount <= 0.0:
+		_side = 1.0 if to_local(from).z >= 0.0 else -1.0
+		AudioManager.play_sfx_at(sound, global_position)
+	# _pose の smoothstep を逆に解く
+	_amount = 0.5 - sin(asin(1.0 - 2.0 * minf(degrees / OPEN_DEGREES, 1.0)) / 3.0)
+	_pose()
+
+
+func get_leaf_count() -> int:
+	return _leaves.size()
+
+
+## 部品の場面。鐘の印（BellMarks）が、中のメッシュを灯す。
+func get_look() -> Node3D:
+	return _look
 
 
 ## 間に誰かがいる間は待つ。

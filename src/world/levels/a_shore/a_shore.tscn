@@ -4,15 +4,10 @@
 [ext_resource type="PackedScene" path="res://src/world/levels/a_shore/a_shore_geometry.scn" id="2_a_shore_geometry"]
 [ext_resource type="PackedScene" path="res://assets/world/common/rest_bell.glb" id="3_rest_bell"]
 [ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_hearth.tres" id="4_a_shore_hearth"]
-[ext_resource type="PackedScene" path="res://assets/world/common/fog_gate.glb" id="5_fog_gate"]
 [ext_resource type="PackedScene" path="res://assets/world/a_shore/hut_8.glb" id="6_hut_8"]
-[ext_resource type="Script" path="res://src/world/levels/a_shore/stub_crack.gd" id="7_stub_crack"]
-[ext_resource type="PackedScene" path="res://assets/world/common/wall_crack_2.glb" id="8_wall_crack_2"]
 [ext_resource type="NavigationMesh" path="res://src/world/levels/a_shore/a_shore_nav.res" id="9_a_shore_nav"]
 [ext_resource type="PackedScene" path="res://src/world/objects/rest_bell.tscn" id="10_rest_bell"]
 [ext_resource type="PackedScene" path="res://src/world/objects/toll_bell.tscn" id="11_toll_bell"]
-[ext_resource type="Script" path="res://src/world/levels/a_shore/stub_door.gd" id="12_stub_door"]
-[ext_resource type="PackedScene" path="res://assets/world/common/door_2.glb" id="13_door_2"]
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g1.tscn" id="14_g1"]
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g2.tscn" id="15_g2"]
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g4.tscn" id="16_g4"]
@@ -21,6 +16,12 @@
 [ext_resource type="Script" path="res://src/world/objects/kill_zone.gd" id="19_kill_zone"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="20_enemy_director"]
 [ext_resource type="Script" path="res://src/world/level_root.gd" id="21_a_shore"]
+[ext_resource type="PackedScene" path="res://src/world/objects/door_2.tscn" id="30_door"]
+[ext_resource type="PackedScene" path="res://src/world/objects/break_wall.tscn" id="31_break"]
+[ext_resource type="PackedScene" path="res://src/world/objects/fog_gate.tscn" id="32_fog"]
+[ext_resource type="PackedScene" path="res://src/world/objects/pickup.tscn" id="33_pickup"]
+[ext_resource type="Script" path="res://src/world/objects/locked_note.gd" id="34_note"]
+[ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_kit.tres" id="35_kit"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.0471, 0.0902, 0.1255, 1)
@@ -55,11 +56,23 @@ fog_depth_curve = 1.3
 [sub_resource type="BoxShape3D" id="Shape_1"]
 size = Vector3(1.24, 1.98, 0.1)
 
-[sub_resource type="BoxShape3D" id="Shape_2"]
-size = Vector3(2, 2.6, 0.5)
+[sub_resource type="BoxShape3D" id="Shape_shore1"]
+size = Vector3(100, 19, 74)
 
-[sub_resource type="BoxShape3D" id="Shape_3"]
-size = Vector3(100, 19, 94)
+[sub_resource type="BoxShape3D" id="Shape_shore2"]
+size = Vector3(47.75, 19, 20)
+
+[sub_resource type="BoxShape3D" id="Shape_shore3"]
+size = Vector3(13.75, 19, 11.75)
+
+[sub_resource type="BoxShape3D" id="Shape_shore4"]
+size = Vector3(24.25, 6.75, 5)
+
+[sub_resource type="BoxShape3D" id="Shape_shore5"]
+size = Vector3(33.5, 19, 20)
+
+[sub_resource type="BoxShape3D" id="Shape_hut"]
+size = Vector3(6.2, 2.8, 4.4)
 
 [sub_resource type="BoxShape3D" id="Shape_4"]
 size = Vector3(7.5, 3, 8)
@@ -87,6 +100,8 @@ far = Array[StringName]([&"tower", &"chain_tower", &"town"])
 [node name="e" type="Node3D" parent="Props"]
 
 
+[node name="f" type="Node3D" parent="Props"]
+
 [node name="g" type="Node3D" parent="Props"]
 
 
@@ -102,18 +117,6 @@ script = ExtResource("1_part_look")
 part = ExtResource("3_rest_bell")
 hidden = PackedStringArray("rest_bell_base", "rest_bell_marks", "rest_bell_bell", "rest_bell_crust")
 material = ExtResource("4_a_shore_hearth")
-
-[node name="FogIn" type="Node3D" parent="Props/o"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.6, 56)
-script = ExtResource("1_part_look")
-part = ExtResource("5_fog_gate")
-hidden = PackedStringArray("fog_gate_b")
-
-[node name="FogOut" type="Node3D" parent="Props/p"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, 69)
-script = ExtResource("1_part_look")
-part = ExtResource("5_fog_gate")
-hidden = PackedStringArray("fog_gate_b")
 
 [node name="EdaHutDoor" type="Node3D" parent="Props/e"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, 19.5)
@@ -149,23 +152,15 @@ metadata/surface = &"wood"
 transform = Transform3D(0.99863, 0, 0.052336, 0, 1, 0, -0.052336, 0, 0.99863, 0.79915, 1, 2.43755)
 shape = SubResource("Shape_1")
 
-[node name="SaltWall" type="Node3D" parent="Props/g"]
+[node name="SaltWall" parent="Props/g" instance=ExtResource("31_break")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 6, 0)
-script = ExtResource("7_stub_crack")
 flag_id = &"a.secret.salt_ossuary"
+kit = ExtResource("35_kit")
 
-[node name="Look" type="Node3D" parent="Props/g/SaltWall"]
-script = ExtResource("1_part_look")
-part = ExtResource("8_wall_crack_2")
-hidden = PackedStringArray("wall_crack_2_shard_0", "wall_crack_2_shard_1", "wall_crack_2_shard_2", "wall_crack_2_shard_3", "wall_crack_2_shard_4", "wall_crack_2_shard_5", "wall_crack_2_shard_6", "wall_crack_2_shard_7", "wall_crack_2_shard_8", "wall_crack_2_shard_9")
-
-[node name="Body" type="StaticBody3D" parent="Props/g/SaltWall"]
-collision_mask = 0
-metadata/surface = &"stone"
-
-[node name="Shape1" type="CollisionShape3D" parent="Props/g/SaltWall/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-shape = SubResource("Shape_2")
+[node name="ShardSlab" parent="Props/f" instance=ExtResource("31_break")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -48.5, 3, 34)
+flag_id = &"a.secret.shard_slab"
+kit = ExtResource("35_kit")
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -289,20 +284,51 @@ bell_id = &"bell_a1"
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42, 0, 73)
 flag_id = &"a.bell.rung"
 
-[node name="TombDoor" type="Node3D" parent="Interactables"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52, 0, 68)
-script = ExtResource("12_stub_door")
+[node name="TombDoor" parent="Interactables" instance=ExtResource("30_door")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -52, 0, 68)
 flag_id = &"a.door.tomb"
-part = ExtResource("13_door_2")
-sound = &"door_wood"
 
-[node name="PierGate" type="Node3D" parent="Interactables"]
+[node name="PierGate" parent="Interactables" instance=ExtResource("30_door")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16, 3, 36)
-script = ExtResource("12_stub_door")
 flag_id = &"a.shortcut.pier_gate"
-one_side = true
-part = ExtResource("13_door_2")
-sound = &"door_wood"
+open_side_only = true
+bolted = true
+
+[node name="TolkHut" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 3, 20.05)
+script = ExtResource("34_note")
+text_key = &"locked_hut"
+until_flags = Array[StringName]([&"b.shortcut.lift_to_shore"])
+
+[node name="FogIn" parent="Interactables" instance=ExtResource("32_fog")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, -0.6, 56)
+flag_id = &"a.boss.garum"
+
+[node name="FogOut" parent="Interactables" instance=ExtResource("32_fog")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, 69)
+editor_description = "STUB: BOS-1 … 闘技場ができたら passable を false にする（ガルムを倒すまで通さない）。今は、鐘 A まで歩けるように通す"
+flag_id = &"a.boss.garum"
+
+[node name="PickupEcho01" parent="Interactables" instance=ExtResource("33_pickup")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, -0.192, 81)
+item_id = &"echo_small"
+flag_id = &"a.pickup.echo_01"
+
+[node name="PickupShard01" parent="Interactables" instance=ExtResource("33_pickup")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 2.957, 34)
+item_id = &"bell_shard"
+flag_id = &"a.pickup.shard_01"
+
+[node name="PickupVessel01" parent="Interactables" instance=ExtResource("33_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 6, -6.4)
+item_id = &"clear_vessel"
+flag_id = &"a.pickup.vessel_01"
+look_offset = Vector3(0, 1.2, -0.6)
+
+[node name="PickupShard02" parent="Interactables" instance=ExtResource("33_pickup")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 6, 0)
+item_id = &"bell_shard"
+flag_id = &"a.pickup.shard_02"
 
 [node name="Zones" type="Node3D" parent="."]
 
@@ -320,16 +346,34 @@ sound = &"door_wood"
 
 
 [node name="Shore" type="Area3D" parent="Zones"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 39)
+editor_description = "境の通路 G2・G5 の中を含めない（通路の響きが消える）"
 script = ExtResource("18_ambience_zone")
 room = &"shore"
 
-[node name="Shape" type="CollisionShape3D" parent="Zones/Shore"]
-shape = SubResource("Shape_3")
+[node name="Shape1" type="CollisionShape3D" parent="Zones/Shore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 49)
+shape = SubResource("Shape_shore1")
+
+[node name="Shape2" type="CollisionShape3D" parent="Zones/Shore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.125, 6.5, 2)
+shape = SubResource("Shape_shore2")
+
+[node name="Shape3" type="CollisionShape3D" parent="Zones/Shore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.625, 6.5, 6.125)
+shape = SubResource("Shape_shore3")
+
+[node name="Shape4" type="CollisionShape3D" parent="Zones/Shore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.875, 12.625, -2)
+shape = SubResource("Shape_shore4")
+
+[node name="Shape5" type="CollisionShape3D" parent="Zones/Shore"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.25, 6.5, 2)
+shape = SubResource("Shape_shore5")
 
 [node name="Tomb" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.25, 1.5, 68)
 script = ExtResource("18_ambience_zone")
+room = &"crypt"
 indoor = true
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/Tomb"]
@@ -350,6 +394,22 @@ indoor = true
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/NetHut"]
 shape = SubResource("Shape_5")
+
+[node name="HutEda" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 4.4, 19.5)
+script = ExtResource("18_ambience_zone")
+indoor = true
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/HutEda"]
+shape = SubResource("Shape_hut")
+
+[node name="HutTolk" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4.4, 17.5)
+script = ExtResource("18_ambience_zone")
+indoor = true
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/HutTolk"]
+shape = SubResource("Shape_hut")
 
 [node name="Sea" type="Area3D" parent="Zones"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.4, -1.35, 5)

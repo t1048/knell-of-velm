@@ -86,8 +86,9 @@
     "look": { "reach": 1.3 },
     "pickup": { "clip": "pickup", "use": "take", "stand": [-0.09, 0.6], "reach": 1.2, "any_side": true, "free_at": 0.5 },
     "door_2": { "clip": "push", "use": "door", "stand": [0.0, 0.606], "reach": 0.8, "both_sides": true, "free_at": 1.2 },
-    "door_4": { "clip": "push", "use": "door", "stand": [0.0, 0.655], "reach": 1.1, "free_at": 1.2 },
+    "door_4": { "clip": "push", "use": "door", "stand": [0.0, 0.655], "reach": 1.1, "both_sides": true, "free_at": 1.2 },
     "lever": { "clip": "push", "use": "lever", "stand": [-0.23, 1.082], "reach": 0.8, "free_at": 1.2 },
+    "fog": { "clip": "walk_f", "use": "pass", "stand": [0.0, 0.95], "reach": 1.1, "both_sides": true },
     "rest_bell": {
       "clip": "strike_bell", "use": "rest", "stand": [0.0, 1.3], "raise": 0.043, "reach": 1.1,
       "hold": "kneel_loop", "after": "kneel_up", "safe": true

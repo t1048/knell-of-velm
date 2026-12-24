@@ -5,14 +5,23 @@
 [ext_resource type="PackedScene" path="res://src/main/lock_dummy.tscn" id="3_dummy"]
 [ext_resource type="Script" path="res://src/enemies/enemy_spawn.gd" id="4_spawn"]
 [ext_resource type="NavigationMesh" path="res://src/main/test_room_nav.tres" id="5_nav"]
-[ext_resource type="Script" path="res://src/main/samples/sample_door.gd" id="s_door"]
-[ext_resource type="Script" path="res://src/main/samples/sample_lever.gd" id="s_lever"]
-[ext_resource type="Script" path="res://src/main/samples/sample_pickup.gd" id="s_pickup"]
 [ext_resource type="Script" path="res://src/main/samples/sample_slab.gd" id="s_slab"]
 [ext_resource type="PackedScene" path="res://src/world/objects/rest_bell.tscn" id="o_rest"]
 [ext_resource type="PackedScene" path="res://src/world/objects/toll_bell.tscn" id="o_toll"]
 [ext_resource type="Script" path="res://src/world/objects/kill_zone.gd" id="o_kill"]
 [ext_resource type="Script" path="res://src/main/samples/sample_rope.gd" id="s_rope"]
+[ext_resource type="PackedScene" path="res://src/world/objects/door_2.tscn" id="o_door_2"]
+[ext_resource type="PackedScene" path="res://src/world/objects/door_4.tscn" id="o_door_4"]
+[ext_resource type="PackedScene" path="res://src/world/objects/pickup.tscn" id="o_pickup"]
+[ext_resource type="PackedScene" path="res://assets/world/common/arch_2.glb" id="k_arch_2"]
+[ext_resource type="PackedScene" path="res://assets/world/common/arch_4.glb" id="k_arch_4"]
+[ext_resource type="Script" path="res://src/world/levels/a_shore/part_look.gd" id="k_look"]
+
+[sub_resource type="BoxShape3D" id="Jamb_2"]
+size = Vector3(1.08, 3, 0.5)
+
+[sub_resource type="BoxShape3D" id="Jamb_4"]
+size = Vector3(1.14, 6, 0.8)
 
 [sub_resource type="Shader" id="Shader_stone"]
 code = "shader_type spatial;
@@ -637,19 +646,13 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.5, 0, 5)
 attacks = true
 
 [node name="Interactables" type="Node3D" parent="."]
-editor_description = "使える物の見本。灯鐘と三つの鐘は本物。WLD-4 の本物ができたら、残りの子を全部と src/main/samples/ を消す"
+editor_description = "使える物の見本。綱（Rope）と碑文（Slab）だけが仮。本物ができたら、その 2 つと src/main/samples/ を消す"
 
 [node name="Rope" type="Area3D" parent="Interactables"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.8, 0, 7)
 script = ExtResource("s_rope")
 action = &"great_bell"
 prompt_key = &"prompt_knell"
-
-[node name="Pickup" type="Area3D" parent="Interactables"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.4)
-script = ExtResource("s_pickup")
-action = &"pickup"
-prompt_key = &"prompt_pickup"
 
 [node name="Slab" type="Area3D" parent="Interactables"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.6, 0, 7.5)
@@ -665,24 +668,54 @@ bell_id = &"bell_t1"
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.8, 0, 6.4)
 flag_id = &"a.bell.test"
 
-[node name="DoorSmall" type="Area3D" parent="Interactables"]
+[node name="Pickup" parent="Interactables" instance=ExtResource("o_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.4)
+item_id = &"clear_vessel"
+flag_id = &"a.pickup.test"
+
+[node name="ArchSmall" type="Node3D" parent="Interactables"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.5, 0, 5.6)
-script = ExtResource("s_door")
-action = &"door_2"
-prompt_key = &"prompt_door"
+script = ExtResource("k_look")
+part = ExtResource("k_arch_2")
+hidden = PackedStringArray("arch_2_b")
 
-[node name="Lever" type="Area3D" parent="Interactables"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.6, 0, 7)
-script = ExtResource("s_lever")
-action = &"lever"
-prompt_key = &"prompt_lever"
+[node name="Body" type="StaticBody3D" parent="Interactables/ArchSmall"]
+collision_mask = 0
+metadata/surface = &"stone"
 
-[node name="DoorGreat" type="Area3D" parent="Interactables"]
+[node name="L" type="CollisionShape3D" parent="Interactables/ArchSmall/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.46, 1.5, 0)
+shape = SubResource("Jamb_2")
+
+[node name="R" type="CollisionShape3D" parent="Interactables/ArchSmall/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.46, 1.5, 0)
+shape = SubResource("Jamb_2")
+
+[node name="DoorSmall" parent="Interactables" instance=ExtResource("o_door_2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.5, 0, 5.6)
+flag_id = &"a.door.test_2"
+
+[node name="ArchGreat" type="Node3D" parent="Interactables"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.6, 0, 2.4)
-script = ExtResource("s_door")
-double = true
-action = &"door_4"
-prompt_key = &"prompt_door"
+script = ExtResource("k_look")
+part = ExtResource("k_arch_4")
+hidden = PackedStringArray("arch_4_b")
+
+[node name="Body" type="StaticBody3D" parent="Interactables/ArchGreat"]
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="L" type="CollisionShape3D" parent="Interactables/ArchGreat/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.43, 3, 0)
+shape = SubResource("Jamb_4")
+
+[node name="R" type="CollisionShape3D" parent="Interactables/ArchGreat/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.43, 3, 0)
+shape = SubResource("Jamb_4")
+
+[node name="DoorGreat" parent="Interactables" instance=ExtResource("o_door_4")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.6, 0, 2.4)
+flag_id = &"a.door.test_4"
 
 [node name="Zones" type="Node3D" parent="."]
 

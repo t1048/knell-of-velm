@@ -222,7 +222,7 @@ func after_move(delta: float) -> void:
 		_top_y = position.y
 		_air_time = 0.0
 		if was:
-			_smooth(moved, delta)
+			_smooth(moved - _body.get_platform_velocity() * delta, delta)  # 昇降機に乗っている分は、段でない
 		else:
 			_offset = 0.0
 			_show_offset()

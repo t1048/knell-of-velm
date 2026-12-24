@@ -1,0 +1,170 @@
+class_name FogGate
+extends Interactable
+## 霧の壁（world.md 11 章）。触れると、1 秒ほどかけて歩いて通り抜ける。体のまわりだけ霧が晴れる。
+## いつでも体と敵を止める。戦いの間（seal）は濃くなり、出入りできない。+Z が外、−Z が闘技場の中。
+## 使い方（BossArena）: entered で戦いを始めて seal、主人公が倒れたら unseal、倒したら印を立てて dissolve。
+## 通り抜ける途中で殴られたら止まる。霧の中に残っても、離れるまでは体を止めない。
+
+signal entered(player: Player)  ## 外から中へ抜けた
+signal left(player: Player)  ## 中から外へ抜けた
+
+const SPEED := 1.8  ## 歩く速さ m/s。クリップ walk_f と同じ
+const CLEAR := 0.62  ## 壁の真ん中からこれだけ離れたら、また止める m。体の太さ + 壁の半分
+const PART_IN := 0.25  ## 体のまわりが晴れるまで 秒
+const SEAL_TIME := 0.8
+const DISSOLVE_TIME := 3.0
+const DENSITY := 0.62
+const CHEST := 1.0
+
+@export var part: PackedScene  ## fog_gate の .glb
+@export var wide: bool = false  ## 幅 8 m の口（D-i）。false なら 4 m（arch_4）
+@export var passable: bool = true  ## false なら、触れても入れない（出口の側）
+@export var flag_id: StringName  ## この印が立っていれば、霧は無い。&"a.boss.garum" など
+@export var color: Color = Color(0.47, 0.56, 0.59)  ## 区域の霧の色に合わせる
+@export var shade: Color = Color(0.16, 0.24, 0.28)
+
+var _looks: Array[ShaderMaterial] = []
+var _wall: StaticBody3D
+var _sealed: bool = false
+var _gone: bool = false
+var _seal: float = 0.0
+var _part: float = 0.0
+var _density: float = DENSITY
+var _passing: Player  ## 今、通り抜けている人。離れるまで、壁はこの人を止めない
+var _walking: bool = false
+var _way: float = -1.0  ## 進む向き。−1 なら中（−Z）へ
+var _from_outside: bool = true
+
+
+func _ready() -> void:
+	action = &"fog"
+	prompt_key = &"prompt_fog"
+	if GameState.has_flag(flag_id):
+		_gone = true
+		collision_layer = 0
+		set_process(false)
+		set_physics_process(false)
+		return
+	var width := 8.0 if wide else 4.0
+	for x: float in ([-2.0, 2.0] if wide else [0.0]):
+		var look := WorldPart.place(self, part, ["fog_gate_b" if wide else "fog_gate_a"])
+		look.position.x = x
+		var material := WorldPart.own_material(WorldPart.find(look, "fog_gate_b" if wide else "fog_gate_a"))
+		material.set_shader_parameter(&"color", color)
+		material.set_shader_parameter(&"shade", shade)
+		_looks.append(material)
+	_wall = WorldPart.add_body(self, 1 << 8, &"stone")
+	WorldPart.add_box(_wall, Vector3(width, 4.5, 0.3), Vector3(0, 2.25, 0))
+	Events.player_spawned.connect(func(_player: Player) -> void: _let_go())
+	set_process(false)
+	set_physics_process(false)
+
+
+# --- 闘技場が呼ぶ ---
+
+## 戦いの始まり。濃くなり、触れても入れない。
+func seal() -> void:
+	_sealed = true
+	set_process(not _gone)
+
+
+func unseal() -> void:
+	_sealed = false
+	set_process(not _gone)
+
+
+func is_sealed() -> bool:
+	return _sealed
+
+
+## 倒した。すぐ通れるようになり、霧はゆっくり消える。印は闘技場が立てる。
+func dissolve() -> void:
+	if _gone:
+		return
+	_gone = true
+	collision_layer = 0
+	_wall.collision_layer = 0
+	set_process(true)
+
+
+func is_gone() -> bool:
+	return _gone
+
+
+# --- 使われる ---
+
+func can_interact(player: Player) -> bool:
+	return passable and not _sealed and not _gone and (_passing == null or _passing == player)
+
+
+func begin_use(player: Player) -> void:
+	_let_go()
+	_passing = player
+	_walking = true
+	_from_outside = not is_behind(player)
+	_way = -1.0 if _from_outside else 1.0
+	player.add_collision_exception_with(_wall)
+	AudioManager.play_sfx(&"fog_pass")
+	set_process(true)
+	set_physics_process(true)
+
+
+## 歩くクリップに合わせて、体を進める。
+func advance_use(_time: float) -> void:
+	if _walking and _passing != null:
+		_passing.get_motor().push(global_basis.z.normalized() * _way * SPEED, get_physics_process_delta_time())
+
+
+## 歩き切ったか、途中で止められた。壁から離れたかは _physics_process が見る。
+func end_use(_used: bool) -> void:
+	_walking = false
+
+
+## 壁から離れたら、どちらへ抜けたかを知らせて、また止めるようにする。
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(_passing):
+		_passing = null
+		set_physics_process(false)
+		return
+	var depth := to_local(_passing.global_position).z
+	if _walking or absf(depth) < CLEAR:
+		return
+	var player := _passing
+	_let_go()
+	if (depth > 0.0) != _from_outside:
+		(entered if _from_outside else left).emit(player)
+
+
+func _let_go() -> void:
+	if is_instance_valid(_passing):
+		_passing.remove_collision_exception_with(_wall)
+	_passing = null
+	_walking = false
+	set_physics_process(false)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_passing):
+		_passing.remove_collision_exception_with(_wall)
+
+
+# --- 見た目 ---
+
+func _process(delta: float) -> void:
+	_seal = move_toward(_seal, 1.0 if _sealed and not _gone else 0.0, delta / SEAL_TIME)
+	_part = move_toward(_part, 1.0 if _passing != null else 0.0, delta / PART_IN)
+	if _gone:
+		_density = move_toward(_density, -0.6, delta * (DENSITY + 0.6) / DISSOLVE_TIME)
+	for look: ShaderMaterial in _looks:
+		look.set_shader_parameter(&"sealed", _seal)
+		look.set_shader_parameter(&"part", _part)
+		look.set_shader_parameter(&"density", _density)
+		if _passing != null:
+			look.set_shader_parameter(&"part_at", _passing.get_global_transform_interpolated().origin + Vector3.UP * CHEST)
+	if _gone and _density <= -0.6:
+		for child: Node in get_children():
+			if child is Node3D and not child is CollisionShape3D:
+				(child as Node3D).hide()
+		set_process(false)
+	elif not _gone and _passing == null and _part == 0.0 and _seal == (1.0 if _sealed else 0.0):
+		set_process(false)

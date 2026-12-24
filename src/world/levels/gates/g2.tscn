@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/world/region_gate_door.gd" id="door"]
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g2_geometry.scn" id="geometry"]
 [ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
+[ext_resource type="Script" path="res://src/world/objects/door.gd" id="hand"]
 
 [node name="G2" type="Node3D"]
 script = ExtResource("gate")
@@ -22,6 +23,13 @@ part = ExtResource("door_4")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 3, 12)
 script = ExtResource("door")
 part = ExtResource("door_4")
+
+[node name="HandB" type="Area3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 3, 12)
+script = ExtResource("hand")
+flag_id = &"b.shortcut.lift_to_shore"
+open_side_only = true
+gate_door = NodePath("../DoorB")
 
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 3.6, -12)

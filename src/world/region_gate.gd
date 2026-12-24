@@ -7,7 +7,7 @@ extends Node3D
 
 enum Place { OUTSIDE, HOME, MIDDLE, FAR }
 
-const PASSAGE_ROOM := &"small"
+const PASSAGE_ROOM := &"crypt"
 const PASSAGE_AMBIENCE := &"passage"
 const LEAVE_MARGIN := 0.4  ## 通路を出たとみなす、箱からの距離 m
 

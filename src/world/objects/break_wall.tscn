@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/objects/break_wall.gd" id="1_wall"]
+[ext_resource type="PackedScene" path="res://assets/world/common/wall_crack_2.glb" id="2_part"]
+
+[node name="BreakWall" type="Node3D"]
+script = ExtResource("1_wall")
+part = ExtResource("2_part")

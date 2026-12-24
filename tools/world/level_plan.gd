@@ -38,6 +38,7 @@ var parts: Dictionary = {}
 var kit: String = ""
 var draw: Vector2 = Vector2(110, 45)  ## 描く限度 m。x = 建物、y = 小物
 var count: int = 0
+var cuts: Array[AABB] = []  ## ナビを切る所（扉と壊れる壁）
 var ground: GDScript  ## 地面の高さの式（表の ground.script）。無ければ null
 var ground_row: Dictionary = {}
 
@@ -55,6 +56,8 @@ func read(path: String) -> bool:
 	kit = table.get("kit", "")
 	if table.has("draw"):
 		draw = Vector2(table["draw"][0], table["draw"][1])
+	for row: Array in table.get("cuts", []):
+		cuts.append(AABB(Vector3(row[0], row[1], row[2]), Vector3(row[3] - row[0], row[4] - row[1], row[5] - row[2])))
 	if table.has("ground"):
 		ground_row = table["ground"]
 		ground = load(ground_row["script"]) as GDScript

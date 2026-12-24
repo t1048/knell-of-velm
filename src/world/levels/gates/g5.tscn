@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g5_geometry.scn" id="geometry"]
 [ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
 [ext_resource type="PackedScene" path="res://assets/world/a_shore/great_gate_6.glb" id="great_gate"]
+[ext_resource type="Script" path="res://src/world/objects/door.gd" id="hand"]
+[ext_resource type="Script" path="res://src/world/objects/bell_marks.gd" id="marks"]
 
 [sub_resource type="BoxShape3D" id="Jamb"]
 size = Vector3(1, 6, 1)
@@ -24,6 +26,7 @@ flags_a = Array[StringName]([&"a.bell.rung", &"b.bell.rung", &"c.bell.rung"])
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 script = ExtResource("door")
 part = ExtResource("great_gate")
+sound = &"gate_great"
 
 [node name="Frame" type="StaticBody3D" parent="DoorA"]
 collision_mask = 0
@@ -45,6 +48,19 @@ shape = SubResource("Lintel")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -18)
 script = ExtResource("door")
 part = ExtResource("door_4")
+
+[node name="HandA" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+script = ExtResource("hand")
+needs = Array[StringName]([&"a.bell.rung", &"b.bell.rung", &"c.bell.rung"])
+locked_text = &"locked_great"
+counts_needs = true
+gate_door = NodePath("../DoorA")
+
+[node name="Marks" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
+script = ExtResource("marks")
+gate_door = NodePath("../DoorA")
 
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, -4)

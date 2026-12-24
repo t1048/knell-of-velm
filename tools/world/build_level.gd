@@ -98,6 +98,8 @@ func _build(path: String) -> bool:
 	if is_gate:  # 境の通路にはナビを作らない（敵は入口で戻る）
 		walkable.free()
 		return error == OK
+	if not plan.cuts.is_empty():
+		walkable.add_child(_make_cuts(plan.cuts))
 	root.add_child(walkable)
 	await physics_frame
 	var mesh := Nav.bake(walkable)
@@ -106,6 +108,18 @@ func _build(path: String) -> bool:
 		error = maxi(error, ResourceSaver.save(mesh, base + "_nav.res")) as Error
 	print("build_level %s: ナビの多角形 %d" % [path.get_file(), mesh.get_polygon_count()])
 	return error == OK
+
+
+## 扉と壊れる壁の所に、ナビを焼く間だけ置く箱。道は、開いたときに扉の側（WorldPart.add_passage）がつなぐ。
+func _make_cuts(cuts: Array[AABB]) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	for cut: AABB in cuts:
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		(shape.shape as BoxShape3D).size = cut.size
+		shape.position = cut.get_center()
+		body.add_child(shape)
+	return body
 
 
 func _add(owner_node: Node, parent: Node, child: Node) -> void:

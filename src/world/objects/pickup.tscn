@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/objects/pickup.gd" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://assets/world/common/echo_pool.glb" id="2_look"]
+
+[node name="Pickup" type="Area3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_pickup")
+action = &"pickup"
+prompt_key = &"prompt_pickup"
+
+[node name="Look" parent="." instance=ExtResource("2_look")]

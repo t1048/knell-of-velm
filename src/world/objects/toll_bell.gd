@@ -8,6 +8,8 @@ const PALE := Color("#A9E4F0")
 const RELEASE := 1.8  ## strike_bell の長さ。ここから丸太は自分の重さで揺れる 秒
 const SWING := 5.0  ## 鐘の振れ幅 度。7 度で脚に当たる
 const MARKS: Array[String] = ["a", "b", "c"]
+const OPENED: Dictionary[String, StringName] = {"a": &"toast_tide_gate", "b": &"toast_water_gate", "c": &"toast_great_gate"}
+const OPENED_WAIT := 3.8  ## 大きな知らせが消えてから、門の開いた知らせを出す 秒
 const LAMP_ENERGY := 1.2
 const MARK_GLOW := 1.6
 const CONTACT := Vector3(0.0, 1.75, 1.0)  ## 丸太が胴に当たる所
@@ -89,9 +91,17 @@ func interact(player: Player) -> void:
 		GameState.set_flag(flag_id)
 		SaveManager.request_autosave()
 		Game.get_ui().show_banner(&"bell", DataDB.get_text(StringName("banner_toll_" + _get_letter())))
+		get_tree().create_timer(OPENED_WAIT, false, true).timeout.connect(_tell_opened)
 
 
 # --- 中身 ---
+
+## 鐘で開く門の知らせ（story.md 8.3）。門が別の区域にあることもあるので、鐘の側が出す。
+func _tell_opened() -> void:
+	if _get_letter() != "c":  # 大扉は、開くところを見たときに鳴る
+		AudioManager.play_sfx(&"gate_water")
+	Game.get_ui().show_toast(DataDB.get_text(OPENED[_get_letter()]))
+
 
 func _get_letter() -> String:
 	return String(flag_id).left(1)

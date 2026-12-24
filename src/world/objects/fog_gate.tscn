@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/objects/fog_gate.gd" id="1_fog"]
+[ext_resource type="PackedScene" path="res://assets/world/common/fog_gate.glb" id="2_part"]
+
+[node name="FogGate" type="Area3D"]
+script = ExtResource("1_fog")
+action = &"fog"
+prompt_key = &"prompt_fog"
+part = ExtResource("2_part")

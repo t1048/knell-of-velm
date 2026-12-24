@@ -45,6 +45,13 @@
       "music": "town", "ambience": "town",
       "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
       "bells": { "bell_s2": "見本の街" }
+    },
+    "sample_lift": {
+      "name": "物の見本（後で消す）", "scene": "res://src/world/levels/_sample/sample_lift.tscn",
+      "music": "", "ambience": "",
+      "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
+      "start_marker": "start",
+      "bells": {}
     }
   }
 }
