@@ -310,7 +310,7 @@ signal active_ended(index: int)                              # 判定の終了�
 func setup(character_id: StringName) -> void
 func play_loop(clip: StringName, speed_scale: float = 1.0, blend: float = 0.15) -> void
 func play_action(move: MoveData, blend: float = 0.08) -> void
-func play_clip(clip: StringName, blend: float = 0.10) -> void     # 技でない 1 回再生
+func play_clip(clip: StringName, blend: float = 0.10, from: float = 0.0) -> void   # 技でない 1 回再生。from 秒から始められる
 func set_loop_phase(share: float) -> void                          # ループの位置を 0〜1 で決める（群れの動きをずらす）
 func set_upper_body(clip: StringName, weight: float) -> void      # ガードなどを上半身へ重ねる
 func play_upper_body(clip: StringName) -> void                     # 上半身へ 1 回だけ重ねる（飲む・持ち替え）。events も出る
@@ -820,7 +820,9 @@ class_name KillZone extends Area3D                     # 落下死。入った�
 class_name RegionGate extends Node3D                   # 区域の境（11 章）
 @export var region_a: StringName                       # DoorA の側。region_b は DoorB の側
 @export var flags_a: Array[StringName]                 # この印が全部立つまで DoorA は開かない。flags_b も同じ
-class_name RegionGateDoor extends Node3D               # 通路の端の扉。part = door_2・door_4 など
+class_name RegionGateDoor extends Node3D               # 通路の端の扉。part = door_2・door_4・tide_gate_4 など
+@export var rise: float = 0.0                          # 0 より大きければ、回さず真上へ開く（潮門）
+class_name FirstLook extends Node3D                    # 近道を初めて出た時に 1 回だけ、CameraRig.recenter(向き) で target のほうを見せる
 # AmbienceZone は 5.7
 class_name FinalChoice extends Interactable            # 結末
 @export var ending_id: StringName
@@ -1109,6 +1111,7 @@ func get_weapon(id: StringName) -> WeaponData
 func get_shield() -> ShieldData
 func get_art(id: StringName) -> BellArtData
 func get_enemy(id: StringName) -> EnemyData
+func get_enemy_tuning() -> EnemyTuning                                     # data/enemies.json の common
 func get_boss(id: StringName) -> BossData
 func get_npc(id: StringName) -> NpcData                                    # data/npcs.json
 func get_region(id: StringName) -> RegionData
@@ -1121,7 +1124,6 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 ```
 
 起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
-func get_enemy_tuning() -> EnemyTuning                                     # data/enemies.json の common
 
 `PlayerTuning`・`InteractData`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`EnemyTuning`・`BossData`（`extends EnemyData`）・`NpcData`・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
