@@ -275,7 +275,9 @@ func _is_met(rule: BossRuleData) -> bool:
 		BossRuleData.FAR:
 			return get_distance() >= rule.distance
 		BossRuleData.CLOSE:
-			return get_distance() <= rule.distance
+			# 殴られてよろけている・倒れている間は、居座りに数えない。
+			var close := _enemy.get_target() as Player
+			return get_distance() <= rule.distance and (close == null or close.get_state() != Player.HURT)
 		BossRuleData.BEHIND:
 			return get_distance() <= rule.distance and get_angle() >= rule.angle
 		BossRuleData.DRINK:

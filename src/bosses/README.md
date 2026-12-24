@@ -93,7 +93,7 @@
 | `on` | 条件 | 使う値 |
 |---|---|---|
 | `far` | `distance` m より離れて `hold` 秒 | 寄りながら出す |
-| `close` | `distance` m より近くに `hold` 秒 | 同上。少し離れても、続いた秒は 1 秒に 2 秒ずつしか減らない |
+| `close` | `distance` m より近くに `hold` 秒 | 同上。少し離れても、続いた秒は 1 秒に 2 秒ずつしか減らない。主人公がよろけている間は数えない |
 | `behind` | `distance` m より近く、正面から `angle` 度より外に `hold` 秒 | 今届く技だけ |
 | `chain` | `after_move` を振り終えた | 今届く技だけ。止められたときは出さない |
 | `drink` | 澄み水を飲み始めた | 書かなくても、`punish_chance`・`punish_delay` で全部のボスに付く |
