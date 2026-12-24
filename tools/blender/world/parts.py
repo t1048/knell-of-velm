@@ -22,9 +22,10 @@ def ramp(half, z0, z1, y0, y1, under=0.0):
 
 
 def curb(half, s):
-    """階段の縁石。地面から縁石の上まで。"""
-    x0, x1 = sorted((s * half, s * (half - .2)))
-    return dict(shape="hull", points=[[x, y, z] for x in (x0, x1) for y, z in ((0, 3), (.5, 3), (3.2, -2.4), (3.2, -3), (0, -3))])
+    """階段の縁石。地面から縁石の上まで。手前の端は、内側を 0.45 m そいで斜めにする（角で体が止まらず、段へ滑り込む）。"""
+    x_in, x_out = s * (half - .2), s * half
+    back = [(3.2, -2.4), (3.2, -3), (0, -3)]
+    return dict(shape="hull", points=[[x, y, z] for x, front in ((x_in, [(0, 2.55), (.725, 2.55)]), (x_out, [(0, 3), (.5, 3)])) for y, z in front + back])
 
 
 def stair(half):
