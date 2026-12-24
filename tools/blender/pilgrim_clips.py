@@ -150,9 +150,10 @@ def drape(rig, g):
                 d2 = norm([.06 * x, -.10, -1])
             else:
                 z = np.clip((SEAT + .016 - p[2]) / b1.length, -.95, .95)
-                out = norm([.30 * x, .95, 0])
+                side = .04 if x > 0 else .30                 # 左は柱があるので、まっすぐ後ろへ流す
+                out = norm([side * x, .95, 0])
                 d1 = out * np.sqrt(1 - z * z) + UP * z
-                d2 = norm([.55 * x, .80, 0])
+                d2 = norm([(side - .12 if x > 0 else .55) * x, .80, 0])
             for b, d in ((b1, d1), (b2, d2)):
                 D = rot_between(Dh @ b.dir, d) @ Dh
                 g[b.name] = (D, p)
