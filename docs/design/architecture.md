@@ -770,15 +770,16 @@ signal ending_started(ending_id: StringName)
 
 ## 9. データの形式（`data/`）
 
-形式は JSON に統一する。Blender の Python と Godot が**同じファイルを読める**ので、動きの時刻と判定の時刻がずれない。読み込みは `DataDB` だけが行い、`FileAccess.get_file_as_string` と `JSON.parse_string` を使う。書き出しの設定に `include_filter="*.json"` を入れる。
+形式は JSON に統一する。Blender の Python と Godot が**同じファイルを読める**ので、動きの時刻と判定の時刻がずれない。読み込みは `DataDB` だけが行い、`FileAccess.get_file_as_string` と `JSON.parse` を使う（読めなかった行の番号を知らせるため）。書き出しの設定に `include_filter="*.json"` を入れる。
 
 ### 9.1 ファイルと担当
 
 | ファイル | 内容 | 担当 |
 |---|---|---|
 | `data/moves/<ID>.json` | クリップと技の時刻（9.2） | `player` と `risen_folk` は CORE-7。ほかはそのキャラクターのクリップを作る CHR の行が作り、行動の選び方の値は ENM・BOS の行が足す |
+| `data/player.json` | 主人公の移動・回避・消費・入力・受け流し・被弾・回復の値（型 `PlayerTuning`） | CORE-7 が作り PLY が更新 |
 | `data/weapons.json`、`data/bell_arts.json`、`data/growth.json` | 武器・盾、鐘技、能力とレベルの費用 | CORE-7 |
-| `data/enemies.json`、`data/bosses.json` | 敵・ボスの数値と行動 | ENM、BOS |
+| `data/enemies.json`、`data/bosses.json` | 敵・ボスの数値と行動 | CORE-7 が作り ENM・BOS が更新 |
 | `data/regions.json` | 区域の倍率・曲・シーンのパス | CORE-7 が作り WLD が更新 |
 | `data/items.json`、`data/shop.json` | 道具の名前・説明、売り物 | DOC-2 の内容を SAV-3 が入れる |
 | `data/text/ui.json`、`dialogue.json`、`notes.json` | 文言 | DOC-2 の内容を UI・NPC が入れる |
@@ -814,7 +815,7 @@ signal ending_started(ending_id: StringName)
       "weight": "light",
       "hit_stop": 0.06,
       "armor": [],
-      "events": [[0.27, "sfx", "swing_sword"], [0.36, "foot", "R"]]
+      "events": [[0.27, "sfx", "swing_sword"], [0.36, "foot", "L"]]
     }
   }
 }
@@ -835,6 +836,8 @@ signal ending_started(ending_id: StringName)
 # DataDB
 func get_move(character: StringName, move_id: StringName) -> MoveData      # 無ければ null と push_error
 func get_clips(character: StringName) -> Dictionary                        # 名前 → {"length","loop","speed"}
+func get_sway(character: StringName) -> Array                             # 12.1 の sway。無ければ空
+func get_player() -> PlayerTuning                                          # data/player.json
 func get_weapon(id: StringName) -> WeaponData
 func get_shield() -> ShieldData
 func get_art(id: StringName) -> BellArtData
@@ -848,7 +851,9 @@ func get_text(key: StringName) -> String                                   # 無
 func get_dialogue(id: StringName) -> Dictionary
 ```
 
-`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
+起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
+
+`PlayerTuning`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
 ## 10. セーブの形式と版
 

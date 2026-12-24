@@ -2,10 +2,179 @@
 
 `data/` の JSON の行と、`src/core/data/` の型の対応表。**キーの名前 = 型のフィールドの名前。** 片方を変えたら、もう片方とこの表を同じ依頼で直す。知らないキーと、欠けた必須キーは `push_error` になる。
 
+行を足すだけなら、下の「ファイルの形」と「行の足し方」を読めば足りる。その後ろはキーの辞書。
+
 - 技の時刻（`data/moves/<ID>.json`）のキーは [全体設計 9.2](../docs/design/architecture.md)。値の正本は [combat.md](../docs/design/combat.md)。
-- 行の ID は表のキーに書き、行の中には書かない。ファイル全体の形（`format` や表の名前）は、読み込みを作る CORE-7 がここへ足す。
+- 行の ID は表のキーに書き、行の中には書かない。
 - 割合は 0〜1、角度は**正面からの片側の度**（正面 120 度 = 60）、時間は秒、距離は m。
 - 「既定」がある行は省略できる。
+- JSON には注釈を書けない。値の理由は combat.md に書く。
+
+## ファイルの形
+
+どのファイルも `{ "format": 1, "<表の名前>": … }`。
+
+| ファイル | 表の名前 | 中身 | 型 |
+|---|---|---|---|
+| `player.json` | `player` | 主人公 1 人の値 | `PlayerTuning` |
+| `growth.json` | `growth` | 成長の係数 | `GrowthData` |
+| `weapons.json` | `weapons`、`shields` | ID → 行 | `WeaponData`、`ShieldData` |
+| `bell_arts.json` | `arts` | ID → 行 | `BellArtData` |
+| `enemies.json` | `enemies` | ID → 行 | `EnemyData` |
+| `bosses.json` | `bosses` | ID → 行 | `BossData` |
+| `regions.json` | `regions` | ID → 行 | `RegionData` |
+| `moves/<ID>.json` | `character`、`clips`、`moves`、`sway` | `character` はファイル名と同じ ID。`moves` と `sway` は省略できる | `MoveData` |
+| `items.json`（まだ無い） | `items` | ID → 行 | `ItemData` |
+| `shop.json`（まだ無い） | `shop` | `[{ "item": ID, "price": 整数, "stock": 整数 }, …]`。並びが画面の順 | 辞書 |
+| `text/ui.json`、`text/notes.json`（まだ無い） | `text`、`notes` | キー → 文。2 つのファイルで同じキーは使えない | 文字 |
+| `text/dialogue.json`（まだ無い） | `dialogue` | ID → 会話 1 つ `{ }`。中の形は NPC-1 が決める | 辞書 |
+
+「まだ無い」ファイルは、この形で作れば `DataDB` がそのまま読む。
+
+## 行の足し方
+
+### 敵を 1 種足す（例 `tide_hound`）
+
+1. **ID を決める。** 小文字と `_`。全体設計 6.3 の表に足す。
+2. **combat.md 13 章**に、体力などの行と、技の表を足す（数値の正本はこちら）。
+3. **`enemies.json`** の `enemies` に行を足す。近い敵の行を写して直すのが早い。必須は 8 つ:
+
+   ```json
+   "tide_hound": {
+     "name": "潮の猟犬",
+     "health": 150, "poise": 25, "height": 1.0, "echoes": 25,
+     "walk_speed": 1.6, "run_speed": 4.4,
+     "moves": ["atk_bite"]
+   }
+   ```
+
+4. **`moves/tide_hound.json`** を新しく作る。`clips` に全クリップ（`idle`・`walk_f`・`run_f`・`stagger`・`death` などと攻撃）、`moves` に手順 3 で書いた技:
+
+   ```json
+   {
+     "format": 1,
+     "character": "tide_hound",
+     "clips": {
+       "idle": { "length": 2.8, "loop": true },
+       "run_f": { "length": 0.75, "loop": true, "speed": 4.4 },
+       "atk_bite": { "length": 1.3, "loop": false }
+     },
+     "moves": {
+       "atk_bite": {
+         "clip": "atk_bite", "active": [[0.55, 0.68]], "hitbox": "head",
+         "track_until": 0.43, "lunge": [0.45, 0.68, 0.8],
+         "damage": 55, "poise": 18, "guard_stamina": 18, "guardable": true, "parryable": true,
+         "range": [0.0, 1.8], "angle": 40, "weight_ai": 1.0, "cooldown": 0.0
+       }
+     }
+   }
+   ```
+
+5. **起動して確かめる**（下の「確かめ方」）。`誤り 0 件` で、「まだ無いファイル」に `data/moves/tide_hound.json` が出なければよい。
+6. Blender の動きは同じ `moves/tide_hound.json` を読んで作る。シーンは `src/enemies/tide_hound/tide_hound.tscn`。
+
+手順 3 だけ先に入れてもよい。`moves/<ID>.json` ができるまでは誤りにならず、「まだ無いファイル」に出る。
+
+### ほかの行
+
+| 足す物 | すること |
+|---|---|
+| 敵の技 | `moves/<敵 ID>.json` の `clips` と `moves` に足し、`enemies.json` の `moves` に ID を並べる（ボスは使う段階の `moves`） |
+| 武器 | `moves/player.json` に技を足す → `weapons.json` に行を足す |
+| 鐘技 | `moves/player.json` に技を足す → `bell_arts.json` に行を足す |
+| ボスの段階 | `bosses.json` の `phases` の並びに足す |
+| 型に新しいキー | `src/core/data/` の型にフィールドを足すと、同じ名前のキーが使える。この文書の表にも足す |
+
+### 確かめ方
+
+AGENTS.md 3 章の「起動の確認」を実行し、ログの `DataDB:` の行を見る。
+
+```text
+DataDB: 誤り 0 件 | 武器 4、盾 1、鐘技 2、敵 5、ボス 3、区域 4、… | moves 2 人、クリップ 64、技 22
+DataDB: まだ無いファイル 16: data/items.json、…
+```
+
+誤りがあれば、その上に 1 件 1 行で出る。
+
+| 文面の例 | 直す所 |
+|---|---|
+| `EnemyData risen_folk（data/enemies.json）: 必須のキー health がない` | 行にキーを足す |
+| `EnemyData risen_folk（data/enemies.json）: 知らないキー helth` | キーのつづり |
+| `data/enemies.json: risen_folk.moves: data/moves/risen_folk.json にない技: atk_bite` | 技の ID か、`moves` の書き忘れ |
+| `data/growth.json: JSON として読めない（23 行目の近く）: …` | 前の行のカンマや括弧 |
+| `…: moves.sword_light_1.cancel_move: 時刻が 0〜0.95 秒（クリップの長さ）に収まらないか、順が逆` | 時刻か、クリップの `length` |
+
+## moves/<ID>.json の補足
+
+キーの意味は [全体設計 9.2](../docs/design/architecture.md)。ここは、そこに書いていない約束。
+
+- `hitbox` は体のシーンの `Hitboxes` の下のノード名。主人公は `weapon`。民は `hand_r`（右手）と `hands`（両手）。飛び道具や輪だけの技には書かない。
+- 主人公の `next` は、`cancel_attack` 以降に軽攻撃を押したときの技。連撃の最後・強・走り・回避後は 1 段目に戻る。強攻撃は、どの技からも武器の `heavy` へつながる。
+- 鐘技の `active` は `[[発動, 発動]]`。響撃は衝撃波を出す時刻、清鐘は強化が始まる時刻。威力・範囲・強化の値は `bell_arts.json`。
+- `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。
+- `sway` に書けるのは `root`・`end`・`stiffness`・`drag`・`gravity`・`radius`。Blender が出す `<ID>_clips.json` の `limit` は写さない。
+- 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
+
+## PlayerTuning — `data/player.json` の全体
+
+行の ID を持たない 1 つの表。**全部のキーが必須。** 全長はここに書かず、`moves/player.json` のクリップの `length` を使う。能力で変わる値（最大体力、スタミナの回復、澄み水の量と数）は `growth.json`。
+
+| キー | 形 | 意味 |
+|---|---|---|
+| `walk_speed` | 数 | 歩き m/s |
+| `run_speed` | 数 | 走り |
+| `sprint_speed` | 数 | ダッシュ |
+| `lock_forward_speed` | 数 | ロックオン中の前 |
+| `lock_side_speed` | 数 | ロックオン中の横 |
+| `lock_back_speed` | 数 | ロックオン中の後ろ |
+| `guard_speed` | 数 | ガード中 |
+| `heal_speed` | 数 | 澄み水を飲む間 |
+| `run_threshold` | 数 | スティックの傾きがこれ以上で走り |
+| `acceleration` | 数 | 加速 m/s² |
+| `deceleration` | 数 | 減速 m/s² |
+| `turn_speed` | 数 | 向きを変える速さ 度/秒 |
+| `attack_turn_speed` | 数 | 攻撃の予備動作の間（技の track_until まで） |
+| `gravity` | 数 | 重力 m/s² |
+| `max_fall_speed` | 数 | 下向きの速さの上限。正の数 |
+| `step_height` | 数 | 自動で上る段差 m |
+| `slope_angle` | 数 | 歩ける坂の上限。度 |
+| `fall_delay` | 数 | 足が離れてから fall になるまで |
+| `fall_height` | [a, b] | [ダメージと `land` が始まる高さ m, 超えたら死亡] |
+| `fall_damage` | [a, b] | 上の 2 つの高さでの、最大体力に対する割合 |
+| `dodge_invuln` | [a, b] | 転がりの無敵 [開始, 終了] |
+| `dodge_repeat_invuln` | [a, b] | 続けて転がったときの無敵 |
+| `dodge_repeat_time` | 数 | これだけ空けると元の無敵に戻る |
+| `dodge_distance` | 数 | 転がりの距離 m |
+| `dodge_travel` | [[秒, 割合], …] | 転がりの、時刻と進んだ割合 |
+| `dodge_cancel_action` | 数 | 攻撃・回避・受け流しへ移れる時刻 |
+| `dodge_cancel_move` | 数 | 移動へ移れる時刻 |
+| `backstep_invuln` | [a, b] | 後退の無敵 [開始, 終了] |
+| `backstep_distance` | 数 | 後退の距離 m |
+| `backstep_travel` | [[秒, 割合], …] | 後退の、時刻と進んだ割合 |
+| `backstep_cancel_action` | 数 | 攻撃・回避・受け流しへ移れる時刻 |
+| `backstep_cancel_move` | 数 | 移動へ移れる時刻 |
+| `dodge_stamina` | 数 | 転がりの消費 |
+| `backstep_stamina` | 数 | 後退の消費 |
+| `sprint_stamina` | 数 | ダッシュの消費 毎秒 |
+| `parry_stamina` | 数 | 受け流しの消費 |
+| `dodge_tap_time` | 数 | これより短い押しが回避、長ければダッシュ |
+| `buffer_time` | 数 | 先行入力を覚える秒 |
+| `combo_reset` | 数 | これだけ空くと 1 段目から |
+| `charge_min` | 数 | これ以上溜めると charged_mult と charged_poise が効く |
+| `lock_stop_distance` | 数 | ロックオン中の前進が止まる、相手の手前 m |
+| `parry_window` | [a, b] | 受付 [開始, 終了] |
+| `parry_angle` | 数 | 受け流せる角度。正面からの片側の度 |
+| `parry_cancel` | 数 | 失敗のとき、次へ移れる時刻 |
+| `parry_success_cancel` | 数 | 成功のとき、攻撃できる時刻 |
+| `critical_angle` | 数 | 正面の致命が出る角度。相手の正面からの片側の度 |
+| `critical_hit_time` | 数 | crit_front と crit_back で刺さる時刻 |
+| `backstab_angle` | 数 | 相手の真後ろからの片側の度 |
+| `backstab_range` | 数 | 背後攻撃が届く距離 m |
+| `hurt_cancel_dodge` | 数 | 軽いよろけから回避できる時刻 |
+| `knockdown_poise` | 数 | 体幹が 0 になった技の体幹ダメージがこれ以上なら倒れる |
+| `knockdown_invuln` | 数 | 倒れてから無敵が続く秒 |
+| `heal_at` | 数 | 回復が始まり、回数が減る時刻。前に攻撃を受けると中断 |
+| `heal_cancel` | 数 | 回避・移動へ移れる時刻 |
 
 ## WeaponData — `data/weapons.json` の武器 1 本
 
@@ -181,6 +350,14 @@
 
 ## この表で決めたこと（combat.md に値がないもの）
 
-- `wake_range` 4.0（伏せた敵が起きる距離）と `keep_distance` の既定は仮の値。ENM-1 が決めて combat.md に書く。
-- `special` は、灯持ちの火の玉や、ガルムの `oar_combo` → `oar_slam`、沈王の輪の本数のように、その敵のコードだけが読む数値を入れる。使う名前は、足した担当がこの節に書く。
-- 主人公の移動の値（歩き・加速・重力・落下。combat.md 4 章）を入れる型とファイルは、まだない。
+- `wake_range` 4.0（伏せた敵が起きる距離）と `keep_distance` の既定は仮の値。combat.md 13 章に書いた。ENM-1 がプレイで直す。
+- `special` は、灯持ちの火の玉や、ガルムの `oar_combo` → `oar_slam`、沈王の輪の本数のように、その敵のコードだけが読む数値を入れる。使う名前は、足した担当がこの節に書く。今ある名前:
+
+| 敵・ボス | 名前と意味 |
+|---|---|
+| `lantern_bearer` | `fire_speed` 火の玉の速さ m/s、`fire_homing` 追尾 度/秒、`pool_radius` 火だまりの半径 m、`pool_time` 残る秒、`pool_interval` ダメージの間隔 秒 |
+| `garum` | `wave_speed` 掬い波の速さ m/s、`shove_after` 懐にいる秒がこれ以上で `oar_shove`、`combo_slam_below` 体力の割合がこれ以下で `oar_combo` に `oar_slam` をつなぐ、`combo_slam_chance` その確率 |
+| `izel` | `spike_rows` 塩柱の列、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒 |
+| `oldren` | `toll_speed` 輪の速さ m/s、`toll_thickness` 輪の厚み m、`toll_beat` 鐘の拍 秒、`toll_double_below` 2 段階目の体力の割合がこれ以下で輪 2 本、`toll_double_interval` 2 本の間隔 秒、`slam_ring_radius` `toll_slam` の輪の半径 m、`slam_ring_delay` 輪が出るまでの遅れ 秒 |
+
+- 武器・盾・鐘技の `description` と、`regions.json` の `bells` の名前・`ambience`・`start_marker` は仮。DOC-1・DOC-2・DOC-4 で決まったら直す。

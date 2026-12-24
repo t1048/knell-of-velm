@@ -159,10 +159,15 @@ func _missing(kind: String, id: String) -> void:
 # --- 読み込み ---
 
 func _load_all() -> void:
-	_player = PlayerTuning.from_dict(_label("player", "data/player.json"), _read_table("data/player.json", "player"))
-	_player.id = PLAYER
-	_growth = GrowthData.from_dict(_label("growth", "data/growth.json"), _read_table("data/growth.json", "growth"))
-	_growth.id = &"growth"
+	# 読めなかったファイルは、ここで既定値のままにする（欠けたキーを全部並べない）。
+	var player := _read_table("data/player.json", "player")
+	if not player.is_empty():
+		_player = PlayerTuning.from_dict(_label("player", "data/player.json"), player)
+		_player.id = PLAYER
+	var growth := _read_table("data/growth.json", "growth")
+	if not growth.is_empty():
+		_growth = GrowthData.from_dict(_label("growth", "data/growth.json"), growth)
+		_growth.id = &"growth"
 	var weapon_file := _read_file("data/weapons.json", ["weapons", "shields"])
 	_fill(_weapons, "data/weapons.json", _table(weapon_file, "data/weapons.json", "weapons"), WeaponData.from_dict)
 	_fill(_shields, "data/weapons.json", _table(weapon_file, "data/weapons.json", "shields"), ShieldData.from_dict)
