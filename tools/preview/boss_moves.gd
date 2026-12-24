@@ -1,6 +1,6 @@
 extends RefCounted
 ## character_preview.gd の --mode=moves。敵とボスの技を、data/moves/<ID>.json の時刻と前進のとおりに進めて撮る。
-##   godot_<ID>_tells.png   予備動作の見分け。主人公の背中越しに、全部の技の「止まる」瞬間。上 = 岸の光、下 = 白黒の輪郭
+##   godot_<ID>_tells.png   予備動作の見分け。主人公の背中越しに、全部の技の「止まる」瞬間。上 = 岸の光、中 = 白黒の輪郭、下 = 斜め前からの輪郭
 ##   godot_<ID>_move_<技>.png  8 つの瞬間 (始め・振りかぶり・止まる・判定の始め・中・終わり・余韻・戻り) を正面と横から。判定の形を赤い線で重ねる
 ##   godot_<ID>_<クリップ>.png  移動・崩れ・登場・撃破のコマ並び
 ## --clips=tells,oar_sweep,intro で選ぶ。
@@ -53,6 +53,8 @@ func _strip_move(id: String, move: Dictionary) -> void:
 	var to: float = active[-1][1]
 	var length: float = _p.info["clips"][id]["length"]
 	var times: Array[float] = [0.0, from * 0.45, from - 0.06, from, (from + to) * 0.5, to, minf(to + 0.30, length), (to + length) * 0.5]
+	if to - from < 0.01:  # 輪や飛び道具を出す技は、判定が一瞬
+		times = [0.0, from * 0.45, from - 0.25, from - 0.05, from, from + 0.10, minf(to + 0.40, length), (to + length) * 0.5]
 	if active.size() > 1:
 		times = [0.0, from - 0.06, (from + active[0][1]) * 0.5, active[0][1], active[1][0] - 0.06, (active[1][0] + to) * 0.5, to, to + 0.35]
 	var shots: Array[Image] = []
@@ -87,7 +89,7 @@ func _strip_clip(clip: String) -> void:
 	_p.save(shots, times.size() / 2, "godot_%s_%s.png" % [_p.character, clip])
 
 
-## 主人公の背中越し (ゲームのカメラに近い画角) で、全部の技の、止まって見える瞬間。
+## 主人公の背中越し (ゲームのカメラに近い画角) で、全部の技の、止まって見える瞬間。3 段目は、同じ瞬間を斜め前から見た輪郭。
 func _tells() -> void:
 	_hero = (load("res://assets/characters/player/player.glb") as PackedScene).instantiate()
 	_p.add_child(_hero)
@@ -97,8 +99,9 @@ func _tells() -> void:
 	player.pause()
 	_p.set_fov(60.0)
 	var shots: Array[Image] = []
-	for dark: bool in [false, true]:
-		if dark:
+	for row: int in 3:
+		var dark := row > 0
+		if row == 1:
 			_blacken()
 		for id: String in ["idle"] + _moves.keys():
 			var move: Dictionary = _moves.get(id, {})
@@ -111,11 +114,11 @@ func _tells() -> void:
 				if not dark:
 					_glow(_is_lit(move, time))
 			_hero.position = Vector3(0.45, 0, -gap)
-			_p.look(0.0, 0.7, gap + 4.2 * maxf(_k, 0.7), Vector3(0, 1.7 * maxf(_k, 0.7), 0))
+			_p.look(40.0 if row == 2 else 0.0, 0.7, gap + 4.2 * maxf(_k, 0.7), Vector3(0, 1.7 * maxf(_k, 0.7), 0))
 			shots.append(await _p.shot(Vector2i(560, 400)))
 			if not dark:
 				_glow(false)
-	_p.save(shots, 4, "godot_%s_tells.png" % _p.character)
+	_p.save(shots, _moves.size() + 1 if _moves.size() < 6 else 4, "godot_%s_tells.png" % _p.character)
 
 
 func _at(id: String, move: Dictionary, time: float) -> void:
