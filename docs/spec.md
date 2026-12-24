@@ -373,7 +373,7 @@
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
-| CHR-13 | 大鉈のモデルと動き 5 | B | tools/blender/、assets/characters/weapons/、player/ | CHR-6 | B | 未 |
+| CHR-13 | 大鉈のモデルと動き 5 | B | tools/blender/、assets/characters/weapons/、player/ | CHR-6 | B | 進行中 |
 | CHR-14 | 長槍・王の剣のモデルと動き 6 | B | 同上 | CHR-13 | B | 未 |
 | PLY-7 | 武器 3 種の技と切り替え（大鉈の踏ん張り・王の剣の波） | A | src/player/、data/ | PLY-6、CHR-14 | G | 未 |
 | CHR-15 | 灯持ちのモデル | B | tools/blender/、assets/characters/lantern_bearer/ | CHR-5 | B | 済 |
@@ -382,9 +382,9 @@
 | CHR-17 | 槍兵のクリップ 15 | B | 同上 | CHR-16 | B | 未 |
 | CHR-18 | 鐘割りのモデル | B | tools/blender/、assets/characters/bell_breaker/ | CHR-5 | B | 済 |
 | CHR-18b | 鐘割りのクリップ 11 | B | 同上 | CHR-18 | B | 済 |
-| ENM-3 | 灯持ち（火の玉・火だまり） | A | src/enemies/lantern_bearer/、projectile* | ENM-1、CHR-15b | G | 進行中 |
+| ENM-3 | 灯持ち（火の玉・火だまり） | A | src/enemies/lantern_bearer/、projectile* | ENM-1、CHR-15b | G | 済 |
 | ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 未 |
-| ENM-5 | 鐘割り | A | src/enemies/bell_breaker/ | ENM-1、PLY-6、CHR-18b | G | 未 |
+| ENM-5 | 鐘割り | A | src/enemies/bell_breaker/ | ENM-1、PLY-6、CHR-18b | G | 進行中 |
 | FX-2 | 火・塩・鐘の波・残響の回収・水面の効果 | A | src/fx/ | FX-1 | G | 未 |
 | UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 未 |
 | NPC-2 | トルクと巡礼（場所の移り変わり・分岐）。岸のトルクの小屋の移動（D-026）と、話す間に主人公の剣先が人を向かない直し | A | src/npc/、data/text/dialogue.json | NPC-1、UI-7 | G | 未 |
