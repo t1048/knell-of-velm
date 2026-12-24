@@ -368,7 +368,7 @@
 | GATE-1a | 区切り 1（区域 A）の確認だけ 前半: 操作・機器・カメラ・戦闘・画面の 29 基準 | 審 | docs/test-report.md（結果だけ） | UI-5、UI-6 | G | 済 |
 | GATE-1b | 同 後半: 死亡・成長・保存・世界・美術・音・重さ | 審 | 同上 | GATE-1a | G | 済 |
 | FIX-2a | 区切り 1 のまとめ直し: 主人公・敵・画面 | A | src/player/、src/enemies/、src/bosses/、src/fx/、src/ui/ | GATE-1a、GATE-1b、REV-2 | G | 済 |
-| FIX-2b | 同: 世界とカメラ | A | src/world/、src/camera/、src/save/safe_ground.gd | 同上 | G | 進行中 |
+| FIX-2b | 同: 世界とカメラ | A | src/world/、src/camera/、src/save/safe_ground.gd | 同上 | G | 済 |
 | PLAY-2 | **ディレクターのプレイ 2**: タイトルからガルム撃破まで | 遊 | — | REV-2、AUD-4、AUD-4b、AUD-4c | 人 | 未 |
 
 #### M3 区域 B と C（32 行）
