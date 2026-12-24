@@ -1,0 +1,163 @@
+class_name Hitbox
+extends Node3D
+## 武器や手足に置く攻撃の判定（architecture.md 4.2）。
+## 物理フレームごとに、前フレームから今フレームまでの刃の軌道を刻んで調べる（速い振りの抜けを防ぐ）。
+## 当たった相手の Hurtbox.take_hit を呼ぶのはここ。touched は、呼んだ後の知らせ。
+
+signal touched(target: Hurtbox, position: Vector3)
+
+const STEP_LENGTH := 0.15  ## 刃のどの点も、1 刻みでこれより長く動かない（m）
+const MAX_STEPS := 64  ## 瞬間移動などで刻みが増えすぎるのを止める。9.6 m／フレームまでは上の約束を守る
+const PLAYER_HURT_MASK := 1 << 4  ## 物理レイヤー 5
+const ENEMY_HURT_MASK := 1 << 5  ## 物理レイヤー 6
+
+@export var actor: ActorBase
+@export var bone_name: StringName  ## 追従する骨。空なら親に従う
+@export var shape: Shape3D  ## 刃に沿ったカプセルなど
+@export var local_offset: Transform3D  ## 骨（または自分）から見た形の位置
+
+var _hit: HitData
+var _struck: Array[Hurtbox] = []
+var _skeleton: Skeleton3D
+var _bone: int = -1
+var _reach: float = 0.0  ## 形の中心から最も遠い点まで
+var _last: Transform3D
+var _fresh: bool = false  ## begin の直後。始めの姿勢そのものも調べる
+
+
+func _ready() -> void:
+	# 体の状態とアニメーションが今フレームの姿勢を決めた後に調べる。
+	process_physics_priority = 100
+	set_physics_process(false)
+
+
+## 判定の開始。当てた相手の記録を消す。hit は雛形で、相手ごとに写しを渡す。
+func begin(hit: HitData) -> void:
+	if hit == null or shape == null:
+		push_error("Hitbox %s: hit か shape がない" % name)
+		return
+	_hit = hit
+	_struck.clear()
+	_find_bone()
+	_reach = _measure_reach()
+	_last = _blade_transform()
+	_fresh = true
+	set_physics_process(true)
+
+
+func end() -> void:
+	_hit = null
+	set_physics_process(false)
+
+
+func is_active() -> bool:
+	return _hit != null
+
+
+func _physics_process(_delta: float) -> void:
+	var from := _last
+	var to := _blade_transform()
+	_last = to
+	# どの点の動きも「中心の移動 + 回った角度 × 中心からの距離」以下。
+	var angle := from.basis.get_rotation_quaternion().angle_to(to.basis.get_rotation_quaternion())
+	var travel := from.origin.distance_to(to.origin) + angle * _reach
+	var steps := clampi(ceili(travel / STEP_LENGTH), 1, MAX_STEPS)
+	var first := 0 if _fresh else 1
+	_fresh = false
+	var current := _hit
+	for i: int in range(first, steps + 1):
+		_check_at(from.interpolate_with(to, float(i) / steps))
+		# 受け流されて end、または次の begin が呼ばれたら、この振りはここまで。
+		if _hit != current:
+			return
+
+
+func _check_at(blade: Transform3D) -> void:
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = blade
+	query.collision_mask = _target_mask()
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var found := space.intersect_shape(query)
+	var current := _hit
+	for entry: Dictionary in found:
+		var target := entry["collider"] as Hurtbox
+		if target == null or _struck.has(target) or target.receiver == _attacker():
+			continue
+		_struck.append(target)
+		var others: Array[RID] = []
+		for other: Dictionary in found:
+			if other["rid"] != entry["rid"]:
+				others.append(other["rid"])
+		query.exclude = others
+		var point := _contact_point(space.collide_shape(query, 4), blade.origin)
+		target.take_hit(_make_hit(target, point))
+		touched.emit(target, point)
+		if _hit != current:
+			return
+
+
+func _make_hit(target: Hurtbox, point: Vector3) -> HitData:
+	var hit := _hit.copy()
+	var attacker := _attacker()
+	hit.attacker = attacker
+	hit.position = point
+	if attacker != null:
+		var receiver := target.receiver as Node3D
+		var to := receiver if receiver != null else target as Node3D
+		var direction := to.global_position - attacker.global_position
+		direction.y = 0.0
+		hit.direction = direction.normalized() if direction.length_squared() > 0.0001 \
+				else attacker.get_facing()
+	return hit
+
+
+func _attacker() -> ActorBase:
+	return actor if actor != null else _hit.attacker
+
+
+func _target_mask() -> int:
+	var attacker := _attacker()
+	if attacker == null or attacker.faction == Defs.Faction.NEUTRAL:
+		return PLAYER_HURT_MASK | ENEMY_HURT_MASK
+	return ENEMY_HURT_MASK if attacker.faction == Defs.Faction.PLAYER else PLAYER_HURT_MASK
+
+
+## 触れた点の平均。取れなければ刃の中心。
+func _contact_point(points: Array[Vector3], fallback: Vector3) -> Vector3:
+	if points.is_empty():
+		return fallback
+	var sum := Vector3.ZERO
+	for point: Vector3 in points:
+		sum += point
+	return sum / points.size()
+
+
+func _blade_transform() -> Transform3D:
+	var base := global_transform
+	if is_instance_valid(_skeleton) and _bone >= 0:
+		base = _skeleton.global_transform * _skeleton.get_bone_global_pose(_bone)
+	return (base * local_offset).orthonormalized()
+
+
+func _find_bone() -> void:
+	_skeleton = null
+	_bone = -1
+	if bone_name.is_empty():
+		return
+	var anim := actor.get_anim() if actor != null else null
+	_skeleton = anim.get_skeleton() if anim != null else null
+	if _skeleton != null:
+		_bone = _skeleton.find_bone(bone_name)
+	if _bone < 0:
+		push_error("Hitbox %s: 骨 %s がない。親に従う" % [name, bone_name])
+
+
+func _measure_reach() -> float:
+	var box := shape.get_debug_mesh().get_aabb()
+	var farthest := 0.0
+	for i: int in 8:
+		farthest = maxf(farthest, box.get_endpoint(i).length())
+	return farthest

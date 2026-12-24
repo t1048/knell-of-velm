@@ -185,7 +185,7 @@ func take_hit(hit: HitData) -> HitResult
 ```
 
 - `Hitbox` は `Area3D` の重なり通知を使わない。物理フレームごとに、前フレームから今フレームまでの刃の軌道を 0.15 m 以下に刻んで `PhysicsDirectSpaceState3D.intersect_shape` で調べる（速い振りの抜けを防ぐ）。骨の位置は `Skeleton3D.get_bone_global_pose` から取る。
-- 1 回の `begin`〜`end` で、同じ相手には 1 回だけ当たる。
+- 1 回の `begin`〜`end` で、同じ相手には 1 回だけ当たる。`Hurtbox.take_hit` は `Hitbox` が呼ぶ（相手ごとに `HitData.copy()` の写しへ `position` と `direction` を入れる）。`touched` はその後の知らせで、聞いた側は `take_hit` を呼ばない。
 - 命中の判定順は [combat.md](combat.md) の「命中の処理順」。
 
 ### 4.3 体力・スタミナ・体幹

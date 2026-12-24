@@ -15,3 +15,22 @@ var guardable: bool = true
 var parryable: bool = false
 var evadable: bool = true
 var hit_stop: float = 0.06
+
+
+## 相手ごとに position と direction を変えて渡すための写し。
+func copy() -> HitData:
+	var other := HitData.new()
+	other.attacker = attacker
+	other.move_id = move_id
+	other.damage = damage
+	other.damage_type = damage_type
+	other.poise_damage = poise_damage
+	other.guard_stamina = guard_stamina
+	other.weight = weight
+	other.direction = direction
+	other.position = position
+	other.guardable = guardable
+	other.parryable = parryable
+	other.evadable = evadable
+	other.hit_stop = hit_stop
+	return other
