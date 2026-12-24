@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://src/world/levels/d_tower/tower_view.gd" id="4_tower_view"]
 [ext_resource type="PackedScene" path="res://src/world/levels/d_tower/salted_guard.tscn" id="5_salted_guard"]
 [ext_resource type="PackedScene" path="res://src/world/objects/lift.tscn" id="6_lift"]
-[ext_resource type="Script" path="res://src/world/levels/d_tower/great_bell.gd" id="7_great_bell"]
+[ext_resource type="PackedScene" path="res://src/world/objects/great_bell.tscn" id="7_great_bell"]
 [ext_resource type="Script" path="res://src/world/levels/a_shore/part_look.gd" id="8_part_look"]
 [ext_resource type="PackedScene" path="res://assets/world/common/toll_bell.glb" id="9_toll_bell"]
 [ext_resource type="Script" path="res://src/world/mist_sheet.gd" id="10_mist_sheet"]
@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://src/world/objects/inscription.tscn" id="32_read"]
 [ext_resource type="Script" path="res://src/world/objects/sound_spot.gd" id="33_sound"]
 [ext_resource type="Script" path="res://src/world/moon_pool.gd" id="40_moon_pool"]
+[ext_resource type="Script" path="res://src/bosses/boss_arena.gd" id="41_arena"]
+[ext_resource type="Script" path="res://src/world/levels/d_tower/bell_veil.gd" id="42_bell_veil"]
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = ExtResource("2_d_tower_sky")
@@ -278,9 +280,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 3, -37)
 rise = 15.0
 flag_id = &"d.shortcut.king_lift"
 
-[node name="GreatBell" type="Node3D" parent="Props/j"]
+[node name="GreatBell" parent="Props/j" instance=ExtResource("7_great_bell")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, -57)
-script = ExtResource("7_great_bell")
 kit = ExtResource("1_d_tower_kit")
 
 [node name="CrackedBell" type="Node3D" parent="Props/m"]
@@ -1332,6 +1333,23 @@ script = ExtResource("17_kill_zone")
 [node name="Shape1" type="CollisionShape3D" parent="Zones/Under"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, -65)
 shape = SubResource("Shape_14")
+
+[node name="BossArena" type="Node3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, -57)
+script = ExtResource("41_arena")
+boss_id = &"oldren"
+defeat_flag = &"d.boss.oldren"
+entry_gate = NodePath("../../Interactables/FogIn")
+exit_gate = NodePath("../../Interactables/FogOut")
+player_start = NodePath("../../Markers/oldren_player_start")
+boss_start = NodePath("../../Markers/oldren")
+radius = 15.0
+fence = true
+
+[node name="BellVeil" type="Node" parent="Zones"]
+script = ExtResource("42_bell_veil")
+bell = NodePath("../../Props/j/GreatBell")
+gate = NodePath("../../Interactables/FogIn")
 
 [node name="Air" type="Node" parent="Zones"]
 script = ExtResource("18_tower_air")

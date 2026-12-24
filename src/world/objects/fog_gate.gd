@@ -17,6 +17,7 @@ const DENSITY := 0.62
 const EMPTY := -0.6  ## 霧が全く見えない濃さ
 const PEEK := 0.6  ## 戦いの間、カメラが壁の中側のこの近さから外に居れば、霧を透かす m
 const PEEK_TIME := 0.2
+const CUT := 1.5  ## カメラが 1 コマでこれより動いたら、絵が切り替わったとみなし、待たずに透かす m
 const CHEST := 1.0
 
 @export var part: PackedScene  ## fog_gate の .glb
@@ -35,6 +36,7 @@ var _seal: float = 0.0
 var _part: float = 0.0
 var _density: float = DENSITY
 var _peek: float = 0.0  ## 1 で、霧が見えない
+var _eye: Vector3  ## 前のコマのカメラの場所
 var _passing: Player  ## 今、通り抜けている人。離れるまで、壁はこの人を止めない
 var _walking: bool = false
 var _way: float = -1.0  ## 進む向き。−1 なら中（−Z）へ
@@ -44,6 +46,7 @@ var _from_outside: bool = true
 func _ready() -> void:
 	action = &"fog"
 	prompt_key = &"prompt_fog"
+	process_priority = 1  # カメラが動いた後に、透かすかを決める
 	if GameState.has_flag(flag_id):
 		_gone = true
 		collision_layer = 0
@@ -162,7 +165,7 @@ func _process(delta: float) -> void:
 	_part = move_toward(_part, 1.0 if _passing != null else 0.0, delta / PART_IN)
 	if _gone:
 		_density = move_toward(_density, EMPTY, delta * (DENSITY - EMPTY) / DISSOLVE_TIME)
-	_peek = move_toward(_peek, 1.0 if _is_seen_from_outside() else 0.0, delta / PEEK_TIME)
+	_peek = move_toward(_peek, 1.0 if _is_seen_from_outside() else 0.0, 1.0 if _is_cut() else delta / PEEK_TIME)
 	for look: ShaderMaterial in _looks:
 		look.set_shader_parameter(&"sealed", _seal * (1.0 - _peek))
 		look.set_shader_parameter(&"part", _part)
@@ -178,6 +181,16 @@ func _process(delta: float) -> void:
 		set_process(false)
 	elif not _gone and not _sealed and _passing == null and _part == 0.0 and _seal == 0.0 and _peek == 0.0:
 		set_process(false)
+
+
+## 演出の絵が切り替わったコマか。操作が戻る時、カメラは霧の外に来るので、一瞬でも残すと画面が霧で埋まる。
+func _is_cut() -> bool:
+	var rig := Game.get_camera()
+	if rig == null:
+		return false
+	var before := _eye
+	_eye = rig.get_camera().global_position
+	return _eye.distance_to(before) > CUT
 
 
 ## 戦いの間、主人公が霧のそばに居ると、カメラは霧の外へ出る。そのままでは、濃い霧で何も見えない。
