@@ -198,6 +198,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 確認の場面で敵を `free()` しても、`LevelRoot.reset_actors` が作り直す。前の部屋の敵を「倒したこと」にするのは、戻した後に毎回行う（気づかずに、4 体多い相手と戦わせて全敗した）。
 - 敵の向きは、部屋の点を見通す数と、隣の敵と戦う時に加わる割合を計算してから決める。1 回 2 秒で済む（手本 `docs/screenshots/wld15a/scripts/see.gd.txt`）。
 
+- 区域の三角形は、灯鐘を**灯してから**測る。灯鐘の影 1 つで、参道だけで 32 万増えた（灯す前の値だけを見て、上限の内と判断していた）。
+- 区域の `_ready` の時には、`Lights/WorldEnvironment` はもう `LevelSky` に外されている。始めの空気は、書き出しの値で渡す（手本 `tower_air.gd` の `first`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

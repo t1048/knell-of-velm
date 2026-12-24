@@ -146,6 +146,9 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | 霧の層 | `Lights/Mist` の下に `MistSheet`。立てた板は人の行けない所（海・谷）、`flat` の板は低い地面の 0.3〜0.4 m 上。`optional` は画質「低」で消える |
 | 床と砂 | 区域の材質の `floor_tone`・`sand_tone`・`puddle`・`cloud_shade`・`water_y`（砂がこの高さの近くだけ濡れて照る）。書かなければ、前と同じ見た目 |
 | 空の無い暗い区域 | 手本は `c_crypt/`。石を `stone_tint` で暗くし、影なしの上からの平行光で床と塩の上の面を拾う。月が無くても、1 つ目の `DirectionalLight3D` に強さ 0 の月を置く（区域が替わる 2 秒の間、前の月を影つきのまま消すため） |
+| 部屋ごとの空気 | 手本は `d_tower/tower_air.gd`。`airs` に 部屋 → `Environment` を書くと、いる部屋の値へ 2 秒で移る。空（`Sky`）は全部で同じ物を使い、明るさは `background_energy_multiplier` で変える |
+| 窓からの光の筋 | `MistSheet` を月の向きへ傾け、上下を逆にして（濃いほうを窓へ）2 枚交わらせる。手本 `d_tower` の `Lights/f/Beam1A`・`Beam1B` |
+| 黒くつぶれる鉄 | 区域の材質の `iron_tone`・`iron_metal`。屋内では、金属らしさを下げないと、光を当てても明るくならない |
 | 品だけを照らす光 | `ShownItem.light_layer` に描く層の番号（墓所の剣は 20）を書き、光の `light_cull_mask` をその層だけにする。まわりの物は明るくならない |
 | 月だまり | `MoonPool`（影なしの `SpotLight3D`）。眠る灯鐘へ、月の向きから当てる |
 | 水の足あと | `WaterFeet`（`Fx` の子）が全員に付く。材質が `water` の床か、当たりの meta `water_y` より低い床で、輪としぶきが出る |
