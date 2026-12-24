@@ -11,7 +11,7 @@ extends RefCounted
 
 const Preview = preload("res://tools/preview/character_preview.gd")
 const SEAM := Color("#5FB8FF")  ## art.md 9 章の目地の光
-const SEAM_ENERGY: float = 3.2
+const SEAM_ENERGY: float = 3.0
 const ID := "salt_lancer"
 
 var _p: Preview
@@ -189,7 +189,7 @@ func _statue(at: Vector3) -> void:
 	var root := Node3D.new()
 	_p.add_child(root)
 	root.position = at
-	for part: Array in [[0.20, 0.40, 1.45, Vector3(0, 0.72, 0)], [0.10, 0.12, 0.30, Vector3(0, 1.72, 0.03)], [0.07, 0.10, 0.34, Vector3(0, 1.25, -0.24)]]:
+	for part: Array in [[0.20, 0.40, 1.45, Vector3(0, 0.72, 0)], [0.10, 0.12, 0.30, Vector3(0, 1.58, 0.03)], [0.07, 0.10, 0.34, Vector3(0, 1.25, -0.24)]]:
 		var shape := CylinderMesh.new()
 		shape.top_radius = part[0]
 		shape.bottom_radius = part[1]

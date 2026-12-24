@@ -40,13 +40,13 @@ def seam_glow(g, edge, mid, core):
     n1 = g.noise(18, 4)
     vein = g.math("ABSOLUTE", g.noise(24, 2) - 0.5).step(0.12, 0.01)
     heat = (g.wear * 0.62 + vein * 0.42 + (n1 - 0.5) * 0.70 - 0.16).clamp()
-    c = g.mix(g.mix(edge, mid, heat.step(0.10, 0.60)), core, heat.step(0.55, 1.0))
+    c = g.mix(g.mix(edge, mid, heat.step(0.16, 0.66)), core, heat.step(0.60, 1.05))
     g.finish(c, n1 * 0.3 + 0.30, n1 * 0.0, n1 * 0.0030 + vein * 0.0010)
 
 
 def dress(iron, shroud, wrap_):
     """色ひと組。iron は (地, 擦れ, 影, 吹いた塩)、布は (暗い色, 明るい色)。"""
-    m = dict(base=iron[0], bright=iron[1], dark=iron[2], verdigris=iron[3], rough=.52, metalness=.80)
+    m = dict(base=iron[0], bright=iron[1], dark=iron[2], verdigris=iron[3], rough=.55, metalness=.50)
     c = lambda p, **kw: (cloth, dict(dark=p[0], light=p[1], **{**dict(wet_dark=.55, salt=.8, rough=1.0, weave=.010), **kw}))
     return {"lnc_iron": (metal, dict(m, verd=iron[4])), "lnc_iron_plain": (metal, dict(m, verd=iron[4] * .9, groove=False)), "lnc_shroud": c(shroud), "lnc_wrap": c(wrap_, salt=.4)}
 
@@ -59,7 +59,7 @@ EXTRA = {
     "lnc_glove": (leather, dict(dark=(.012, .014, .016), light=(.046, .052, .056), stitch=False, rough=.55)),
     "lnc_strap": (leather, dict(dark=(.016, .018, .019), light=(.060, .066, .066), rough=.55, stitch=False)),
     "lnc_grip": (leather, dict(dark=(.014, .016, .018), light=(.054, .060, .062), stitch=False, wrap=.013, rough=.60)),
-    "lnc_shaft": (wood, dict(dark=(.170, .195, .190), light=(.480, .525, .505), rough=.86, crack=.8, salt=.6, edge_salt=.2)),
+    "lnc_shaft": (wood, dict(dark=(.380, .420, .408), light=(.720, .775, .755), rough=.90, crack=.6, salt=.3, edge_salt=.2)),
     "lnc_tag": (wood, dict(dark=(.070, .076, .074), light=(.250, .270, .258), rough=.85, salt=.6, edge_salt=.3)),
 }
 COLORS = {"b": dress(((.013, .016, .020), (.330, .360, .375), (.003, .004, .006), (.240, .275, .275), .42), ((.215, .245, .242), (.560, .610, .595)), ((.018, .022, .027), (.060, .070, .078)))}
@@ -120,7 +120,7 @@ def damp(V):
 def torso(rig):
     ths = np.arange(14) * 360 / 14
     rust = lambda V: np.clip(.25 + .5 * smoothstep(1.45, 1.1, V[:, 2]) + .3 * noise2(V[:, 0] * 9, V[:, 2] * 9, 3), 0, 1)
-    out = [shell(grid_at(TORSO, ths, [1.158, 1.200, 1.300, 1.400, 1.470, 1.530, 1.585]), "lnc_salt", 3, .010, (1, 0), name="chest").weight(trunk),
+    out = [shell(grid_at(TORSO, ths, [1.150, 1.200, 1.300, 1.400, 1.470, 1.530, 1.585]), "lnc_salt", 3, .010, (1, 0), name="chest").weight(trunk),
            shell(grid_at(TORSO, ths, [1.112, 1.080, 1.000, .945]), "lnc_salt", 5, .010, (1, 0), name="pelvis").weight(trunk)]
     q = np.array([1.085, 1.105, 1.122, 1.142, 1.162, 1.185])
     out.append(seam(grid_at(TORSO, ths, q, -.007 + .005 * noise2(ths[None] / 30, q[:, None] * 30, 2)), "waist").weight(trunk))
@@ -264,7 +264,7 @@ def leg(rig, seed=0):
         W["Hips"], W["LeftUpperLeg"] = (1 - k) * W["LeftUpperLeg"], W["LeftUpperLeg"] * k
         return W
     hard, glow, split = limb([ul.head + UP * .03, ll.head, ft.head], LEG_KEYS, w)
-    out = [hard([.105, .17, .28, .40, .484], 21 + seed, .013), hard([.562, .60, .68, .78, .87, .918], 22 + seed, .013), glow(.0, .150, -.002), glow(.455, .592), glow(.895, 1.0, -.003, 4),
+    out = [hard([.088, .15, .28, .40, .484], 21 + seed, .013), hard([.562, .60, .68, .78, .87, .918], 22 + seed, .013), glow(.020, .125, -.003), glow(.455, .592), glow(.895, 1.0, -.003, 4),
            split(.475, .36, 25, .009), split(.468, .39, 185, .009), split(.575, .69, 200, .009)]
     # 腿当て: 前と外だけの、下へ尖った板 2 枚。股と膝の目地は隠さない
     L = Loft([(0, .070, .078, .084, .084, 0, 2.3), (.5, .190, .068, .072, .074, 0, 2.3), (1, .350, .058, .060, .060, 0, 2.3)], ul.head, ul.dir, norm(FRONT + LEFT * .55), None)
@@ -398,13 +398,13 @@ def honor(rig, put):
     U, V = np.meshgrid(lin(-1, 1, 13), lin(0, 1, 11), indexing="xy")
     z = 1.500 + (.150 + .62 * bump(U, 0, .16) + .06 * np.abs(noise2(U * 5, .3, 4)) - 1.500) * V
     wide = np.interp(V, [0, .06, .35, 1], [.105, .158, .178, .235])
-    y = np.interp(V, [0, .06, .25, .45, 1], [.128, .164, .176, .178, .250]) - .045 * U**2 * (1 - .4 * V) + .012 * B.pleat((U + 1) * 2.5 + .3 * noise2(U * 2, V, 3), .9) * smoothstep(.05, .5, V)
+    y = np.interp(V, [0, .06, .25, .45, 1], [.128, .166, .184, .212, .305]) - .022 * U**2 * (1 - .4 * V) + .012 * B.pleat((U + 1) * 2.5 + .3 * noise2(U * 2, V, 3), .9) * smoothstep(.05, .5, V)
     P = np.stack([U * wide, y, z], -1)
     k, mid, l = smoothstep(1.08, .88, z), smoothstep(.78, .48, z), smoothstep(-.35, .35, U)
     W = {n: v.reshape(z.shape) * (1 - k) for n, v in trunk(P.reshape(-1, 3)).items()}
     for s, S in ((l, "L"), (1 - l, "R")):
         W[f"SkirtB{S}_1"], W[f"SkirtB{S}_2"] = k * s * (1 - mid), k * s * mid
-    out.append(thick(P, .006, "lnc_shroud", inner="full", ref=[0, -.2, .9], name="cape").weight(B.by_grid(P, W)).tint(wet=lambda V: np.clip((.70 - V[:, 2]) / .8, 0, 1)))
+    out.append(thick(P, .014, "lnc_shroud", inner="full", ref=[0, -.2, .9], name="cape").weight(B.by_grid(P, W)).tint(wet=lambda V: np.clip((.70 - V[:, 2]) / .8, 0, 1)))
     # 槍の細旗: 返しの角のすぐ下に結んだ白い布。どの向きに構えても、真下へ垂れる
     c, ln = put(np.array([[0, 0, 1.235]]))[0], .54
     ax = norm(put(np.array([[0, 0, 1.]]))[0] - put(np.array([[0, 0, 0.]]))[0])
@@ -414,7 +414,7 @@ def honor(rig, put):
     P = np.stack([(row - c) * (1 - .62 * q) + c - UP * (ln * q + np.array([.030, -.050, .030]) * smoothstep(.8, 1, q))[:, None] + LEFT * .012 * np.sin(q * 7) for q in v])
     out.append(thick(P, .004, "lnc_shroud", inner="full", ref=c + LEFT, name="pennon").weight(lambda V: (lambda k: {"WeaponR": 1 - k, "Pennon_1": k})(smoothstep(.0, .09, (c - V)[:, 2]))).tint(wet=.1))
     t = np.linspace(0, 2 * np.pi, 7)
-    out.append(revolve([(1.180, .021), (1.184, .028), (1.286, .028), (1.290, .021)], [0, 0, 0], "lnc_strap", UP, sides=7, name="pennon"))
+    out.append(revolve([(1.180, .026), (1.184, .033), (1.286, .033), (1.290, .026)], [0, 0, 0], "lnc_strap", UP, sides=7, name="pennon"))
     out[-1].V = put(out[-1].V)
     out[-1].weight("WeaponR")
     return out
@@ -427,34 +427,34 @@ def lance():
     rs = np.random.RandomState(51)
     zs = np.concatenate([lin(-.90, -.13, 5), [-.115, .115], lin(.20, .48, 3), [.488, .712], lin(.76, 1.33, 6)])
     grip = ((np.abs(zs) < .12) | (np.abs(zs - .60) < .115))
-    r = np.where(grip, .0158, .0205 + .0016 * noise2(zs * 9, .5, 4))
+    r = np.where(grip, .0158, .0262 + .0022 * noise2(zs * 9, .5, 4))
     sh = tube(np.stack([.0035 * np.sin(zs * 3.3), .0035 * np.sin(zs * 2.3 + 1), zs], 1) * [1, 1, 1] * np.where(grip, 0, 1)[:, None] + np.stack([0 * zs, 0 * zs, zs * grip], 1), r, "lnc_shaft", 7, up=[0, 1, 0], caps=False, name="shaft")
     out = [sh.tint(wet=lambda V: .15 + .7 * smoothstep(-.5, -.9, V[:, 2])).density(1.2)]
     for c in (0, .60):
         z = c + lin(-.108, .108, 5)
         out.append(tube(np.stack([0 * z, 0 * z, z], 1), [.0162, .0168, .0168, .0168, .0162], "lnc_grip", 8, up=[0, 1, 0], caps=False, name="grip"))
         for e in (-.116, .116):
-            out.append(revolve([(c + e - .010, .0150), (c + e - .008, .0240), (c + e + .008, .0240), (c + e + .010, .0150)], [0, 0, 0], "lnc_iron_plain", UP, sides=7, name="band"))
+            out.append(revolve([(c + e - .010, .0150), (c + e - .008, .0285), (c + e + .008, .0285), (c + e + .010, .0150)], [0, 0, 0], "lnc_iron_plain", UP, sides=7, name="band"))
     # 石突き: 角ばった鉄の杭
-    out.append(revolve([(-.862, .019), (-.866, .029), (-.900, .033), (-.935, .026), (-1.020, .0)], [0, 0, 0], "lnc_iron_plain", UP, sides=6, name="butt"))
+    out.append(revolve([(-.880, .024), (-.884, .033), (-.910, .036), (-.940, .027), (-1.020, .0)], [0, 0, 0], "lnc_iron_plain", UP, sides=6, name="butt"))
     # 袋と、後ろへ反る角
-    out.append(revolve([(1.270, .021), (1.276, .030), (1.330, .031), (1.400, .027), (1.470, .021), (1.500, .012)], [0, 0, 0], "lnc_iron", UP, sides=8, name="socket"))
+    out.append(revolve([(1.322, .026), (1.328, .034), (1.360, .034), (1.410, .030), (1.470, .022), (1.500, .012)], [0, 0, 0], "lnc_iron", UP, sides=8, name="socket"))
     for s in (1, -1):
         path = np.array([[0, .016, 1.372], [0, .066, 1.392], [0, .108, 1.372], [0, .130, 1.320], [0, .134, 1.262]]) * [1, s, 1]
         out.append(tube(path, [.0165, .0140, .0125, .0095, .0015], "lnc_iron_plain", 5, 1.0, up=LEFT, name="lug"))
     # 穂: 結晶の刃。縁は左右ふぞろいに欠ける
     zz = np.array([1.430, 1.470, 1.530, 1.590, 1.650, 1.712, 1.775, 1.840, 1.905, 1.965, 2.020])
-    w = np.interp(zz, [1.43, 1.50, 1.60, 1.80, 1.95, 2.02], [.026, .052, .050, .036, .017, .0004])
+    w = np.interp(zz, [1.43, 1.50, 1.60, 1.80, 1.95, 2.02], [.030, .060, .058, .042, .020, .0004])
     nick = np.array([[0, .006, -.004, .010, -.003, .012, 0, .008, -.002, .002, 0], [0, -.004, .010, 0, .011, -.003, .008, -.002, .006, 0, 0]])
     t = np.interp(zz, [1.43, 1.55, 1.9, 2.02], [.020, .021, .013, .0004])
     P = np.array([[(0, a - na, z), (tk, a * .34, z), (tk * .92, -a * .30, z), (0, -a + nb, z), (-tk, -a * .34, z), (-tk * .92, a * .30, z)] for z, a, tk, na, nb in zip(zz, w, t, *nick)])
     out.append(sheet(P, "lnc_crystal", True, flip=B._grid_flip(P[:-1]), name="point").density(1.3))
     # 袋と柄に吹いた結晶。手元の側へ寝る
     grow = []
-    for i in range(16):
-        a, z = rs.uniform(0, 2 * np.pi), (rs.uniform(1.40, 1.52) if i < 9 else rs.uniform(.86, 1.24))
+    for i in range(22):
+        a, z = rs.uniform(0, 2 * np.pi), (rs.uniform(1.38, 1.52) if i < 15 else rs.uniform(.86, 1.28))
         o = np.array([np.cos(a), np.sin(a), 0])
-        grow.append(crystal(o * .013 + UP * z, o * .55 - UP * .85 + rs.normal(size=3) * .1, rs.uniform(.050, .105) if i < 9 else rs.uniform(.030, .055), rs.uniform(.009, .014), rs, "lnc_crystal", 4))
+        grow.append(crystal(o * .018 + UP * z, o * .55 - UP * .85 + rs.normal(size=3) * .1, rs.uniform(.050, .110) if i < 15 else rs.uniform(.030, .055), rs.uniform(.011, .018), rs, "lnc_crystal", 4))
     out.append(join(grow, "point"))
     return out
 

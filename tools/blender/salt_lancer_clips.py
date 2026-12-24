@@ -9,10 +9,10 @@ from kov.mathx import norm
 from kov.rig import Rig
 from salt_lancer_model import BUILD, GRIP2, LANCE_TIP
 
-# 半身に立ち、槍を右の腰から左の頭上へ斜めに構える。正面・横・後ろのどこから見ても、長い斜めの線になる。塩の体なので、息はほとんど無く、揺れも小さい
+# 半身に立ち、槍を右の腰から左の頭上へ斜めに構える。正面・横・後ろのどこから見ても、長い斜めの線になる。息は浅く、重心だけがゆっくり流れる (止まって見えると、塩の像と紛れる)
 MANNER = shared.Manner(Rig(BUILD), hunch=9, crouch=.053, skew=-.9, head=(5, 6, -4), step=(-.215, .150), width=.120, toes=(4, -42), hang=(0, 0), loose=.10,
                        hold=dict(handR=(-.285, -.270, -.430), blade=norm([.52, -.40, .76]), elbowR=(-.8, .6, -.5), handL=(.10, -.50, -.10), shield=(.3, -.5, -.8), elbowL=(.9, .1, -.6)),
-                       pole=GRIP2, tip=LANCE_TIP, sway=.60, breath=.45, weight=1.0)
+                       pole=GRIP2, tip=LANCE_TIP, sway=1.5, breath=.9, weight=1.0)
 NAMES = ["idle"]
 
 

@@ -1,0 +1,67 @@
+{
+  "character": "salt_lancer",
+  "clips": {
+    "idle": {
+      "length": 2.8,
+      "loop": true
+    }
+  },
+  "sway": [
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 95
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 95
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 72
+    },
+    {
+      "root": "Tags_1",
+      "end": "Tags_2",
+      "limit": 60
+    },
+    {
+      "root": "Pennon_1",
+      "end": "Pennon_1",
+      "limit": 178
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Drift",
+    "Honor"
+  ],
+  "colors": [
+    "a",
+    "b"
+  ],
+  "glow": [
+    "lancer_seam"
+  ],
+  "looks": {
+    "warden": {
+      "color": "a",
+      "parts": [
+        "Drift"
+      ]
+    },
+    "royal": {
+      "color": "b",
+      "parts": [
+        "Honor"
+      ]
+    }
+  }
+}
