@@ -52,7 +52,7 @@
 
     "critical_distance": 3.0,
     "critical_fov": 56.0,
-    "critical_angle": 50.0,
+    "critical_angle": 70.0,
     "critical_shift": 0.45,
     "critical_time": 0.28,
 

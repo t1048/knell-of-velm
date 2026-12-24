@@ -5,7 +5,7 @@
     "hit_heavy": { "shake": [0.25, 0.16], "rumble": [0.4, 0.7], "rumble_time": 0.14, "effects": ["splash", "salt_burst"], "size": 1.45 },
     "poise_broken": { "stop": 0.12, "shake": [0.30, 0.20], "rumble": [0.2, 0.8], "rumble_time": 0.18, "effects": ["splash", "salt_burst", "parry_ring"], "size": 1.45 },
     "critical": { "stop": 0.22, "shake": [0.60, 0.32], "rumble": [0.8, 1.0], "rumble_time": 0.30, "effects": ["splash", "salt_burst"], "size": 2.0 },
-    "critical_pull": { "stop": 0.07, "shake": [0.35, 0.22], "rumble": [0.5, 0.8], "rumble_time": 0.18, "effects": ["splash", "salt_burst"], "size": 1.6 },
+    "critical_pull": { "stop": 0.07, "shake": [0.35, 0.22], "rumble": [0.5, 0.8], "rumble_time": 0.18, "effects": ["splash"], "size": 1.6 },
     "kill": { "stop": 0.10, "shake": [0.28, 0.20], "rumble": [0.4, 0.9], "rumble_time": 0.20, "effects": ["splash", "salt_burst"], "size": 1.8 },
 
     "blocked": { "stop": 0.04, "shake": [0.15, 0.10], "rumble": [0.3, 0.3], "rumble_time": 0.10, "effects": ["spark", "shield_mark"] },

@@ -470,6 +470,7 @@ func get_flat_basis() -> Basis                         # 移動入力をワー�
 func snap_behind() -> void                             # 復帰・移動の直後
 func shake(strength: float, seconds: float) -> void    # strength 0〜1
 func set_override(point: Node3D, blend: float = 0.6) -> void   # 演出。null で戻す
+func set_closeup(axis: Vector3) -> void                # 致命の間の寄り。主人公から相手への向き。ZERO で戻す
 func get_camera() -> Camera3D
 func get_lock_on() -> LockOnController
 

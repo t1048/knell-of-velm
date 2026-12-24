@@ -62,7 +62,7 @@ var lock_near_speed: float = 100.0  ## 近い相手へ向き直る速さの上�
 ## 致命の間
 var critical_distance: float = 3.0  ## 注視点からの距離 m
 var critical_fov: float = 56.0
-var critical_angle: float = 50.0  ## 真後ろと真正面からこの角度の中にいれば、横へ回り込んで刃を見せる
+var critical_angle: float = 70.0  ## 真後ろと真正面からこの角度の中にいれば、横へ回り込んで刃を見せる
 var critical_shift: float = 0.45  ## 注視点を相手の側へ寄せる m
 var critical_time: float = 0.28  ## 寄るとき・戻るときの、ならす強さ 秒
 

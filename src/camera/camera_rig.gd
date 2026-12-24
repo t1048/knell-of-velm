@@ -8,7 +8,8 @@ const AUTO_SLOW := 27.0  ## 背後まで残りこの角度から、回る速さ�
 const HOME := deg_to_rad(0.5)  ## 背後へ戻し終えたとみなす残りの角度
 const SIDE_ROOM := 0.8  ## 致命で回り込む側に、欲しい距離のこの割合まで壁が無いこと
 const SIDE_KEEP := deg_to_rad(8.0)  ## 真後ろからこの角度までは、剣を持つ右側へ回り込む
-const LEAN_MAX := deg_to_rad(75.0)  ## これより大きく回り込むことになるなら、向きは変えずに寄るだけ
+const LEAN_MAX := deg_to_rad(110.0)  ## これより大きく回り込むことになるなら、その側は使わない
+const LEAN_WIDE := deg_to_rad(105.0)  ## 斜め後ろに壁があるときは、真横より少し前まで回り込む
 const PITCH_NEAR := 2.0  ## 相手がこれより近くても、上下の角度はこの距離のものとして計算する m
 
 var _target: Player
@@ -30,6 +31,7 @@ var _override: Node3D
 var _overriding: bool = false
 var _closeup: Vector3  ## 致命の間の、主人公から相手への向き。ZERO なら普段どおり
 var _side: float = 0.0  ## 回り込む側。1 = 右、-1 = 左、0 = 回り込まない
+var _away: float = 0.0  ## 真後ろから、少なくともこの角度まで回り込む
 var _lean := CameraSpring.new()  ## 回り込んだ角度。操作の向き（_yaw）には足さない
 var _shift := CameraSpring.new()  ## 注視点を相手の側へ寄せた距離
 var _shift_way: Vector3
@@ -107,12 +109,14 @@ func set_closeup(axis: Vector3) -> void:
 	_shift_way = axis
 	var seen := angle_difference(_get_yaw(axis), _yaw.value)
 	var first := 1.0 if seen > -SIDE_KEEP else -1.0
-	_side = 0.0
-	for side: float in [first, -first]:
-		var angle := _get_lean_angle(seen, side)
-		if absf(angle - seen) <= LEAN_MAX and _has_room(_get_yaw(axis) + angle):
+	for away: float in [deg_to_rad(_tuning.critical_angle), LEAN_WIDE]:
+		_away = away
+		for side: float in [first, -first]:
 			_side = side
-			return
+			var angle := _get_lean_angle(seen)
+			if absf(angle - seen) <= LEAN_MAX and _has_room(_get_yaw(axis) + angle):
+				return
+	_side = 0.0
 
 
 ## 演出。point の位置と向きへ、blend 秒で移る（Camera3D なら視野角も）。null で戻す。
@@ -230,15 +234,14 @@ func _lean_in(delta: float) -> void:
 	var goal := 0.0
 	if _closeup != Vector3.ZERO and _side != 0.0:
 		var seen := angle_difference(_get_yaw(_closeup), _yaw.value)
-		goal = _get_lean_angle(seen, _side) - seen
+		goal = _get_lean_angle(seen) - seen
 	_lean.follow(goal, _tuning.critical_time, delta)
 	_shift.follow(_tuning.critical_shift if _closeup != Vector3.ZERO else 0.0, _tuning.critical_time, delta)
 
 
 ## 2 体の軸から見た、致命の間のカメラの角度。seen は今の角度。真後ろと真正面を避け、横にいれば変えない。
-func _get_lean_angle(seen: float, side: float) -> float:
-	var away := deg_to_rad(_tuning.critical_angle)
-	return clampf(seen * side, away, PI - away) * side
+func _get_lean_angle(seen: float) -> float:
+	return clampf(seen * _side, _away, maxf(PI - _away, _away)) * _side
 
 
 ## 主人公から、その角度のカメラの側に、壁が無いか。
