@@ -53,3 +53,42 @@ static func from_dict(id: StringName, source: Dictionary) -> GrowthData:
 	var data := GrowthData.new()
 	data.read(id, source, REQUIRED)
 	return data
+
+
+# --- 式（combat.md 1 章）。今の値は GameState が渡す ---
+
+func get_health(vitality: int) -> float:
+	return health_base + _grow(vitality, health_per, health_per_soft)
+
+
+func get_stamina(endurance: int) -> float:
+	return stamina_base + _grow(endurance, stamina_per, stamina_per_soft)
+
+
+func get_poise(endurance: int) -> float:
+	return poise_base + poise_per * (endurance - stat_start)
+
+
+func get_weapon_power(weapon: WeaponData, level: int, strength: int, resonance: int) -> float:
+	return weapon.power * (1.0 + weapon_level_per * level) * (1.0 + weapon_stat_per
+			* (weapon.strength_scale * (strength - stat_start) + weapon.resonance_scale * (resonance - stat_start)))
+
+
+## 鐘技の威力に掛ける倍率。
+func get_art_scale(resonance: int) -> float:
+	return 1.0 + art_power_per * (resonance - stat_start)
+
+
+## 得る共鳴ゲージに掛ける倍率。
+func get_gain_scale(resonance: int) -> float:
+	return 1.0 + resonance_gain_per * (resonance - stat_start)
+
+
+## level から次のレベルへ上がる費用。
+func get_level_cost(level: int) -> int:
+	return roundi(level_cost_base * pow(level_cost_rate, level - 1) / level_cost_round) * level_cost_round
+
+
+## 能力が stat_start を超えた分の増え方。stat_soft からは緩やかになる。
+func _grow(stat: int, per: float, per_soft: float) -> float:
+	return per * (mini(stat, stat_soft) - stat_start) + per_soft * maxi(stat - stat_soft, 0)

@@ -151,6 +151,16 @@ func get_growth() -> GrowthData:
 	return _growth
 
 
+## 表にある ID の全部。kind は &"weapon"・&"art"・&"region"・&"item"。並びはファイルの順。
+func get_ids(kind: StringName) -> Array[StringName]:
+	var tables: Dictionary[StringName, Dictionary] = {
+		&"weapon": _weapons, &"art": _arts, &"region": _regions, &"item": _items,
+	}
+	var ids: Array[StringName] = []
+	ids.assign(tables[kind].keys())
+	return ids
+
+
 ## 並びが画面の順。{"item","price","stock"}。
 func get_shop() -> Array[Dictionary]:
 	return _shop

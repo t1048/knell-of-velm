@@ -138,12 +138,7 @@ func find_target(wish: Vector3) -> ActorBase:
 
 ## 武器の攻撃力（combat.md 1 章）。
 func get_power() -> float:
-	var growth := DataDB.get_growth()
-	var strength := GameState.get_stat(Defs.Stat.STRENGTH) - growth.stat_start
-	var resonance := GameState.get_stat(Defs.Stat.RESONANCE) - growth.stat_start
-	var level := GameState.get_weapon_level(_weapon.id)
-	return _weapon.power * (1.0 + growth.weapon_level_per * level) * (1.0 + growth.weapon_stat_per
-			* (_weapon.strength_scale * strength + _weapon.resonance_scale * resonance))
+	return GameState.get_attack_power(_weapon.id)
 
 
 func _make_hit(index: int) -> HitData:

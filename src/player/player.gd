@@ -89,8 +89,8 @@ func spawn_at(at: Transform3D) -> void:
 	_looks.reset()
 	_combat.reset()
 	_input.clear_buffer()
-	_health.setup(_health.get_maximum())
 	refresh_from_state()
+	_health.setup(_health.get_maximum())
 	_poise.restore_full()
 	_roll_rest = INF
 	_machine.force(MOVE if _control_enabled else SCRIPTED)
@@ -101,17 +101,12 @@ func spawn_at(at: Transform3D) -> void:
 ## GameState の能力・武器・回復数を読み直す。体力は今の値を保ち、スタミナと体幹は満ちる。
 func refresh_from_state() -> void:
 	var growth := DataDB.get_growth()
-	var vitality := GameState.get_stat(Defs.Stat.VITALITY)
-	var endurance := GameState.get_stat(Defs.Stat.ENDURANCE)
 	var had_health := _health.get_maximum() > 0.0
-	_health.setup(growth.health_base + _grow(vitality, growth.health_per, growth.health_per_soft),
-			_health.get_current() if had_health else -1.0)
+	_health.setup(GameState.get_max_health(), _health.get_current() if had_health else -1.0)
 	_stamina.regen_delay = growth.stamina_regen_delay
 	_stamina.empty_delay = growth.stamina_empty_delay
-	_stamina.setup(growth.stamina_base + _grow(endurance, growth.stamina_per, growth.stamina_per_soft),
-			growth.stamina_regen)
-	_poise.setup(growth.poise_base + growth.poise_per * (endurance - growth.stat_start),
-			growth.poise_regen_delay, growth.poise_regen)
+	_stamina.setup(GameState.get_max_stamina(), growth.stamina_regen)
+	_poise.setup(GameState.get_max_poise(), growth.poise_regen_delay, growth.poise_regen)
 	var weapon := GameState.get_current_weapon()
 	_weapon = DataDB.get_weapon(weapon)
 	_combat.set_weapon(_weapon)
@@ -279,12 +274,6 @@ func _can_begin(to: StringName) -> bool:
 	if _input.mark_denied():
 		action_denied.emit(&"stamina")
 	return false
-
-
-## 能力が stat_start を超えた分の増え方。stat_soft からは緩やかになる（combat.md 1 章）。
-func _grow(stat: int, per: float, per_soft: float) -> float:
-	var growth := DataDB.get_growth()
-	return per * (mini(stat, growth.stat_soft) - growth.stat_start) + per_soft * maxi(stat - growth.stat_soft, 0)
 
 
 func _leave_scripted() -> void:
