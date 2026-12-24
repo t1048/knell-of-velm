@@ -122,6 +122,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - `_tmp*` のフォルダに `class_name` の付いた写しを置かない。ほかのワーカーの実行が `Could not parse global class` で落ちる。
 - `ImmediateMesh` は、頂点を 1 つも足さずに `surface_end` を呼ぶと ERROR になる。描く物があるかを先に見る。
 
+- `class_name` のあるファイルの写しを、`_tmp` のフォルダも含めてプロジェクトの中に `.gd` で置かない。取り込みで `hides a global script class` になり、全員のゲームが動かなくなる。写しは `.txt` にする。
+- カメラは主人公の 4 m 後ろにあり、見えない壁（`arena_wall`）や霧を抜ける。体を止めるだけの幕は、カメラが外へ出たときの見え方も確かめる（手本 `fog_gate.gd` の `_is_seen_from_outside`）。
+- 敵の技の選び方を変えたら、相手との間を 0.3 m 刻みで変えて 60 秒ずつ記録する。「届く技が 1 つも無い間合い」があると、そこで固まる（ボスで、1.7 m だけ動かなくなった）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

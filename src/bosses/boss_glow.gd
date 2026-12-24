@@ -9,7 +9,7 @@ const RISE := 0.12
 const FALL := 0.25
 
 @export var materials: Array[StringName] = []  ## 素材の名前。例 oar_glow
-@export var energy: float = 1.6
+@export var energy: float = 0.9  ## 上げすぎると、赤橙が桃色に白ける
 
 var _owned: Array[BaseMaterial3D] = []
 var _plain: Array[Color] = []

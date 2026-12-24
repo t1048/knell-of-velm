@@ -4,6 +4,7 @@ extends Control
 
 const RISE := 0.10  ## 濃くなる秒
 const FALL := 0.8  ## 薄くなる秒
+const GONE := 0.2  ## 演出や死亡で消す秒
 const HOLD := 2.5  ## 値が変わってから濃いままの秒
 
 var _hold: float = 0.0
@@ -23,7 +24,7 @@ func bump(seconds: float = HOLD) -> void:
 func fade(level: float, hidden_now: bool, delta: float) -> void:
 	_hold = maxf(_hold - delta, 0.0)
 	var wanted := 0.0 if hidden_now else 1.0 if _hold > 0.0 else level
-	modulate.a = move_toward(modulate.a, wanted, delta / (RISE if wanted > modulate.a else FALL))
+	modulate.a = move_toward(modulate.a, wanted, delta / (RISE if wanted > modulate.a else GONE if hidden_now else FALL))
 	visible = modulate.a > 0.0
 	if not visible:
 		return

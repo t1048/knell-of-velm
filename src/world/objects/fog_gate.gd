@@ -14,6 +14,9 @@ const PART_IN := 0.25  ## 体のまわりが晴れるまで 秒
 const SEAL_TIME := 0.8
 const DISSOLVE_TIME := 3.0
 const DENSITY := 0.62
+const EMPTY := -0.6  ## 霧が全く見えない濃さ
+const PEEK := 0.6  ## 戦いの間、カメラが壁の中側のこの近さから外に居れば、霧を透かす m
+const PEEK_TIME := 0.2
 const CHEST := 1.0
 
 @export var part: PackedScene  ## fog_gate の .glb
@@ -24,12 +27,14 @@ const CHEST := 1.0
 @export var shade: Color = Color(0.16, 0.24, 0.28)
 
 var _looks: Array[ShaderMaterial] = []
+var _sheets: Array[Node3D] = []
 var _wall: StaticBody3D
 var _sealed: bool = false
 var _gone: bool = false
 var _seal: float = 0.0
 var _part: float = 0.0
 var _density: float = DENSITY
+var _peek: float = 0.0  ## 1 で、霧が見えない
 var _passing: Player  ## 今、通り抜けている人。離れるまで、壁はこの人を止めない
 var _walking: bool = false
 var _way: float = -1.0  ## 進む向き。−1 なら中（−Z）へ
@@ -49,6 +54,7 @@ func _ready() -> void:
 	for x: float in ([-2.0, 2.0] if wide else [0.0]):
 		var look := WorldPart.place(self, part, ["fog_gate_b" if wide else "fog_gate_a"])
 		look.position.x = x
+		_sheets.append(look)
 		var material := WorldPart.own_material(WorldPart.find(look, "fog_gate_b" if wide else "fog_gate_a"))
 		material.set_shader_parameter(&"color", color)
 		material.set_shader_parameter(&"shade", shade)
@@ -154,17 +160,26 @@ func _process(delta: float) -> void:
 	_seal = move_toward(_seal, 1.0 if _sealed and not _gone else 0.0, delta / SEAL_TIME)
 	_part = move_toward(_part, 1.0 if _passing != null else 0.0, delta / PART_IN)
 	if _gone:
-		_density = move_toward(_density, -0.6, delta * (DENSITY + 0.6) / DISSOLVE_TIME)
+		_density = move_toward(_density, EMPTY, delta * (DENSITY - EMPTY) / DISSOLVE_TIME)
+	_peek = move_toward(_peek, 1.0 if _is_seen_from_outside() else 0.0, delta / PEEK_TIME)
 	for look: ShaderMaterial in _looks:
-		look.set_shader_parameter(&"sealed", _seal)
+		look.set_shader_parameter(&"sealed", _seal * (1.0 - _peek))
 		look.set_shader_parameter(&"part", _part)
-		look.set_shader_parameter(&"density", _density)
+		look.set_shader_parameter(&"density", lerpf(_density, EMPTY, _peek))
 		if _passing != null:
 			look.set_shader_parameter(&"part_at", _passing.get_global_transform_interpolated().origin + Vector3.UP * CHEST)
-	if _gone and _density <= -0.6:
+	for sheet: Node3D in _sheets:
+		sheet.visible = _peek < 1.0
+	if _gone and _density <= EMPTY:
 		for child: Node in get_children():
 			if child is Node3D and not child is CollisionShape3D:
 				(child as Node3D).hide()
 		set_process(false)
-	elif not _gone and _passing == null and _part == 0.0 and _seal == (1.0 if _sealed else 0.0):
+	elif not _gone and not _sealed and _passing == null and _part == 0.0 and _seal == 0.0 and _peek == 0.0:
 		set_process(false)
+
+
+## 戦いの間、主人公が霧のそばに居ると、カメラは霧の外へ出る。そのままでは、濃い霧で何も見えない。
+func _is_seen_from_outside() -> bool:
+	var rig := Game.get_camera()
+	return _sealed and rig != null and to_local(rig.get_camera().global_position).z > -PEEK

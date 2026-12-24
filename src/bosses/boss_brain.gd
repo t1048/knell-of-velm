@@ -11,6 +11,11 @@ const BREATH := 0.25  ## 答えの技でも、前の技の終わりからこれ�
 const PATIENCE := 1.2  ## 答えると決めてから、出せずにあきらめるまで 秒
 const FORGET := 2.0  ## 条件から外れている間、続いた秒が減る速さ（1 秒あたり）
 const APPROACHING: Array[StringName] = [BossRuleData.FAR, BossRuleData.CLOSE]
+const GIVE_UP := 1.5  ## 決めた技を出せなければ、この秒で選び直す
+const GIVE_UP_CLOSE := 0.8
+const GIVE_UP_FAR := 4.0
+const STEP_BACK := 0.6  ## これだけ間が空けば届く技なら、横へ開きながら待つ m
+const REPEAT_MEMORY := 1.3  ## 同じ技しか届かないとき、また出すまでの秒
 const BLOCKED_ANGLE := 25.0  ## 阻まれたときに技を出す、正面からの片側の度
 const OLDER_WEIGHT := 0.7  ## 2 つ前と同じ技の重みに掛ける
 
@@ -112,6 +117,8 @@ func take_turn() -> bool:
 	var move := _draw(get_distance(), 0.0)
 	if move == null:
 		move = _draw(INF, 0.0)
+		if move != null and move.range.x > get_distance() + STEP_BACK:
+			move = null  # 近すぎる。離れるのを待たず、届く技が使えるようになるまで間合いを保つ
 	return _set_plan(move, &"pick")
 
 
@@ -124,11 +131,18 @@ func strike_from_here() -> void:
 	if move == null:
 		for id: StringName in _boss.get_phase_data().moves:
 			var other := DataDB.get_move(_enemy.actor_id, id)
-			if other != null and _is_unlocked(id) and not (id == _last and _repeats >= MAX_REPEAT) \
+			if other != null and _is_unlocked(id) and not _is_overused(id) \
 					and (move == null or other.range.y > move.range.y):
 				move = other
 	if _set_plan(move, &"blocked"):
 		_enemy.start_move(move.id)
+
+
+## 決めた技を出せないまま、時間がたちすぎたか。離れていく相手を、短い技でいつまでも追わない。
+func is_turn_stale() -> bool:
+	if _plan == null:
+		return false
+	return _plan_time > (GIVE_UP_CLOSE if _reason == BossRuleData.CLOSE else GIVE_UP_FAR if _reason == BossRuleData.FAR else GIVE_UP)
 
 
 func note_move(move: MoveData) -> void:
@@ -158,15 +172,20 @@ func rest() -> void:
 
 
 ## 重みで抽選する。distance が INF なら、間合いを問わない。直前と同じ技は出にくく、3 回は続けない。
+## ほかに出せる技が無いまま REPEAT_MEMORY 秒たてば、また同じ技を出す（何もしなくなるのを防ぐ）。
 func _draw(distance: float, angle_deg: float) -> MoveData:
+	var move := _draw_among(distance, angle_deg, false)
+	return _draw_among(distance, angle_deg, true) if move == null and _since >= REPEAT_MEMORY else move
+
+
+func _draw_among(distance: float, angle_deg: float, again: bool) -> MoveData:
 	var phase := _boss.get_phase_data()
 	var ready: Array[MoveData] = []
 	var weights := PackedFloat32Array()
 	var total := 0.0
 	for id: StringName in phase.moves:
 		var move := DataDB.get_move(_enemy.actor_id, id)
-		if move == null or not _is_unlocked(id) or _cooldowns.get(id, 0.0) > 0.0 \
-				or id == _last and _repeats >= MAX_REPEAT and phase.moves.size() > 1:
+		if move == null or not _is_unlocked(id) or _cooldowns.get(id, 0.0) > 0.0 or not again and _is_overused(id):
 			continue
 		if distance != INF and not _reaches(move, distance, angle_deg):
 			continue
@@ -191,6 +210,11 @@ func _draw(distance: float, angle_deg: float) -> MoveData:
 func _is_unlocked(id: StringName) -> bool:
 	var phase := _boss.get_phase_data()
 	return phase.moves.has(id) and _boss.get_health_ratio() <= phase.unlock_below.get(id, 1.0)
+
+
+## もう続けて出しすぎているか。
+func _is_overused(id: StringName) -> bool:
+	return id == _last and _repeats >= MAX_REPEAT
 
 
 func _reaches(move: MoveData, distance: float, angle_deg: float) -> bool:
@@ -286,11 +310,11 @@ func _pick_from(ids: Array[StringName], reach_only: bool) -> MoveData:
 	var others: Array[MoveData] = []
 	for id: StringName in ids:
 		var move := DataDB.get_move(_enemy.actor_id, id)
-		if move == null or not _is_unlocked(id) or id == _last and _repeats >= MAX_REPEAT:
+		if move == null or not _is_unlocked(id) or _is_overused(id):
 			continue
 		if _reaches(move, get_distance(), 0.0):
 			near.append(move)
-		elif get_distance() > move.range.y:
+		elif get_distance() > move.range.x:
 			others.append(move)
 	if not near.is_empty():
 		return near.pick_random()

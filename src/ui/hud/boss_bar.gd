@@ -103,9 +103,9 @@ func advance(delta: float) -> void:
 		_lost = maxf(move_toward(_lost, _shown, _lost_speed * delta), _shown)
 	var poise := _boss.get_poise()
 	var left := poise.get_current() / poise.get_maximum() if poise.get_maximum() > 0.0 else 1.0
-	if left <= 0.0 and _poise > 0.0:
+	if left <= 0.0 and _poise > 0.0 and _boss.is_alive():
 		_sag = SAG_TIME
-	_poise = left
+	_poise = left if _boss.is_alive() else 0.0
 
 
 ## 帯を中央から満たし、段階の境の刻みを置き直す。

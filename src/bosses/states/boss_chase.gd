@@ -36,6 +36,9 @@ func physics_update(delta: float) -> void:
 		prowl(delta)
 		return
 	var distance := brain.get_distance()
+	if distance < plan.range.x:
+		prowl(delta)  # 近すぎる。横へ開いて間を取る
+		return
 	if distance <= maxf(plan.range.y * STOP_SHARE, plan.range.x):
 		motor.stand(delta, brain.get_direction())
 		return
