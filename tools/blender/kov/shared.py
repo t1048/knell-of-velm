@@ -34,6 +34,7 @@ class Manner:
     hold: dict = field(default_factory=dict)    # 武器・盾の構え (水平の胸の座標)。素手で両腕を垂らすなら書かない
     limp: dict = field(default_factory=dict)    # 腕が垂れたときの武器・盾の向き。書かない分は LIMP
     tip: float = .93                        # 右手の武器の、握りから先までの長さ (m)。垂れたときに先が床へ入らないよう寝かせる
+    pole: float = 0.0                       # 両手武器: 左手が握る所。右手の握りから刃先の向きへ何 m (負 = 石突きの側)。0 なら片手
     loose: float = .25                      # 腕の遅れ。0 = 体に付いて動く、1 = 振り子のように遅れて揺れる
     drag: tuple = (0.0, 0.0)                # 足の引きずり (左, 右)。1 = 床を擦って運ぶ
     sway: float = 1.0                       # 待機と歩きの左右の揺れ
@@ -51,6 +52,8 @@ class Manner:
             hips=(.010 * s, (.0018 * h - .005) * k, -self.crouch * k), hips_rot=(.28 * h, 7 * s, 3 * s), spine=(.72 * h, -8 * s, -5 * s), head=self.head,
             footL=(self.width * k * .9, self.step[0] * k, 0), footR=(-self.width * k * 1.1, self.step[1] * k, 0), footL_rot=(0, self.toes[0], 0), footR_rot=(0, self.toes[1], 0),
             kneeL=(.10 + .004 * abs(self.toes[0]), -1, 0), kneeR=(-.10 - .008 * abs(self.toes[1]), -1, 0))
+        if self.pole:
+            self.stance["poleL"] = (1, self.pole)
         self.limp = {**LIMP, **self.limp}
 
     def but(self, **kw):
@@ -194,7 +197,11 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
     for k in ARMS:
         if not k.startswith("hand"):
             ch[k] = list(zip(t, np.array([d.T @ (Y @ v) for d, Y, v in zip(D, yaw, goal[k])])))
-    ch["edge"] = [(0, m.stance.get("edge", (0, 0, 0)))]
+    E = np.tile(np.asarray(m.hold.get("edge", (0, 0, 0)), float), (n, 1))       # 刃の向き (水平の胸の座標)。書かなければ前腕から自然に決まる
+    if arms and arms.get("edge") is not None:
+        E = pchip([a for a, _ in arms["edge"]], [b for _, b in arms["edge"]], t) if len(arms["edge"]) > 1 else np.tile(np.asarray(arms["edge"][0][1], float), (n, 1))
+    E = np.array([d.T @ (Y @ e) for d, Y, e in zip(D, yaw, E)])
+    ch["edge"] = list(zip(t, E))
     for f in range(2):                                      # 手の向き: ひねりすぎを戻し、床に着いた手は平らに置く
         c = Clip(name, L, ch).sample(t)
         new = {k: [] for k in ("blade", "shield", "edge")}
@@ -213,7 +220,7 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
                 flat = UP if S == "L" else np.cross(UP, fore) if h not in m.hold else norm(d * [1, 1, 0])
                 new[k].append(D[i].T @ (norm(d) * (1 - w) + flat * w))
                 if S == "R":
-                    new["edge"].append(D[i].T @ fore * w)
+                    new["edge"].append(D[i].T @ fore * w + E[i] * (1 - w))
         for k, v in new.items():
             ch[k] = list(zip(t, v))
     _knees(m, ch, t, Clip(name, L, ch).sample(t))

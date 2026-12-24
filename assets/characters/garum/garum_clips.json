@@ -1,0 +1,77 @@
+{
+  "character": "garum",
+  "clips": {
+    "idle": {
+      "length": 5.6,
+      "loop": true,
+      "offer": [
+        2.45,
+        3.05
+      ]
+    }
+  },
+  "sway": [
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 80
+    },
+    {
+      "root": "SkirtL_1",
+      "end": "SkirtL_2",
+      "limit": 66
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 66
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 66
+    },
+    {
+      "root": "SkirtR_1",
+      "end": "SkirtR_2",
+      "limit": 66
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 80
+    },
+    {
+      "root": "Veil_1",
+      "end": "Veil_2",
+      "limit": 80
+    },
+    {
+      "root": "Moor_1",
+      "end": "Moor_3",
+      "limit": 100
+    },
+    {
+      "root": "Rag_1",
+      "end": "Rag_2",
+      "limit": 120
+    },
+    {
+      "root": "Fare_1",
+      "end": "Fare_2",
+      "limit": 90
+    },
+    {
+      "root": "Tail_1",
+      "end": "Tail_2",
+      "limit": 178
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Oar"
+  ],
+  "glow": [
+    "oar_glow"
+  ]
+}

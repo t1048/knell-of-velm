@@ -110,7 +110,7 @@ def contact(shots, cols, path, gap=4):
     print("saved", path)
 
 
-def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7):
+def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7, up=.86):
     """1 回の描画で、たくさんの姿勢を並べる (下見用。shot を並べるより約 5 倍速い)。
     cells: [(横の角度, [(メッシュ, 置き方の行列), ...]), ...]。真横から見た正投影なので、床からの高さをそのまま読める。"""
     from mathutils import Matrix
@@ -123,7 +123,7 @@ def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7):
         m.use_nodes = True
     next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.06, .07, .078, 1)
     tile = bpy.data.meshes.new("tile")
-    w, h = cell[0] * .485, .9
+    w, h = cell[0] * .485, .9 * cell[1] / 2.05
     tile.from_pydata([(-w, -h, 0), (w, -h, 0), (w, h, 0), (-w, h, 0)], [], [(0, 1, 2, 3)])
     tile.materials.append(m)
     hide = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]
@@ -147,7 +147,7 @@ def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7):
         o.rotation_euler = np.radians(rot_)
         sc.collection.objects.link(o)
         made.append(o)
-    mid = (rows - 1) * cell[1] / np.cos(e) / 2 + .86
+    mid = (rows - 1) * cell[1] / np.cos(e) / 2 + up
     cam.data.type, cam.data.ortho_scale, cam.data.clip_end = "ORTHO", max(cols * cell[0], rows * cell[1]), 200
     cam.location = (0, -40 * np.cos(e), mid + 40 * np.sin(e))
     cam.rotation_euler = (np.pi / 2 - e, 0, 0)

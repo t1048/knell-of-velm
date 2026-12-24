@@ -63,6 +63,8 @@ class Rig:
         self.build = build or Build()
         self.bones = {}
         self.chains = {}    # 揺れ骨の列: 名前 -> dict(bones=[...], parent=..., **物理の値)
+        self.riders = {}    # 背負った物の骨: 名前 -> dict(parent=..., lag=秒, most=度)
+        self.girth = 1.0    # 布が当たる体の太さの倍率。大きい敵は、身長の比くらいにする
         self.hand = {}      # 手の座標系: 側 -> dict(C, along, thumb, palm, handle)
         self._humanoid()
 
@@ -85,6 +87,11 @@ class Rig:
             p = n
         self.chains[name] = dict(bones=names, parent=parent, **phys)
         return names
+
+    def add_rider(self, name, parent, head, tail, z=FRONT, lag=.10, most=6.0):
+        """背負った重い物の骨。親の向きに lag 秒ほど遅れて付いてくる (most 度まで)。揺れ骨と違い、垂れ下がらない。"""
+        self.riders[name] = dict(parent=parent, lag=lag, most=most)
+        return self.add(name, parent, head, tail, z)
 
     def _humanoid(self):
         b = self.build

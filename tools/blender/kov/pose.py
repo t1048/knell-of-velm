@@ -27,6 +27,8 @@ DEFAULTS = dict(
     shield=(0.4, -1, 0),       # 盾の面の向き (胸から見て)
     gripL=(0, 0, 0),           # 左手で握る棒や綱の向き (親指の側。胸から見て)。長さ 1 で shield の代わりになり、0〜1 はその割合で混ぜる
     elbowR=(-0.5, 0.5, -1), elbowL=(0.6, 0.4, -1),  # 肘の向き (胸から見て)
+    poleL=(0, 0),              # 両手武器: 左手を右手の武器の柄に付ける (割合 0..1, 右手の握りから刃先の向きへ何 m。負なら石突きの側)。handL・shield・gripL より優先
+    openR=(0,), openL=(0,),    # 指を開く割合。0 = 握り、1 = 手のひらを開く
     shrugR=(0, 0), shrugL=(0, 0),                   # 鎖骨の足し分 (上げ, 前へ) 度
     ground=(0,),               # 1 にすると、体のいちばん低い所が床に着くように腰を上下する
 )
@@ -45,7 +47,26 @@ class Solver:
         self.b = b
         self.chest0 = b["UpperChest"].head + UP * 0.12
         self.report = {}
+        self.fingers = {s: self._unfold(s) for s in ("Right", "Left")} if "open" not in rig.hand["Left"] else {}
         self.sway = {n for c in rig.chains.values() for n in c["bones"]}
+
+    def _unfold(self, side):
+        """握った指を開く回転。[(骨, 1 つ前の骨 (無ければ None), 軸, 角度), ...]"""
+        h, b, out = self.rig.hand[side], self.b, []
+        al, th, pa = h["along"], h["thumb"], h["palm"]
+        n = np.cross(al, pa)
+        for f in ("Index", "Middle"):
+            prev = None
+            for seg, curl in (("Proximal", 4), ("Intermediate", 16), ("Distal", 24)):
+                d = b[side + f + seg].dir
+                out.append((side + f + seg, prev, n, np.radians(curl) - np.arctan2(d @ pa, d @ al)))
+                prev = side + f + seg
+        prev = None
+        for seg, to in (("Proximal", al * .55 + th * .80 + pa * .20), ("Distal", al * .80 + th * .55 + pa * .15)):
+            d, to = b[side + "Thumb" + seg].dir, norm(to)
+            out.append((side + "Thumb" + seg, prev, np.cross(d, to), np.arccos(np.clip(d @ to, -1, 1))))
+            prev = side + "Thumb" + seg
+        return out
 
     def note(self, key, val):
         self.report[key] = max(self.report.get(key, 0), val)
@@ -85,7 +106,11 @@ class Solver:
         out["Neck"] = (half, pn)
         out["Head"] = (Dhead, pn + half @ (b["Head"].head - b["Neck"].head))
         chest = pc + Dc @ (self.chest0 - b["UpperChest"].head)
-        for side, s in (("Left", 1), ("Right", -1)):
+        for n, r in self.rig.riders.items():        # 背負った物。遅れて付いてくる分は anim.ride が足す
+            Dp, pp = out[r["parent"]]
+            out[n] = (Dp, pp + Dp @ (b[n].head - b[r["parent"]].head))
+        sides = (("Left", 1), ("Right", -1))
+        for side, s in sides[::-1] if c["poleL"][0] > 0 else sides:     # 両手武器では、右手を先に解く
             if only in ("", "arms"):
                 self._arm(c, out, side, s, Dc, pc, chest)
             if only in ("torso", "arms"):
@@ -96,6 +121,14 @@ class Solver:
     def _arm(self, c, out, side, s, Dc, pc, chest):
         b, S = self.b, side[0]
         C = chest + Dc @ np.asarray(c["hand" + S], float)
+        pole_w = float(c["poleL"][0]) if S == "L" else 0.0
+        if pole_w > 0:                              # 解き終わった右手の武器から、左手の握る所と向きを決める
+            Dr, pr = out["WeaponR"]
+            shaft = Dr @ b["WeaponR"].R[:, 1]
+            C = C * (1 - pole_w) + (pr + shaft * float(c["poleL"][1])) * pole_w
+            c = dict(c, gripL=np.asarray(c["gripL"], float) * (1 - pole_w) + Dc.T @ shaft * pole_w)
+            h = self.rig.hand[side]
+            skew = rot(np.cross(h["handle"], h["thumb"]), pole_w * np.arccos(np.clip(h["handle"] @ h["thumb"], -1, 1)))    # 握った指は、親指の向きから 18 度倒れた柄に合わせてある
         cl, ua, la, ha = (b[side + n] for n in ("Shoulder", "UpperArm", "LowerArm", "Hand"))
         w = b["Weapon" + S]
         pcl = pc + Dc @ (cl.head - b["UpperChest"].head)
@@ -144,6 +177,8 @@ class Solver:
                     x = ortho(fore, y) * np.sign(np.dot(w.R[:, 0], ha.dir))
                     Rw = blend_rot(Rw, np.stack([x, y, np.cross(x, y)], 1), hold)
             Dw = Rw @ w.R.T
+            if pole_w > 0:
+                Dw = Dw @ skew
             wrist = C - Dw @ grip0
             el, wr, dist = two_bone(ps, wrist, ua.length, la.length, pole)
             new = norm(wr - el)
@@ -171,6 +206,15 @@ class Solver:
         for n in b:
             if n == "Weapon" + S or (n.startswith(side) and any(f in n for f in ("Index", "Middle", "Thumb"))):
                 out[n] = (Dw, ph + Dw @ (b[n].head - ha.head))
+        u = float(c["open" + S][0])
+        if u > 0:
+            for n, prev, ax, ang in self.fingers[side]:
+                p = out[n][1] if prev is None else out[prev][1] + out[prev][0] @ (b[n].head - b[prev].head)
+                out[n] = (Dw @ rot(ax, ang * u), p)
+        if pole_w > .999:
+            v = out["WeaponL"][1] - pr
+            self.note("左手と柄のへだたり(mm)", np.linalg.norm(v - shaft * (v @ shaft)) * 1000)
+            self.note("左手と柄のずれ(mm)", abs(v @ shaft - float(c["poleL"][1])) * 1000)
 
     def _leg(self, c, out, side, s, Dh, ph, root):
         b, S = self.b, side[0]

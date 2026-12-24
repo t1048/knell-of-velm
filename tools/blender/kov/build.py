@@ -44,6 +44,7 @@ class Character:
       MATERIALS   使う素材の名前
       EXTRA       (任意) このキャラクターだけの素材 {名前: (関数, 引数)}
       COLORS      (任意) 色違い {"b": {素材名: (関数, 引数)}, ...}。元の色は "a"。色の画像だけが増える
+      GLOW        (任意) 光らせる所 {新しい素材の名前: [素材名, ...]}。画像は体と同じ物を使い、glb の中で別の面 (surface) になる
       LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
     clips は Clip の並びを返す関数 (引数 only に名前の並びを受け、モジュールに全部の名前 NAMES があると、クリップごとに並行に計算して速くなる)。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
     id: str
@@ -56,6 +57,8 @@ class Character:
     show: object = None         # 持ち物の出し入れなど、撮る直前に呼ぶ関数 (clip, 秒)
     extra_sheets: dict = field(default_factory=dict)   # --sheets で呼べる専用の画像 {名前: 関数(Job)}
     stand: bool = True
+    views: list = field(default_factory=list)     # --look の全身の画像 [(横の角度, 見下ろし, 見る点, 距離, (幅, 高さ)), ...]。書かなければ身長 1.8 m 用の並び
+    size: float = 1.0           # コマ並びの画像の縮尺。身長 ÷ 1.8 (長い武器を入れるなら、もっと大きく)
     closeups: list = field(default_factory=lambda: [(20, 4, (0, -.02, 1.45), 1.9), (-50, 12, (0, 0, 1.45), 1.9), (30, 10, (.38, -.05, .95), 1.2), (25, 12, (0, 0, .3), 1.9)])
 
 
@@ -104,8 +107,15 @@ class Job:
         print("bones", len(self.rig.bones), "dims", tuple(round(x, 3) for x in ob.dimensions))
 
     def bake(self):
+        me = self.obs[0].data
+        was = [me.materials[p.material_index].name for p in me.polygons]
         images = materials.bake(self.obs[0], opt("--bake", self.ch.bake), 12, os.path.join(self.work, "bake"), self.ch.id, getattr(self.ch.model, "COLORS", None), getattr(self.ch.model, "EXTRA", None))
         self.extra_mats = images.get("materials", {})
+        for name, of in getattr(self.ch.model, "GLOW", {}).items():
+            m = me.materials[0].copy()
+            m.name = name
+            me.materials.append(m)
+            me.polygons.foreach_set("material_index", [len(me.materials) - 1 if w in of else p.material_index for p, w in zip(me.polygons, was)])
 
     def split(self):
         """1 つに詰めて焼いたメッシュを、部品ごとに分けて元の位置へ戻し、骨につなぐ。"""
@@ -177,6 +187,8 @@ class Job:
             doc["body"], doc["parts"] = self.names[0], self.names[1:]
         if len(self.colors) > 1:
             doc["colors"] = self.colors
+        if getattr(self.ch.model, "GLOW", None):
+            doc["glow"] = list(self.ch.model.GLOW)
         if self.looks:
             doc["looks"] = {n: dict(color=c, parts=on) for n, (c, on) in self.looks.items()}
         with open(os.path.join(self.out, self.ch.id + "_clips.json"), "w", encoding="utf8") as f:
@@ -204,7 +216,7 @@ class Job:
             if self.looks:
                 self.wear(n)
             t = f"{prefix}_{tag}" + (f"_{n}" if n else "")
-            self._save([render.shot(st, az) for az in (0, 40, 90, 180)] if not self.looks else [render.shot(st, az, target=(0, 0, .82), dist=4.2) for az in (0, 40, 90, 140, 180, 270)], 6 if self.looks else 4, t)
+            self._save([render.shot(st, az, el, tgt, d, px) for az, el, tgt, d, px in self.ch.views] if self.ch.views else [render.shot(st, az) for az in (0, 40, 90, 180)] if not self.looks else [render.shot(st, az, target=(0, 0, .82), dist=4.2) for az in (0, 40, 90, 140, 180, 270)], 6 if self.looks or self.ch.views else 4, t)
             self._save([render.shot(st, az, el, tgt, d, (620, 620)) for az, el, tgt, d in self.ch.closeups], 4, t + "_close")
 
     def hold(self):
@@ -252,16 +264,20 @@ class Job:
                 out.append((bpy.data.meshes.new_from_object(ev, depsgraph=dg), ev.matrix_world.copy()))
         return out
 
+    def _cell(self):
+        k = self.ch.size
+        return {} if k == 1 else dict(cell=(1.9 * k, 2.05 * k), up=.86 * k)
+
     def fast(self, only):
         for clip in self.clips:
             if not only or clip.name in only:
                 at = [clip.length * i / (12 if clip.loop else 11) for i in range(12)]
                 snaps = [self.snap(clip.name, t) for t in at]
-                render.grid([(az, s) for az in (35, 90) for s in snaps], 6, os.path.join(self.shots, f"clip_{clip.name}.png"))
+                render.grid([(az, s) for az in (35, 90) for s in snaps], 6, os.path.join(self.shots, f"clip_{clip.name}.png"), **self._cell())
 
     def moments(self, spec):
         cells = [(float(az), self.snap(n, float(t))) for n, t, az in (x.split("@") for x in spec.split(","))]
-        render.grid(cells, min(6, len(cells)), os.path.join(self.shots, opt("--close-name", "at") + ".png"))
+        render.grid(cells, min(6, len(cells)), os.path.join(self.shots, opt("--close-name", "at") + ".png"), **self._cell())
 
     def sheets(self, only):
         """各クリップを 12 コマずつ、斜め前と横から並べる。"""
@@ -274,7 +290,7 @@ class Job:
                 for i in range(n):
                     fr = int(round((clip.frames - 1) * i / (n if clip.loop else n - 1)))
                     self.pose(clip.name, fr / clip.fps)
-                    shots.append(render.shot(st, az, 7, (0, 0, .92), 4.4, (300, 330), lens=62))
+                    shots.append(render.shot(st, az, 7, (0, 0, .92 * self.ch.size), 4.4 * self.ch.size, (300, 330), lens=62))
             self._save(shots, 6, f"clip_{clip.name}")
 
 

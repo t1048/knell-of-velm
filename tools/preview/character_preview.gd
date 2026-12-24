@@ -13,6 +13,7 @@ extends Node3D
 ##   --mode=duel          致命の一撃を、主人公の実物と 2 体並べて撮る (crit_victim_* のあるキャラクターだけ)。--distance=1.1,0.9 で正面と背後の距離を変える
 ##   --mode=herd          6 体を、始まりと速さ (±10%) をずらして並べ、群れで同じ動きに見えないかを撮る (looks のあるキャラクターだけ)
 ##   --mode=props         主人公の道具と演出のクリップを、実物の鐘・扉・梃子・綱と並べて撮る。--clips=rest,rope などで場面を選ぶ (player_props.gd)
+##   --mode=boss          大きい相手 (ボス) を、主人公と並べた大きさ、霧の浅瀬の 10 m と 25 m、握りの拡大で撮る (boss_stage.gd)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
@@ -86,6 +87,8 @@ func _ready() -> void:
 		await _run_demo()
 	elif _mode == "duel":
 		await (load("res://tools/preview/crit_duel.gd") as GDScript).new().run(self)
+	elif _mode == "boss":
+		await (load("res://tools/preview/boss_stage.gd") as GDScript).new().run(self)
 	elif _mode == "props":
 		await (load("res://tools/preview/player_props.gd") as GDScript).new().run(self)
 	elif _mode == "herd":

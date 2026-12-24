@@ -268,6 +268,33 @@ def leather(g, dark, light, rough=0.55, stitch=True, wrap=0.0):
     g.finish(c, r, n1 * 0.0, h)
 
 
+def wood(g, dark, light, rough=0.80, crack=1.0, fine=1.0, moss=None, salt=0.0, edge_salt=0.0):
+    """水に晒された木・藁。木目は格子の縦 (UV の v) に沿う。moss は濡れた所に付く藻の色、edge_salt は縁に残る塩の白さ。"""
+    n1, n2 = g.noise(5, 5), g.noise(46, 3)
+    grain = g.noise(1.0, 4, coord=g.uv, stretch=(70 * fine, 3.2 * fine, 1))
+    fib = g.noise(1.0, 3, coord=g.uv, stretch=(330 * fine, 12 * fine, 1))
+    c = g.mix(dark, light, (grain * 0.9 + (n1 - 0.5) * 0.7 + (fib - 0.5) * 0.6 + g.ao * 0.2).step(0.30, 0.95))
+    worn = (g.edge.step(0.010, 0.001) * 0.6 + g.convex * 0.7) * n2.step(0.35, 0.62)
+    c = g.mix(c, tuple(x * 1.55 + 0.02 for x in light), worn.clamp() * 0.75)
+    wet = (g.wet + (n1 - 0.5) * 0.55).step(0.25, 0.80)
+    c = g.mix(c, tuple(x * 0.55 for x in dark), wet * 0.62)
+    if moss:
+        c = g.mix(c, moss, wet * (n2 * 0.6 + g.noise(13, 4) * 0.7).step(0.55, 0.85) * 0.75)
+    split = g.math("ABSOLUTE", g.noise(1.0, 2, coord=g.uv, stretch=(26, 0.9, 1)) - 0.5).step(0.016, 0.003) * n1.step(0.42, 0.55) * crack
+    c = g.mix(c, tuple(x * 0.22 for x in dark), split * 0.9)
+    r = (rough + (fib - 0.5) * 0.2 - wet * 0.38).clamp()
+    if salt:
+        line = g.wet + (n1 - 0.5) * 0.5
+        band = line.step(0.42, 0.52) * line.step(0.74, 0.60)
+        c = g.mix(c, (0.40, 0.45, 0.45), (band * (n2 * 0.6 + g.noise(16, 4) * 0.6).step(0.45, 0.80) * salt).clamp())
+    if edge_salt:
+        k = (g.edge.step(0.050, 0.006) + (n2 - 0.5) * 0.9 + (g.noise(17, 4) - 0.5) * 1.2).step(0.45, 0.80) * edge_salt
+        c = g.mix(c, (0.52, 0.58, 0.57), k.clamp())
+        r = (r + k * 0.2).clamp()
+    c = g.mix(c, tuple(x * 0.2 for x in dark), (1.0 - g.ao).step(0.35, 0.95) * 0.75)
+    g.finish(c, r, n1 * 0.0, grain * 0.0030 + fib * 0.0009 - split * 0.0040 + n2 * 0.0006)
+
+
 def plain(g, color, rough=0.9):
     n = g.noise(40, 2)
     g.finish(g.mix(tuple(x * 0.7 for x in color), color, n), n * 0.1 + rough - 0.05, n * 0.0, n * 0.0002)

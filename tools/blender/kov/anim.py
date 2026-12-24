@@ -110,7 +110,7 @@ class Sway:
         d = self._dist(self.rest[:, 1:], A, B)[0]
         self.capr = np.minimum(R[None, None] + self.r[..., None], d - .002)     # 基準で触れている所は、その距離を保つ
 
-        self.thigh_r = [np.minimum(.095, self._over_thigh(rest_G, s, self.rest[i, 1:])[0] - .002) for i, s in self.front]
+        self.thigh_r = [np.minimum(.095 * rig.girth, self._over_thigh(rest_G, s, self.rest[i, 1:])[0] - .002) for i, s in self.front]
 
     def _over_thigh(self, G, side, x):
         """太ももの軸を通る面から、点 x がどれだけ前へ出ているか。返り値 (距離, 面の向き)。"""
@@ -125,7 +125,7 @@ class Sway:
     def _caps(self, G):
         A = np.array([G[a][1] + G[a][0] @ np.array(o) for a, o, _, _, _ in CAPSULES])
         B = np.array([G[b][1] + G[b][0] @ np.array(o) for _, _, b, o, _ in CAPSULES])
-        return A, B, np.array([c[4] for c in CAPSULES])
+        return A, B, np.array([c[4] for c in CAPSULES]) * self.rig.girth
 
     @staticmethod
     def _dist(x, A, B):
@@ -355,6 +355,7 @@ def build(rig, clip, solver=None, sway=None):
         t[-1] = 0.0
     c = clip.sample(t)
     Gs = [solver.solve({k: v[i] for k, v in c.items()}) for i in range(n)]
+    ride(rig, clip, Gs)
     if sway is not None and sway.names:
         lead = []
         if clip.lead:
@@ -373,6 +374,22 @@ def build(rig, clip, solver=None, sway=None):
     if clip.after:
         clip.after(rig, Gs, t)
     return Gs, dict(solver.report)
+
+
+def ride(rig, clip, Gs):
+    """背負った物 (rig.riders) を、親の向きから少し遅らせる。"""
+    n = len(Gs)
+    for name, r in rig.riders.items():
+        D = [g[r["parent"]][0] for g in Gs]
+        S, k = D[0], 1 - np.exp(-1 / (clip.fps * r["lag"]))
+        for i in (list(range(n - 1)) * 2 if clip.loop else []) + list(range(n)):
+            S = blend_rot(S, D[i], k)
+            far = np.degrees(np.arccos(np.clip((np.trace(S.T @ D[i]) - 1) / 2, -1, 1)))
+            if far > r["most"]:
+                S = blend_rot(S, D[i], 1 - r["most"] / far)
+            Gs[i][name] = (S, Gs[i][name][1])
+        if clip.loop:
+            Gs[-1][name] = Gs[0][name]
 
 
 def in_place(Gs):
