@@ -109,6 +109,7 @@ func keep_look(id: String, look: BaseMaterial3D) -> void:
 	var copy := look.duplicate() as BaseMaterial3D
 	for slot: int in BaseMaterial3D.TEXTURE_MAX:
 		copy.set_texture(slot as BaseMaterial3D.TextureParam, null)
+	copy.get_rid()  # 誰にも使われていない材質は、呼ぶまでシェーダーを作らない
 	_kept[id] = copy
 
 

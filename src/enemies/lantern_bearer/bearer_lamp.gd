@@ -16,7 +16,6 @@ const RANGE := 9.0
 const HALO := 0.38
 const FLICKER := 0.15  ## 揺らぎの幅。強さに対する割合
 const FLICKER_TIME := Vector2(0.1, 0.3)
-const WARM_FRAMES := 3
 const DARK := 0.02  ## これより弱ければ消えている
 const LIT_COLOR := Color(0.35, 0.35, 0.35)  ## 光る間は、元の色を沈めて火の色を出す
 const DEAD_COLOR := Color(0.30, 0.32, 0.33)
@@ -33,7 +32,8 @@ var _parts: Array[BaseMaterial3D] = []
 var _powers := PackedFloat32Array()
 var _halo: StandardMaterial3D
 var _light: FireLight
-var _warming: bool = false  ## 消えたときの描き方を用意している
+var _surfaces: Array[Array] = []  ## 光る面 1 つずつ: [メッシュ, 面の番号, 灯っている材質, 消えた材質]
+var _lit: bool = false
 
 
 func setup(anim: AnimDriver) -> void:
@@ -46,7 +46,9 @@ func setup(anim: AnimDriver) -> void:
 				continue
 			var own := base.duplicate() as BaseMaterial3D
 			ignite(own, base, HEAT[base.resource_name][0], HEAT[base.resource_name][1])
-			mesh.set_surface_override_material(surface, own)
+			var dead := base.duplicate() as BaseMaterial3D
+			dead.albedo_color = DEAD_COLOR
+			_surfaces.append([mesh, surface, own, dead])
 			_parts.append(own)
 			_powers.append(HEAT[base.resource_name][1])
 	var holder := BoneAttachment3D.new()
@@ -62,21 +64,6 @@ func setup(anim: AnimDriver) -> void:
 	_halo = halo.material_override
 	halo.position = FLAME_AT
 	holder.add_child(halo)
-	_warm_up()
-
-
-## 灯が消えると、体の光る面は霧に沈む描き方へ替わる。倒れた瞬間に用意して止まらないよう、置いてすぐの数フレームだけ使っておき、
-## 使う体がいなくなっても捨てられないように、Fx に 1 つ持たせる。置くのは暗転か密室の中なので、見えない。
-func _warm_up() -> void:
-	_warming = true
-	_show()
-	for part: BaseMaterial3D in _parts:
-		Fx.keep_look("lamp " + part.resource_name, part)
-	for frame: int in WARM_FRAMES:
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
-	_warming = false
 	_show()
 
 
@@ -117,6 +104,16 @@ static func make_halo(size: float, strength: float) -> MeshInstance3D:
 	halo.material_override = look
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return halo
+
+
+## 灯が消えた面は、霧に沈む材質に替える。灯っている材質の disable_fog を切り替えると、その瞬間に新しい描き方の用意で
+## 1 コマが 50 ms 止まる。消えた材質は体のほかの面と同じ描き方なので、用意が要らない。
+func _swap(lit: bool) -> void:
+	if lit == _lit:
+		return
+	_lit = lit
+	for row: Array in _surfaces:
+		(row[0] as MeshInstance3D).set_surface_override_material(row[1], row[2] if lit else row[3])
 
 
 ## events の lamp の値。"強さ,かける秒"
@@ -164,8 +161,6 @@ func _show() -> void:
 	for index: int in _parts.size():
 		_parts[index].emission_energy_multiplier = _powers[index] * shown
 		_parts[index].albedo_color = DEAD_COLOR.lerp(LIT_COLOR, clampf(_level, 0.0, 1.0))
-		var clear := _level > DARK and not _warming
-		if _parts[index].disable_fog != clear:
-			_parts[index].disable_fog = clear
+	_swap(_level > DARK)
 	_halo.albedo_color.a = HALO * shown
 	_light.strength = ENERGY * shown if _level > DARK else 0.0

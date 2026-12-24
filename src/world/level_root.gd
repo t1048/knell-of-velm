@@ -19,12 +19,14 @@ const RINGS: Array[float] = [1.5, 2.5, 4.0]  ## 空いた所を探す、印か�
 
 var _held: Array[Resource] = []  ## 敵の場面。区域がある間、読んだままにする
 var _geometry: LevelGeometry
+var _users: Array[Node] = []  ## 木に入ってから、ほかのファイルを読む物（敵の置き場所・人・ボスの場・大鐘）。prepare が集める
 var _apart: Array[Node] = []  ## take_apart で外した地形。まだ木に戻していない分
 var _seen_from: Array[StringName] = []
 var _echo_pool: EchoPool
 
 
 func _ready() -> void:
+	_users.clear()
 	_geometry = get_node_or_null(^"Geometry") as LevelGeometry
 	Events.enemy_died.connect(_on_enemy_died)
 	# 後回しにする。攻撃や領域の知らせの途中では、当たりを木に足せない。
@@ -45,24 +47,29 @@ func _notification(what: int) -> void:
 
 ## 木に入る前に、裏のスレッドで呼ばれる。
 func prepare() -> void:
-	for node: Node in find_children("*", "LevelGeometry", true, false):
-		(node as LevelGeometry).prepare()
+	for node: Node in find_children("*", "", true, false):  # 数千個ある。1 回で済ませる
+		if node is LevelGeometry:
+			(node as LevelGeometry).prepare()
+		elif node is EnemySpawn or node is Npc or node is BossArena or node is GreatBell:
+			_users.append(node)
 
 
 ## 木に入ってから要るファイル: 敵とボスの場面、人・敵・ボスのモデル、遠景。裏で読んで hold で持っておく。
 ## モデルは場面から参照されていない（AnimDriver が名前で読む）。持っていないと、置くたびに本体のスレッドで読み直す。
 func get_later_files() -> PackedStringArray:
 	var paths := FarScenery.get_files(far)
-	for spawn: EnemySpawn in get_enemy_spawns():
-		paths.append(ENEMY_SCENE % [spawn.enemy_id, spawn.enemy_id])
-		if spawn.enemy_id == LANTERN_BEARER:
-			paths.append(FireShell.MODEL)
-	for arena: Node in find_children("*", "BossArena", true, false):
-		paths.append((arena as BossArena).get_boss_scene())
-	if not find_children("*", "Npc", true, false).is_empty():
-		paths.append(Npc.SPARK)
-	if not find_children("*", "GreatBell", true, false).is_empty():
-		paths.append(GreatBell.PART)
+	for node: Node in _users:
+		if node is EnemySpawn:
+			var enemy := (node as EnemySpawn).enemy_id
+			paths.append(ENEMY_SCENE % [enemy, enemy])
+			if enemy == LANTERN_BEARER:
+				paths.append(FireShell.MODEL)
+		elif node is Npc:
+			paths.append(Npc.SPARK)
+		elif node is BossArena:
+			paths.append((node as BossArena).get_boss_scene())
+		elif node is GreatBell:
+			paths.append(GreatBell.PART)
 	for id: StringName in get_characters():
 		paths.append(AnimDriver.MODEL_PATH % [id, id])
 	var found := PackedStringArray()
@@ -72,19 +79,18 @@ func get_later_files() -> PackedStringArray:
 	return found
 
 
-## この区域に出る、動きを持つ体（data の ID）。
+## この区域に出る、動きを持つ体（data の ID）。prepare の後、木に入る前に使う。
 func get_characters() -> Array[StringName]:
-	var ids: Array[StringName] = []
-	for spawn: EnemySpawn in get_enemy_spawns():
-		ids.append(spawn.enemy_id)
-	for node: Node in find_children("*", "Npc", true, false):
-		ids.append((node as Npc).npc_id)
-	for node: Node in find_children("*", "BossArena", true, false):
-		if (node as BossArena).get_boss_scene() != "":
-			ids.append((node as BossArena).boss_id)
 	var found: Array[StringName] = []
-	for id: StringName in ids:
-		if not found.has(id):
+	for node: Node in _users:
+		var id: StringName = &""
+		if node is EnemySpawn:
+			id = (node as EnemySpawn).enemy_id
+		elif node is Npc:
+			id = (node as Npc).npc_id
+		elif node is BossArena and (node as BossArena).get_boss_scene() != "":
+			id = (node as BossArena).boss_id
+		if id != &"" and not found.has(id):
 			found.append(id)
 	return found
 
