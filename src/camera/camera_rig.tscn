@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/camera/camera_rig.gd" id="1_rig"]
 [ext_resource type="Script" path="res://src/camera/lock_on_controller.gd" id="2_lock"]
+[ext_resource type="Script" path="res://src/camera/camera_input.gd" id="3_input"]
 
 [node name="CameraRig" type="Node3D"]
 physics_interpolation_mode = 2
@@ -14,3 +15,6 @@ fov = 65.0
 
 [node name="LockOn" type="Node" parent="."]
 script = ExtResource("2_lock")
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("3_input")
