@@ -115,6 +115,7 @@ static func _load(path: String) -> Dictionary:
 		return result
 	result["state"] = "broken"
 	if files[0].get_length() > SIZE_LIMIT:
+		files[0].close()
 		return result
 	var bytes := files[0].get_buffer(files[0].get_length())
 	files[0].close()
