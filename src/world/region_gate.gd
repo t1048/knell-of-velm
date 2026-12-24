@@ -31,6 +31,8 @@ var _box_places: Array[Place] = []
 var _arrived: bool = false  ## 入れ替わって来たばかり。引き返すまで、元の区域を読まない
 var _asked: bool = false  ## 向こうの区域を読むよう頼んだ
 var _zone: AmbienceZone
+var _kept: bool = false  ## 今の区域の側の扉を、離れても閉じない
+var _kept_from_start: bool = false  ## 区域に入る前から開いていた。動きも音も無しで開けておく
 
 @onready var _geometry := $Geometry as LevelGeometry
 
@@ -68,6 +70,13 @@ func is_open() -> bool:
 	return _home_flags.all(func(flag: StringName) -> bool: return GameState.has_flag(flag))
 
 
+## 印がそろったら、今の区域の側の扉を、離れていても開けたままにする（GateReveal）。
+## from_start なら、区域を開いたときにもう開いている。通路から入って来たときは、いつもどおり目の前で開く。
+func keep_open(from_start: bool = false) -> void:
+	_kept = true
+	_kept_from_start = from_start
+
+
 func get_home_door() -> RegionGateDoor:
 	return (get_node(^"DoorA") if _home_side == &"a" else get_node(^"DoorB")) as RegionGateDoor
 
@@ -103,13 +112,17 @@ func _physics_process(_delta: float) -> void:
 	if _place == Place.MIDDLE or _place == Place.FAR:
 		_arrived = false
 	_update_load(loader, distance)
+	if _kept_from_start and loader.is_settled():
+		_kept_from_start = false
+		if _place == Place.OUTSIDE and not _arrived and is_open():
+			door.snap(true)
 	if _place == Place.FAR:
 		door.close()
 		if door.is_shut() and loader.is_ready(_far_region):
 			loader.cross_region(_far_region)
-	elif not is_open() or not loader.is_settled() or _place == Place.OUTSIDE and distance > shut_range:
+	elif not is_open() or not loader.is_settled() or _place == Place.OUTSIDE and distance > shut_range and not _kept:
 		door.close()
-	elif _place != Place.OUTSIDE or distance < open_range:
+	elif _place != Place.OUTSIDE or distance < open_range or _kept:
 		door.open(at)
 
 

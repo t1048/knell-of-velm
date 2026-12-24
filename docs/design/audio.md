@@ -482,7 +482,7 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | `tower`（D 大鐘楼） | 高い所の風 60〜400 Hz。上の階ほど強い | 下から来る海鳴り | `amb_gear`（14〜30 秒）、`amb_creak_iron`（10〜22 秒）、`amb_moan`（60〜100 秒） | 頭上の大鐘が、風でかすかに鳴る（D2 だけ） | −34／−40 |
 | `passage`（境の通路 G1〜G5） | 管の中の風 90〜350 Hz | 壁のしたたり | `amb_drip`（3〜7 秒） | 直前に打った鐘の余韻だけ | −37／−38 |
 
-**出来ている形（AUD-5b）**: 鐘楼の D2 は、風の輪の中に入れた（突風から 1.4 秒遅れてふくらむ。D2 とそのオクターブ上だけ）。次の 3 つは、環境音の行に条件を書く欄が無いので、まだ鳴らない: 墓所で鐘 C を打った後の低い倍音、通路で直前に打った鐘の余韻、鐘楼の上の階ほど風が強くなること（12 章）。
+**出来ている形（AUD-5b）**: 鐘楼の D2 は、風の輪の中に入れた（突風から 1.4 秒遅れてふくらむ。D2 とそのオクターブ上だけ）。通路の余韻は `last_bell`（秒の幅）で鳴らす: 入って 2.5 秒後、その後は 13〜22 秒おきに、直前に打った鐘の `amb_far_bell` が 1 つ（WLD-9）。次の 2 つは、環境音の行に条件を書く欄が無いので、まだ鳴らない: 墓所で鐘 C を打った後の低い倍音、鐘楼の上の階ほど風が強くなること（12 章）。
 
 **遠い鐘は、進みで変わる。** はじめは鳴らない（「沈黙した鐘」を音で見せる）。鐘を打つたびに、外の環境音に 1 音ずつ加わる。
 
@@ -659,7 +659,7 @@ assets/audio/sfx/<ID>.wav・<ID>_a.wav…  4 章と 5.2 の全部
                "shots": [["amb_creak_wood", 9, 20], ["amb_rope", 15, 30]] } } }
 ```
 
-`reach` は `near`・`mid`・`far`・`wide`・`flat`。省ける値: `volume` 0、`pitch` 0、`max` 2、`priority` 3、`gap` 0.05、`loop` false。`play_ui` の ID も `sounds` に入れ、`reach` は `flat`。
+`reach` は `near`・`mid`・`far`・`wide`・`flat`。省ける値: `volume` 0、`pitch` 0、`max` 2、`priority` 3、`gap` 0.05、`loop` false。環境音の `last_bell` は [最短, 最長] の秒で、書くと直前に打った鐘の余韻が届く（境の通路だけ）。`play_ui` の ID も `sounds` に入れ、`reach` は `flat`。
 
 ## 8. 検査
 
@@ -819,8 +819,8 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | INP・UI | 設定の「音」の札で値を変えた時に鳴らす物: 全体と効果音は `ui_accept`、曲は今の曲、環境音は今の環境音 |
 | 済（AUD-5） | `cue_room.py town crypt` で測った。悪い 1 割の時刻でも、いちばん埋もれやすい `breaker_toll`・`breaker_windup` が街 +5 dB、墓所 +5 dB（岸も +5 dB） |
 | 済（AUD-5b） | 本物の環境音で `cue_room.py town crypt` を測り直した。いちばん悪い値は街 +6.7 dB（`soldier_windup` と `breaker_toll` がほぼ並ぶ）、墓所 +7.0 dB（`breaker_windup`・`breaker_toll`）。どちらも戦いの層 |
-| PL（src の変更が要る） | 環境音の行に、鐘の印で変わる遠い鐘（墓所は鐘 C の後の低い倍音、通路は直前の鐘の余韻）と、高さか部屋で変わる風の大きさ（鐘楼）の欄を足すか。足さなくても、風と水と時々の音は鳴る |
-| WLD-9・NPC | B の印 `amb_clock`・`amb_shrine_bells` は場所だけで、鳴らす物がまだ無い。`clock_tick` は 1 歩ずつ呼び、間を 0.8 → 1.6 → 0.8 秒のように伸び縮みさせる。`shrine_bells` は 2.5〜6 秒おき。`forge_hammer` は 1 本に大小 2 打（0.30 秒おき）が入っていて、動き `work` の 0.60・0.90 秒に合う。2 打目を別に鳴らさない |
+| PL（src の変更が要る） | 環境音の行に、鐘の印で変わる遠い鐘（墓所は鐘 C の後の低い倍音。通路の余韻は WLD-9 で済）と、高さか部屋で変わる風の大きさ（鐘楼）の欄を足すか。足さなくても、風と水と時々の音は鳴る |
+| WLD-9・NPC | 済: `clock_tick`（0.8 → 1.6 → 0.8 秒を 24 秒で 1 回り）と `shrine_bells`（2.5〜6 秒おき、鳴ると小鐘が揺れる）は、部品 `SoundSpot` で B-m と B-q に置いた。`forge_hammer` は 1 本に大小 2 打（0.30 秒おき）が入っていて、動き `work` の 0.60・0.90 秒に合う。2 打目を別に鳴らさない |
 | AUD-6b | 人の大きさの敵の足は、何もしなければ `step_boot`。槍兵の塩の足などを分けるなら、`FootstepPlayer` の `FEET` に `voice` と ID を 1 行足す |
 | ENM・BOS・CHR | `moves` の `events` は 3.2 の表で書く。合図の `cue_*` は `EnemyBase` が鳴らす。CHR の `*_intro`・`*_die` は 0.0 秒に ID を 1 つ置けば足りる（`oldren_phase` だけは 2 つ。上の行） |
 | BOS（沈王） | `bell_toll` は曲の小節に合わせない。輪が出る瞬間（1.60 秒、体力 50% 以下は続けて 2.60 秒）に `oldren_toll` を鳴らす。同時に 2 つまで重なる |

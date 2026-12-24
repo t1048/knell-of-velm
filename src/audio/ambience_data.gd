@@ -7,6 +7,7 @@ const REQUIRED: Array[String] = ["wind", "water"]
 var wind: StringName  ## assets/audio/ambience の名前
 var water: StringName
 var far_bell: bool = false  ## 打ち直した鐘が、遠くで時々鳴るか
+var last_bell: Vector2 = Vector2.ZERO  ## 直前に打った鐘の余韻が、この秒おきに届く [最短, 最長]。0 なら無し（境の通路）
 var shots: Array[Dictionary] = []  ## 時々鳴る音 {"id", "wait": Vector2}。JSON では [ID, 最短の秒, 最長の秒]
 
 

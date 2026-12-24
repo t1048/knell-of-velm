@@ -16,6 +16,9 @@
 | `break_wall.tscn` 壊れる壁・石板 | `Props/<部屋>`。口（`arch_2`）と同じ原点 | `flag_id`、`fragile`、`kit`（区域の材質） | どちらの側からでも壊せる |
 | `fog_gate.tscn` 霧の壁 | `Interactables` | `flag_id`（ボスを倒した印）、`passable`、`wide`（幅 8 m） | 外が +Z、闘技場の中が −Z。前後 1.5 m を平らに空ける |
 | `first_look.gd` 出た時の見せ方 | 近道の扉と同じ場面に `Node3D` で | `flag_id`（扉の印）、`target`（見せたい物の場所）、`max_turn` | 外が +Z。初めて開けて出た時の 1 回だけ、カメラがその向きへ回る（手本 `gates/g2.tscn`） |
+| `gate_reveal.gd` 鐘で開く門を見せる | `Zones` に `Camera3D` で。置いた位置と向きが画になる | `flag_id`（鐘の印）、`gate`（同じ区域の `RegionGate`）、`seconds` | 門は、その後ずっと開けたまま。敵に追われている間は画を替えない（手本 `b_town` の `WaterGateView`） |
+| `shown_item.gd` 見えている品 | `Interactables` に `Node3D` で | `part`（品の .glb）、`flag_id`（隣の `Pickup` と同じ印） | 台に刺した武器など。拾うと消える（手本 `b_town` の `CleaverShown`） |
+| `sound_spot.gd` 鳴り続ける物 | `Props/<部屋>` に `Marker3D` で | `sound`、`wait`（間の秒）、`breath`（間が伸び縮みする 1 回りの秒）、`bells`（鳴ると揺れる小鐘） | 手本 `b_town` の `ClockTick`・`ShrineBells` |
 | `lift.tscn` 昇降機 | `Props`。原点は下の階の床の真ん中 | 下の「昇降機」 | — |
 
 - 灯鐘と同じ ID の `Markers` は、`RestBell` を置いたら要らない（`RestBell` が先に使われる）。

@@ -4,6 +4,7 @@ extends Node
 
 const FAR_BELL := &"amb_far_bell"  ## 変化の a・b・c が D・F・E♭
 const TOLLS: Array[StringName] = [&"a.bell.rung", &"b.bell.rung", &"c.bell.rung"]  ## 打つ順は A → B → C
+const LAST_FIRST := 2.5  ## 通路に入ってから、直前の鐘の余韻が初めて届くまで 秒
 const HEIGHT := Vector2(1.0, 4.0)  ## 時々鳴る音を置く、主人公からの高さ m
 
 var _library: SoundLibrary
@@ -15,6 +16,7 @@ var _quiet: bool = false  ## 戦いの間は、時々鳴る音と遠い鐘を出
 var _waits: Array[float] = []  ## shots ごとの、次に鳴るまでの秒
 var _far_wait: float = 0.0
 var _far_next: int = -1  ## 続けて鳴らす遠い鐘の番号。鳴らしていなければ -1
+var _last_wait: float = 0.0
 var _hush: float = 0.0
 
 
@@ -66,6 +68,7 @@ func _process(delta: float) -> void:
 	_hush = maxf(_hush - delta, 0.0)
 	_step_shots(delta)
 	_step_far_bell(delta)
+	_step_last_bell(delta)
 
 
 ## 無い ID なら false。そのときも前の環境音は消える。
@@ -94,6 +97,7 @@ func play(id: StringName, fade: float) -> bool:
 	for shot: Dictionary in data.shots:
 		_waits.append(_between(shot["wait"]))
 	_far_wait = _next_far_wait()
+	_last_wait = LAST_FIRST
 	return bed.players[0].stream != null or bed.players[1].stream != null
 
 
@@ -144,6 +148,20 @@ func _step_far_bell(delta: float) -> void:
 		_far_wait = _next_far_wait()
 		if rung == TOLLS.size():
 			_hush = _library.mix.far_bell_hush
+
+
+## 打つ順は決まっているので、打った数の最後が、直前に打った鐘。
+func _step_last_bell(delta: float) -> void:
+	var waits := _library.get_ambience(_id).last_bell
+	var rung := _count_tolls()
+	if rung == 0 or waits == Vector2.ZERO:
+		return
+	_last_wait -= delta
+	if _last_wait > 0.0:
+		return
+	_last_wait = _between(waits)
+	if not _quiet and _hush <= 0.0:
+		_place(FAR_BELL, rung - 1)
 
 
 ## 主人公から少し離れた、適当な向きに置く。

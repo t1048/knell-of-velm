@@ -169,7 +169,7 @@ func interact(player: Player) -> void:
 
 ## 鐘で開く門の知らせ（story.md 8.3）。門が別の区域にあることもあるので、鐘の側が出す。
 func _tell_opened() -> void:
-	if _get_letter() != "c":  # 大扉は、開くところを見たときに鳴る
+	if _get_letter() == "a":  # 水門と大扉は、開くところを見せる側が鳴らす
 		AudioManager.play_sfx(&"gate_water")
 	Game.get_ui().show_toast(DataDB.get_text(OPENED[_get_letter()]))
 

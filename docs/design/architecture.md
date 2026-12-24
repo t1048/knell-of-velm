@@ -851,9 +851,13 @@ func get_region_at(at: Vector3) -> StringName          # 通路の中の点が�
 func is_middle(at: Vector3) -> bool                    # 中央か。ここの響き溜まりは両方の区域に置く
 @export var region_a: StringName                       # DoorA の側。region_b は DoorB の側
 @export var flags_a: Array[StringName]                 # この印が全部立つまで DoorA は開かない。flags_b も同じ
+func keep_open(from_start: bool = false) -> void       # 印がそろったら、今の区域の側の扉を離れても閉じない。GateReveal が呼ぶ
 class_name RegionGateDoor extends Node3D               # 通路の端の扉。part = door_2・door_4・tide_gate_4 など
 @export var rise: float = 0.0                          # 0 より大きければ、回さず真上へ開く（潮門）
 class_name FirstLook extends Node3D                    # 近道を初めて出た時に 1 回だけ、CameraRig.recenter(向き) で target のほうを見せる
+class_name GateReveal extends Camera3D                 # 鐘を打った後、離れた門が開く画を 1.5 秒見せる。追われている間は見せない
+class_name ShownItem extends Node3D                    # 拾う前から見えている品（台に刺した大鉈など）。見た目だけ
+class_name SoundSpot extends Marker3D                  # 置いた所で、間をあけて鳴り続ける音（時計・軒の小鐘）
 # AmbienceZone は 5.7
 class_name FinalChoice extends Interactable            # 結末
 @export var ending_id: StringName
