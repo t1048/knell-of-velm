@@ -134,6 +134,11 @@ def gown(rig):
     P[-1, :, 2] += tear
     P[-2, :, 2] += tear * .4
     out = [thick(P, .007, "lan_robe", True, inner_mat="lan_shade", flip=B._grid_flip(P), name="robe").weight(B.by_grid(P, skirt_weights(H, Z))).tint(wet=damp)]
+    # 肩のふた: 腕を頭の上へ上げると肩掛けがめくれ、衣の上の口が見える。首の付け根まで布でふさぐ
+    Hc, Zc = np.meshgrid(wrap(np.arange(18) * 20.0), np.array([1.355, 1.405, 1.445, 1.475]))
+    Pc = ROBE.at(Hc, Zc, -.004)
+    Pc[-1, :, :2] *= .45
+    out.append(sheet(Pc, "lan_robe", True, flip=B._grid_flip(Pc), name="yoke").weight(B.by_grid(Pc, skirt_weights(Hc, Zc))))
     # 前の合わせ: 左を上にして、胸から裾まで斜めに重ねる
     U, Z2 = np.meshgrid(lin(0, 1, 4), np.array([1.30, 1.15, 1.0, .85, .70, .55, .40, .26, .13]), indexing="xy")
     H2 = -10 + 5 * (1.30 - Z2) + U * (26 - 6 * (1.30 - Z2))

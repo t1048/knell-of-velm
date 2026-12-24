@@ -10,18 +10,30 @@ from importlib import import_module
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.stdout.reconfigure(encoding="utf-8")
 import numpy as np  # noqa: E402
-from kov import pose  # noqa: E402
+from kov import anim, pose  # noqa: E402
 from kov.clips import times  # noqa: E402
 
 ID = next((a.split("=")[1] for a in sys.argv if a.startswith("--character=")), "risen_folk")
 make = import_module(ID + "_clips").build
-rig = import_module(ID + "_clips").MANNER.rig
+rig = import_module(ID + "_model").build_parts()[0] if "Lamp" in str(getattr(import_module(ID + "_clips"), "HITBOX", "")) else import_module(ID + "_clips").MANNER.rig       # 判定が揺れ骨にある相手は、揺れ骨の入った骨格を使う
 solver = pose.Solver(rig)
 TARGET, HAND = .32, .13                 # 主人公の当たりの半径、手の判定の半径の目安 (m)
 
 
 def solve(sv, clip, t):
     return sv.solve({k: v[0] for k, v in clip.sample([t]).items()})
+
+
+def swung(clip):
+    """揺れ骨 (提灯など) も入れた姿勢を、好きな時刻で返す関数。コマの間は、骨の頭と向きを直線で補う。"""
+    Gs, _ = anim.build(rig, clip, solver, anim.Sway(rig))
+
+    def at(t):
+        x = min(t * clip.fps, len(Gs) - 1)
+        i = min(int(x), len(Gs) - 2)
+        a, b, w = Gs[i], Gs[i + 1], x - i
+        return {n: (pose.blend_rot(a[n][0], b[n][0], w), a[n][1] * (1 - w) + b[n][1] * w) for n in a}
+    return at
 
 
 def claws(g, side):
@@ -40,10 +52,11 @@ def weapon(moves, shapes):
             continue
         bone, z0, z1, r = shapes[mv["hitbox"]]
         clip = make([name])[0]
+        at = swung(clip) if any(bone in c["bones"] for c in rig.chains.values()) else (lambda t: solve(solver, clip, t))
         for a, b in mv["active"]:
             seg = []
             for t in np.linspace(a, b, max(2, int(round((b - a) * 240)))):
-                D, p = solve(solver, clip, t)[bone]
+                D, p = at(t)[bone]
                 y = D @ rig[bone].R[:, 1]
                 seg.append(p + np.outer(np.linspace(z0, z1, 15), y))
             seg = np.array(seg)                                     # (コマ, 形に沿った点, 3)

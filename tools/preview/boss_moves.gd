@@ -62,7 +62,7 @@ func _strip_move(id: String, move: Dictionary) -> void:
 			_draw_shape(move, time)
 			_glow(_is_lit(move, time))
 			var middle := _p.get_body().position * 0.5 + Vector3(0, 1.6 * _k, -0.9 * _k if azimuth > 45.0 else 0.0)
-			_p.look(azimuth, 0.6 * _k, (12.0 if move["lunge"][2] < 3.0 else 17.0) * _k, middle)
+			_p.look(azimuth, 0.6 * _k, (12.0 if float(move.get("lunge", [0.0, 0.0, 0.0])[2]) < 3.0 else 17.0) * _k, middle)
 			shots.append(await _p.shot(Vector2i(440, 380)))
 	_p.save(shots, 4, "godot_%s_move_%s.png" % [_p.character, id])
 	_glow(false)

@@ -5,7 +5,9 @@ extends RefCounted
 ##   godot_<ID>_dark.png     真っ暗な所の 8・14・25・40 m（1920x1080 の画面の真ん中を、縮めずに切り出す）。行 = 街・墓所・灯鐘
 ##   godot_<ID>_cast.png     暗い所で、主人公・民・兵・灯持ち 2 体を並べる。明るい所と、白黒の輪郭
 ##   godot_<ID>_wait.png     待機のコマ並び（正面と斜め）
-## --clips=lit,hood,dark,cast,wait で選ぶ。ゲームでは light_up と同じ手順で、面の素材を写して emission を動かす。
+##   godot_<ID>_far14.png・_far25.png  真っ暗な所の 14 m と 25 m で、技の灯の動き（行 = 投げる・注ぐ・振る・歩く。縮めずに切り出す）
+##   godot_<ID>_acts.png     灯を入れた技と死亡のコマ並び（近く）
+## --clips=lit,hood,dark,cast,wait,far,acts で選ぶ。灯の強さは data/moves/<ID>.json の events の lamp（"強さ,かける秒"）に従う。ゲームでは light_up と同じ手順で、面の素材を写して emission を動かす。
 
 const Preview = preload("res://tools/preview/character_preview.gd")
 const FIRE := Color("#FF9440")  ## art.md 1 章の提灯の火
@@ -33,6 +35,10 @@ func run(preview: Preview) -> void:
 		await _wait()
 	if _wants("dark"):
 		await _dark()
+	if _wants("far"):
+		await _far()
+	if _wants("acts"):
+		await _acts()
 	if _wants("cast"):
 		await _cast()
 
@@ -163,6 +169,84 @@ func _at(body: Node3D, time: float) -> void:
 func _bone(body: Node3D, bone: StringName) -> Vector3:
 	var skeleton := body.find_child("Skeleton3D", true, false) as Skeleton3D
 	return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin
+
+
+## クリップと技の events を合わせた、その時刻の灯の強さ。[秒, "lamp", "強さ,かける秒"] = その時刻から、その秒をかけて移る。
+func _level(table: Dictionary, clip: String, time: float) -> float:
+	var events: Array = (table["clips"][clip] as Dictionary).get("events", []) + (table["moves"].get(clip, {}) as Dictionary).get("events", [])
+	var level: float = 1.0
+	for event: Array in events:
+		if event[1] == "lamp" and float(event[0]) <= time:
+			var to: PackedFloat64Array = str(event[2]).split_floats(",")
+			level = lerpf(level, to[0], clampf((time - float(event[0])) / maxf(to[1], 0.001), 0.0, 1.0))
+	return level
+
+
+## 技の途中の姿勢・灯・玉・体の移動を、data の時刻のとおりにする。
+func _act(body: Node3D, table: Dictionary, clip: String, time: float) -> void:
+	var player := body.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	player.play(clip)
+	player.seek(time, true)
+	player.pause()
+	light_up(body, _level(table, clip, time))
+	var move: Dictionary = table["moves"].get(clip, {})
+	var lunge: Array = move.get("lunge", [0.0, 1.0, 0.0])
+	body.position.z = -float(lunge[2]) * clampf(inverse_lerp(float(lunge[0]), float(lunge[1]), time), 0.0, 1.0)
+	var held := false
+	for event: Array in move.get("events", []):
+		if float(event[0]) <= time and event[1] in ["shell", "throw"]:
+			held = event[1] == "shell"
+	(body.find_child("Shell", true, false) as Node3D).visible = held
+
+
+## 灯だけで技を見分けられるか。明るい所の重心と量も REPORT に出す（画面の px。上が +）。
+func _far() -> void:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/moves/%s.json" % _p.character))
+	var body: Node3D = _bearer("street", Vector3.ZERO, 0.0)
+	_p.set_fov(60.0)
+	for distance: float in [14.0, 25.0]:
+		var shots: Array[Image] = []
+		var base := Vector2.ZERO
+		for clip: String in ["atk_throw", "atk_pour", "atk_swing", "walk_f"]:
+			var line: String = ""
+			for i: int in 8:
+				var time: float = float(table["clips"][clip]["length"]) * i / 8.0 if clip == "walk_f" else [0.0, 0.2, 0.4, 0.55, 0.7, 0.8, 0.95, 1.2][i]
+				_act(body, table, clip, time)
+				_p.look(0.0, 0.7, distance, Vector3(0, 1.2, 0))
+				var img: Image = await _full()
+				img = img.get_region(Rect2i((img.get_width() - 220) / 2, (img.get_height() - 220) / 2, 220, 220))
+				var spot: Vector3 = _hot(img)
+				if shots.is_empty():
+					base = Vector2(spot.x, spot.y)
+				line += " %.2f秒(%+.0f,%+.0f 量%.0f)" % [time, spot.x - base.x, base.y - spot.y, spot.z]
+				shots.append(img)
+			print("REPORT 灯 %.0f m %s:%s" % [distance, clip, line])
+		_p.save(shots, 8, "godot_%s_far%.0f.png" % [_p.character, distance])
+	_p.set_fov(32.0)
+	_clear()
+
+
+## 明るい所（輝度 0.5 以上）の重心 x・y と、画素の数。
+func _hot(img: Image) -> Vector3:
+	var sum := Vector3.ZERO
+	for y: int in img.get_height():
+		for x: int in img.get_width():
+			if img.get_pixel(x, y).get_luminance() > 0.5:
+				sum += Vector3(x, y, 1.0)
+	return Vector3(sum.x / maxf(sum.z, 1.0), sum.y / maxf(sum.z, 1.0), sum.z)
+
+
+func _acts() -> void:
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/moves/%s.json" % _p.character))
+	var body: Node3D = _bearer("street", Vector3.ZERO, 0.0)
+	var shots: Array[Image] = []
+	for row: Array in [["atk_throw", 0.0, 0.18, 0.4, 0.6, 0.78, 0.84, 0.95, 1.2], ["atk_pour", 0.0, 0.35, 0.58, 0.8, 0.95, 1.1, 1.3, 1.6], ["atk_swing", 0.0, 0.3, 0.44, 0.5, 0.57, 0.64, 0.8, 1.05], ["death", 0.1, 0.35, 0.6, 0.9, 1.25, 1.45, 1.7, 2.2]]:
+		for i: int in 8:
+			_act(body, table, row[0], row[i + 1])
+			_p.look(25.0, 0.4, 5.2, Vector3(0, 1.0, 0))
+			shots.append(await _p.shot(Vector2i(320, 340)))
+	_p.save(shots, 8, "godot_%s_acts.png" % _p.character)
+	_clear()
 
 
 func _clear() -> void:
