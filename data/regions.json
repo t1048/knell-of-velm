@@ -26,6 +26,13 @@
       "health_mult": 1.9, "attack_mult": 1.6, "echo_mult": 3.0,
       "bells": { "bell_d1": "大鐘楼" }
     },
+    "test_room": {
+      "name": "検証用の部屋（後で消す）", "scene": "res://src/main/test_room.tscn",
+      "music": "", "ambience": "",
+      "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
+      "start_marker": "start",
+      "bells": { "bell_t1": "検証用の部屋" }
+    },
     "sample_a": {
       "name": "見本の岸（後で消す）", "scene": "res://src/world/levels/_sample/sample_a.tscn",
       "music": "shore", "ambience": "shore",

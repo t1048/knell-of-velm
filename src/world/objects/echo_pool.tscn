@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/objects/echo_pool.gd" id="1_pool"]
+[ext_resource type="PackedScene" path="res://assets/world/common/echo_pool.glb" id="2_look"]
+
+[node name="EchoPool" type="Area3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_pool")
+action = &"pickup"
+prompt_key = &"prompt_echo"
+focus_priority = 1
+
+[node name="Look" parent="." instance=ExtResource("2_look")]

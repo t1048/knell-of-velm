@@ -39,6 +39,7 @@ var _roll_rest: float = INF  ## 最後の転がりが終わってからの秒
 @onready var _defense := $Defense as PlayerDefense
 @onready var _items := $Items as PlayerItems
 @onready var _reach := $Reach as PlayerReach
+@onready var _ground := $SafeGround as SafeGround
 
 
 func _ready() -> void:
@@ -192,6 +193,11 @@ func add_resonance(amount: float) -> void:
 ## 今、調べるボタンで使える物。無ければ null。
 func get_nearest_interactable() -> Interactable:
 	return _reach.get_target()
+
+
+## 最後に立っていた安全な床。響き溜まりを置く所。
+func get_safe_ground() -> SafeGround:
+	return _ground
 
 
 func get_state() -> StringName:

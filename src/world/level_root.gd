@@ -6,8 +6,7 @@ extends Node3D
 const RESETTABLE := &"resettable"
 const REST_BELL := &"rest_bell"
 const ENEMY_SCENE := "res://src/enemies/%s/%s.tscn"
-const ECHO_POOL_SCENE := "res://src/world/objects/echo_pool.tscn"  ## WLD-3 が作る
-const ECHO_POOL_LOOK := "res://assets/world/common/echo_pool.glb"
+const ECHO_POOL := preload("res://src/world/objects/echo_pool.tscn")
 const BY_ROOM: Array[NodePath] = [^"Props", ^"Lights"]  ## 部屋と同じ名前の子を、部屋と一緒に見せ消しする
 const WORLD_MASK := 0b1
 const DROP := 3.0  ## 置く所の床を、下へ探す長さ m
@@ -20,13 +19,14 @@ const RINGS: Array[float] = [1.5, 2.5, 4.0]  ## 空いた所を探す、印か�
 var _held: Array[Resource] = []  ## 敵の場面。区域がある間、読んだままにする
 var _geometry: LevelGeometry
 var _seen_from: Array[StringName] = []
-var _echo_pool: Node3D
+var _echo_pool: EchoPool
 
 
 func _ready() -> void:
 	_geometry = get_node_or_null(^"Geometry") as LevelGeometry
 	Events.enemy_died.connect(_on_enemy_died)
-	Events.echo_pool_changed.connect(func(_exists: bool) -> void: _place_echo_pool())
+	# 後回しにする。攻撃や領域の知らせの途中では、当たりを木に足せない。
+	Events.echo_pool_changed.connect(func(_exists: bool) -> void: _place_echo_pool.call_deferred())
 
 
 func _process(_delta: float) -> void:
@@ -177,20 +177,15 @@ func _update_rooms() -> void:
 
 # --- 響き溜まり ---
 
-# STUB: WLD-3 … echo_pool.tscn ができるまでは、見た目だけを置く（拾えない）。
+## GameState の溜まりに形を合わせる。前の溜まりは、拾われたか消えたかの動きをしてから、自分で消える。
 func _place_echo_pool() -> void:
 	if is_instance_valid(_echo_pool):
-		_echo_pool.queue_free()
-		_echo_pool = null
+		_echo_pool.vanish()
+	_echo_pool = null
 	var pool := GameState.get_echo_pool()
 	if pool.is_empty() or pool["region"] != region_id:
 		return
-	var ready_made := ResourceLoader.exists(ECHO_POOL_SCENE)
-	_echo_pool = (load(ECHO_POOL_SCENE if ready_made else ECHO_POOL_LOOK) as PackedScene).instantiate() as Node3D
-	if not ready_made:
-		_echo_pool.name = "EchoPool"
-		for mesh: Node in _echo_pool.find_children("*", "MeshInstance3D", true, false):
-			(mesh as MeshInstance3D).visible = mesh.name == &"echo_pool_a"
+	_echo_pool = ECHO_POOL.instantiate() as EchoPool
 	_echo_pool.position = pool["position"]
 	_get_part(^"Interactables").add_child(_echo_pool)
 

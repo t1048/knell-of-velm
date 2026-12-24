@@ -29,6 +29,7 @@
 [ext_resource type="Script" path="res://src/player/player_reach.gd" id="27_reach"]
 [ext_resource type="Script" path="res://src/player/states/use_item.gd" id="28_use_item"]
 [ext_resource type="Script" path="res://src/player/states/interact.gd" id="29_interact"]
+[ext_resource type="Script" path="res://src/save/safe_ground.gd" id="30_ground"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
@@ -95,6 +96,9 @@ script = ExtResource("26_items")
 
 [node name="Reach" type="Node" parent="."]
 script = ExtResource("27_reach")
+
+[node name="SafeGround" type="Node" parent="."]
+script = ExtResource("30_ground")
 
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("6_state_machine")

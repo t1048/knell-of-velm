@@ -1,7 +1,8 @@
 class_name PlayerReach
 extends Node
 ## 手の届く物から、今 A ボタンで使う 1 つを選ぶ。Player の子。選んだ物は案内（HUD）に出る。
-## 選ぶ条件: 物の範囲の中・正面・今使える・立つ位置まで歩いて行ける（壁や段や穴が間に無い）・戦っていない。
+## 選ぶ条件: 物の範囲の中・正面・今使える・立つ位置まで歩いて行ける（壁や段や穴が間に無い）。
+## 休息と会話（needs_calm の物）だけは、戦っていないことも要る。扉や拾い物は、追われていても使える。
 ## いくつもあれば focus_priority の大きい物、同じなら近くて正面にある物。
 
 const MASK := Interactable.INTERACTABLE_LAYER
@@ -81,8 +82,8 @@ func _find() -> Interactable:
 		if cost < INF:
 			costs[thing] = cost
 			found.append(thing)
-	if found.is_empty() or is_fighting():
-		return null
+	if found.any(func(thing: Interactable) -> bool: return thing.needs_calm) and is_fighting():
+		found = found.filter(func(thing: Interactable) -> bool: return not thing.needs_calm)
 	found.sort_custom(func(a: Interactable, b: Interactable) -> bool:
 		return costs[a] < costs[b] if a.focus_priority == b.focus_priority else a.focus_priority > b.focus_priority)
 	for thing: Interactable in found:
