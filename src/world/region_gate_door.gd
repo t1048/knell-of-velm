@@ -31,6 +31,7 @@ func _ready() -> void:
 		var leaf := node as MeshInstance3D
 		_leaves.append(leaf)
 		_turns.append(-1.0 if leaf.name.ends_with("_r") else 1.0)
+		SeeThrough.watch(leaf)
 		var place := leaf.transform * leaf.get_aabb()
 		box = place if box.size == Vector3.ZERO else box.merge(place)
 	var body := StaticBody3D.new()

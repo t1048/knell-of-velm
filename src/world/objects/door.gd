@@ -161,6 +161,7 @@ func _build() -> void:
 		var side := -1.0 if index == 1 else 1.0
 		_solids.append(WorldPart.add_box(WorldPart.add_body(_leaves[index], 1, &"wood"), body_size,
 				Vector3((0.93 if _leaves.size() == 1 else 0.9) * side, body_size.y * 0.5, 0.0)))
+		SeeThrough.watch(_leaves[index])
 	_bar = look.find_child("*_bar", true, false) as MeshInstance3D
 	if _bar != null:
 		_bar.visible = bolted
