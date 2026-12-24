@@ -1,17 +1,35 @@
 class_name UiRoot
 extends CanvasLayer
-## 画面の積み重ね・HUD・暗転の根（architecture.md 3.2・5.5）。シーンは src/ui/ui_root.tscn。
-# STUB: UI-2 … 今は disconnected のほかは、どの ID でも空の画面を積む。暗転は一瞬で切り替わる。
-
-@warning_ignore_start("unused_parameter")
+## 画面の積み重ね・画面の中の操作・HUD・暗転の根（architecture.md 3.2・5.5）。シーンは src/ui/ui_root.tscn。
+## 画面の操作を読むのはここだけ。いちばん手前の画面の on_move・accept・on_cancel などを呼ぶ。画面の足し方は src/ui/README.md。
 
 signal screen_changed(top: StringName)
 
 const DISCONNECTED := &"disconnected"
+const PAUSE := &"pause"
+## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
+## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: UI-3〜7・END-1）。
+const SCREENS: Dictionary[StringName, String] = {
+	&"title": "res://src/ui/title/title_screen.gd",
+	&"slots": "res://src/ui/slots/slots_screen.gd",
+	&"message": "res://src/ui/message/message_screen.gd",
+	&"dialogue": "res://src/ui/message/dialogue_screen.gd",
+	&"rest": "res://src/ui/rest/rest_screen.gd",
+	&"level_up": "res://src/ui/rest/level_up_screen.gd",
+	&"travel": "res://src/ui/rest/travel_screen.gd",
+	&"pause": "res://src/ui/pause/pause_screen.gd",
+	&"settings": "res://src/ui/settings/settings_screen.gd",
+	&"shop": "res://src/ui/shop/shop_screen.gd",
+	&"forge": "res://src/ui/shop/forge_screen.gd",
+	&"ending": "res://src/ui/ending/ending_screen.gd",
+}
 
 var _stack: Array[UiScreen] = []
 var _ids: Array[StringName] = []
 var _notice: DisconnectedScreen  ## 切断の知らせ。積み重ねに入れず、暗転よりも手前に出す。無ければ null
+var _navigator := UiNavigator.new()
+var _dark: bool = false  ## 暗転に入ってから、明け始めるまで。画面の操作を受けない
+var _fade_serial: int = 0
 
 @onready var _screens: Control = $Screens
 @onready var _fader: ColorRect = $Fader
@@ -19,18 +37,30 @@ var _notice: DisconnectedScreen  ## 切断の知らせ。積み重ねに入れ�
 
 func _ready() -> void:
 	InputDevice.gamepad_lost.connect(_on_gamepad_lost)
+	InputDevice.kind_changed.connect(func(_kind: InputDevice.Kind) -> void: _sync_mouse())
+	Game.mode_changed.connect(_on_mode_changed)
 
+
+# --- 積み重ね ---
 
 func open_screen(id: StringName, params: Dictionary = {}) -> UiScreen:
 	if id == DISCONNECTED:
 		return _open_notice(params)
-	var screen := UiScreen.new()
+	var screen := _make_screen(id)
 	screen.name = String(id)
+	screen.ui = self
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_screens.theme = UiStyle.get_theme()
 	_screens.add_child(screen)
+	if screen.covers and not _stack.is_empty():
+		_stack[-1].set_covered(true)
 	_stack.append(screen)
 	_ids.append(id)
+	_navigator.reset()
 	screen.open(params)
+	screen.select(screen.get_first_focus() as UiItem, true)
+	if screen.open_sound != &"":
+		AudioManager.play_ui(screen.open_sound)
 	_notify()
 	return screen
 
@@ -39,6 +69,8 @@ func open_screen(id: StringName, params: Dictionary = {}) -> UiScreen:
 func close_top() -> void:
 	if _stack.is_empty():
 		return
+	if _stack[-1].close_sound != &"":
+		AudioManager.play_ui(_stack[-1].close_sound)
 	_remove_top()
 	_notify()
 
@@ -58,25 +90,143 @@ func get_top() -> StringName:
 	return &"" if _ids.is_empty() else _ids[-1]
 
 
-## await できる。
+## 確認の板を出し、答えを待つ。進むなら true。key は文言のキーで、ボタンは key_yes・key_no。
+## values は文の中の {name} などに入れる。始めの選択は「やめる」側。
+func ask(key: StringName, values: Dictionary = {}) -> bool:
+	var board := open_screen(&"message", {
+		"kind": "confirm", "text": DataDB.get_text(key).format(values),
+		"accept": DataDB.get_text(key + "_yes"), "cancel": DataDB.get_text(key + "_no"),
+	}) as MessageScreen
+	return await board.answered
+
+
+# --- 暗転 ---
+
+## await できる。呼んだ瞬間から、明け始めるまで、画面の操作を受けない。
 func fade_out(seconds: float) -> void:
-	_fader.color.a = 1.0
+	_dark = true
+	_navigator.reset()
+	await _fade_to(1.0, seconds)
 
 
 ## await できる。
 func fade_in(seconds: float) -> void:
-	_fader.color.a = 0.0
+	_dark = false
+	await _fade_to(0.0, seconds)
 
+
+## 途中で別の暗転が始まったら、そこで戻る。
+func _fade_to(alpha: float, seconds: float) -> void:
+	_fade_serial += 1
+	var serial := _fade_serial
+	while seconds > 0.0 and _fader.color.a != alpha:
+		await get_tree().process_frame
+		if serial != _fade_serial:
+			return
+		_fader.color.a = move_toward(_fader.color.a, alpha, get_process_delta_time() / seconds)
+	_fader.color.a = alpha
+
+
+# --- お知らせ ---
 
 # STUB: UI-3 … 今は表示しない。
-func show_toast(text: String, icon: Texture2D = null) -> void:
+func show_toast(_text: String, _icon: Texture2D = null) -> void:
 	pass
 
 
 ## kind は &"region" &"death" &"boss_down" &"bell"。
 # STUB: UI-3 … 今は表示しない。
-func show_banner(kind: StringName, text: String) -> void:
+func show_banner(_kind: StringName, _text: String) -> void:
 	pass
+
+
+# --- 操作 ---
+
+func _process(delta: float) -> void:
+	if _is_listening():
+		var step := _navigator.tick(delta)
+		if step != Vector2i.ZERO:
+			_stack[-1].on_move(step, _navigator.held)
+
+
+## 切断の知らせが出ている間は、知らせが先に受け取るので、ここへは来ない。
+func _input(event: InputEvent) -> void:
+	if _stack.is_empty():
+		if event.is_action_pressed(&"pause") and Game.get_mode() == Game.Mode.PLAYING and _has_file(PAUSE):
+			get_viewport().set_input_as_handled()
+			open_screen(PAUSE)
+		return
+	if not _is_listening():
+		return
+	if event is InputEventMouseMotion:
+		# 揺れでは選択を動かさない。マウスに持ち替えたと InputDevice が決めた後だけ
+		if InputDevice.get_kind() == InputDevice.Kind.KEYBOARD:
+			_stack[-1].hover((event as InputEventMouseMotion).position)
+		return
+	if event is InputEventMouseButton:
+		_on_mouse_button(event as InputEventMouseButton)
+		return
+	var step := _navigator.feed(event)
+	if step != Vector2i.ZERO:
+		_stack[-1].on_move(step, 0.0)
+		get_viewport().set_input_as_handled()
+		return
+	for action: StringName in [&"ui_accept", &"ui_cancel", &"ui_tab_left", &"ui_tab_right", &"ui_detail", PAUSE]:
+		if event.is_action_pressed(action):
+			get_viewport().set_input_as_handled()
+			_do(action)
+			return
+
+
+func _on_mouse_button(event: InputEventMouseButton) -> void:
+	if not event.pressed:
+		return
+	if event.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		var action := _stack[-1].click(event.position)
+		if action != &"":
+			_do(action)
+	elif event.button_index == MOUSE_BUTTON_RIGHT:
+		get_viewport().set_input_as_handled()
+		_do(&"ui_cancel")
+
+
+func _do(action: StringName) -> void:
+	var top := _stack[-1]
+	match action:
+		&"ui_accept":
+			top.accept()
+		&"ui_cancel":
+			if top.on_cancel():
+				AudioManager.play_ui(&"ui_cancel")
+				_remove_top()
+				_notify()
+		PAUSE:  # ポーズは、開いたボタンでも閉じる
+			if get_top() == PAUSE:
+				_do(&"ui_cancel")
+		&"ui_tab_left":
+			top.on_tab(-1)
+		&"ui_tab_right":
+			top.on_tab(1)
+		&"ui_detail":
+			top.on_detail()
+
+
+func _is_listening() -> bool:
+	return _notice == null and not _dark and not _stack.is_empty()
+
+
+# --- 中身 ---
+
+func _make_screen(id: StringName) -> UiScreen:
+	if not _has_file(id):
+		return PlainScreen.new()
+	var file := load(SCREENS[id])
+	return (file as PackedScene).instantiate() as UiScreen if file is PackedScene else (file as GDScript).new() as UiScreen
+
+
+func _has_file(id: StringName) -> bool:
+	return SCREENS.has(id) and ResourceLoader.exists(SCREENS[id])
 
 
 ## 使っていたコントローラーが外れた。遊んでいる間なら止める。会話・休息・題の画面では、知らせだけを重ねる。
@@ -84,26 +234,27 @@ func _on_gamepad_lost() -> void:
 	if _notice != null:
 		return
 	var playing := Game.get_mode() == Game.Mode.PLAYING
-	Game.set_paused(true)
 	var screen := open_screen(DISCONNECTED) as DisconnectedScreen
 	screen.answered.connect(_on_reconnected.bind(playing))
 
 
-# STUB: UI-5 … 戦いの途中だったら、pause を開いた状態へ戻す（ui.md 6.12）。今はポーズ画面が無いので、遊びへ戻る。
-func _on_reconnected(resume: bool) -> void:
+## 遊んでいる途中だったら、いきなり動き出さないよう、ポーズを開いて戻る（ui.md 6.12）。
+func _on_reconnected(was_playing: bool) -> void:
 	_notice.close()
-	_notice.queue_free()
 	_notice = null
-	_notify()
-	if resume:
-		Game.set_paused(false)
+	if was_playing and _stack.is_empty() and _has_file(PAUSE):
+		open_screen(PAUSE)
+	else:
+		_notify()
 
 
 ## 暗転（Fader）より後ろに足すので、いちばん手前に描かれ、入力もいちばん先に受ける。
 func _open_notice(params: Dictionary) -> UiScreen:
 	if _notice == null:
+		_navigator.reset()
 		_notice = DisconnectedScreen.new()
 		_notice.name = String(DISCONNECTED)
+		_notice.ui = self
 		_notice.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(_notice)
 		_notice.open(params)
@@ -111,14 +262,40 @@ func _open_notice(params: Dictionary) -> UiScreen:
 	return _notice
 
 
+## 閉じた画面は、消える動きの後に自分で消える。
 func _remove_top() -> void:
 	_ids.pop_back()
 	var screen: UiScreen = _stack.pop_back()
+	_navigator.reset()
+	if screen.covers and not _stack.is_empty():
+		_stack[-1].set_covered(false)
 	screen.close()
-	screen.queue_free()
 
 
 func _notify() -> void:
 	if OS.is_debug_build():
 		print("UiRoot: 画面 [%s]%s" % [", ".join(_ids), " + 切断の知らせ" if _notice != null else ""])
+	_sync_pause()
+	_sync_mouse()
 	screen_changed.emit(get_top())
+
+
+## 時間を止める画面が 1 つでもあれば止める。Game が、遊んでいる間かどうかを見て決める。
+func _sync_pause() -> void:
+	Game.set_paused(_notice != null or _stack.any(func(screen: UiScreen) -> bool: return screen.pauses_game))
+
+
+## 演出がひとりでに終わって遊びに戻ったときも、画面や知らせが出ていれば止める。
+func _on_mode_changed(mode: Game.Mode) -> void:
+	if mode == Game.Mode.PLAYING:
+		_sync_pause.call_deferred()
+	_sync_mouse.call_deferred()
+
+
+## 画面が出ている間、コントローラーで操作していればマウスの矢印を消す。遊んでいる間の矢印は CameraInput が決める。
+func _sync_mouse() -> void:
+	if _stack.is_empty() and _notice == null or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		return
+	var wanted := Input.MOUSE_MODE_VISIBLE if InputDevice.get_kind() == InputDevice.Kind.KEYBOARD else Input.MOUSE_MODE_HIDDEN
+	if Input.mouse_mode != wanted:
+		Input.mouse_mode = wanted

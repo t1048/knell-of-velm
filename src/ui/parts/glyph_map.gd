@@ -31,6 +31,8 @@ const GROUPS: Dictionary[StringName, Array] = {
 	&"lock_switch": [&"lock_left", &"lock_right"],
 	&"weapon_switch": [&"weapon_prev", &"weapon_next"],
 	&"ui_move": [&"ui_up", &"ui_left", &"ui_down", &"ui_right"],
+	&"ui_side": [&"ui_left", &"ui_right"],
+	&"ui_tab": [&"ui_tab_left", &"ui_tab_right"],
 }
 ## 割り当てでなく、マウスの動きで行う操作。
 const MOUSE_MOVES: Dictionary[StringName, StringName] = {

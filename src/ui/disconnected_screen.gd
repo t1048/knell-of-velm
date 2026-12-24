@@ -7,7 +7,6 @@ signal answered
 
 const PANEL := Rect2(480, 360, 960, 360)
 const LINES: Array[StringName] = [&"pad_lost_title", &"pad_lost_retry", &"pad_lost_keyboard"]
-const FADE := 0.18
 
 var _done: bool = false
 
@@ -15,16 +14,11 @@ var _done: bool = false
 func open(params: Dictionary) -> void:
 	super(params)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	modulate.a = 0.0
 	resized.connect(queue_redraw)
 
 
-func _process(delta: float) -> void:
-	modulate.a = move_toward(modulate.a, 1.0, delta / FADE)
-
-
 func _input(event: InputEvent) -> void:
-	if _done:
+	if _done:  # 消える途中
 		return
 	var by_pad := event is InputEventJoypadButton and event.is_pressed()
 	var by_keys := not event is InputEventJoypadMotion and event.is_action_pressed(&"ui_accept")

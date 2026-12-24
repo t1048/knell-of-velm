@@ -24,6 +24,8 @@ const OUTLINE := 3  ## 景色に直接のせる文字の縁取り px
 ## 文字の大きさの倍率。設定のキーがまだ無いので、いつも 1（INP-2 が決まったら、ここへ入れる）。
 static var text_scale: float = 1.0
 static var _font: SystemFont
+static var _theme: Theme
+static var _theme_scale: float = 0.0  ## _theme を作ったときの倍率
 
 
 static func get_font() -> SystemFont:
@@ -32,6 +34,39 @@ static func get_font() -> SystemFont:
 		_font.font_names = PackedStringArray(["Yu Mincho", "MS Mincho"])
 		_font.font_weight = 600
 	return _font
+
+
+## Label・RichTextLabel の共通の見た目。UiRoot が全画面に付けるので、画面の側では種類（theme_type_variation）だけを選ぶ:
+## UiHeading 44、UiItemText 34、UiNumber 36、何も書かない = 本文 30、UiNote 24（弱い色）。
+static func get_theme() -> Theme:
+	if _theme != null and _theme_scale == text_scale:
+		return _theme
+	_theme = Theme.new()
+	_theme_scale = text_scale
+	_theme.default_font = get_font()
+	_theme.default_font_size = get_size(SIZE_BODY)
+	_theme.set_color(&"font_color", &"Label", TEXT)
+	_theme.set_color(&"font_outline_color", &"Label", PANEL)
+	_theme.set_constant(&"outline_size", &"Label", OUTLINE * 2)
+	_theme.set_constant(&"line_spacing", &"Label", roundi(8 * text_scale))
+	_theme.set_color(&"default_color", &"RichTextLabel", TEXT)
+	_theme.set_color(&"font_outline_color", &"RichTextLabel", PANEL)
+	_theme.set_constant(&"outline_size", &"RichTextLabel", OUTLINE * 2)
+	var kinds: Dictionary[StringName, int] = {
+		&"UiHeading": SIZE_HEADING, &"UiItemText": SIZE_ITEM, &"UiNumber": SIZE_NUMBER, &"UiNote": SIZE_NOTE}
+	for kind: StringName in kinds:
+		_theme.set_type_variation(kind, &"Label")
+		_theme.set_font_size(&"font_size", kind, get_size(kinds[kind]))
+	_theme.set_color(&"font_color", &"UiNote", TEXT_WEAK)
+	return _theme
+
+
+## 3 桁ごとに「,」。
+static func format_number(value: int) -> String:
+	var text := str(value)
+	for at: int in range(text.length() - 3, 0, -3):
+		text = text.insert(at, ",")
+	return text
 
 
 static func get_size(size: int) -> int:

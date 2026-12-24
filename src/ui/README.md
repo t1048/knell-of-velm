@@ -1,0 +1,62 @@
+# 画面を 1 つ足す手順
+
+配置と色は [docs/design/ui.md](../../docs/design/ui.md)、文は [docs/design/story.md](../../docs/design/story.md) 8 章（`data/text/ui.json` に全部写してある）。手本は `slots/slots_screen.gd`（一覧と確認）と `message/message_screen.gd`（重ねる板）。
+
+## 手順
+
+1. **ファイルを決まった場所に置く。** 場所は `ui_root.gd` の `SCREENS` に 12 画面ぶん書いてある（例: `rest` は `src/ui/rest/rest_screen.gd`）。置けば開くようになるので、`ui_root.gd` は直さない。`.tscn` にしたいときだけ、表のパスを替える。
+2. **`UiScreen` を継ぐ。** `open(params)` の先頭で `super(params)` を呼び、部品を `put(部品, Rect2(...))` で置く。数は ui.md 6 章の表をそのまま使う（1920×1080 が中央に来る）。
+3. **`_init` で性質を決める**（先頭で `super()`）。
+
+   | 変数 | 始め | 意味 |
+   |---|---|---|
+   | `pauses_game` | true | 遊びの時間を止める。灯鐘・会話・店は false |
+   | `covers` | true | 下の画面の中身を隠す。板を重ねるだけなら false |
+   | `open_sound`・`close_sound` | `ui_open`・`ui_close` | 鳴らさないなら `&""` |
+
+4. **取り込み → 全 .gd の読み込み → 起動**（AGENTS.md 3 章）を通す。
+
+```gdscript
+class_name RestScreen
+extends UiScreen
+
+func _init() -> void:
+	super()
+	pauses_game = false
+
+func open(params: Dictionary) -> void:
+	super(params)
+	put(UiRope.new(), Rect2(118, 560, 24, 216))
+	var leave := UiItem.new(DataDB.get_text(&"rest_leave"))
+	leave.accepted.connect(ui.close_top)
+	put(leave, Rect2(160, 704, 560, UiItem.ROW))
+	var bar := put(HintBar.new(), Rect2(160, 964, 1600, 56)) as HintBar
+	bar.set_hints([[&"ui_accept", &"hint_accept"], [&"ui_cancel", &"hint_leave"]])
+```
+
+## 部品
+
+| 部品 | 使い方 |
+|---|---|
+| `UiItem` | 選べる物 1 つ。`text`、右の値 `value_text`、使えない理由 `reason`、決定 `accepted`。`centered` でボタンの形。別の見た目は、継いで `_draw_face` を上書きする（`SlotCard`） |
+| `UiRope` | 縦の綱。置くだけで、選んだ項目の横へ鐘が滑る |
+| `HintBar` | 操作の帯。`set_hints([[アクション, 文言のキー], …])`。絵は機器に合わせて替わる。組 `ui_side`（左右）・`ui_tab`（札）も使える |
+| `add_backing()`・`add_heading(文)` | 暗い板と見出し |
+| `Label` | `theme_type_variation` に `UiHeading`・`UiItemText`・`UiNumber`・`UiNote`。書かなければ本文 30 |
+| `UiShapes`・`UiStyle` | `_draw` の中で使う鐘・光・塩の線・文字と色 |
+| `await ui.ask(&"confirm_title")` | 確認の板。進むなら true。文は `confirm_title`・`_yes`・`_no` |
+
+## 操作
+
+入力を読むのは `UiRoot` だけ。画面は次を上書きする: `on_move(step, held)`（上下左右。始めは近い項目へ移る。値を変える行では、左右だけ自分で扱い、残りは `super` へ）、`on_tab(step)`、`on_detail()`、`on_cancel()`（true で閉じる）、`on_revealed()`（上の画面が閉じた。値を読み直す）、`get_first_focus()`（始めの選択）。
+
+- 選択は、`UiItem` が 1 つでも見えていれば必ずどこかにある。項目を消しても、同じ番号の次の項目へ移る。Godot のフォーカス（`grab_focus`）は使わない。
+- 押し続けの速さ（0.40 秒、以後 0.10 秒）は `UiNavigator`。`held` は押し続けている秒。
+- `await` の後は、画面が閉じているかもしれない。続けて触る前に `is_inside_tree()` を確かめる。
+
+## 落とし穴
+
+- `_process` を上書きしたら `super(delta)` を呼ぶ。忘れると、開く動きが始まらず透明のままになる。
+- `_init` を上書きしたら `super()` を呼ぶ。忘れると `page` が木に入らない。
+- `HintBar.set_hints` に変数を渡すときの型は `Array[Array]`。
+- 旅を始める・続けるのは `Journey`。`fade_out` を呼んだ瞬間から操作を受けないので、連打で二重に始まらない。
