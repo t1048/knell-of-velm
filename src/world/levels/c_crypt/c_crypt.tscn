@@ -25,13 +25,14 @@
 [ext_resource type="PackedScene" path="res://src/world/objects/salt_pillar.tscn" id="48_salt_pillar"]
 [ext_resource type="Script" path="res://src/bosses/boss_arena.gd" id="49_arena"]
 [ext_resource type="PackedScene" path="res://src/bosses/izel/izel_statue.tscn" id="50_izel_statue"]
+[ext_resource type="Script" path="res://src/world/mist_sheet.gd" id="51_mist"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
 background_color = Color(0.0510, 0.0824, 0.1020, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.5255, 0.5882, 0.6078, 1)
-ambient_light_energy = 0.38
+ambient_light_energy = 0.3
 reflected_light_source = 1
 tonemap_mode = 4
 tonemap_exposure = 1.25
@@ -43,8 +44,8 @@ fog_mode = 1
 fog_light_color = Color(0.0510, 0.0824, 0.1020, 1)
 fog_density = 1.0
 fog_depth_begin = 8
-fog_depth_end = 40
-fog_depth_curve = 1.0
+fog_depth_end = 44
+fog_depth_curve = 1.15
 
 [sub_resource type="BoxShape3D" id="Shape_1"]
 size = Vector3(32, 10, 13.5)
@@ -146,90 +147,163 @@ wait = Vector2(28, 50)
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Lights"]
 environment = SubResource("Environment")
 
-[node name="b_stair" type="Node3D" parent="Lights"]
+[node name="Moon" type="DirectionalLight3D" parent="Lights"]
+editor_description = "墓所に月は無い。区域が替わる 2 秒の間、前の区域の月を影つきのまま消すために置く（強さ 0 で描かれない）"
+transform = Transform3D(0.766044, 0.430109, -0.477684, 0, 0.743145, 0.669131, 0.642788, -0.512584, 0.569282, 0, 0, 0)
+light_color = Color(0.8667, 0.898, 0.9098, 1)
+light_energy = 0.0
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 34.0
 
-[node name="High" type="OmniLight3D" parent="Lights/b_stair"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -2, 15)
+[node name="Fill" type="DirectionalLight3D" parent="Lights"]
+editor_description = "闇の中の弱い上からの光。影なし。床と肩と塩の上の面だけを拾い、壁と天井は暗いまま残す"
+transform = Transform3D(0.766044, 0.604023, -0.219846, 0, 0.34202, 0.939693, 0.642788, -0.719846, 0.262003, 0, 0, 0)
+light_color = Color(0.7059, 0.7686, 0.7922, 1)
+light_energy = 0.34
+sky_mode = 1
+
+[node name="b" type="Node3D" parent="Lights"]
+
+[node name="Far" type="OmniLight3D" parent="Lights/b"]
+editor_description = "廊の奥。槍を立てた影を後ろから照らす"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -4.8, 15)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
+light_energy = 0.9
 omni_range = 8.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_begin = 26.0
+distance_fade_length = 6.0
+
+[node name="c" type="Node3D" parent="Lights"]
+
+[node name="Shelves" type="OmniLight3D" parent="Lights/c"]
+editor_description = "灯持ち 2 が倒れた後も、奥の棚が残る"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -4.4, 17)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.5
+omni_range = 8.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 6.0
 
 [node name="d" type="Node3D" parent="Lights"]
 
-[node name="Valley" type="OmniLight3D" parent="Lights/d"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -5.5, 16)
+[node name="Gallery" type="OmniLight3D" parent="Lights/d"]
+editor_description = "納骨堂から見える、次の口"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, -5.8, 10)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
-omni_range = 10.0
+light_energy = 0.9
+omni_range = 7.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+distance_fade_length = 6.0
+
+[node name="South" type="OmniLight3D" parent="Lights/d"]
+editor_description = "谷底から見える、聖歌隊の間の口"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -8.4, 21.4)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.9
+omni_range = 8.0
 distance_fade_enabled = true
 distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_length = 6.0
+
+[node name="Cliff" type="OmniLight3D" parent="Lights/d"]
+editor_description = "谷底の東の壁。前に立つ鐘割りの、背の鐘を影にする"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, -8.6, 18)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.9
+omni_range = 7.0
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
 
 [node name="e" type="Node3D" parent="Lights"]
 
 [node name="Choir" type="OmniLight3D" parent="Lights/e"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, -7.5, 30)
+editor_description = "像の列の上"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41, -7.4, 33.5)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
+light_energy = 0.5
 omni_range = 8.0
 distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 6.0
+
+[node name="East" type="OmniLight3D" parent="Lights/e"]
+editor_description = "前室への口"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -8.2, 30)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.7
+omni_range = 7.0
+distance_fade_enabled = true
 distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_length = 6.0
 
 [node name="f" type="Node3D" parent="Lights"]
 
-[node name="Fog" type="OmniLight3D" parent="Lights/f"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -7.5, 32.5)
+[node name="West" type="OmniLight3D" parent="Lights/f"]
+editor_description = "聖歌隊の間から見える、前室の床"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, -8.2, 29)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
+light_energy = 1.1
 omni_range = 8.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_begin = 24.0
+distance_fade_length = 6.0
+
+[node name="Fog" type="OmniLight3D" parent="Lights/f"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -7.8, 33.5)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.5
+omni_range = 6.0
+distance_fade_enabled = true
+distance_fade_begin = 16.0
+distance_fade_length = 6.0
 
 [node name="g" type="Node3D" parent="Lights"]
 
 [node name="Low" type="OmniLight3D" parent="Lights/g"]
+editor_description = "前室から見える、上りの口"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -9.8, 25)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
+light_energy = 0.8
 omni_range = 6.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_begin = 20.0
+distance_fade_length = 6.0
 
 [node name="g3" type="Node3D" parent="Lights"]
 
 [node name="Middle" type="OmniLight3D" parent="Lights/g3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6.8, 25)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
+light_energy = 0.5
 omni_range = 6.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_begin = 16.0
+distance_fade_length = 6.0
 
 [node name="g5" type="Node3D" parent="Lights"]
 
-[node name="High" type="OmniLight3D" parent="Lights/g5"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, -3.8, 25)
+[node name="Door" type="OmniLight3D" parent="Lights/g5"]
+editor_description = "閂の扉"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, -3.8, 24.4)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
+light_energy = 0.9
 omni_range = 6.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_begin = 20.0
+distance_fade_length = 6.0
 
 [node name="h" type="Node3D" parent="Lights"]
 
 [node name="Spear" type="OmniLight3D" parent="Lights/h"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -6.9, -10.25)
 light_color = Color(0.6627, 0.8941, 0.9412, 1)
-light_energy = 0.8
-omni_range = 6.0
+light_energy = 0.9
+omni_range = 6.5
 distance_fade_enabled = true
 distance_fade_begin = 22.0
 distance_fade_length = 8.0
@@ -237,64 +311,115 @@ distance_fade_length = 8.0
 [node name="i" type="Node3D" parent="Lights"]
 
 [node name="Vessel" type="OmniLight3D" parent="Lights/i"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, -10.6, 12)
+editor_description = "器。前に立つ鐘割りを影にする"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, -10.2, 12)
 light_color = Color(0.6627, 0.8941, 0.9412, 1)
-light_energy = 0.8
-omni_range = 6.0
+light_energy = 1.2
+omni_range = 8.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
+distance_fade_begin = 24.0
+distance_fade_length = 8.0
+
+[node name="k" type="Node3D" parent="Lights"]
+
+[node name="Ring1" type="OmniLight3D" parent="Lights/k"]
+editor_description = "柱の列の外側の床と壁"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -5.6, 59.5)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.6
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 20.0
+distance_fade_length = 8.0
+
+[node name="Ring2" type="OmniLight3D" parent="Lights/k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, -5.6, 45.2)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.6
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 20.0
+distance_fade_length = 8.0
+
+[node name="Ring3" type="OmniLight3D" parent="Lights/k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.2, -5.6, 45.2)
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 0.6
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 20.0
 distance_fade_length = 8.0
 
 [node name="j" type="Node3D" parent="Lights"]
 
 [node name="Sword" type="OmniLight3D" parent="Lights/j"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -10.4, 31.5)
+editor_description = "王の剣だけに当たる（描く層 20）。周りの結晶を照らさない"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -10.3, 30.9)
 light_color = Color(0.6627, 0.8941, 0.9412, 1)
-light_energy = 0.7
-omni_range = 5.0
+light_energy = 2.2
+light_cull_mask = 524288
+omni_range = 3.5
 distance_fade_enabled = true
 distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
-[node name="k" type="Node3D" parent="Lights"]
-
-[node name="High1" type="OmniLight3D" parent="Lights/k"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -4.6, 56.5)
-light_color = Color(0.6627, 0.7373, 0.7608, 1)
+[node name="Note" type="OmniLight3D" parent="Lights/j"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, -10.6, 30)
+light_color = Color(0.6627, 0.8941, 0.9412, 1)
 light_energy = 0.4
-omni_range = 8.0
+omni_range = 4.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
-
-[node name="High2" type="OmniLight3D" parent="Lights/k"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.3708, -4.6, 46.75)
-light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
-omni_range = 8.0
-distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
-
-[node name="High3" type="OmniLight3D" parent="Lights/k"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.6292, -4.6, 46.75)
-light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.4
-omni_range = 8.0
-distance_fade_enabled = true
-distance_fade_begin = 22.0
-distance_fade_length = 8.0
+distance_fade_begin = 16.0
+distance_fade_length = 6.0
 
 [node name="l" type="Node3D" parent="Lights"]
 
-[node name="Stair" type="OmniLight3D" parent="Lights/l"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, -7.4, 50)
+[node name="Shaft" type="SpotLight3D" parent="Lights/l"]
+editor_description = "天井の割れ目から鐘へ落ちる、外の光"
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -46, -6.3, 50)
 light_color = Color(0.7882, 0.8471, 0.8706, 1)
-light_energy = 1.0
-omni_range = 8.0
+light_energy = 5.0
 distance_fade_enabled = true
-distance_fade_begin = 22.0
+distance_fade_begin = 26.0
 distance_fade_length = 8.0
+spot_range = 8.5
+spot_attenuation = 0.7
+spot_angle = 30.0
+spot_angle_attenuation = 1.4
+
+[node name="Stair" type="OmniLight3D" parent="Lights/l"]
+editor_description = "岸へ上がる扉"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, -7.6, 50)
+light_color = Color(0.7882, 0.8471, 0.8706, 1)
+light_energy = 0.8
+omni_range = 7.0
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 6.0
+
+[node name="Beam1" type="MeshInstance3D" parent="Lights/l"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, -1, 0, 0.707107, 0, 0.707107, -46, -9.1, 50)
+script = ExtResource("51_mist")
+size = Vector2(4.2, 6)
+strength = 0.4
+speed = 0.06
+grain = 9.0
+tint = Color(0.44, 0.52, 0.55, 1)
+near = Vector2(0.6, 3.5)
+soft = 0.6
+moonlit = 0.0
+
+[node name="Beam2" type="MeshInstance3D" parent="Lights/l"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, -1, 0, -0.707107, 0, 0.707107, -46, -9.1, 50)
+script = ExtResource("51_mist")
+size = Vector2(4.2, 6)
+strength = 0.4
+speed = 0.06
+grain = 9.0
+tint = Color(0.44, 0.52, 0.55, 1)
+near = Vector2(0.6, 3.5)
+soft = 0.6
+moonlit = 0.0
 
 [node name="Navigation" type="NavigationRegion3D" parent="."]
 navigation_mesh = ExtResource("4_c_crypt_nav")
@@ -612,6 +737,7 @@ transform = Transform3D(0, 0.139173, 0.990268, 0, -0.990268, 0.139173, 1, 0, 0, 
 script = ExtResource("43_shown")
 part = ExtResource("45_royal_sword")
 flag_id = &"c.pickup.royal_sword"
+light_layer = 20
 
 [node name="ReadGate" parent="Interactables" instance=ExtResource("42_read")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -6, 12)
@@ -626,10 +752,14 @@ kit = ExtResource("1_c_crypt_kit")
 [node name="FogIn" parent="Interactables" instance=ExtResource("47_fog")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, -12, 36)
 flag_id = &"c.boss.izel"
+color = Color(0.29, 0.35, 0.38, 1)
+shade = Color(0.07, 0.11, 0.13, 1)
 
 [node name="FogOut" parent="Interactables" instance=ExtResource("47_fog")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -36, -12, 50)
 flag_id = &"c.boss.izel"
+color = Color(0.2, 0.25, 0.275, 1)
+shade = Color(0.05, 0.08, 0.095, 1)
 
 [node name="Zones" type="Node3D" parent="."]
 

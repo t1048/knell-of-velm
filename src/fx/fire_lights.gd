@@ -6,6 +6,9 @@ extends Node
 
 const LIMIT := 5  ## 影なしと影つきを合わせた、火の光の数
 const SHADOWS := 1  ## そのうち、影を落とす提灯の数。灯鐘と合わせて 2 まで
+const REGION_SHADOWS: Dictionary[StringName, int] = {&"c_crypt": 2}  ## 区域で違う数。月の影が無い墓所は、柱と棚の影が動くのを見せる
+const REGION_GLOW: Dictionary[StringName, float] = {&"c_crypt": 1.6}  ## 火の光の強さに掛ける割合。墓所は石を暗くしたので、火の届く所をはっきり見せる
+const BELL_RANGE := 28.0  ## 灯った灯鐘がこれより近ければ、その影を 1 つに数える m（rest_bell.tscn の distance_fade_shadow と同じ）
 const SHADOW_RANGE := 11.0  ## これより遠い提灯は影を落とさない m
 const PICK := 0.15  ## 選び直す間隔 秒
 const BLEND := 0.25  ## 入れ替わりの秒
@@ -25,8 +28,10 @@ func _process(delta: float) -> void:
 	if _wait <= 0.0:
 		_wait = PICK
 		_pick(lights)
+	var glow: float = REGION_GLOW.get(_get_region(), 1.0)
 	for light: FireLight in lights:
 		light.apply(delta, _chosen.has(light), BLEND)
+		light.light_energy *= glow
 
 
 ## 今灯っている火の光の数（確認用）。
@@ -48,9 +53,25 @@ func _pick(lights: Array[FireLight]) -> void:
 			ready.append(light)
 	ready.sort_custom(func(a: FireLight, b: FireLight) -> bool: return far[a] < far[b])
 	_chosen = ready.slice(0, LIMIT)
-	var shadows := SHADOWS if LevelQuality.get_row()["lamps"] else 0
+	var shadows := _count_shadows(from) if LevelQuality.get_row()["lamps"] else 0
 	for light: FireLight in lights:
 		var casts := light.casts and shadows > 0 and _chosen.has(light) and far[light] < SHADOW_RANGE
 		if casts:
 			shadows -= 1
 		light.shadow_enabled = casts
+
+
+func _get_region() -> StringName:
+	var loader := Game.get_loader()
+	var level := loader.get_current() if loader != null else null
+	return level.region_id if level != null else &""
+
+
+## 影を落としてよい提灯の数。灯鐘の影が見えている間は、その分を減らす。
+func _count_shadows(from: Vector3) -> int:
+	var count: int = REGION_SHADOWS.get(_get_region(), SHADOWS)
+	for node: Node in get_tree().get_nodes_in_group(RestBell.GROUP):
+		var bell := node as RestBell
+		if GameState.is_bell_lit(bell.bell_id) and from.distance_to(bell.global_position) < BELL_RANGE:
+			return maxi(count - 1, mini(SHADOWS, count))
+	return count

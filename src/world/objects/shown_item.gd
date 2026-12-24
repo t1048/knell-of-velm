@@ -4,13 +4,18 @@ extends Node3D
 
 @export var part: PackedScene  ## 品の .glb
 @export var flag_id: StringName  ## Pickup と同じ印
+@export_range(0, 20) var light_layer: int = 0  ## この品だけを照らす光のための、描く層を足す。0 なら足さない
 
 
 func _ready() -> void:
 	if GameState.has_flag(flag_id):
 		queue_free()
 		return
-	add_child(part.instantiate())
+	var look := part.instantiate()
+	add_child(look)
+	if light_layer > 0:
+		for node: Node in look.find_children("*", "MeshInstance3D", true, false):
+			(node as MeshInstance3D).set_layer_mask_value(light_layer, true)
 	Events.flag_changed.connect(_on_flag_changed)
 
 
