@@ -30,9 +30,24 @@
 | `items.json` | `items` | ID → 行。武器 3・鐘技 1 の拾い物も入っている。画面に出す名前と説明は `weapons.json`・`bell_arts.json` と同じ文 | `ItemData` |
 | `shop.json` | `shop` | `[{ "item": ID, "price": 整数, "stock": 整数 }, …]`。並びが画面の順 | 辞書 |
 | `text/ui.json`、`text/notes.json` | `text`、`notes` | キー → 文。`{dodge}` はボタンの絵になる。碑文のキーは読んだ印と同じ（`a.read.move`）。2 つのファイルで同じキーは使えない | 文字 |
-| `text/dialogue.json`（まだ無い） | `dialogue` | ID → 会話 1 つ `{ }`。中の形は NPC-1 が決める | 辞書 |
+| `text/dialogue.json` | `dialogue` | ID → 会話 1 つ `{ }`。下の「会話」 | 辞書 |
+| `npcs.json` | `npcs` | 話せる人の ID → 行。キーは [src/npc/README.md](../src/npc/README.md) | `NpcData` |
 
 「まだ無い」ファイルは、この形で作れば `DataDB` がそのまま読む。
+
+## 会話（`text/dialogue.json`）
+
+選び方は story.md 4.1、分岐の表は同 4.2。並びの順に意味がある（後ろの `stage` ほど進んだ段階）。
+
+| キー | 意味 |
+|---|---|
+| `who` | 話す人。`npcs.json` の ID |
+| `kind` | `first` 初対面、`stage` 段階、`aside` 小話、`repeat` 繰り返し（ほかの行の `repeats` から使う）、`lead` 前置き（選んだ会話の前に続けて出る） |
+| `places` | 出る部屋。`["a_e"]` など。書かなければどこでも |
+| `needs`・`unless` | 全部立っていれば出る印・1 つでも立っていれば出ない印 |
+| `flag` | 聞き終えたら立てる印 |
+| `repeats` | この段階で、交互に出す繰り返しの ID |
+| `lines` | 文の並び。1 つが 1 回の送り。`\n` で改行し、34 字 × 3 行まで |
 
 ## 行の足し方
 
@@ -215,7 +230,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `reach` | 数 | 必須 | 立つ位置（`clip` が無いか `any_side` なら物の原点）から、選べる半径 m |
 | `clip` | 名前 | 空 | 体の動き。空なら、物を向くだけ |
 | `use` | 文字 | `clip` があれば必須 | 物へ知らせる時刻。`clip` の `events` の `use` の値 |
-| `stand` | [x, z] | `clip` があれば必須 | 立つ位置 m。物の原点から、体の右・手前 |
+| `stand` | [x, z] | `clip` があれば必須 | 立つ位置 m。物の原点から、体の右・手前。`clip` が無ければ z だけを使い、その間を取って向き合う（`talk`） |
 | `raise` | 数 | 0 | 見た目だけを上げる高さ m |
 | `both_sides`・`any_side` | 真偽 | false | 裏からも使える・どの向きからも使える |
 | `free_at` | 数 | 終わりまで | この秒から移動・回避・攻撃へ移れる |

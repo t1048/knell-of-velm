@@ -119,6 +119,10 @@ func _find_stand(thing: Interactable) -> bool:
 		return false
 	gap.y = 0.0
 	_stand = Transform3D(Basis.looking_at(gap) if gap.length() > maxf(0.05, thing.underfoot) else Basis.looking_at(_player.get_facing()), _player.global_position)
+	if data.stand != Vector2.ZERO:  # 話す相手。近すぎれば下がり、遠ければ寄って、決まった間で向き合う
+		var apart := thing.global_position - gap.normalized() * data.stand.y
+		if _can_walk(Vector3(apart.x, _player.global_position.y, apart.z)):
+			_stand.origin = apart
 	return true
 
 

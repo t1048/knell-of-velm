@@ -375,7 +375,8 @@ func sample(time: float) -> float
 | `lever` | 梃子 | `push` 1.10 | `fist_forward` |
 | `fog` | 霧の壁（表と裏）。使う間、物が主人公を歩かせる | `pass` 0.525 | — |
 | `pickup` | 拾い物・響き溜まり（どの向きからでも） | `pickup` 0.30 | — |
-| `look` | 読む・話す・開かない扉。体は向くだけ | 向き終えた時 | — |
+| `look` | 読む・開かない扉。体は向くだけ | 向き終えた時 | — |
+| `talk` | 話す（`Npc`）。相手と 1.7 m の間を取って向き合う | 向き終えた時 | — |
 
 - 種類を足すときは `interactions` に行を足し、クリップの `events` に `[秒, "use", 値]` を書く。
 - **物を動かすのは物の側。** `advance_use` の秒で表を引き、式は animation.md 8 章のとおり。`end_use` の後と、扉のように手より先へ進む所からは、自分の `_physics_process` で動く。`end_use(false)` なら元へ戻す。
@@ -574,7 +575,7 @@ class_name GlyphLabel extends RichTextLabel            # 「{dodge} で回避」
 func set_glyph_text(text: String) -> void
 
 class_name DialogueScreen extends UiScreen             # 画面 dialogue。params は name・lines・choices
-signal finished(result: StringName)                    # DONE・SKIPPED・選んだ物の ID。閉じてから 1 回だけ
+signal finished(result: StringName)                    # DONE・SKIPPED・INTERRUPTED（攻撃や復帰で途切れた）・選んだ物の ID。閉じてから 1 回だけ
 
 class_name LevelUpScreen extends UiScreen              # 画面 level_up。params は要らない。灯鐘の外（エダ）から開くときは、呼ぶ側が set_scripted で操作を止める
 signal finished()                                      # 閉じた
@@ -843,12 +844,28 @@ class_name FinalChoice extends Interactable            # 結末
 ### 5.10 NPC（`src/npc/`、担当 NPC）
 
 ```gdscript
-class_name Npc extends Interactable
+class_name Npc extends Interactable                    # シーンは src/npc/npc.tscn。+Z が正面
 @export var npc_id: StringName                         # &"eda" &"tolk" &"pilgrim"
-func get_dialogue_id() -> StringName                   # フラグから今の会話を選ぶ
+@export var place: StringName                          # いる部屋。&"a_e" など。会話の places と合わせる
+@export var hidden_parts: PackedStringArray            # 消しておく持ち物（巡礼の荷など）
+func get_dialogue_id() -> StringName                   # フラグから今の会話を選ぶ。話すことが無ければ空（案内も出ない）
+func is_talking() -> bool
+func get_eye() -> Vector3                              # 顔の位置
 ```
 
-会話は `data/text/dialogue.json`。1 会話 = 行の並び + 終わりの動作（`level_up`・`shop`・`forge` を開く、フラグを立てる）。
+会話は `data/text/dialogue.json`（1 会話 = 条件の印 + 行の並び + 立てる印）、人ごとの値と、会話の後に開く画面は `data/npcs.json`。人と会話の足し方は [src/npc/README.md](../../src/npc/README.md)。
+
+**会話**: 調べるボタン → 間を取って向き合う → `set_scripted(true)`、カメラが 2 人の斜めへ → 画面 `dialogue` → 聞き終えたら印 → `opens` の画面（エダは `level_up`）か、選んだ画面（トルク）→ 閉じたら `set_scripted(false)`、カメラが背後へ戻る。
+
+| 重なり | 扱い |
+|---|---|
+| 気づいた敵が近い | 案内が出ず、話せない（D-020） |
+| 話の途中・後の画面・確認の板で攻撃を受ける | 全部閉じて、すぐ操作が戻る。途切れた会話の印は立てず、次に初めから聞ける |
+| 戻るボタンで飛ばす | 印は立つ。後の画面は開かない |
+| 話の途中で倒れる | 会話が閉じ、普段どおりの死亡と復帰 |
+| 話の途中の Start・窓から離れる | 何も起きない。窓から離れたままなら、操作が戻った所でポーズが開く |
+| コントローラーが外れる | 知らせが重なり、つなぎ直すと同じ文から続く |
+| 主人公に斬られる | 傷つかない。手を止めて顔を上げ、仕事に戻る。何度斬っても話せる |
 
 ### 5.11 効果（`src/fx/`、担当 FX）
 
@@ -1026,6 +1043,7 @@ signal ending_started(ending_id: StringName)
 | `data/weapons.json`、`data/bell_arts.json`、`data/growth.json` | 武器・盾、鐘技、能力とレベルの費用 | CORE-7 |
 | `data/enemies.json`、`data/bosses.json` | 敵・ボスの数値と行動 | CORE-7 が作り ENM・BOS が更新 |
 | `data/regions.json` | 区域の倍率・曲・シーンのパス | CORE-7 が作り WLD が更新 |
+| `data/npcs.json` | 話せる人の動き・体・会話の後に開く画面（型 `NpcData`） | NPC |
 | `data/items.json`、`data/shop.json` | 道具の名前・説明、売り物 | DOC-2 の内容を SAV-3 が入れる |
 | `data/text/ui.json`、`dialogue.json`、`notes.json` | 文言 | DOC-2 の内容を UI・NPC が入れる |
 | `data/sounds.json`、`data/music.json`、`data/audio_mix.json` | 音の ID とファイル、混ぜ方の値 | AUD |
@@ -1092,19 +1110,20 @@ func get_shield() -> ShieldData
 func get_art(id: StringName) -> BellArtData
 func get_enemy(id: StringName) -> EnemyData
 func get_boss(id: StringName) -> BossData
+func get_npc(id: StringName) -> NpcData                                    # data/npcs.json
 func get_region(id: StringName) -> RegionData
 func get_item(id: StringName) -> ItemData
 func get_growth() -> GrowthData
 func get_shop() -> Array[Dictionary]
 func get_text(key: StringName) -> String                                   # 無ければキーをそのまま返す
 func get_dialogue(id: StringName) -> Dictionary
-func get_ids(kind: StringName) -> Array[StringName]                        # weapon・art・region・item の ID の全部
+func get_ids(kind: StringName) -> Array[StringName]                        # weapon・art・region・item・dialogue の ID の全部
 ```
 
 起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
 func get_enemy_tuning() -> EnemyTuning                                     # data/enemies.json の common
 
-`PlayerTuning`・`InteractData`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`EnemyTuning`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
+`PlayerTuning`・`InteractData`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`EnemyTuning`・`BossData`（`extends EnemyData`）・`NpcData`・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
 ## 10. セーブの形式と版
 
@@ -1216,9 +1235,9 @@ func get_enemy_tuning() -> EnemyTuning                                     # dat
 | 沈王オルドレン `oldren` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 6、`phase_change` 6 | `king_double` 2.35、`king_overhead` 2.45、`king_thrust` 1.9、`king_leap` 2.7、`king_backcut` 1.55、`bell_toll` 3.6、`toll_slam` 2.9、`tide_sweep` 2.6、`king_frenzy` 4.4 | 19 |
 | 岸守のエダ `eda` | `idle` 4L、`talk` 3L | — | 2 |
 | 鋳掛けのトルク `tolk` | `work` 2L、`talk` 3L | — | 2 |
-| 無名の巡礼 `pilgrim` | `idle` 4L、`talk` 3L | — | 2 |
+| 無名の巡礼 `pilgrim` | `idle` 4L、`talk` 3L、`rest` 6（柱にもたれて眠る。D-019） | — | 3 |
 
-**クリップの総数は 178**（プレイヤー 51、通常敵 5 種 70、ボス 3 体 51、NPC 3 人 6）。
+**クリップの総数は 179**（プレイヤー 51、通常敵 5 種 70、ボス 3 体 51、NPC 3 人 7）。
 
 - 民から灯持ちまでの共通の動き（`idle`〜`death`、`walk_b`・`strafe_*`）は、同じ生成関数に体格・姿勢・速さを渡して作る。
 - 致命に耐えた兵・槍兵・灯持ちは `rise` で起き上がる（D-016。民は `wake`）。`rise` の最初の姿勢は `crit_victim_*` の最後と同じ。

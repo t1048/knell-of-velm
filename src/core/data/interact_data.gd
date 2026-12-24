@@ -5,7 +5,7 @@ extends DataRow
 
 var clip: StringName  ## 体の動き。空なら、その場で物を向くだけ（読む・話す・開かない扉）
 var use: StringName  ## 物へ知らせる時刻。clip の events にある ["use", この値]。clip が空なら、向き終えた時
-var stand: Vector2  ## 立つ位置 m。物の原点から、x = 体の右、y = 手前（物の +Z）。体は物の −Z を向く
+var stand: Vector2  ## 立つ位置 m。物の原点から、x = 体の右、y = 手前（物の +Z）。体は物の −Z を向く。clip が空なら y だけを使い、今いる向きのまま、この間を取って向き合う（話す相手）
 var raise: float = 0.0  ## 見た目だけを上げる高さ m（当たりの無い台）
 var reach: float = 0.9  ## 立つ位置（clip が空か any_side なら物の原点）から、この半径 m に入ると選べる
 var both_sides: bool = false  ## 裏からも同じように使える（扉）

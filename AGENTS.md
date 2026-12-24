@@ -138,6 +138,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 排他のかかった Godot を途中で止めるときは、**Godot のプロセスだけ**を止める。`godot_lock.py` ごと `taskkill /T` すると、ロックのファイルに古い PID が残る。さらに、起動した PowerShell が `Start-Process -PassThru` のハンドルを持っている間は「持ち主が生きている」と見なされ、全員が待たされる（ENM-2 で約 9 分）。
 - GDScript で `if a: x; if b: y` と 1 行に並べると、次の行の `elif`・`else` は内側の `if` に付く。操作役のような確認用のコードでも行を分ける。
 
+- 画面なしの確認の場面は、区域を読み終える前に `--quit-after 9000` へ届いて、何も試さず終了 0 になる（カメラの漏れの ERROR も 1 件出る）。`--quit-after` は 20 万にして、実時間の制限（70 秒）を場面の側に入れ、最後の記録の行が出たことを見る。
+- `AnimDriver` の姿勢に後から骨の角度を足す部品があるとき、`set_frozen` で止めると足した分が毎刻み積もる。`play_loop(動き, 0.0)` で止める（手本 `src/npc/npc.gd`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
