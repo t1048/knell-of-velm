@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/burst.gdshader" id="burst"]
+[ext_resource type="Shader" path="res://assets/fx/burst_draw.gdshader" id="burst_draw"]
+[ext_resource type="Shader" path="res://assets/fx/glint.gdshader" id="glint"]
+
+[sub_resource type="ShaderMaterial" id="move"]
+render_priority = 0
+shader = ExtResource("burst")
+shader_parameter/speed = Vector2(3.0, 8.5)
+shader_parameter/spread = 62.0
+shader_parameter/radius = 0.04
+shader_parameter/gravity = 11.0
+shader_parameter/drag = 3.0
+shader_parameter/life = Vector2(0.12, 0.32)
+shader_parameter/size = Vector2(0.012, 0.022)
+
+[sub_resource type="ShaderMaterial" id="draw"]
+render_priority = 0
+shader = ExtResource("burst_draw")
+shader_parameter/tint = Color(0.93, 0.98, 1.0, 1)
+shader_parameter/tint_end = Color(0.55, 0.75, 0.9, 1)
+shader_parameter/energy = 2.2
+shader_parameter/opacity = 1.0
+shader_parameter/stretch = 0.03
+shader_parameter/softness = 0.6
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("draw")
+
+[sub_resource type="ShaderMaterial" id="m_glint"]
+render_priority = 0
+shader = ExtResource("glint")
+shader_parameter/tint = Color(0.93, 0.98, 1.0, 1)
+shader_parameter/energy = 1.8
+shader_parameter/ends = 0.3
+
+[sub_resource type="QuadMesh" id="q_glint"]
+material = SubResource("m_glint")
+size = Vector2(0.7, 0.7)
+
+[node name="Spark" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 3
+seconds = 0.35
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.32
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+process_material = SubResource("move")
+draw_pass_1 = SubResource("quad")
+
+[node name="Glint" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_glint")

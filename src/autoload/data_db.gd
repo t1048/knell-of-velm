@@ -17,6 +17,7 @@ const SHOP_KEYS: Array[String] = ["item", "price", "stock"]
 var _player := PlayerTuning.new()
 var _camera := CameraTuning.new()
 var _growth := GrowthData.new()
+var _feels: Dictionary[StringName, FeelData] = {}
 var _weapons: Dictionary[StringName, WeaponData] = {}
 var _shields: Dictionary[StringName, ShieldData] = {}
 var _arts: Dictionary[StringName, BellArtData] = {}
@@ -81,6 +82,14 @@ func get_player() -> PlayerTuning:
 
 func get_camera() -> CameraTuning:
 	return _camera
+
+
+## 手応えの種類 1 つ（data/feel.json）。
+func get_feel(id: StringName) -> FeelData:
+	if not _feels.has(id):
+		_missing("手応え", id)
+		return FeelData.new()
+	return _feels[id]
 
 
 func get_weapon(id: StringName) -> WeaponData:
@@ -178,6 +187,7 @@ func _load_all() -> void:
 	if not growth.is_empty():
 		_growth = GrowthData.from_dict(_label("growth", "data/growth.json"), growth)
 		_growth.id = &"growth"
+	_fill(_feels, "data/feel.json", _read_table("data/feel.json", "feel"), FeelData.from_dict)
 	var weapon_file := _read_file("data/weapons.json", ["weapons", "shields"])
 	_fill(_weapons, "data/weapons.json", _table(weapon_file, "data/weapons.json", "weapons"), WeaponData.from_dict)
 	_fill(_shields, "data/weapons.json", _table(weapon_file, "data/weapons.json", "shields"), ShieldData.from_dict)

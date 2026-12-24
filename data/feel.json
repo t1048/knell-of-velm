@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "feel": {
+    "hit_light": { "shake": [0.12, 0.10], "rumble": [0.2, 0.3], "rumble_time": 0.08, "effects": ["splash", "salt_burst"] },
+    "hit_heavy": { "shake": [0.25, 0.16], "rumble": [0.4, 0.7], "rumble_time": 0.14, "effects": ["splash", "salt_burst"], "size": 1.45 },
+    "poise_broken": { "stop": 0.12, "shake": [0.30, 0.20], "rumble": [0.2, 0.8], "rumble_time": 0.18, "effects": ["splash", "salt_burst", "parry_ring"], "size": 1.45 },
+    "critical": { "stop": 0.16, "shake": [0.40, 0.22], "rumble": [0.6, 1.0], "rumble_time": 0.25, "effects": ["splash", "salt_burst"], "size": 1.8 },
+    "kill": { "stop": 0.10, "shake": [0.28, 0.20], "rumble": [0.4, 0.9], "rumble_time": 0.20, "effects": ["splash", "salt_burst"], "size": 1.8 },
+
+    "blocked": { "stop": 0.04, "shake": [0.15, 0.10], "rumble": [0.3, 0.3], "rumble_time": 0.10, "effects": ["spark", "shield_mark"] },
+    "guard_broken": { "stop": 0.12, "shake": [0.45, 0.25], "rumble": [0.8, 0.8], "rumble_time": 0.30, "effects": ["spark", "shield_mark"], "size": 1.8 },
+    "parried": { "stop": 0.18, "shake": [0.20, 0.14], "rumble": [0.4, 1.0], "rumble_time": 0.26, "effects": ["parry_ring", "spark"], "size": 1.2 },
+
+    "hurt_light": { "shake": [0.25, 0.15], "rumble": [0.6, 0.4], "rumble_time": 0.15, "effects": ["splash"] },
+    "hurt_heavy": { "shake": [0.55, 0.30], "rumble": [1.0, 1.0], "rumble_time": 0.30, "effects": ["splash"], "size": 1.6 },
+    "death": { "stop": 0.16, "shake": [0.50, 0.45], "rumble": [0.8, 1.0], "rumble_time": 0.45, "effects": ["dust"], "size": 1.2 },
+
+    "land_light": { "shake": [0.08, 0.10], "rumble": [0.15, 0.0], "rumble_time": 0.06, "effects": ["dust"], "size": 0.6 },
+    "land": { "shake": [0.40, 0.25], "rumble": [0.5, 0.7], "rumble_time": 0.20, "effects": ["dust"], "size": 1.3 },
+    "dodge": { "effects": ["dust"], "size": 0.7 },
+    "step": { "effects": ["dust"], "size": 0.4 }
+  }
+}

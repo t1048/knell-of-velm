@@ -8,12 +8,6 @@ extends CharacterBody3D
 signal died(actor: ActorBase)  ## 体力が 0 になった瞬間の 1 回。命中が原因なら hit_received の後
 signal hit_received(hit: HitData, result: HitResult)  ## NONE 以外の全部の結果で出る
 
-## 命中時の停止の秒（combat.md 11 章）。当たったときの値は技の hit_stop。
-const STOP_BLOCKED := 0.04
-const STOP_GUARD_BROKEN := 0.12
-const STOP_PARRIED := 0.14
-const STOP_POISE_BROKEN := 0.12
-
 @export var actor_id: StringName  ## assets と data の名前。例 &"risen_folk"
 @export var faction: Defs.Faction = Defs.Faction.NEUTRAL
 @export var lock_height: float = 1.2
@@ -84,7 +78,7 @@ func is_alive() -> bool:
 	return _health == null or _health.get_maximum() <= 0.0 or _health.get_current() > 0.0
 
 
-## 処理順は combat.md 2 章。
+## 処理順は combat.md 2 章。停止の秒は、当たったときは技の hit_stop、ほかは data/feel.json。
 func receive_hit(hit: HitData) -> HitResult:
 	var result := HitResult.new()
 	result.target = self
@@ -96,13 +90,14 @@ func receive_hit(hit: HitData) -> HitResult:
 		result.outcome = Defs.Outcome.EVADED
 	elif hit.parryable and _is_facing(hit, _get_parry_angle()):
 		result.outcome = Defs.Outcome.PARRIED
-		stop = STOP_PARRIED
+		stop = DataDB.get_feel(&"parried").stop
 	elif hit.guardable and _get_guard() != null and _is_facing(hit, _get_guard().guard_angle):
 		stop = _take_on_guard(hit, _get_guard(), result)
 	else:
 		stop = _take_direct(hit, result)
 	if not is_alive():
 		result.outcome = Defs.Outcome.KILLED
+		stop = maxf(stop, DataDB.get_feel(&"death" if faction == Defs.Faction.PLAYER else &"kill").stop)
 	if is_instance_valid(hit.attacker):
 		if result.outcome == Defs.Outcome.PARRIED:
 			hit.attacker.on_parried(self)
@@ -233,8 +228,8 @@ func _take_on_guard(hit: HitData, guard: ShieldData, result: HitResult) -> float
 		_stamina.spend(cost)
 		if _stamina.get_current() <= 0.0:
 			result.outcome = Defs.Outcome.GUARD_BROKEN
-			return STOP_GUARD_BROKEN
-	return STOP_BLOCKED
+			return DataDB.get_feel(&"guard_broken").stop
+	return DataDB.get_feel(&"blocked").stop
 
 
 func _take_direct(hit: HitData, result: HitResult) -> float:
@@ -244,7 +239,8 @@ func _take_direct(hit: HitData, result: HitResult) -> float:
 		return hit.hit_stop
 	var was_up := _poise.get_current() > 0.0
 	result.poise_broken = _poise.damage(hit.poise_damage)
-	return maxf(hit.hit_stop, STOP_POISE_BROKEN) if result.poise_broken and was_up else hit.hit_stop
+	result.just_broken = result.poise_broken and was_up
+	return maxf(hit.hit_stop, DataDB.get_feel(&"poise_broken").stop) if result.just_broken else hit.hit_stop
 
 
 ## 小数は切り上げ。掛け算の誤差（110.00000001 など）で 1 増えないようにする。

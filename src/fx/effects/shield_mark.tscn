@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/shield_mark.gdshader" id="shield_mark"]
+
+[sub_resource type="ShaderMaterial" id="m_shield_mark"]
+render_priority = 0
+shader = ExtResource("shield_mark")
+shader_parameter/tint = Color(0.75, 0.9, 1.0, 1)
+shader_parameter/energy = 1.4
+
+[sub_resource type="PlaneMesh" id="q_shield_mark"]
+material = SubResource("m_shield_mark")
+size = Vector2(1.15, 1.15)
+
+[node name="ShieldMark" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 3
+seconds = 0.2
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_shield_mark")

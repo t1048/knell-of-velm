@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/warn.gdshader" id="warn"]
+
+[sub_resource type="ShaderMaterial" id="m_warn"]
+render_priority = 0
+shader = ExtResource("warn")
+shader_parameter/tint = Color(1.0, 0.27, 0.05, 1)
+shader_parameter/energy = 1.7
+
+[sub_resource type="QuadMesh" id="q_warn"]
+material = SubResource("m_warn")
+size = Vector2(3.0, 3.0)
+
+[node name="Warn" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 3
+seconds = 0.12
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_warn")

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/ring.gdshader" id="ring"]
+
+[sub_resource type="ShaderMaterial" id="m_ring"]
+render_priority = 0
+shader = ExtResource("ring")
+shader_parameter/tint = Color(0.74, 0.95, 1.0, 1)
+shader_parameter/energy = 1.7
+shader_parameter/opacity = 0.9
+shader_parameter/thickness = 0.028
+
+[sub_resource type="QuadMesh" id="q_ring"]
+material = SubResource("m_ring")
+size = Vector2(3.6, 3.6)
+
+[node name="ParryRing" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 2
+seconds = 0.55
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_ring")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.7, 0.92, 1.0, 1)
+light_energy = 2.2
+light_specular = 0.2
+omni_range = 5.0
