@@ -181,7 +181,9 @@ signal touched(target: Hurtbox, position: Vector3)
 @export var local_offset: Transform3D
 @export var sees_from_body: bool = true   # 壁の確認の起点。true = 攻撃側の胸、false = 判定の形の中心
 @export var ignores_walls: bool = false   # true なら壁の向こうにも当たる
-func begin(hit: HitData) -> void          # 判定の開始。当てた相手の記録を消す
+var weak_shape: Shape3D                    # 効きの弱い所（槍の柄）。無ければ null。同じ刻みで両方に触れたら shape のほうで当たる
+var weak_offset: Transform3D
+func begin(hit: HitData, weak_hit: HitData = null) -> void   # 判定の開始。当てた相手の記録を消す。weak_hit は weak_shape で当たったとき
 func end() -> void
 func is_active() -> bool
 static func is_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Hurtbox) -> bool   # 間に壁があるか。輪も使う
@@ -318,6 +320,8 @@ func hold(active: bool) -> void                                    # 溜めの�
 func set_frozen(frozen: bool) -> void
 func get_time() -> float                                           # 今の技の経過秒。ループでは 1 周の中の秒
 func get_lunge_step(delta: float) -> float                         # この刻みで技が進む距離。ActorBase.apply_lunge が使う
+func get_clip() -> StringName                                      # 求められているクリップ。上半身の重ねは含まない
+func get_blend() -> float                                          # そのクリップへつなぐ秒
 func has_clip(clip: StringName) -> bool
 func hold_pose(clip: StringName, time: float) -> void              # その秒の姿勢で止める。知らせは出さない
 func attach_weapon(slot: StringName, scene: PackedScene) -> void  # &"WeaponR" か &"WeaponL"

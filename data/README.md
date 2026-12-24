@@ -195,7 +195,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `buffer_time` | 数 | 先行入力を覚える秒 |
 | `combo_reset` | 数 | これだけ空くと 1 段目から |
 | `charge_min` | 数 | これ以上溜めると charged_mult と charged_poise が効く |
-| `lock_stop_distance` | 数 | ロックオン中の前進が止まる、相手の手前 m |
+| `aim_margin` | 数 | 攻撃を向ける相手を探す距離 = 刃の長さ + 前進 + これ m |
 | `parry_window` | [a, b] | 受付 [開始, 終了] |
 | `parry_angle` | 数 | 受け流せる角度。正面からの片側の度 |
 | `parry_cancel` | 数 | 失敗のとき、次へ移れる時刻 |
@@ -322,13 +322,25 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `strength_scale` | 数 | 必須 | 筋力の補正 |
 | `resonance_scale` | 数 | 必須 | 共鳴の補正 |
 | `critical` | 数 | 必須 | 致命の倍率 |
-| `blade_length` | 数 | 必須 | 刃の長さ m |
+| `blade_length` | 数 | 必須 | 握りから刃先まで m |
+| `stop_distance` | 数 | 必須 | 技の前進が止まる、相手の手前 m |
+| `blade_radius` | 数 | 既定 0.08 | 判定の厚みの片側 m |
+| `blade_edge` | [a, b] | 既定 [0, 0] | 判定の幅。握りの軸から背の側へ a、切る側へ b m。両方 0 なら丸い棒 |
+| `shaft_length` | 数 | 既定 0.0 | 握りからここまでは柄 m。0 なら全部が刃 |
+| `shaft_mult` | 数 | 既定 1.0 | 柄で当たったときの、ダメージ・体幹・停止の倍率 |
+| `grip` | [a, b] | 既定 [0, 0] | 共用の動きでの持ち方。a = 握りの中で起こす角度 度、b = 手を先の側へずらす m |
+| `grips` | {クリップ: [a, b], …} | 既定 空 | クリップごとの持ち方。無ければ `grip`。その武器だけの技は、いつも [0, 0] |
 | `light` | [ID, …] | 必須 | 軽攻撃の技 ID。並びが連撃の順 |
 | `heavy` | ID | 必須 | 強攻撃の技 ID |
 | `run` | ID | 必須 | 走り攻撃の技 ID |
 | `dodge` | ID | 必須 | 回避後攻撃の技 ID |
 | `wave_mult` | 数 | 既定 0.0 | 溜めた強攻撃が出す波の倍率。0 なら出さない |
 | `wave_range` | 数 | 既定 0.0 | 波の届く距離 m |
+| `wave_angle` | 数 | 既定 0.0 | 波の広がり。正面からの片側の度 |
+| `wave_speed` | 数 | 既定 0.0 | 波の速さ m/秒 |
+| `wave_height` | 数 | 既定 0.0 | 波の高さ m |
+| `wave_thickness` | 数 | 既定 0.0 | 波の前後の幅 m |
+| `wave_poise` | 数 | 既定 0.0 | 波の体幹ダメージ |
 
 ## ShieldData — `data/weapons.json` の盾
 
@@ -547,7 +559,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## FeelData — `data/feel.json` の 1 種類
 
-種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `burn`（火だまり） `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`breaker_step`（足・槌をつく） `breaker_slam`（叩きつけ・倒れる） `breaker_stomp`（踏む・膝） `breaker_toll`（背の鐘）は、`src/enemies/bell_breaker/` が主人公との近さを掛けて出す。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
+種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `hit_shaft`（長槍の柄） `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `burn`（火だまり） `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`breaker_step`（足・槌をつく） `breaker_slam`（叩きつけ・倒れる） `breaker_stomp`（踏む・膝） `breaker_toll`（背の鐘）は、`src/enemies/bell_breaker/` が主人公との近さを掛けて出す。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|
