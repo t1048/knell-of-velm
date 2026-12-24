@@ -592,10 +592,11 @@ light_energy = 0.6
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8)
 
 [node name="LockDummies" type="Node3D" parent="."]
-editor_description = "STUB: ENM-1 … ロックオンの確認用の仮の相手。民が置けるようになったら消す"
+editor_description = "STUB: ENM-1 … ロックオンと、盾・受け流し・被弾の確認用の仮の相手。民が置けるようになったら消す"
 
 [node name="Still" parent="LockDummies" instance=ExtResource("3_dummy")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8)
+attacks = true
 
 [node name="Stroller" parent="LockDummies" instance=ExtResource("3_dummy")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.5, 0, -9.5)

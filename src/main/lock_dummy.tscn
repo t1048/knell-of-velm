@@ -4,6 +4,18 @@
 [ext_resource type="Script" path="res://src/core/health.gd" id="2_health"]
 [ext_resource type="Script" path="res://src/core/hurtbox.gd" id="3_hurtbox"]
 
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_staff"]
+radius = 0.09
+height = 1.6
+
+[sub_resource type="CylinderMesh" id="Mesh_staff"]
+top_radius = 0.05
+bottom_radius = 0.03
+height = 1.6
+radial_segments = 8
+
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
 height = 1.8
@@ -68,6 +80,18 @@ receiver = NodePath("..")
 [node name="Shape" type="CollisionShape3D" parent="Hurtbox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("Capsule_body")
+
+[node name="Hitboxes" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="staff" type="Node3D" parent="Hitboxes" node_paths=PackedStringArray("actor")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1.15)
+script = ExtResource("4_hitbox")
+actor = NodePath("../..")
+shape = SubResource("Capsule_staff")
+
+[node name="Mesh" type="MeshInstance3D" parent="Hitboxes/staff"]
+mesh = SubResource("Mesh_staff")
 
 [node name="Body" type="Node3D" parent="."]
 
