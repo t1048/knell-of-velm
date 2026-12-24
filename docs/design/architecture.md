@@ -123,7 +123,7 @@ func rest_at(bell_id: StringName) -> void    # RestBell が、鳴った瞬間に
 func finish_rest() -> void                  # 立たせて操作を戻す。画面 rest は閉じるだけでよく、呼ばなくてよい
 func travel_to(bell_id: StringName) -> void # 打ったことのある灯鐘だけ。開いている画面は、暗くなってから Game が閉じる。着いた灯鐘が RestBell.greet で迎える
 func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめると同じ道。澄み水は満ち、着いたら保存する。await できる
-func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）
+func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）。PLAYING か SCRIPTED の間だけ。暗転 → 区域を片付ける → 結末 → 保存 → 題
 func quit_game() -> void
 ```
 
@@ -619,7 +619,7 @@ signal finished()                                      # 閉じた
 | `note` | 拾った記録。遊びは止まる | `Notices`（`Events.item_gained`） |
 | `death` | 「鐘は、途絶えた」。`finished` を待って暗転する | `Game` |
 | `disconnected` | コントローラーが外れた | `InputDevice` |
-| `ending` | 結末と制作の表示 | `Game.play_ending` |
+| `ending` | 結末と制作の表示。秒の表は `data/endings.json`、場面は `src/world/ending/`。足し方は [src/ui/ending/README.md](../../src/ui/ending/README.md) | `Game.play_ending` |
 
 - UI は `Events`・`GameState`・`Player` の公開関数だけを読む。ゲームの値を UI の中に持たない。
 - フォーカスが消えた状態を作らない。画面を開くたびに `get_first_focus()` へ移し、閉じたら前の画面の位置へ戻す。
@@ -672,6 +672,9 @@ func play_ui(id: StringName) -> void
 func play_music(id: StringName, fade: float = 1.5) -> void                 # 同じ曲なら何もしない
 func stop_music(fade: float = 1.5) -> void
 func set_music_layer(layer: int, fade: float = 1.0) -> void                # 沈王の 2 段階目
+func prepare_music(id: StringName) -> void                                 # 先に読む。始める瞬間を画に合わせるとき
+func get_music_time() -> float                                             # 曲の、耳に届いている秒。画を曲に合わせる結末が使う
+func set_music_paused(paused: bool) -> void                                # 今の曲をその場で止める・続ける
 func set_ambience(id: StringName, fade: float = 2.0) -> void
 func duck_music(db: float, seconds: float) -> void                         # 鐘の音を立てる
 func stop_all() -> void                                                    # 終了前に必ず呼ぶ
@@ -1001,9 +1004,9 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 
 ### 6.4 フラグ
 
-`<区域の頭文字>.<種類>.<名前>`。種類は `pickup`・`door`・`shortcut`・`boss`・`bell`・`npc`・`secret`・`read`。例 `b.shortcut.lift_to_shore`。
+`<区域の頭文字>.<種類>.<名前>`。種類は `pickup`・`door`・`shortcut`・`boss`・`bell`・`npc`・`secret`・`read`・`ending`。例 `b.shortcut.lift_to_shore`。
 
-進行の要: `a.bell.rung`、`b.bell.rung`、`c.bell.rung`（三つの鐘を打ち直した印）。3 つそろうと `d_tower` の扉が開く。
+進行の要: `a.bell.rung`、`b.bell.rung`、`c.bell.rung`（三つの鐘を打ち直した印）。3 つそろうと `d_tower` の扉が開く。結末: `d.ending.knell`・`d.ending.silence`（始めた印）、`d.ending.resume`（次は大鐘の間の前から。save.md 2 章）。
 
 ## 7. 入力アクション
 
@@ -1095,6 +1098,7 @@ signal ending_started(ending_id: StringName)
 | `data/enemies.json`、`data/bosses.json` | 敵・ボスの数値と行動 | CORE-7 が作り ENM・BOS が更新 |
 | `data/regions.json` | 区域の倍率・曲・シーンのパス | CORE-7 が作り WLD が更新 |
 | `data/npcs.json` | 話せる人の動き・体・会話の後に開く画面（型 `NpcData`） | NPC |
+| `data/endings.json`、`data/text/ending.json` | 結末の秒の表（型 `EndingData`）、結びの文と制作の表示 | END |
 | `data/items.json`、`data/shop.json` | 道具の名前・説明、売り物 | DOC-2 の内容を SAV-3 が入れる |
 | `data/text/ui.json`、`dialogue.json`、`notes.json` | 文言 | DOC-2 の内容を UI・NPC が入れる |
 | `data/sounds.json`、`data/music.json`、`data/audio_mix.json` | 音の ID とファイル、混ぜ方の値 | AUD |
