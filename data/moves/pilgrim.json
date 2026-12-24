@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "character": "pilgrim",
+  "clips": {
+    "idle": { "length": 4.0, "loop": true },
+    "talk": { "length": 3.0, "loop": true },
+    "rest": { "length": 6.0, "loop": false, "events": [[4.2, "sleep", "start"], [5.4, "staff", "release"], [5.9, "staff", "land"]] }
+  },
+  "sway": [
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.5, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.5, "gravity": 1.0 },
+    { "root": "SkirtBL_1", "end": "SkirtBL_2", "stiffness": 1.4, "drag": 0.5, "gravity": 1.0 },
+    { "root": "SkirtBR_1", "end": "SkirtBR_2", "stiffness": 1.4, "drag": 0.5, "gravity": 1.0 },
+    { "root": "HairL_1", "end": "HairL_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 },
+    { "root": "HairR_1", "end": "HairR_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 },
+    { "root": "Veil_1", "end": "Veil_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 }
+  ]
+}

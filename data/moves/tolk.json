@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "character": "tolk",
+  "clips": {
+    "work": { "length": 2.0, "loop": true, "events": [[0.6, "strike", "heavy"], [0.6, "sfx", "forge_hammer"], [0.9, "strike", "light"]] },
+    "talk": { "length": 3.0, "loop": true, "events": [[0.3, "strike", "light"], [0.7, "strike", "light"]] }
+  },
+  "sway": [
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.5, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.5, "gravity": 1.0 },
+    { "root": "Beard_1", "end": "Beard_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 },
+    { "root": "Bell1_1", "end": "Bell1_1", "stiffness": 0.6, "drag": 0.15, "gravity": 1.0 },
+    { "root": "Bell2_1", "end": "Bell2_1", "stiffness": 0.6, "drag": 0.15, "gravity": 1.0 },
+    { "root": "Bell3_1", "end": "Bell3_1", "stiffness": 0.6, "drag": 0.15, "gravity": 1.0 },
+    { "root": "Bell4_1", "end": "Bell4_1", "stiffness": 0.6, "drag": 0.15, "gravity": 1.0 },
+    { "root": "Bell5_1", "end": "Bell5_1", "stiffness": 0.6, "drag": 0.15, "gravity": 1.0 }
+  ]
+}

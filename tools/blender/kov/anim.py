@@ -17,11 +17,13 @@ class Clip:
     relax を False にすると、終わりの 1/4 で布を垂れた形へ戻さない (倒れたまま終わる death)。
     cling (0 か 1) を 1 にすると、上体が急に前へ倒れても外套が水平に舞わず、伏せた背では横へ滑らずに尻から垂れる。
     after(rig, Gs, t) は、布の計算の後に揺れ骨などを書き換える関数 (death の小鐘)。
+    free は、位置もキーに書く骨の名前 (手から離れる杖など)。書かなければ、位置を持つのは Hips だけ。
     events はゲームへ渡す時刻 (攻撃の判定など)。
     root の移動は、足を床に固定する計算と布の慣性にだけ使い、書き出すときに取り除く
     (体を進めるのはゲームのコード。architecture.md 12.2)。"""
 
-    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS, lead=None, weight=1.0, relax=True, after=None, cling=0.0):
+    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS, lead=None, weight=1.0, relax=True, after=None, cling=0.0, free=()):
+        self.free = free
         self.lead, self.weight, self.relax, self.after, self.cling = lead, weight, relax, after, cling
         self.rate = rate
         self.name, self.length, self.ch, self.loop, self.speed = name, length, channels, loop, speed
@@ -423,7 +425,7 @@ def write_action(arm, rig, clip, Gs):
             if np.dot(q[i], q[i - 1]) < 0:
                 q[i] = -q[i]
         data = [("rotation_quaternion", q)]
-        if n == "Hips":
+        if n == "Hips" or n in clip.free:
             data.append(("location", np.array([l[n][0] for l in L])))
         for path, v in data:
             for k in range(v.shape[1]):

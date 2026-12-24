@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "character": "eda",
+  "clips": {
+    "idle": { "length": 4.0, "loop": true },
+    "talk": { "length": 3.0, "loop": true }
+  },
+  "sway": [
+    { "root": "Braid_1", "end": "Braid_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 },
+    { "root": "CordL_1", "end": "CordL_2", "stiffness": 0.8, "drag": 0.3, "gravity": 1.0 },
+    { "root": "CordR_1", "end": "CordR_2", "stiffness": 0.8, "drag": 0.3, "gravity": 1.0 }
+  ]
+}

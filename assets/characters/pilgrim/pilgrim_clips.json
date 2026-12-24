@@ -4,6 +4,14 @@
     "idle": {
       "length": 4.0,
       "loop": true
+    },
+    "talk": {
+      "length": 3.0,
+      "loop": true
+    },
+    "rest": {
+      "length": 6.0,
+      "loop": false
     }
   },
   "sway": [

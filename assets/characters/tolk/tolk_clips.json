@@ -1,8 +1,12 @@
 {
   "character": "tolk",
   "clips": {
-    "idle": {
-      "length": 4.0,
+    "work": {
+      "length": 2.0,
+      "loop": true
+    },
+    "talk": {
+      "length": 3.0,
       "loop": true
     }
   },
