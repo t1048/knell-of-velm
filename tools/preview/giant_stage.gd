@@ -59,7 +59,7 @@ func _report_hold() -> void:
 func _views() -> void:
 	var shots: Array[Image] = []
 	for azimuth: float in [0.0, 40.0, 90.0, 145.0, 180.0, 270.0]:
-		_p.look(azimuth, 0.3, 7.2, Vector3(0, 1.38, 0))
+		_p.look(azimuth, 0.3, 7.6, Vector3(0, 1.48, 0))
 		shots.append(await _p.shot(Vector2i(560, 640)))
 	_p.save(shots, 6, "godot_%s_views.png" % _p.character)
 
@@ -79,7 +79,7 @@ func _strip() -> void:
 	for azimuth: float in [30.0, 90.0]:
 		for i: int in 12:
 			_p.pose(_first, length * i / 12.0)
-			_p.look(azimuth, 0.3, 6.6, Vector3(0, 1.38, 0))
+			_p.look(azimuth, 0.3, 7.4, Vector3(0, 1.48, 0))
 			shots.append(await _p.shot(Vector2i(300, 360)))
 	_p.save(shots, 6, "godot_%s_idle.png" % _p.character)
 	_p.pose(_first, 0.0)
@@ -91,7 +91,7 @@ func _glows() -> void:
 	for lit: bool in [false, true]:
 		_glow(lit)
 		for azimuth: float in [0.0, 35.0, 180.0, 215.0]:
-			_p.look(azimuth, 0.5, 6.6, Vector3(0, 1.45, 0))
+			_p.look(azimuth, 0.5, 7.2, Vector3(0, 1.52, 0))
 			shots.append(await _p.shot(Vector2i(560, 600)))
 	_glow(false)
 	_light()

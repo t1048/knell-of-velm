@@ -11,7 +11,7 @@ from kov.rig import Rig
 from bell_breaker_model import BUILD, MAUL_BUTT, MAUL_TIP
 
 GRIP2 = -.40                                    # 両手で振るとき、左手が握る所 (右手の握りから。負 = 石突きの側)
-FOOT = np.array([-.50, -.82, .035])               # 槌の頭の底の中心 (体の中心から)。柄が傾くので、角が床に着く分だけ浮かせる
+FOOT = np.array([-.55, -.82, .035])               # 槌の頭の底の中心 (体の中心から)。柄が傾くので、角が床に着く分だけ浮かせる
 SHAFT = norm([.20, -.05, 1])                     # 床から石突きへの向き
 RIGHT = FOOT + SHAFT * MAUL_TIP                 # 右手の握りの中心
 PALM = FOOT + SHAFT * (MAUL_TIP - MAUL_BUTT)    # 石突きの上
@@ -43,9 +43,9 @@ def idle(m, L):
             return np.stack([v[0] * np.cos(a) + v[1] * np.sin(a), -v[0] * np.sin(a) + v[1] * np.cos(a), 0 * a + v[2]], 1)
         return f
     return shared.act(m, "idle", L, dict(
-        hips=wave("hips", (.004 * k, 0, -.007 * k), (0, 0, -.002 * k)), hips_rot=wave("hips_rot", (.8, .5, .4), lag=.3),
-        spine=wave("spine", (-3.6, 0, -.5), (-.9, 0, 0), .15), head=wave("head", (2.6, .8, .6), (.8, 0, 0), .8),
-        shrugR=lambda t: np.outer(np.sin(w * t - .25), (4.0, 0)), shrugL=lambda t: np.outer(np.sin(w * t - .4), (4.0, 0)),
+        hips=wave("hips", (.005 * k, .004 * k, -.013 * k), (0, 0, -.003 * k)), hips_rot=wave("hips_rot", (.8, .5, .4), lag=.3),
+        spine=wave("spine", (-5.6, 0, -.6), (-1.4, 0, 0), .15), head=wave("head", (4.2, 1.0, .8), (1.2, 0, 0), .8),
+        shrugR=lambda t: np.outer(np.sin(w * t - .25), (6.5, 0)), shrugL=lambda t: np.outer(np.sin(w * t - .4), (6.5, 0)),
         openL=lambda t: np.outer(np.ones_like(t), (.36,)),
     ), dict(blade=fixed(-SHAFT)), loop=True, reach={"R": ([(0, 1)], [(0, RIGHT)]), "L": ([(0, 1)], [(0, LEFT_AT)])})
 

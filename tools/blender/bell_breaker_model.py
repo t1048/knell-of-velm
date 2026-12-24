@@ -102,6 +102,8 @@ def torso():
     H, Z = np.meshgrid(lin(-1, 1, 9), np.array([1.36, 1.46, 1.58, 1.70, 1.82, 1.93, 1.98]))
     wid = np.interp(Z, [1.36, 1.70, 1.98], [46, 40, 27])
     out.append(thick(TORSO.at(H * wid, Z, .026 + .010 * noise2(H * 2, Z * 5, 4)), .012, "bb_apron", rim=.003, ref=[0, 0, 1.6], name="apron").weight(trunk))
+    t = np.linspace(0, 2 * np.pi, 13)                          # 首に巻いた布 (担ぐ重さで詰め物が開いても、襟の中が見えない)
+    out.append(tube(np.stack([np.sin(t) * .168, .012 - np.cos(t) * .160, 2.262 + .012 * np.cos(t)], 1), .058, "bb_jerkin", 6, 1.1, caps=False, up=UP, name="collar").weight({"UpperChest": .55, "Neck": .45}))
     # 広い革帯と、鉄の輪 2 本 (樽の箍のように腹を締める)
     H, Z = np.meshgrid(lin(-180, 165, 24), [1.335, 1.350, 1.440, 1.455])
     P = TORSO.at(H, Z, np.array([.026, .044, .044, .026])[:, None])
@@ -123,7 +125,7 @@ def skirts(rig):
         F, d = n[5] == "F", np.array([np.sin(np.radians(th)), -np.cos(np.radians(th)), 0])
         p0, low = TORSO.at(th, top, .035), .52 if F else .74
         rig.add_chain(n, "Hips", [p0 + d * (.12 if F else .17) * f**.8 + UP * ((low - top) * f) for f in (0, .5, 1)], z=d, stiff=6.5, damp=5.0, grav=12.5, r=.04, inertia=.18, limit=80 if F else 62, fold=88 if F else 44, lap=1, drape=F)
-    sk = B.panel(rig, "bb_skirt", 30, 330, TORSO, 1.41, .76, COLS, COL_TH, [0, .5, 1], .17, 10, 39, 9, amp=.032, off=.030, seed=5, th=.010, wet=False, ragged=.24, inner="strip", name="skirt", strip=.3)
+    sk = B.panel(rig, "bb_skirt", 30, 330, TORSO, 1.41, .76, COLS, COL_TH, [0, .5, 1], .17, 10, 35, 9, amp=.032, off=.030, seed=5, th=.010, wet=False, ragged=.24, inner="strip", name="skirt", strip=.3)
     ap = B.panel(rig, "bb_apron", -44, 44, TORSO, 1.40, .50, ["SkirtFR_", "SkirtFL_"], [-26, 26], [0, .5, 1], .12, 2.6, 13, 10, amp=.020, off=.052, seed=9, th=.012, wet=False, ragged=.08, inner="strip", name="apron", strip=.3)
     return [sk.tint(wet=soak(1.35, .6)), ap.tint(wet=soak(1.0, .3))]
 
@@ -192,7 +194,7 @@ def mantle():
     """粗布を何枚も重ねた肩当て。段ごとに縁がほつれ、いちばん上に石の粉が積もっている。"""
     out = []
     for i, (t0, t1, off, gap, seed) in enumerate(((1.9, 4.75, .000, 34, 3), (1.0, 3.55, .030, 26, 8), (.15, 2.35, .056, 18, 5))):
-        Q, V = np.meshgrid(lin(0, 1, 31 - 4 * i), lin(0, 1, 7 - i))
+        Q, V = np.meshgrid(lin(0, 1, 27 - 2 * i), lin(0, 1, 7 - i))
         g = np.interp(V, [0, 1], [gap * .5, gap])
         H = g + (360 - 2 * g) * Q
         end = t1 + .16 * noise2(H / 13, .3, seed) + .25 * noise2(H / 45, .6, seed + 1) - .4 * bump(wrap(H), 180, 40)
@@ -203,7 +205,7 @@ def mantle():
     for s in (1, -1):
         H, V = np.meshgrid(lin(40, 138, 11), [0, .1, .9, 1])
         T = 2.62 + .46 * V + .10 * np.cos(np.radians(H * 2))
-        P = MANTLE.at(H * s, T, (.050 + np.array([0, .034, .034, 0])[:, None]) - .075 * (smoothstep(56, 40, H) + smoothstep(122, 138, H)))
+        P = MANTLE.at(H * s, T, np.array([.012, .082, .082, .012])[:, None] - .075 * (smoothstep(56, 40, H) + smoothstep(122, 138, H)))
         out.append(sheet(P, "bb_iron", ref=[s * .45, 0, 1.75], name="hoop"))
         for th in (60, 89, 118):
             p = MANTLE.at(th * s, 2.85 + .10 * np.cos(np.radians(th * 2)), .083)
@@ -219,8 +221,8 @@ def mantle():
 
 
 # ---------------------------------------------------------------- 背負った鐘
-BELL_O, BELL_A = np.array([-.020, .665, 1.455]), norm([.10, -.08, 1])      # 口の中心と、口から頭への向き。頭が少し左へ傾く
-BELL_H, BELL_R = .96, .485
+BELL_O, BELL_A = np.array([-.030, .705, 1.500]), norm([.11, .07, 1])      # 口の中心と、口から頭への向き。頭が少し左へ傾く
+BELL_H, BELL_R = 1.09, .565
 BELL = Loft([(h, h * BELL_H, r * BELL_R, r * BELL_R, r * BELL_R) for h, r in [
     (0, .985), (.03, 1.0), (.08, .955), (.18, .835), (.32, .735), (.50, .672), (.68, .640), (.80, .592), (.88, .500), (.94, .355), (.98, .185), (1.0, 0)]], BELL_O, BELL_A, FRONT)
 CRACK_H = np.array([0, .055, .10, .17, .24, .32, .40, .49, .58, .67, .76, .84, .90, .95])
@@ -268,14 +270,14 @@ def bell(rig):
     q = c0 + (BELL.at(H, .26, -.030) - c0) * V[..., None]
     out.append(sheet(q, "bb_bell_in", True, ref=c0 + BELL_A, name="bell").density(.4))
     # 枝の割れ目。頭を越えて前へ走る 1 本が、正面からも見える
-    for pts, w0 in (([(.955, 185), (.935, 110), (.905, 40), (.865, 8), (.80, 24), (.74, -6), (.66, 10), (.56, -4)], .032), ([(.90, 50), (.84, 66), (.77, 56), (.68, 76), (.58, 66)], .021), ([(.88, 14), (.845, -20), (.79, -32), (.72, -24), (.64, -44)], .022),
+    for pts, w0 in (([(.955, 185), (.935, 110), (.905, 40), (.865, 2), (.80, 20), (.74, -8), (.66, 8), (.56, -4)], .046), ([(.90, 50), (.84, 66), (.77, 56), (.68, 76), (.58, 66)], .030), ([(.88, 14), (.845, -20), (.79, -32), (.72, -24), (.64, -44)], .034),
                     ([(.40, 200), (.44, 222), (.40, 238), (.47, 256)], .017), ([(.58, 194), (.63, 172), (.60, 158), (.68, 140)], .016), ([(.17, 196), (.20, 174), (.15, 160)], .018), ([(.24, 206), (.21, 226), (.26, 240)], .014)):
         s = lin(0, len(pts) - 1, 3 * len(pts) - 2)
         hq, tq = (np.interp(s, np.arange(len(pts)), [q[i] for q in pts]) for i in (0, 1))
         q = BELL.at(tq + 2.0 * np.sin(s * 9), hq, .009)
         n = norm(BELL.at(tq, hq, .1) - BELL.at(tq, hq, 0))
         t = norm(np.gradient(q, axis=0))
-        side = np.cross(t, n) * (w0 * np.interp(s / s[-1], [0, .3, 1], [1, .8, .12]) * (1 + .35 * np.sin(s * 11)))[:, None]
+        side = np.cross(t, n) * (w0 * np.interp(s / s[-1], [0, .22, .5, 1], [.30 if pts[0][0] > .95 else 1, 1, .85, .12]) * (1 + .35 * np.sin(s * 11)))[:, None]
         out.append(face(np.stack([q - side - n * .003, q + n * .002, q + side - n * .003], 1), "bb_core", n[1], "core"))
     # 帯 (割れ目で切れている) と、頭の輪
     for h, r in ((.045, .016), (.125, .012), (.665, .012), (.705, .016)):
@@ -291,7 +293,7 @@ def bell(rig):
         out.append(tube(q, .023, "bb_bell", 5, 1.2, up=np.cross(d, BELL_A), name="crown"))
     # 縛り縄 2 巻き。割れ目が開かないように締めてある
     for h, tilt, r in ((.30, .03, .023), (.345, .022, .021), (.585, -.03, .021)):
-        t = np.linspace(0, 360, 23)
+        t = np.linspace(0, 360, 22)
         q = BELL.at(t, h + tilt * np.sin(np.radians(t)), r * .8)
         q[-1] = q[0]
         out.append(tube(q, r, "bb_rope", 5, caps=False, up=norm(q - BELL_O - np.outer((q - BELL_O) @ BELL_A, BELL_A)), name="lash"))
@@ -343,7 +345,7 @@ def straps():
     for s in (1, -1):
         m = lambda th, t, off: MANTLE.at(th * s, t, off)
         for d, r in ((0, .024), (.26, .019)):          # 2 本ずつ
-            out.append(rope([BELL.at(s * (112 - 46 * d), .585, .045), m(150, 1.95 + d, .084), m(128, 2.0 + d, .078), m(90, 1.72 + d, .066), m(52, 2.05 + d, .078), m(33, 2.55 + d, .080), TORSO.at(s * 17, 1.96 - .02 * d, .070), knot + [s * .050, 0, .030 - .06 * d]], r))
+            out.append(rope([BELL.at(s * (112 - 46 * d), .585, .045), m(134, 1.9 + d, .084), m(90, 1.72 + d, .066), m(52, 2.05 + d, .078), m(33, 2.55 + d, .080), TORSO.at(s * 17, 1.96 - .02 * d, .070), knot + [s * .050, 0, .030 - .06 * d]], r))
         out.append(rope([knot + [s * .045, 0, -.035], TORSO.at(s * 26, 1.70, .050), TORSO.at(s * 55, 1.62, .034), TORSO.at(s * 90, 1.60, .030), TORSO.at(s * 118, 1.61, .045), BELL.at(s * 84, .30, .040)], .022, 13))
         for th, h in ((112, .585), (100, .585), (84, .315)):         # 結び目
             p, n = BELL.at(s * th, h, .040), norm(BELL.at(s * th, h, .1) - BELL.at(s * th, h, 0))
@@ -411,13 +413,13 @@ def limbs(rig):
     tr = B.limb_grid(pl, [(0, .165, .165, .172), (.15, .180, .180, .182), (.35, .168, .170, .172), (.48, .152, .152, .150), (.56, .152, .148, .160), (.62, .128, .124, .134), (.72, .10, .10, .11)], lin(0, .72, 12), 12, disp=B.wrinkles(.024, [(.46, .10), (.58, .08), (.1, .1)], 3))
     trs = sheet(tr, "bb_trousers", True, flip=B._grid_flip(tr), name="trousers").weight(leg_w).tint(wet=soak(1.2, .4, .1))
     mini = Rig(Build(**{k: getattr(BUILD, k) / K for k in BUILD.__dataclass_fields__}))
-    bt = B.boot(mini, "bb_boot", "bb_boot", top=.33, width=1.72, nu=9, rows=8)
+    bt = B.boot(mini, "bb_boot", "bb_boot", top=.33, width=1.72, nu=9, rows=8, cap=True)
     o0 = mini["LeftFoot"].head
     bt.V = (bt.V - o0) * K + an + [0, 0, o0[2] * K - an[2]]
     legs = [trs, bt.tint(wet=.8)]
     # すねに巻いた詰め物と、鉄の箍
     sh_ = Loft([(0, 0, .125, .128, .136), (.5, .14, .140, .136, .160), (1, .34, .134, .132, .144)], an + (kn - an) * .13, kn - an, FRONT, LEFT)
-    P = grid_at(sh_, np.arange(12) * 30.0, [0, .25, .5, .75, 1], .006 * np.sin(np.arange(5) * 2.2)[:, None])
+    P = grid_at(sh_, np.arange(10) * 36.0, [0, .25, .5, .75, 1], .006 * np.sin(np.arange(5) * 2.2)[:, None])
     legs.append(thick(P, .016, "bb_pad", True, flip=B._grid_flip(P), name="shin").weight(leg_w).tint(wet=soak(.9, .2, .3)))
     for t0 in (.22, .78):
         q, _ = ring_on(lambda th, t, off: sh_.at(th, t, off), t0, .008, 0, 13)
