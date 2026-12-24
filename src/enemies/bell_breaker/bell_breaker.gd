@@ -37,6 +37,7 @@ func _ready() -> void:
 	_light.light_color = BossGlow.HOT
 	_light.omni_range = LIGHT_RANGE
 	holder.add_child(_light)
+	set_process(false)
 
 
 ## 休息・復帰。遠ければすぐ処理が止まるので、割れ目の光は待たずに消す。
@@ -45,10 +46,19 @@ func reset_to_spawn() -> void:
 	_glow.reset()
 	if _light != null:  # 始めの 1 回は、まだ見た目がそろっていない
 		_light.strength = 0.0
+		set_process(false)
 
 
+## 割れ目の光が変わっている間だけ動く。
 func _process(_delta: float) -> void:
 	_light.strength = LIGHT_ENERGY * _glow.get_level()
+	if not _glow.is_processing():
+		set_process(false)
+
+
+func _set_glow(lit: bool) -> void:
+	_glow.set_lit(lit)
+	set_process(true)
 
 
 ## 判定が一瞬の 2 つの技だけがここへ来る。
@@ -86,7 +96,7 @@ func _on_action_event(event_name: StringName, value: String) -> void:
 	super(event_name, value)
 	match event_name:
 		&"glow":
-			_glow.set_lit(value == "on")
+			_set_glow(value == "on")
 		&"foot":
 			_quake(&"breaker_step", _get_bone_point(FEET.get(value, FEET["R"])))
 		&"strike":
@@ -149,6 +159,6 @@ func _get_bone_point(bone: StringName, offset: Vector3 = Vector3.ZERO) -> Vector
 func _on_transitioned(from: StringName, to: StringName) -> void:
 	super(from, to)
 	if from == ATTACK and to != ATTACK:
-		_glow.set_lit(false)
+		_set_glow(false)
 	if from in [STAGGER, CRITICAL] and to == CHASE:
 		get_brain().delay_attack(CALM)

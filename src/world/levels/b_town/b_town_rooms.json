@@ -101,7 +101,7 @@
         ["cloth_2", 56.5, 2.6, -11, 90, { "variant": 2 }], ["cloth_2", 56.5, 2.6, 3, 90, { "variant": 0 }], ["cloth_2", 83.5, 2.8, -12.5, 90, { "variant": 0 }], ["cloth_2", 83.5, 2.8, -3, 90, { "variant": 1 }], ["cloth_2", 83.5, 2.8, -1, 90, { "variant": 0 }],
         ["post_3", 58.5, -1.75, 5, 30, { "variant": 0 }],
         ["net_rack", 78.25, 0, 5.25, 180, { "variant": 1 }], ["gear", 77.75, 0, 3.5, 15, { "variant": 1 }], ["gear", 69.75, 0, 4.5, 70, { "variant": 0 }], ["gear", 64.25, 0, 2.75, 200, { "variant": 0 }],
-        ["tub_a", 74.5, 0, 4, 60, { "variant": 1 }], ["tub_a", 69.25, 0, -5.25, 130, { "variant": 0 }], ["barrel", 68.75, 0, -7, 20, { "variant": 2 }], ["firewood", 82.75, 0, -10.75, 10, { "variant": 0 }], ["firewood", 66, 0, 1.5, 0, { "variant": 1 }],
+        ["tub_a", 74.5, 0, 4, 60, { "variant": 1 }], ["tub_a", 69.25, 0, -5.25, 130, { "variant": 0 }], ["barrel", 68.75, 0, -7, 20, { "variant": 2 }], ["firewood", 78, 0, -13.25, 90, { "variant": 0 }], ["firewood", 66, 0, 1.5, 0, { "variant": 1 }],
         ["paving_gap", 64.5, 0, 0.25, 30, { "variant": 1, "scale": 1.4 }], ["paving_gap", 72.5, 0, 0.75, 100, { "variant": 0, "scale": 1.6 }], ["paving_gap", 77, 0, -1.75, 60, { "variant": 1, "scale": 1.5 }], ["paving_gap", 75.5, 0, -9.5, 160, { "variant": 0, "scale": 1.5 }], ["paving_gap", 67, 0, -7, 210, { "variant": 1, "scale": 1.2 }], ["paving_gap", 81, 0, -7.5, 0, { "variant": 0, "scale": 1.5 }]
       ]
     },
@@ -307,6 +307,9 @@
       "x": [30, 50], "z": [-8, 50], "y": -1, "height": 9, "floor": "none", "nav": false,
       "walls": { "n": "none", "s": "none", "w": "none", "e": "none" },
       "houses": [[0, 44, 4.5, 34, 90, { "solid": false }], [3, 43, 5, 26, 90, { "solid": false }], [1, 44, 4, 18, 90, { "solid": false }], [2, 43, 5, 10, 90, { "solid": false }], [2, 38, 4.5, -4, 90, { "solid": false }]],
+      "roofs": [
+        [[10, -14, 18, -10], 7.05, 180, { "ends": "ashlar", "solid": false }], [[10, -10, 14, 14], 9.65, 90, { "ends": "ashlar", "solid": false }], [[18, -17, 22, -9], 7.05, 0, { "rows": "gable", "ends": "ashlar", "solid": false }]
+      ],
       "parts": [
         ["wall_4h", 35, 5.5, -7.5, 180, { "solid": false }], ["wall_4h", 35, 5.5, -0.5, 0, { "solid": false }], ["wall_4h", 33, 5.5, -5.5, -90, { "solid": false }], ["wall_4h", 33, 5.5, -2.5, -90, { "solid": false }]
       ]

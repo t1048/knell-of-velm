@@ -353,6 +353,7 @@ func can_interact(player: Player) -> bool # false の間は案内も出ない
 func interact(player: Player) -> void     # 使われた時に 1 回。上書きしたら super を呼ぶ
 func get_action() -> InteractData
 func get_stands(player: Player) -> Array[Transform3D]   # 立つ所の候補（−Z が体の向き）。前から順に、歩いて行ける所を使う
+func get_way(player: Player) -> Array[Vector3]          # 寄る前に歩いて通る点。空ならまっすぐ寄る。三つの鐘が、正面へ回るのに使う
 func is_behind(player: Player) -> bool    # 物の裏（−Z の側）にいるか
 # 使われている間。物を動かす側が上書きする
 func begin_use(player: Player) -> void    # 体の動きが始まる
@@ -364,7 +365,7 @@ static func find(clip: StringName, prop: StringName, character: StringName = &"p
 func sample(time: float) -> float
 ```
 
-**使われる順番**: 主人公が立つ位置へ寄る → `begin_use` → `advance_use`（刻みごと）→ 知らせる時刻に `interact` → `end_use(true)`。知らせる時刻より前に、よろけ・落下・死亡・復帰・演出で中断されたら、`interact` は呼ばれず `end_use(false)` が来る。寄る途中でやめたら何も呼ばれない。
+**使われる順番**: （`get_way` の点を歩く →）主人公が立つ位置へ寄る → `begin_use` → `advance_use`（刻みごと）→ 知らせる時刻に `interact` → `end_use(true)`。知らせる時刻より前に、よろけ・落下・死亡・復帰・演出で中断されたら、`interact` は呼ばれず `end_use(false)` が来る。寄る途中でやめたら何も呼ばれない。
 
 **置き方**（手本は `src/world/objects/`）
 

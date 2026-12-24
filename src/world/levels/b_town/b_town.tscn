@@ -764,7 +764,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 0, -7.8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.75, 0, -7.8)
 
 [node name="Soldier02" type="Marker3D" parent="Spawns"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 74, 0, 0)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 80.25, 0, -1)
 script = ExtResource("40_spawn")
 enemy_id = &"risen_soldier"
 spawn_id = &"b.spawn.soldier_02"
@@ -774,10 +774,13 @@ outfit = 0
 [node name="Soldier02Walk" type="Node3D" parent="Spawns"]
 
 [node name="P1" type="Marker3D" parent="Spawns/Soldier02Walk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.25, 0, -1)
 
 [node name="P2" type="Marker3D" parent="Spawns/Soldier02Walk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.5, 0, -9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.75, 0, -5)
+
+[node name="P3" type="Marker3D" parent="Spawns/Soldier02Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.25, 0, -9)
 
 [node name="Lantern02" type="Marker3D" parent="Spawns"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58, 0.9, -12)
@@ -887,7 +890,7 @@ spawn_id = &"b.spawn.lantern_03"
 outfit = 0
 
 [node name="Folk14" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 104, 6, -17.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 108.15, 6, -16)
 script = ExtResource("40_spawn")
 enemy_id = &"risen_folk"
 spawn_id = &"b.spawn.folk_14"
@@ -901,7 +904,7 @@ spawn_id = &"b.spawn.soldier_08"
 outfit = 0
 
 [node name="Soldier09" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 54, 9.624, -36)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49.25, 9.49, -36.5)
 script = ExtResource("40_spawn")
 enemy_id = &"risen_soldier"
 spawn_id = &"b.spawn.soldier_09"
@@ -911,13 +914,13 @@ outfit = 0
 [node name="Soldier09Walk" type="Node3D" parent="Spawns"]
 
 [node name="P1" type="Marker3D" parent="Spawns/Soldier09Walk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 9.624, -36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.25, 9.49, -36.5)
 
 [node name="P2" type="Marker3D" parent="Spawns/Soldier09Walk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 9.1, -38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.75, 10.242, -34)
 
 [node name="P3" type="Marker3D" parent="Spawns/Soldier09Walk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 9.1, -38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.25, 9.49, -31.5)
 
 [node name="Lantern04" type="Marker3D" parent="Spawns"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56, 10.26, -42)
@@ -927,7 +930,7 @@ spawn_id = &"b.spawn.lantern_04"
 outfit = 0
 
 [node name="Lantern05" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48, 9.892, -33)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 9.892, -43)
 script = ExtResource("40_spawn")
 enemy_id = &"lantern_bearer"
 spawn_id = &"b.spawn.lantern_05"
@@ -1324,7 +1327,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 80, -0.6, 30)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 66, 0, -4)
 
 [node name="spawn_soldier_02" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 74, 0, 0)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 80.25, 0, -1)
 
 [node name="spawn_lantern_02" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 58, 0.9, -12)
@@ -1366,19 +1369,19 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 100, 9, -32)
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 90, 9, -36)
 
 [node name="spawn_folk_14" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 104, 6, -17.5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 108.15, 6, -16)
 
 [node name="spawn_soldier_08" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 64, 9, -41)
 
 [node name="spawn_soldier_09" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 54, 9.624, -36)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49.25, 9.49, -36.5)
 
 [node name="spawn_lantern_04" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 56, 10.26, -42)
 
 [node name="spawn_lantern_05" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48, 9.892, -33)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 46.5, 9.892, -43)
 
 [node name="spawn_breaker_01" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35, 9, -42)

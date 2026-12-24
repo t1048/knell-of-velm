@@ -67,6 +67,11 @@ func get_stands(player: Player) -> Array[Transform3D]:
 	return stands
 
 
+## 立つ所へ寄る前に、歩いて通る点（ワールド）。空なら、まっすぐ寄る。歩く間は攻撃を受け、受けたら中断する。
+func get_way(_player: Player) -> Array[Vector3]:
+	return []
+
+
 ## 物の裏（−Z の側）にいるか。
 func is_behind(player: Player) -> bool:
 	return global_basis.z.dot(player.global_position - global_position) < 0.0

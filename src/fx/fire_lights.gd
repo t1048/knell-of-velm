@@ -23,6 +23,7 @@ func _process(delta: float) -> void:
 	for node: Node in get_tree().get_nodes_in_group(FireLight.GROUP):
 		lights.append(node as FireLight)
 	if lights.is_empty():
+		_chosen.clear()
 		return
 	_wait -= delta
 	if _wait <= 0.0:

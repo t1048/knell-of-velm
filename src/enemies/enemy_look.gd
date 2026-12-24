@@ -132,6 +132,7 @@ func _dress(random: RandomNumberGenerator) -> void:
 	for node: Node in _anim.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if mesh == swatch or optional.has(String(mesh.name)) and not wear.has(String(mesh.name)):
+			mesh.get_parent().remove_child(mesh)  # 灯や目地の部品が、この後すぐメッシュを集める。消える物を渡さない
 			mesh.queue_free()
 		elif material != null:
 			mesh.set_surface_override_material(0, material)

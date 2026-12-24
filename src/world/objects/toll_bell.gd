@@ -19,8 +19,6 @@ const BEHIND := 0.45  ## 台の真横から、これだけ裏でも正面の側�
 const SIDE := Vector2(2.3, 0.3)  ## 脚の外を回る点（横・手前）m
 const FRONT := Vector2(0.9, 2.75)  ## 丸太の先を回る点
 const LEG_IN := 0.52  ## これより中にいれば、脚の間から前へ出られる m
-const ARRIVED := 0.15  ## 歩いて着いたとみなす距離 m
-const WALK_LIMIT := 3.0  ## 1 つの点へ着けなければ、やめる 秒
 
 @export var flag_id: StringName  ## 鳴らした印。&"a.bell.rung" など。頭の a・b・c で、胴の印・音・知らせが決まる
 
@@ -28,7 +26,6 @@ var _bell_swing: Pendulum
 var _striker_swing: Pendulum
 var _light: BellLight
 var _held: bool = false
-var _walking: bool = false
 var _mark_look: ShaderMaterial
 var _comes_round: bool = false  ## 使う人が打つ所の近くにいない。使うと、まず正面へ回る
 var _approach := InteractData.new()  ## その間の使い方。体の動きは無く、その場で鐘を向く
@@ -72,32 +69,24 @@ func can_interact(player: Player) -> bool:
 	var at := to_local(player.global_position)
 	var data := DataDB.get_interaction(action)
 	_comes_round = Vector2(at.x, at.z).distance_to(data.stand) > data.reach
-	return at.z > -BEHIND and not _walking
+	return at.z > -BEHIND
 
 
 func get_action() -> InteractData:
 	return _approach if _comes_round else super()
 
 
-## 脚と丸太をよけて正面へ歩き、そのまま打つ。着けなければ、操作を返すだけ。
-func _come_round(player: Player) -> void:
-	_walking = true
-	Game.set_scripted(true)
-	var there := true
-	for point: Vector2 in _get_way(to_local(player.global_position)):
-		there = there and await _walk_to(player, point)
-	_walking = false
-	if not is_instance_valid(player) or not player.is_alive():
-		return
-	Game.set_scripted(false)
-	player.set_control_enabled(true)
-	_comes_round = false
-	if there:
-		player.get_current_state().machine.force(Player.INTERACT, {"target": self, "stand": get_stands(player)[0]})
+## 脚と丸太をよけて、正面の打つ所まで歩く点。
+func get_way(player: Player) -> Array[Vector3]:
+	var way: Array[Vector3] = []
+	if _comes_round:
+		for point: Vector2 in _find_way(to_local(player.global_position)):
+			way.append(to_global(Vector3(point.x, 0.0, point.y)))
+	return way
 
 
-## 打つ所までに通る点（この物の x・z）。
-func _get_way(from: Vector3) -> Array[Vector2]:
+## 同じ点を、この物の x・z で。
+func _find_way(from: Vector3) -> Array[Vector2]:
 	var way: Array[Vector2] = []
 	var side := signf(from.x) if from.x != 0.0 else 1.0
 	if from.z < 1.0 and absf(from.x) > LEG_IN and absf(from.x) < SIDE.x:
@@ -108,25 +97,10 @@ func _get_way(from: Vector3) -> Array[Vector2]:
 	return way
 
 
-func _walk_to(player: Player, point: Vector2) -> bool:
-	var goal := to_global(Vector3(point.x, 0.0, point.y))
-	player.walk_scripted(Transform3D(global_basis.orthonormalized(), goal))
-	var left := WALK_LIMIT
-	while left > 0.0 and is_instance_valid(player) and player.get_state() == Player.SCRIPTED:
-		var gap := goal - player.global_position
-		if Vector2(gap.x, gap.z).length() <= ARRIVED:
-			return true
-		await get_tree().physics_frame
-		left -= get_physics_process_delta_time()
-	return false
-
-
 # --- 使われている間 ---
 
 ## 手前から寄ると、カメラが鐘の裏に残る。背後へ戻して、鐘と体の両方を見せる。
 func begin_use(_player: Player) -> void:
-	if _comes_round:
-		return
 	Game.get_camera().recenter()
 	_held = true
 	set_physics_process(true)
@@ -145,9 +119,6 @@ func end_use(_used: bool) -> void:
 
 
 func interact(player: Player) -> void:
-	if _comes_round:
-		_come_round.call_deferred(player)  # 主人公の状態の途中で、状態を替えない
-		return
 	super(player)
 	var first := not is_rung()
 	_bell_swing.kick(SWING)

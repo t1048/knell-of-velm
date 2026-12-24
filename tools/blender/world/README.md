@@ -119,7 +119,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | `far_tower_a` 大鐘楼 | (0, −4, −190) | 0 | A・B。実際の塔（z −50）に置くと頂が画面に入らないので、遠くへ離す |
 | `far_tower_b` 鎖の塔 | (25, 0, −13) | 0 | A |
 | `far_town_a` 街 | (150, 0, −20) | −90 | A |
-| `far_town_b` 岸（灯鐘の灯 `far_town_b_light` つき） | (6, 0, 30) | 90 | B・D。灯は、灯鐘 A1 を灯した後だけ見せる |
+| `far_town_b` 岸（灯鐘の灯 `far_town_b_light` つき） | (−46, −2, 58) | 90 | B・D。灯は、灯鐘 A1 を灯した後だけ見せる。鎖の橋から 40 m 以上離し、霞も濃くする（`far_scenery.gd` の `VEILS`）。近いと平らな塊に見える |
 
 遠景は影を落とさない設定（`cast_shadow` = 切）で置く。
 

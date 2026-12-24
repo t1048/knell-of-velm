@@ -10,6 +10,7 @@ const DORMANT := &"dormant"
 const WAKE := &"wake"
 const IDLE := &"idle"
 const PATROL := &"patrol"
+const PLACE_TICKS := 3  ## 置き直してからこの刻みまでは、落下死の知らせを信じない。物理は、置き直す前の場所で 1 度数える
 const ALERT := &"alert"
 const CHASE := &"chase"
 const CIRCLE := &"circle"
@@ -41,6 +42,7 @@ var _region := RegionData.new()
 var _target: ActorBase
 var _aggro: bool = false
 var _home: Transform3D
+var _placed: int = -PLACE_TICKS  ## 最後に置き直した刻み
 var _layer: int = 0
 var _mask: int = 0
 var _hurt_layer: int = 0
@@ -121,6 +123,7 @@ func reset_to_spawn() -> void:
 	set_resting(false)
 	show()
 	global_transform = _home
+	_placed = Engine.get_physics_frames()
 	velocity = Vector3.ZERO
 	collision_layer = _layer
 	collision_mask = _mask
@@ -196,6 +199,8 @@ func is_dormant() -> bool:
 
 ## 落下など、命中でない死。
 func kill() -> void:
+	if Engine.get_physics_frames() - _placed < PLACE_TICKS:
+		return
 	_health.damage(_health.get_maximum())
 
 

@@ -21,6 +21,7 @@ var _travel: Array[Vector2] = []
 var _distance: float = 0.0
 var _run_at: float = 0.0
 var _stride: StringName
+var _pace: float = 0.0  ## 前の刻みに押した速さ m/s。壁に当たって体が遅くなっても変わらない
 var _striding: bool = false  ## 足が走りへつながった
 
 @onready var _walk := $"../move" as PlayerMoveState
@@ -31,6 +32,7 @@ func enter(_from: StringName, params: Dictionary) -> void:
 	_direction = params.get("direction", Vector3.ZERO)
 	_rolling = _direction != Vector3.ZERO
 	_striding = false
+	_pace = 0.0
 	var clip := &"backstep"
 	if _rolling:
 		clip = _choose_roll()
@@ -78,6 +80,7 @@ func physics_update(delta: float) -> void:
 	var speed := maxf(_travelled() - before, 0.0) / delta
 	if _reached(_run_at):
 		speed = maxf(speed, _keep_speed(delta))
+	_pace = speed
 	player.get_motor().push(_direction * speed, delta)
 
 
@@ -107,8 +110,8 @@ func _choose_roll() -> StringName:
 
 
 ## 走り（歩き）へつなぐ速さ。離していれば、足が止まるまで減速する。止まれないほど近くに縁があるときは、離しているのと同じに扱う。
+## 壁に斜めに当たっている間も押す速さは保つ。体は走りと同じに、壁に沿って流れる。
 func _keep_speed(delta: float) -> float:
-	var now := maxf(player.velocity.dot(_direction), 0.0)
 	var wish := player.get_wish()
 	var wanted := 0.0
 	if wish.normalized().dot(_direction) >= SAME_WAY:
@@ -116,10 +119,15 @@ func _keep_speed(delta: float) -> float:
 		if _stride == &"run_b":
 			wanted = minf(wanted, tuning.lock_back_speed)
 		var motor := player.get_motor()
-		if motor.is_grounded() and not motor.can_stop_before_edge(_direction, maxf(now, wanted), delta):
+		var way := _direction
+		var speed := maxf(_pace, wanted)
+		if player.is_on_wall():  # 縁は、壁の向こうでなく、流れていく先で見る
+			speed = player.get_move_speed()
+			way = Vector3(player.velocity.x, 0.0, player.velocity.z).normalized()
+		if motor.is_grounded() and not motor.can_stop_before_edge(way, speed, delta):
 			wanted = 0.0
-	_show_stride(wanted, now)
-	return move_toward(now, wanted, (tuning.acceleration if wanted > now else tuning.deceleration) * delta)
+	_show_stride(wanted, player.get_move_speed())
+	return move_toward(_pace, wanted, (tuning.acceleration if wanted > _pace else tuning.deceleration) * delta)
 
 
 func _show_stride(wanted: float, now: float) -> void:

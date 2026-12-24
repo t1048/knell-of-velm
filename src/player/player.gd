@@ -101,8 +101,10 @@ func _get_guard() -> ShieldData:
 	return DataDB.get_shield() if _state != null and _state.is_guarding() else null
 
 
-## 位置・体力・状態を初期化する。
+## 位置・体力・状態を初期化する。倒れていたなら、演出や歩き寄りの途中で止めた操作も戻す。
 func spawn_at(at: Transform3D) -> void:
+	if not is_alive():
+		_control_enabled = true
 	global_transform = at
 	_motor.reset()
 	_looks.reset()
