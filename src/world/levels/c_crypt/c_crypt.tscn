@@ -565,7 +565,7 @@ spawn_id = &"c.spawn.lantern_03"
 outfit = 1
 
 [node name="Folk07" type="Marker3D" parent="Spawns"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, -12, 12)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32.5, -12, 13.5)
 script = ExtResource("40_spawn")
 enemy_id = &"risen_folk"
 spawn_id = &"c.spawn.folk_07"
@@ -933,7 +933,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, -9, 4)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -47, -9, 6)
 
 [node name="spawn_folk_07" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, -12, 12)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32.5, -12, 13.5)
 
 [node name="spawn_folk_08" type="Marker3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -39, -12, 12)
