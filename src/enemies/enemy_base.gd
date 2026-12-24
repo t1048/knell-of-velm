@@ -44,6 +44,8 @@ var _mask: int = 0
 var _hurt_layer: int = 0
 var _state: EnemyState
 var _director: EnemyDirector
+var _stage: CriticalStage  ## 最後に調べた、致命で立つ所。_stage_key が同じ間だけ使う
+var _stage_key: Array = []
 
 @onready var _brain := $Brain as EnemyBrain
 @onready var _senses := $Senses as EnemySenses
@@ -324,9 +326,14 @@ func get_critical_kind(attacker: ActorBase) -> Defs.CriticalKind:
 	return kind
 
 
+## 押せるかの判断・印の絵・始まりが続けて聞く。同じ刻みで 2 体が動いていなければ、前の答えを返す。
 func find_critical_stage(attacker: ActorBase, kind: Defs.CriticalKind) -> CriticalStage:
-	return CriticalStage.find(attacker, self, kind,
-			_data.critical_gap.x if kind == Defs.CriticalKind.FRONT else _data.critical_gap.y)
+	var key := [Engine.get_physics_frames(), attacker.get_instance_id(), kind, attacker.global_position, global_position]
+	if key != _stage_key:
+		_stage_key = key
+		_stage = CriticalStage.find(attacker, self, kind,
+				_data.critical_gap.x if kind == Defs.CriticalKind.FRONT else _data.critical_gap.y)
+	return _stage
 
 
 func begin_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void:

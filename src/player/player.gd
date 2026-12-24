@@ -273,6 +273,8 @@ func _try_critical() -> bool:
 	if target == null:
 		return false
 	var stage := target.find_critical_stage(self, target.get_critical_kind(self))
+	if stage == null:
+		return false  # 立つ所がない。普通の攻撃になる
 	_input.consume_intent()
 	_machine.force(CRITICAL, {"target": target, "stage": stage})
 	return true
