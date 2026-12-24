@@ -90,6 +90,8 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - JSON の数は小数で返る。個数やレベルは `int()` で受ける。
 - 終了の前に `AudioManager.stop_all()`。再生したまま終わるとリークのエラーが出る。
 - プロジェクトのルートに置いた画像は Godot が取り込む。画像は `docs/screenshots/`（`.gdignore` あり。CORE-1 が置く）へ。
+- 窓を出す確認シーンは、`main.tscn` を足す前に `World/CameraRig/Input` の `capture_mouse` を false にする。しないと、遊んでいる間の扱いになり、この PC を使っている人のマウスの矢印を奪う。
+- `free()` されたノードを持つ変数は `== null` が true になる。「相手が消えた」を見分けるには、いたことを別の変数に覚えて `is_instance_valid()` で調べる。
 
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
