@@ -1,6 +1,6 @@
 class_name DisconnectedScreen
 extends UiScreen
-## コントローラーが外れた知らせ（docs/design/ui.md 6.12）。どの画面の上にも出る。
+## コントローラーが外れた知らせ（docs/design/ui.md 6.12）。どの画面と暗転の上にも出る。
 ## つないだコントローラーのどれかのボタンか、キーボード・マウスの決定で answered を出す。閉じるのは UiRoot。
 
 signal answered
@@ -24,10 +24,12 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _done:
+		return
 	var by_pad := event is InputEventJoypadButton and event.is_pressed()
 	var by_keys := not event is InputEventJoypadMotion and event.is_action_pressed(&"ui_accept")
 	get_viewport().set_input_as_handled()  # 下の画面には渡さない
-	if not _done and (by_pad or by_keys):
+	if by_pad or by_keys:
 		_done = true
 		answered.emit()
 

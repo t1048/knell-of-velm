@@ -11,6 +11,7 @@ const DISCONNECTED := &"disconnected"
 
 var _stack: Array[UiScreen] = []
 var _ids: Array[StringName] = []
+var _notice: DisconnectedScreen  ## 切断の知らせ。積み重ねに入れず、暗転よりも手前に出す。無ければ null
 
 @onready var _screens: Control = $Screens
 @onready var _fader: ColorRect = $Fader
@@ -21,7 +22,9 @@ func _ready() -> void:
 
 
 func open_screen(id: StringName, params: Dictionary = {}) -> UiScreen:
-	var screen: UiScreen = DisconnectedScreen.new() if id == DISCONNECTED else UiScreen.new()
+	if id == DISCONNECTED:
+		return _open_notice(params)
+	var screen := UiScreen.new()
 	screen.name = String(id)
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_screens.add_child(screen)
@@ -32,6 +35,7 @@ func open_screen(id: StringName, params: Dictionary = {}) -> UiScreen:
 	return screen
 
 
+## 切断の知らせは閉じない（答えたときだけ閉じる）。close_all も同じ。
 func close_top() -> void:
 	if _stack.is_empty():
 		return
@@ -47,8 +51,10 @@ func close_all() -> void:
 	_notify()
 
 
-## 無ければ &""。
+## いちばん手前。切断の知らせが出ている間は、下に何が積まれていても &"disconnected"。無ければ &""。
 func get_top() -> StringName:
+	if _notice != null:
+		return DISCONNECTED
 	return &"" if _ids.is_empty() else _ids[-1]
 
 
@@ -75,7 +81,7 @@ func show_banner(kind: StringName, text: String) -> void:
 
 ## 使っていたコントローラーが外れた。遊んでいる間なら止める。会話・休息・題の画面では、知らせだけを重ねる。
 func _on_gamepad_lost() -> void:
-	if DISCONNECTED in _ids:
+	if _notice != null:
 		return
 	var playing := Game.get_mode() == Game.Mode.PLAYING
 	Game.set_paused(true)
@@ -85,10 +91,24 @@ func _on_gamepad_lost() -> void:
 
 # STUB: UI-5 … 戦いの途中だったら、pause を開いた状態へ戻す（ui.md 6.12）。今はポーズ画面が無いので、遊びへ戻る。
 func _on_reconnected(resume: bool) -> void:
-	if get_top() == DISCONNECTED:
-		close_top()
+	_notice.close()
+	_notice.queue_free()
+	_notice = null
+	_notify()
 	if resume:
 		Game.set_paused(false)
+
+
+## 暗転（Fader）より後ろに足すので、いちばん手前に描かれ、入力もいちばん先に受ける。
+func _open_notice(params: Dictionary) -> UiScreen:
+	if _notice == null:
+		_notice = DisconnectedScreen.new()
+		_notice.name = String(DISCONNECTED)
+		_notice.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(_notice)
+		_notice.open(params)
+		_notify()
+	return _notice
 
 
 func _remove_top() -> void:
@@ -100,5 +120,5 @@ func _remove_top() -> void:
 
 func _notify() -> void:
 	if OS.is_debug_build():
-		print("UiRoot: 画面 [%s]" % ", ".join(_ids))
+		print("UiRoot: 画面 [%s]%s" % [", ".join(_ids), " + 切断の知らせ" if _notice != null else ""])
 	screen_changed.emit(get_top())
