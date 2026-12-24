@@ -384,7 +384,7 @@
 | CHR-18 | 鐘割りのモデル | B | tools/blender/、assets/characters/bell_breaker/ | CHR-5 | B | 済 |
 | CHR-18b | 鐘割りのクリップ 11 | B | 同上 | CHR-18 | B | 済 |
 | ENM-3 | 灯持ち（火の玉・火だまり） | A | src/enemies/lantern_bearer/、projectile* | ENM-1、CHR-15b | G | 済 |
-| ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 進行中 |
+| ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 済 |
 | ENM-5 | 鐘割り | A | src/enemies/bell_breaker/ | ENM-1、PLY-6、CHR-18b | G | 済 |
 | FX-2 | 火・塩・鐘の波・残響の回収・水面の効果 | A | src/fx/ | FX-1 | G | 未 |
 | UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 済 |
@@ -422,7 +422,7 @@
 | WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 未 |
 | WLD-15 | 区域 D の配置・三つの鐘の扉・ボス | A | src/world/levels/d_tower/ | WLD-14、WLD-12、BOS-5 | G | 未 |
 | WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15 | G | 未 |
-| AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 未 |
+| AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 進行中 |
 | AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 未 |
 | END-1 | 結末 2 種の演出と制作の表示 | A | src/ui/ending/、src/world/objects/final_choice* | WLD-15、UI-3、AUD-8 | G | 未 |
 | REV-4 | M4 の審査 | 審 | （所見だけ） | END-1、WLD-16 | 文 | 未 |
