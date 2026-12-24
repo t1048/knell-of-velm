@@ -5,7 +5,7 @@
 uniform sampler2D waves : hint_normal, repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D overlay : repeat_enable, filter_linear_mipmap;
 uniform vec3 deep : source_color = vec3(0.040, 0.098, 0.120);
-uniform vec3 shoal : source_color = vec3(0.130, 0.225, 0.240);     // 浅い所の色
+uniform vec3 shoal : source_color = vec3(0.215, 0.325, 0.345);     // 浅い所の色
 uniform vec3 foam : source_color = vec3(0.56, 0.65, 0.67);
 uniform vec3 moon_way = vec3(-0.60, 0.375, 0.715);
 uniform vec3 moon_color : source_color = vec3(0.78, 0.86, 0.88);

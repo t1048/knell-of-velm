@@ -11,6 +11,13 @@ const BLENDED: Array[StringName] = [
 	&"fog_height", &"fog_height_density", &"fog_sky_affect", &"fog_sun_scatter", &"fog_aerial_perspective", &"glow_intensity",
 ]
 
+## 空・水・霧のシェーダー。起動のときに本体のスレッドで読んでおく。区域と一緒に裏で初めて読むと、
+## 終了時に「ObjectDB instance was leaked」が時々 1 個出る。
+const SHADERS: Array[Shader] = [
+	preload("res://src/world/shaders/sky.gdshader"), preload("res://src/world/shaders/sea.gdshader"),
+	preload("res://src/world/shaders/shallow.gdshader"), preload("res://src/world/shaders/mist.gdshader"),
+]
+
 
 class Lamp:
 	var light: DirectionalLight3D

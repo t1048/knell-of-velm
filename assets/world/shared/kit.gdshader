@@ -20,6 +20,7 @@ uniform float moss : hint_range(0.0, 1.0) = 0.4;
 uniform float tide_top = 0.9;      // 潮の線のワールドの高さ m。使わない区域は -100
 uniform vec3 stone_tint : source_color = vec3(1.0);
 uniform float floor_tone = 1.0;                              // 石の床だけに掛ける明るさ。壁との差を保って床を落とす
+uniform vec3 sand_tone = vec3(1.0);                        // 砂だけに掛ける明るさ
 uniform float puddle : hint_range(0.0, 1.0) = 0.0;           // 石の床の、空を映す水たまりの広さ
 uniform float cloud_shade : hint_range(0.0, 1.0) = 0.0;      // 流れる雲の影の濃さ（屋根のある区域は 0）
 uniform float water_y = -100.0;                              // 海面の高さ m。砂がこの近くだけ濡れて照る。使わない区域は -100
@@ -115,6 +116,8 @@ void fragment() {
 	}
 	if (is_floor) {
 		color *= floor_tone;
+	} else if (is_sand) {
+		color *= sand_tone;
 	}
 	if (fract(v_layer) > 0.1) {
 		color *= dye;
