@@ -157,6 +157,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 - `Vector2`・`Vector3` の中の数は単精度。範囲や歩を入れて計算すると、1.2 が 1.2000000477 になり、`==` で端の値や始めの値と合わない。最後に `snappedf(値, 0.001)` で落とす（手本 `Settings.fit`）。
 
+- 体のような重なった形を `GeometryInstance3D.transparency` だけで薄くすると、奥や内側の面が見える。深さだけを書く面を先に描く（手本 `src/player/thin_look.gd`）。
+- 初めて使う描き方は、その瞬間に準備で 1 コマ 40〜120 ms 止まることがある。暗転の間に、見えない濃さで 1 度描いておく（手本 `PlayerVisual.set_transparency` の `WARM_FRAMES`）。
+- 動かしている途中の体を消すときは、先に `Tween.kill()` する。止めないと、無くなった体を毎コマ触って SCRIPT ERROR が続く（手本 `boss_arena.gd` の `_remove_body`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
