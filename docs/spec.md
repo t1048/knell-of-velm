@@ -283,7 +283,7 @@
 | P1 | 仕様書と全体設計（この文書） | C | docs/ | — | 文 | 済 |
 | A0 | 主人公 1 体と動き 4 つで制作の工程を作り切る | B | tools/blender/、assets/characters/player/、tools/preview/ | — | B | 済 |
 | DOC-1 | マップの設計 `world.md`（4 区域の平面と高さ、近道、灯鐘、敵 88 体以内・拾い物・隠し部屋の配置表、境の通路） | C | docs/design/world.md | P1 | 文 | 済 |
-| DOC-2 | 物語の設計 `story.md`（会話・記録・碑文・道具の説明の全文、フラグごとの分岐、結末 2 種の流れ） | C | docs/design/story.md | DOC-1 | 文 | 未 |
+| DOC-2 | 物語の設計 `story.md`（会話・記録・碑文・道具の説明の全文、フラグごとの分岐、結末 2 種の流れ） | C | docs/design/story.md | DOC-1 | 文 | 進行中 |
 | DOC-3 | 美術と画面の設計 `art.md`・`ui.md`（色、材質、光、区域ごとの部品表、各画面の配置） | C | docs/design/art.md、ui.md | DOC-1、A0 | 文 | 済 |
 | DOC-4 | 音の設計 `audio.md`（4 音の動機、曲 8、効果音の全 ID、合成の方法と検査） | C | docs/design/audio.md | P1 | 文 | 済 |
 | DOC-5 | 設計の審査（全体設計・戦闘・マップ。書いたモデルと別のモデル） | C | docs/design/（所見だけ） | DOC-1 | 文 | 未 |
@@ -309,13 +309,13 @@
 | CHR-3 | 主人公の被弾 4・致命 2・回復 1 のクリップ | B | tools/blender/、assets/characters/player/ | CHR-2 | B | 済 |
 | CHR-4 | 潮起きの民のモデル | B | tools/blender/、assets/characters/risen_folk/ | A0 | B | 済 |
 | CHR-5 | 通常敵で共用する動きの生成関数と、民のクリップ 13 | B | tools/blender/、assets/characters/risen_folk/ | CHR-4、CORE-7 | B | 済 |
-| ENM-1 | 敵の基礎（感知・行動選択・同時に攻める数・復活）と民 | A | src/enemies/ | CORE-8、CHR-5 | G | 進行中 |
+| ENM-1 | 敵の基礎（感知・行動選択・同時に攻める数・復活）と民 | A | src/enemies/ | CORE-8、CHR-5 | G | 済 |
 | PLY-3 | ガード・受け流し・被弾・死亡 | A | src/player/ | PLY-2、CHR-3 | G | 済 |
 | CAM-2 | ロックオンと左右の切替 | A | src/camera/lock_on* | CAM-1、PLY-1 | G | 済 |
-| PLY-4 | 体幹の崩れ・致命・背後攻撃（双方の位置合わせ） | A | src/player/、src/core/ | PLY-3、ENM-1 | G | 未 |
+| PLY-4 | 体幹の崩れ・致命・背後攻撃（双方の位置合わせ） | A | src/player/、src/core/ | PLY-3、ENM-1 | G | 進行中 |
 | UI-1 | HUD の戦闘部分（体力・スタミナ・ゲージ・回復数・ロックオンの印） | A | src/ui/hud/ | CORE-6、DOC-3 | G | 済 |
-| AUD-1 | 音の再生の仕組み（バス・プール・曲の切替・無い ID の扱い） | A | src/autoload/audio_manager.gd、src/audio/ | CORE-6、DOC-4 | G | 未 |
-| AUD-2 | 戦いの効果音と `kos/foley.py`、`sounds.json` の始まり（27 ID・55 本） | B | tools/audio/、assets/audio/sfx/、data/sounds.json | DOC-4 | 音 | 進行中 |
+| AUD-1 | 音の再生の仕組み（バス・プール・曲の切替・無い ID の扱い） | A | src/autoload/audio_manager.gd、src/audio/ | CORE-6、DOC-4 | G | 済 |
+| AUD-2 | 戦いの効果音と `kos/foley.py`、`sounds.json` の始まり（27 ID・55 本） | B | tools/audio/、assets/audio/sfx/、data/sounds.json | DOC-4 | 音 | 済 |
 | AUD-2b | 足音・体・鐘技・民の音（25 ID・60 本） | B | 同上 | AUD-2 | 音 | 未 |
 | FX-1 | 手応え（火花・飛沫・受け流しの輪・停止・揺れ・振動の接続） | A | src/fx/、src/autoload/fx.gd | PLY-2、CAM-1 | G | 済 |
 | REV-1 | M1 の審査（コードを読む。1 回） | 審 | （所見だけ） | PLY-4、CAM-2、UI-1、AUD-1、FX-1 | 文 | 未 |
@@ -328,12 +328,12 @@
 | REL-1 | 書き出しの早い確認（テンプレートの導入は承認後。今のゲームを exe にして開く） | B | export_presets.cfg | CORE-6 | G | 未 |
 | INP-1 | 触った機器の判別・ボタンの絵・切断で自動ポーズ・振動 | A | src/autoload/input_device.gd、assets/ui/glyphs/ | CORE-6 | G | 済 |
 | INP-2 | 設定の保存と適用・割り当ての変更 | A | src/autoload/settings.gd | INP-1 | G | 未 |
-| SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 未 |
-| SAV-2 | セーブ 3 枠（書く順・予備・壊れたファイル・版） | A | src/autoload/save_manager.gd、src/save/ | SAV-1 | G | 未 |
+| SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 済 |
+| SAV-2 | セーブ 3 枠（書く順・予備・壊れたファイル・版） | A | src/autoload/save_manager.gd、src/save/ | SAV-1 | G | 済 |
 | SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 未 |
 | WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 未 |
-| KIT-1a | 材質と、共通の建物の部品 17（石壁・床・階段・柱・扉・丸天井） | B | tools/blender/world/、assets/world/ | DOC-3 | B | 進行中 |
-| KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 未 |
+| KIT-1a | 材質と、共通の建物の部品 17（石壁・床・階段・柱・扉・丸天井） | B | tools/blender/world/、assets/world/ | DOC-3 | B | 済 |
+| KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 進行中 |
 | WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1b | G | 未 |
 | WLD-4 | 拾い物・扉・近道・環境の領域 | A | src/world/objects/（拾い物・扉） | SAV-1、WLD-2、KIT-1b | G | 未 |
 | GAM-1 | 進行の流れ（開始・続き・死亡・復帰・休息・移動・ポーズ） | A | src/autoload/game.gd | SAV-2、WLD-3 | G | 未 |
