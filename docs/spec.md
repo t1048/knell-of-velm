@@ -269,7 +269,7 @@
 
 ## 5. 作業ボード
 
-全 **120 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
+全 **125 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
 
 - **区分**: A = 遊ぶ人に影響するコード、B = 道具・制作物、C = 文書、審 = 審査、遊 = ディレクターのプレイ。
 - **線**: G = Godot を使う、B = Blender を使う、音 = Python で音を作る、文 = 文書と審査。**同時に動かすのは 2 本まで。違う線どうしで組む**（基本は G と、B か音か文）。同じ線どうしは、ロックや同じフォルダの取り合いになるので並べない。
@@ -281,51 +281,52 @@
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
 | P1 | 仕様書と全体設計（この文書） | C | docs/ | — | 文 | 済 |
-| A0 | 主人公 1 体と動き 4 つで制作の工程を作り切る | B | tools/blender/、assets/characters/player/、tools/preview/ | — | B | 進行中 |
-| DOC-1 | マップの設計 `world.md`（4 区域の平面と高さ、近道、灯鐘、敵 88 体以内・拾い物・隠し部屋の配置表、境の通路） | C | docs/design/world.md | P1 | 文 | 未 |
+| A0 | 主人公 1 体と動き 4 つで制作の工程を作り切る | B | tools/blender/、assets/characters/player/、tools/preview/ | — | B | 済 |
+| DOC-1 | マップの設計 `world.md`（4 区域の平面と高さ、近道、灯鐘、敵 88 体以内・拾い物・隠し部屋の配置表、境の通路） | C | docs/design/world.md | P1 | 文 | 済 |
 | DOC-2 | 物語の設計 `story.md`（会話・記録・碑文・道具の説明の全文、フラグごとの分岐、結末 2 種の流れ） | C | docs/design/story.md | DOC-1 | 文 | 未 |
-| DOC-3 | 美術と画面の設計 `art.md`・`ui.md`（色、材質、光、区域ごとの部品表、各画面の配置） | C | docs/design/art.md、ui.md | DOC-1、A0 | 文 | 未 |
-| DOC-4 | 音の設計 `audio.md`（4 音の動機、曲 8、効果音の全 ID、合成の方法と検査） | C | docs/design/audio.md | P1 | 文 | 未 |
+| DOC-3 | 美術と画面の設計 `art.md`・`ui.md`（色、材質、光、区域ごとの部品表、各画面の配置） | C | docs/design/art.md、ui.md | DOC-1、A0 | 文 | 済 |
+| DOC-4 | 音の設計 `audio.md`（4 音の動機、曲 8、効果音の全 ID、合成の方法と検査） | C | docs/design/audio.md | P1 | 文 | 済 |
 | DOC-5 | 設計の審査（全体設計・戦闘・マップ。書いたモデルと別のモデル） | C | docs/design/（所見だけ） | DOC-1 | 文 | 未 |
 
-#### M1 1 部屋で敵 1 体と戦える（27 行）
+#### M1 1 部屋で敵 1 体と戦える（28 行）
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
-| CORE-1 | プロジェクトの骨組み（`project.godot` の物理・入力・描画、`.gitattributes`、`.gdignore`、起動シーン） | A | project.godot、src/main/ | P1 | G | 未 |
-| CORE-2 | 共通の部品 1（`Defs` `HitData` `HitResult` `MoveData` `Hurtbox` `Health` `Poise` と、`AnimDriver` `ActorBase` の空の実装） | A | src/core/ | CORE-1 | G | 未 |
-| CORE-3 | 共通の部品 2（`Hitbox` `Stamina` `StateMachine` `ActorState` `Interactable`、武器・盾・鐘技の型、`Player` の空の実装） | A | src/core/、src/player/player.gd | CORE-2 | G | 未 |
-| CORE-4 | 型と空の実装 3（敵・ボス・区域・道具・成長の型、`EnemyBase` `EnemyDirector` `BossBase` `LevelRoot` `LevelLoader`） | A | src/core/data/、src/enemies/、src/bosses/、src/world/ | CORE-3 | G | 未 |
-| CORE-5 | 空の実装 4（`CameraRig` `LockOnController` `UiRoot` `UiScreen`、`Events` `DataDB` `Settings` `InputDevice` `GameState`、登録） | A | src/camera/、src/ui/、src/autoload/ | CORE-4 | G | 未 |
-| CORE-6 | 空の実装 5（`SaveManager` `AudioManager` `Fx` `Game`、登録、`main.gd` の接続） | A | src/autoload/、src/main/ | CORE-5 | G | 未 |
-| CORE-7 | 数値の表と読み込み（`DataDB`、`moves/player` `moves/risen_folk`、武器・鐘技・成長・区域・敵の JSON、`data/README.md`） | A | data/、src/autoload/data_db.gd | CORE-6 | G | 未 |
-| CORE-8 | `AnimDriver`・`ActorBase` の中身（再生・重ね・停止・骨への追従・命中の処理順） | A | src/core/ | CORE-7、A0 | G | 未 |
-| CHR-1 | 主人公の移動・回避の残りのクリップ 11 | B | tools/blender/、assets/characters/player/ | A0、CORE-7 | B | 未 |
-| WLD-1 | 検証用の 1 部屋（床・壁・段差・落下穴・敵の出現位置） | B | src/main/test_room.tscn | CORE-6 | G | 未 |
-| PLY-1 | 移動・走り・ダッシュ・回避・落下（`PlayerInput` `PlayerMotor` と状態 5 つ） | A | src/player/ | CORE-8 | G | 未 |
-| CAM-1 | カメラ（追従・壁よけ・感度・背後へ戻す・揺れ） | A | src/camera/camera_rig* | CORE-6 | G | 未 |
-| CHR-2 | 主人公の直剣の残り 5 と防御 4 のクリップ | B | tools/blender/、assets/characters/player/ | CHR-1 | B | 未 |
-| PLY-2 | 攻撃（連撃・強・溜め・走り・回避後、先行入力、打ち消し、スタミナ） | A | src/player/ | PLY-1 | G | 未 |
-| CHR-3 | 主人公の被弾 4・致命 2・回復 1 のクリップ | B | tools/blender/、assets/characters/player/ | CHR-2 | B | 未 |
-| CHR-4 | 潮起きの民のモデル | B | tools/blender/、assets/characters/risen_folk/ | A0 | B | 未 |
-| CHR-5 | 通常敵で共用する動きの生成関数と、民のクリップ 13 | B | tools/blender/、assets/characters/risen_folk/ | CHR-4、CORE-7 | B | 未 |
+| CORE-1 | プロジェクトの骨組み（`project.godot` の物理・入力・描画、`.gitattributes`、`.gdignore`、起動シーン） | A | project.godot、src/main/ | P1 | G | 済 |
+| CORE-2 | 共通の部品 1（`Defs` `HitData` `HitResult` `MoveData` `Hurtbox` `Health` `Poise` と、`AnimDriver` `ActorBase` の空の実装） | A | src/core/ | CORE-1 | G | 済 |
+| CORE-3 | 共通の部品 2（`Hitbox` `Stamina` `StateMachine` `ActorState` `Interactable`、武器・盾・鐘技の型、`Player` の空の実装） | A | src/core/、src/player/player.gd | CORE-2 | G | 済 |
+| CORE-4 | 型と空の実装 3（敵・ボス・区域・道具・成長の型、`EnemyBase` `EnemyDirector` `BossBase` `LevelRoot` `LevelLoader`） | A | src/core/data/、src/enemies/、src/bosses/、src/world/ | CORE-3 | G | 済 |
+| CORE-5 | 空の実装 4（`CameraRig` `LockOnController` `UiRoot` `UiScreen`、`Events` `DataDB` `Settings` `InputDevice` `GameState`、登録） | A | src/camera/、src/ui/、src/autoload/ | CORE-4 | G | 済 |
+| CORE-6 | 空の実装 5（`SaveManager` `AudioManager` `Fx` `Game`、登録、`main.gd` の接続） | A | src/autoload/、src/main/ | CORE-5 | G | 済 |
+| CORE-7 | 数値の表と読み込み（`DataDB`、`moves/player` `moves/risen_folk`、武器・鐘技・成長・区域・敵の JSON、`data/README.md`） | A | data/、src/autoload/data_db.gd | CORE-6 | G | 済 |
+| CORE-8 | `AnimDriver`・`ActorBase` の中身（再生・重ね・停止・骨への追従・命中の処理順） | A | src/core/ | CORE-7、A0 | G | 済 |
+| CHR-1 | 主人公の移動・回避の残りのクリップ 11 | B | tools/blender/、assets/characters/player/ | A0、CORE-7 | B | 済 |
+| WLD-1 | 検証用の 1 部屋（床・壁・段差・落下穴・敵の出現位置） | B | src/main/test_room.tscn | CORE-6 | G | 済 |
+| PLY-1 | 移動・走り・ダッシュ・回避・落下（`PlayerInput` `PlayerMotor` と状態 5 つ） | A | src/player/ | CORE-8 | G | 済 |
+| CAM-1 | カメラ（追従・壁よけ・感度・背後へ戻す・揺れ） | A | src/camera/camera_rig* | CORE-6 | G | 済 |
+| CHR-2 | 主人公の直剣の残り 5 と防御 4 のクリップ | B | tools/blender/、assets/characters/player/ | CHR-1 | B | 済 |
+| PLY-2 | 攻撃（連撃・強・溜め・走り・回避後、先行入力、打ち消し、スタミナ） | A | src/player/ | PLY-1 | G | 済 |
+| CHR-3 | 主人公の被弾 4・致命 2・回復 1 のクリップ | B | tools/blender/、assets/characters/player/ | CHR-2 | B | 済 |
+| CHR-4 | 潮起きの民のモデル | B | tools/blender/、assets/characters/risen_folk/ | A0 | B | 済 |
+| CHR-5 | 通常敵で共用する動きの生成関数と、民のクリップ 13 | B | tools/blender/、assets/characters/risen_folk/ | CHR-4、CORE-7 | B | 進行中 |
 | ENM-1 | 敵の基礎（感知・行動選択・同時に攻める数・復活）と民 | A | src/enemies/ | CORE-8、CHR-5 | G | 未 |
-| PLY-3 | ガード・受け流し・被弾・死亡 | A | src/player/ | PLY-2、CHR-3 | G | 未 |
-| CAM-2 | ロックオンと左右の切替 | A | src/camera/lock_on* | CAM-1、PLY-1 | G | 未 |
+| PLY-3 | ガード・受け流し・被弾・死亡 | A | src/player/ | PLY-2、CHR-3 | G | 済 |
+| CAM-2 | ロックオンと左右の切替 | A | src/camera/lock_on* | CAM-1、PLY-1 | G | 済 |
 | PLY-4 | 体幹の崩れ・致命・背後攻撃（双方の位置合わせ） | A | src/player/、src/core/ | PLY-3、ENM-1 | G | 未 |
-| UI-1 | HUD の戦闘部分（体力・スタミナ・ゲージ・回復数・ロックオンの印） | A | src/ui/hud/ | CORE-6、DOC-3 | G | 未 |
+| UI-1 | HUD の戦闘部分（体力・スタミナ・ゲージ・回復数・ロックオンの印） | A | src/ui/hud/ | CORE-6、DOC-3 | G | 進行中 |
 | AUD-1 | 音の再生の仕組み（バス・プール・曲の切替・無い ID の扱い） | A | src/autoload/audio_manager.gd、src/audio/ | CORE-6、DOC-4 | G | 未 |
-| AUD-2 | 戦闘と足音の効果音（振り・命中・盾・受け流し・足音 3 種） | B | tools/audio/、assets/audio/sfx/、data/sounds.json | DOC-4 | 音 | 未 |
-| FX-1 | 手応え（火花・飛沫・受け流しの輪・停止・揺れ・振動の接続） | A | src/fx/、src/autoload/fx.gd | PLY-2、CAM-1 | G | 未 |
+| AUD-2 | 戦いの効果音と `kos/foley.py`、`sounds.json` の始まり（27 ID・55 本） | B | tools/audio/、assets/audio/sfx/、data/sounds.json | DOC-4 | 音 | 進行中 |
+| AUD-2b | 足音・体・鐘技・民の音（25 ID・60 本） | B | 同上 | AUD-2 | 音 | 未 |
+| FX-1 | 手応え（火花・飛沫・受け流しの輪・停止・揺れ・振動の接続） | A | src/fx/、src/autoload/fx.gd | PLY-2、CAM-1 | G | 済 |
 | REV-1 | M1 の審査（コードを読む。1 回） | 審 | （所見だけ） | PLY-4、CAM-2、UI-1、AUD-1、FX-1 | 文 | 未 |
 | PLAY-1 | **ディレクターのプレイ 1**: 1 部屋の戦闘 | 遊 | — | REV-1、AUD-2、WLD-1 | 人 | 未 |
 
-#### M2 区域 A を最初から最後まで（37 行）
+#### M2 区域 A を最初から最後まで（39 行）
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
 | REL-1 | 書き出しの早い確認（テンプレートの導入は承認後。今のゲームを exe にして開く） | B | export_presets.cfg | CORE-6 | G | 未 |
-| INP-1 | 触った機器の判別・ボタンの絵・切断で自動ポーズ・振動 | A | src/autoload/input_device.gd、assets/ui/glyphs/ | CORE-6 | G | 未 |
+| INP-1 | 触った機器の判別・ボタンの絵・切断で自動ポーズ・振動 | A | src/autoload/input_device.gd、assets/ui/glyphs/ | CORE-6 | G | 進行中 |
 | INP-2 | 設定の保存と適用・割り当ての変更 | A | src/autoload/settings.gd | INP-1 | G | 未 |
 | SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 未 |
 | SAV-2 | セーブ 3 枠（書く順・予備・壊れたファイル・版） | A | src/autoload/save_manager.gd、src/save/ | SAV-1 | G | 未 |
@@ -357,12 +358,14 @@
 | WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 未 |
 | WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 未 |
 | WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 未 |
-| AUD-3 | 曲「タイトル」「岸」 | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 未 |
-| AUD-4 | 曲「ボス汎用」と A の環境音・灯鐘・画面の音 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 未 |
+| AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 未 |
+| AUD-4 | 曲「ボス汎用」（3 層）、環境音「岸」、遠い鐘 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 未 |
+| AUD-4b | 画面・灯鐘・三つの鐘・扉の音（41 ID・55 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 未 |
+| AUD-4c | 兵とガルムの音（14 ID・32 本。M3 から前倒し） | B | 同上 | AUD-2 | 音 | 未 |
 | REV-2 | M2 の審査 | 審 | （所見だけ） | WLD-7、PLY-6、UI-5、UI-6 | 文 | 未 |
-| PLAY-2 | **ディレクターのプレイ 2**: タイトルからガルム撃破まで | 遊 | — | REV-2、AUD-4 | 人 | 未 |
+| PLAY-2 | **ディレクターのプレイ 2**: タイトルからガルム撃破まで | 遊 | — | REV-2、AUD-4、AUD-4b、AUD-4c | 人 | 未 |
 
-#### M3 区域 B と C（28 行）
+#### M3 区域 B と C（30 行）
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
@@ -383,8 +386,10 @@
 | WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 未 |
 | WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 未 |
 | WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
-| AUD-5 | 曲「沈み街」「塩の墓所」と環境音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 未 |
-| AUD-6 | 敵 5 種とボスの声・気配・技の音 | B | tools/audio/、assets/audio/sfx/ | AUD-5 | 音 | 未 |
+| AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 未 |
+| AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 未 |
+| AUD-6 | 槍兵・灯持ち・鐘割り・王の剣の波の音（26 ID・52 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 未 |
+| AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 未 |
 | CHR-19 | 塩の聖女イゼルのモデル | B | tools/blender/、assets/characters/izel/ | CHR-10 | B | 未 |
 | CHR-20 | イゼルのクリップ 16 | B | 同上 | CHR-19 | B | 未 |
 | BOS-3 | イゼルの技 7 つ | A | src/bosses/izel/、data/ | BOS-2、PLY-6、FX-2、CHR-20 | G | 未 |
@@ -393,7 +398,7 @@
 | WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3 | G | 未 |
 | WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 未 |
 | REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 未 |
-| PLAY-3 | **ディレクターのプレイ 3**: 区域 B・C とイゼル | 遊 | — | REV-3、AUD-6 | 人 | 未 |
+| PLAY-3 | **ディレクターのプレイ 3**: 区域 B・C とイゼル | 遊 | — | REV-3、AUD-6b、AUD-5b | 人 | 未 |
 
 #### M4 区域 D と結末（14 行）
 
