@@ -1,5 +1,5 @@
 """敵の攻撃が届く距離と、致命を受ける位置の数値確認。Blender を起動せず数秒で終わる (check_clips.py と同じ Python)。
-  python tools/blender/check_actor.py reach [--character=risen_folk]   判定の間の手の高さと届く距離を、data の range と比べる (素手の技だけ)
+  python tools/blender/check_actor.py reach [--character=risen_folk]   判定の間の手の高さと届く距離を、data の range と比べる (武器の技は、<ID>_clips の HITBOX の形で測る)
   python tools/blender/check_actor.py crit  [--character=risen_folk]   主人公の刃が、相手の体のどこを通るか
 2 つは分けて同時に走らせてよい。距離は、技の始まりの体の中心から前へ測る。
 """
@@ -32,9 +32,41 @@ def claws(g, side):
     return p + D @ mid, p + D @ tip
 
 
+def weapon(moves, shapes):
+    """武器の技: 判定の形 (カプセル) が当たる相手の間合い。間合いは、技の始まりの体の中心から相手の中心まで。相手は動かない。"""
+    print("技 | 判定 秒 | 形の真ん中の高さ 始め→中→終わり m | 正面で当たる間合い m (= 懐の空き〜届く距離) | data の range | 3.0 m の相手に当たる方位 (左 +) | 当たる横のずれ m")
+    for name, mv in moves.items():
+        if mv.get("hitbox") not in shapes:
+            continue
+        bone, z0, z1, r = shapes[mv["hitbox"]]
+        clip = make([name])[0]
+        for a, b in mv["active"]:
+            seg = []
+            for t in np.linspace(a, b, max(2, int(round((b - a) * 240)))):
+                D, p = solve(solver, clip, t)[bone]
+                y = D @ rig[bone].R[:, 1]
+                seg.append(p + np.outer(np.linspace(z0, z1, 15), y))
+            seg = np.array(seg)                                     # (コマ, 形に沿った点, 3)
+
+            def touch(x, y):
+                z = np.clip(seg[..., 2], TARGET, 1.7 - TARGET)
+                return (np.linalg.norm(seg - np.stack([0 * z + x, 0 * z + y, z], -1), axis=-1) < TARGET + r).any()
+            hit = [d for d in np.arange(.3, 11, .05) if touch(0, -d)]
+            turn = [q for q in range(-180, 181, 5) if touch(3 * np.sin(np.radians(q)), -3 * np.cos(np.radians(q)))]
+            mid = (min(hit) + max(hit)) / 2 if hit else 0
+            wide = [x for x in np.arange(-3, 3.01, .05) if touch(x, -mid)]
+            h = seg[:, 7, 2]
+            print(f"{name} | {a:.2f}-{b:.2f} | {h[0]:.2f}→{h[len(h) // 2]:.2f}→{h[-1]:.2f} | {min(hit, default=0):.2f}〜{max(hit, default=0):.2f} | {mv['range']} | {min(turn, default=0)}〜{max(turn, default=0)} | {min(wide, default=0):+.2f}〜{max(wide, default=0):+.2f} (間合い {mid:.1f})")
+
+
 def reach():
-    moves = times(ID)["moves"]
-    print("技 | 判定 秒 | 手 | 手の高さ 始め→中→終わり m | 爪の先が届く m (うち前進) | 当たる相手の距離 m | data の range | 判定")
+    only = [a for a in sys.argv[2:] if not a.startswith("--")]
+    moves = {k: v for k, v in times(ID)["moves"].items() if not only or k in only}
+    shapes = getattr(import_module(ID + "_clips"), "HITBOX", {})
+    if shapes:
+        weapon(moves, shapes)
+    if any(mv.get("hitbox") in ("hand_r", "hands") for mv in moves.values()):
+        print("技 | 判定 秒 | 手 | 手の高さ 始め→中→終わり m | 爪の先が届く m (うち前進) | 当たる相手の距離 m | data の range | 判定")
     for name, mv in moves.items():
         if mv.get("hitbox") not in ("hand_r", "hands"):
             continue

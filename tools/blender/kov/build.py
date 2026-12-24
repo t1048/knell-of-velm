@@ -9,6 +9,7 @@ blender --background --python tools/blender/build_<ID>.py -- [引数]
   --reuse    前回の形と焼き込み (tools/blender/_tmp/<ID>.blend) を使い、動きと書き出しだけやり直す
   --sheets [名前,...]  動きのコマ並びの画像も出す (名前を省くと全部)
   --fast     --sheets のコマ並びを、1 枚の描画にまとめる (下見用。1 クリップ約 1.5 秒)
+  --az 0,90  --fast のコマ並びを見る角度 (既定 35,90)。--size 3.2 で縮尺を変える (長い武器を振り回す技)
   --at 名前@秒@横の角度,...  好きな瞬間を並べる (--fast と同じ描き方。<--close-name>.png)
   --close 名前@秒@横@縦@高さ@距離,...  拡大画像を <--close-name>.png に並べる
   --shots 名  確認画像を置くフォルダ docs/screenshots/<名>/
@@ -265,7 +266,7 @@ class Job:
         return out
 
     def _cell(self):
-        k = self.ch.size
+        k = opt("--size", float(self.ch.size))
         return {} if k == 1 else dict(cell=(1.9 * k, 2.05 * k), up=.86 * k)
 
     def fast(self, only):
@@ -273,7 +274,7 @@ class Job:
             if not only or clip.name in only:
                 at = [clip.length * i / (12 if clip.loop else 11) for i in range(12)]
                 snaps = [self.snap(clip.name, t) for t in at]
-                render.grid([(az, s) for az in (35, 90) for s in snaps], 6, os.path.join(self.shots, f"clip_{clip.name}.png"), **self._cell())
+                render.grid([(az, s) for az in map(float, opt("--az", "35,90").split(",")) for s in snaps], 6, os.path.join(self.shots, f"clip_{clip.name}.png"), **self._cell())
 
     def moments(self, spec):
         cells = [(float(az), self.snap(n, float(t))) for n, t, az in (x.split("@") for x in spec.split(","))]

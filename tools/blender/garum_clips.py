@@ -8,6 +8,7 @@ from kov import shared
 from kov.clips import times
 from kov.mathx import norm, pchip
 from kov.rig import Rig
+from garum_attacks import HITBOX, Moves, NAMES as ATTACKS
 from garum_model import BUILD, OAR_TIP
 
 # 舳先の重さで背が丸い。大櫂は、水かきを右上へ斜めに構える
@@ -15,7 +16,7 @@ GRIP2 = -.64
 MANNER = shared.Manner(Rig(BUILD), hunch=31, crouch=.045, skew=.25, head=(17, -2, 3), step=(-.170, .135), width=.200, toes=(14, -26), hang=(0, 0), loose=.12,
                        hold=dict(handR=(-.40, -.52, -.22), blade=norm([-.74, -.08, .66]), elbowR=(-.7, .4, -.9), handL=(.08, -.58, -.62), shield=(.3, -.5, -.8), elbowL=(.8, .5, -.5)),
                        pole=GRIP2, tip=OAR_TIP, sway=1.5, breath=2.0, weight=1.7)
-NAMES = ["idle"]
+NAMES = ["idle", *ATTACKS]
 
 
 def idle(L):
@@ -55,5 +56,6 @@ def idle(L):
 def build(only=None):
     tm = times("garum")
     n = lambda name: tm["clips"][name]["length"]
-    make = dict(idle=lambda: idle(n("idle")))
+    moves = Moves(MANNER, tm)
+    make = dict(idle=lambda: idle(n("idle")), **{k: getattr(moves, k) for k in ATTACKS})
     return [make[k]() for k in NAMES if only is None or k in only]

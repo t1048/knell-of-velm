@@ -24,10 +24,12 @@ DEFAULTS = dict(
     handR=(-0.30, -0.15, -0.35), handL=(0.30, -0.15, -0.35),  # 握りの中心。胸 (UpperChest の付け根+0.12m) から見た位置
     blade=(0, -1, 0),          # 剣の向き (胸から見て)
     edge=(0, 0, 0),            # 刃の向き。0 なら前腕から自然に決める
+    roll=(0,),                 # 右手の武器を、握ったまま柄の軸で回す角度 (度)。櫂の面のように、手首をひねらずに武器の面だけを変える
     shield=(0.4, -1, 0),       # 盾の面の向き (胸から見て)
     gripL=(0, 0, 0),           # 左手で握る棒や綱の向き (親指の側。胸から見て)。長さ 1 で shield の代わりになり、0〜1 はその割合で混ぜる
     elbowR=(-0.5, 0.5, -1), elbowL=(0.6, 0.4, -1),  # 肘の向き (胸から見て)
     poleL=(0, 0),              # 両手武器: 左手を右手の武器の柄に付ける (割合 0..1, 右手の握りから刃先の向きへ何 m。負なら石突きの側)。handL・shield・gripL より優先
+    turnR=(0,), turnL=(0,),    # 柄を握る手を、柄のまわりに回す角度 (度)。柄と前腕が平行に近いとき、手首のひねりを逃がす
     openR=(0,), openL=(0,),    # 指を開く割合。0 = 握り、1 = 手のひらを開く
     shrugR=(0, 0), shrugL=(0, 0),                   # 鎖骨の足し分 (上げ, 前へ) 度
     ground=(0,),               # 1 にすると、体のいちばん低い所が床に着くように腰を上下する
@@ -162,6 +164,8 @@ class Solver:
                     blade, fix = blade0, 0.0
                 z = fore if np.linalg.norm(edge) < .05 else norm(norm(Dc @ edge) * min(1, np.linalg.norm(edge)) + fore * max(0, 1 - np.linalg.norm(edge)))
                 Rw = frame(blade, z)
+                if c["turnR"][0]:
+                    Rw = rot(blade, np.radians(float(c["turnR"][0]))) @ Rw
             else:                       # 盾: 面の向きを守り、前腕は面に沿わせる
                 n = Dc @ norm(np.asarray(c["shield"], float))
                 a0 = w.R[:, 0] * np.sign(np.dot(w.R[:, 0], ha.dir))
@@ -175,6 +179,8 @@ class Solver:
                     y = norm(fore * np.cos(lim) + ortho(a0, fore) * np.sin(lim)) if abs(lim - a) > 1e-3 else a0
                     self.note("左の握りの向きの補正(度)", np.degrees(abs(lim - a)) * hold)
                     x = ortho(fore, y) * np.sign(np.dot(w.R[:, 0], ha.dir))
+                    if c["turnL"][0]:
+                        x = rot(y, np.radians(float(c["turnL"][0]))) @ x
                     Rw = blend_rot(Rw, np.stack([x, y, np.cross(x, y)], 1), hold)
             Dw = Rw @ w.R.T
             if pole_w > 0:
@@ -206,6 +212,8 @@ class Solver:
         for n in b:
             if n == "Weapon" + S or (n.startswith(side) and any(f in n for f in ("Index", "Middle", "Thumb"))):
                 out[n] = (Dw, ph + Dw @ (b[n].head - ha.head))
+        if S == "R" and c["roll"][0]:
+            out["WeaponR"] = (rot(Dw @ w.R[:, 1], np.radians(float(c["roll"][0]))) @ Dw, out["WeaponR"][1])
         u = float(c["open" + S][0])
         if u > 0:
             for n, prev, ax, ang in self.fingers[side]:
