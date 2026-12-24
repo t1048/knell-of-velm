@@ -12,6 +12,7 @@ const HUG_SPEED := 8.0  ## 段を下りるとき、床へ寄せる速さの上�
 const SMOOTH_TIME := 0.07  ## 段差で跳んだ高さを、見た目だけ遅らせてならす時定数 秒
 const WEDGE_TIME := 0.25  ## 空中のまま動けない（急な坂の谷など）とき、これだけ待って床の扱いにする
 const WEDGE_PRESS := 2.0  ## その間、下へ押す速さ m/s
+const NUDGE_TIME := 0.12  ## 見た目のずれを入れる・戻す秒
 const STILL := 0.002  ## 1 刻みの高さの変化がこれ未満なら、落ちていない m
 
 var _body: Player
@@ -28,6 +29,9 @@ var _air_time: float = 0.0
 var _still_time: float = 0.0
 var _last_position: Vector3
 var _offset: float = 0.0  ## 見た目の高さのずれ
+var _nudge: Vector3  ## 物に手を合わせるための、見た目だけのずれ（体から見た向き）
+var _nudge_wanted: Vector3
+var _nudge_speed: float = 0.0
 var _carry: Vector3  ## 攻撃に入ったときの勢い
 var _shove: Vector3  ## 攻撃に押されて進む向きと距離
 var _shove_time: float = 0.0
@@ -58,6 +62,8 @@ func reset() -> void:
 	_still_time = 0.0
 	_last_position = _body.global_position
 	_offset = 0.0
+	_nudge = Vector3.ZERO
+	_nudge_wanted = Vector3.ZERO
 	_shove_length = 0.0
 	_show_offset()
 
@@ -187,6 +193,12 @@ func _try_lift(lift: float, motion: Vector3) -> bool:
 	return true
 
 
+## 体を動かさず、見た目だけをワールドの offset へ短い時間でずらす。ZERO で戻る。
+func set_nudge(offset: Vector3) -> void:
+	_nudge_wanted = _body.global_basis.inverse() * offset
+	_nudge_speed = _nudge.distance_to(_nudge_wanted) / NUDGE_TIME
+
+
 ## 体の move_and_slide の後に 1 回。床にいるかを決め、着地を知らせる。
 func after_move(delta: float) -> void:
 	var position := _body.global_position
@@ -194,6 +206,7 @@ func after_move(delta: float) -> void:
 	_last_position = position
 	var was := _grounded
 	_gap = 0.0
+	_nudge = _nudge.move_toward(_nudge_wanted, _nudge_speed * delta)
 	if _body.is_on_floor():
 		_grounded = true
 		_wedged = false
@@ -254,4 +267,4 @@ func _smooth(moved: Vector3, delta: float) -> void:
 
 
 func _show_offset() -> void:
-	_body.get_anim().position.y = _offset
+	_body.get_anim().position = _nudge + Vector3.UP * _offset

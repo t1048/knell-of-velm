@@ -25,6 +25,10 @@
 [ext_resource type="Script" path="res://src/player/states/hurt.gd" id="23_hurt"]
 [ext_resource type="Script" path="res://src/player/states/death.gd" id="24_death"]
 [ext_resource type="Script" path="res://src/player/states/critical.gd" id="25_critical"]
+[ext_resource type="Script" path="res://src/player/player_items.gd" id="26_items"]
+[ext_resource type="Script" path="res://src/player/player_reach.gd" id="27_reach"]
+[ext_resource type="Script" path="res://src/player/states/use_item.gd" id="28_use_item"]
+[ext_resource type="Script" path="res://src/player/states/interact.gd" id="29_interact"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
@@ -86,6 +90,12 @@ script = ExtResource("16_combat")
 [node name="Defense" type="Node" parent="."]
 script = ExtResource("19_defense")
 
+[node name="Items" type="Node" parent="."]
+script = ExtResource("26_items")
+
+[node name="Reach" type="Node" parent="."]
+script = ExtResource("27_reach")
+
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("6_state_machine")
 initial_state = &"move"
@@ -110,6 +120,12 @@ script = ExtResource("21_guard_hit")
 
 [node name="guard_break" type="Node" parent="StateMachine"]
 script = ExtResource("22_guard_break")
+
+[node name="use_item" type="Node" parent="StateMachine"]
+script = ExtResource("28_use_item")
+
+[node name="interact" type="Node" parent="StateMachine"]
+script = ExtResource("29_interact")
 
 [node name="hurt" type="Node" parent="StateMachine"]
 script = ExtResource("23_hurt")

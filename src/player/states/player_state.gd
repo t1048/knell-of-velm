@@ -18,6 +18,11 @@ func is_invulnerable() -> bool:
 	return false
 
 
+## 攻撃が何も起こさないか（鐘を打った後など）。
+func is_untouchable() -> bool:
+	return false
+
+
 ## 盾が効いているか。
 func is_guarding() -> bool:
 	return false
@@ -40,4 +45,14 @@ func get_parry_angle() -> float:
 
 ## 受け流しに成功した。
 func note_parried() -> void:
+	pass
+
+
+## ひざまずいて、次の動きを待っているか。
+func is_kneeling() -> bool:
+	return false
+
+
+## ひざまずくのをやめて立つ。ほかの状態では何もしない。
+func stand_up() -> void:
 	pass

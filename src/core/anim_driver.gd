@@ -40,6 +40,9 @@ var _windows: Array[Phase] = []
 var _finished: bool = false
 var _held: bool = false
 var _frozen: bool = false
+var _upper_clip: StringName  ## play_upper_body のクリップ。その events を出す間だけ
+var _upper_time: float = 0.0
+var _upper_event: int = 0
 var _serial: int = 0  ## 再生のたびに増える。知らせを聞いた側が次の動きを始めたことを見分ける
 
 
@@ -112,7 +115,21 @@ func set_upper_body(clip: StringName, weight: float) -> void:
 		return
 	if weight > 0.0 and not _check_clip(clip):
 		weight = 0.0
+	if weight <= 0.0 or clip != _upper_clip:
+		_upper_clip = &""
 	_upper.set_target(clip, weight, _clips.get(clip, {}))
+
+
+## 1 回だけの動き（飲む・持ち替え）を上半身へ重ねる。いつも始めから動き、そのクリップの events も出す。
+## 終わっても最後の姿勢で残るので、set_upper_body で外すか、別のクリップへ替える。
+func play_upper_body(clip: StringName) -> void:
+	if _upper == null or not _check_clip(clip):
+		return
+	_upper.restart()
+	_upper.set_target(clip, 1.0, _clips.get(clip, {}))
+	_upper_clip = clip
+	_upper_time = 0.0
+	_upper_event = 0
 
 
 ## 溜めの姿勢（技の hold_at）で止める。その時刻より前に呼べば、着いた所で止まる。振り始めた後は効かない。
@@ -179,6 +196,7 @@ func _physics_process(delta: float) -> void:
 		wrapped = true
 	_apply_pose(delta)
 	_report(wrapped)
+	_report_upper(delta)
 
 
 func _begin(clip: StringName, move: MoveData, loop: bool, speed: float, blend: float, start: float = 0.0) -> void:
@@ -279,6 +297,17 @@ func _report(wrapped: bool) -> void:
 		_close_windows()
 		if _serial == serial:
 			action_finished.emit(_clip)
+
+
+func _report_upper(delta: float) -> void:
+	if _upper_clip == &"":
+		return
+	_upper_time += delta
+	var events: Array = _clips.get(_upper_clip, {}).get("events", [])
+	while _upper_event < events.size() and events[_upper_event]["time"] <= _upper_time + TIME_EPSILON:
+		var event: Dictionary = events[_upper_event]
+		_upper_event += 1
+		action_event.emit(event["name"], event["value"])
 
 
 ## until までの events を出す。途中で別の動きが始まったら false。

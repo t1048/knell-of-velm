@@ -12,12 +12,15 @@ const HINT_TIME := 4.0  ## ボタンの絵を出す秒
 const HINT_HEIGHT := 28.0
 const HINTS: Array[StringName] = [&"heal", &"weapon_switch", &"bell_art"]
 const VIAL := Rect2(20, 36, 28, 44)
+const SHAKE_TIME := 0.25  ## 残り 0 で飲もうとしたとき、札が震える秒（スタミナ不足と同じ）
+const SHAKE := 6.0
 
 var art_ready: bool = false
 
 var _charges: int = 0
 var _charges_max: int = 0
 var _water: float = 0.0  ## 描いている水の高さ 0〜1
+var _shake: float = 0.0
 var _weapon: StringName
 var _weapon_shown: StringName
 var _weapon_picture: Texture2D  ## _weapon_shown の絵。まだ無い武器は null
@@ -82,6 +85,12 @@ func set_art(id: StringName, snap: bool = false) -> void:
 		show_hints()
 
 
+## 澄み水が残っていない。
+func deny_heal() -> void:
+	_shake = SHAKE_TIME
+	bump()
+
+
 ## 札の上に、しばらくボタンの絵を出す。
 func show_hints() -> void:
 	_hint = HINT_TIME
@@ -90,6 +99,7 @@ func show_hints() -> void:
 
 func advance(delta: float) -> void:
 	_water = move_toward(_water, _get_water(), delta / DRINK_TIME)
+	_shake = maxf(_shake - delta, 0.0)
 	_weapon_flip = maxf(_weapon_flip - delta, 0.0)
 	_art_flip = maxf(_art_flip - delta, 0.0)
 	if _weapon_flip <= FLIP_TIME * 0.5 and _weapon_shown != _weapon:
@@ -103,12 +113,12 @@ func advance(delta: float) -> void:
 
 
 func _get_look() -> Array:
-	return [_charges, _water, _weapon_picture, _weapon_level, _weapon_flip, _art_shown, _art_flip, art_ready]
+	return [_charges, _water, _shake, _weapon_picture, _weapon_level, _weapon_flip, _art_shown, _art_flip, art_ready]
 
 
 func _draw() -> void:
 	draw_line(Vector2(0, 1), Vector2(RECT.size.x, 1), UiStyle.ROPE, 4.0)
-	_begin_card(0, 0.0)
+	_begin_card(0, 0.0, sin((1.0 - _shake / SHAKE_TIME) * TAU * 2.0) * SHAKE)
 	_draw_vial()
 	_begin_card(1, _weapon_flip)
 	_draw_weapon()
@@ -118,9 +128,9 @@ func _draw() -> void:
 
 
 ## 札の板を描き、以後の座標を札の左上からにする。flip の間は、裏返るように幅が縮む。
-func _begin_card(index: int, flip: float) -> void:
+func _begin_card(index: int, flip: float, side: float = 0.0) -> void:
 	var wide := maxf(absf(1.0 - 2.0 * flip / FLIP_TIME), 0.02) if flip > 0.0 else 1.0
-	draw_set_transform(Vector2(STEP * index + CARD.x * 0.5 * (1.0 - wide), 0.0), 0.0, Vector2(wide, 1.0))
+	draw_set_transform(Vector2(STEP * index + CARD.x * 0.5 * (1.0 - wide) + side, 0.0), 0.0, Vector2(wide, 1.0))
 	draw_rect(Rect2(0, 6, CARD.x, CARD.y - 6.0), Color(UiStyle.PANEL, 0.72))
 
 

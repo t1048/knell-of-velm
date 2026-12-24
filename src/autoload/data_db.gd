@@ -15,6 +15,7 @@ const SWAY_NUMBERS: Array[String] = ["stiffness", "drag", "gravity", "radius"]
 const SHOP_KEYS: Array[String] = ["item", "price", "stock"]
 
 var _player := PlayerTuning.new()
+var _interactions: Dictionary[StringName, InteractData] = {}
 var _camera := CameraTuning.new()
 var _growth := GrowthData.new()
 var _feels: Dictionary[StringName, FeelData] = {}
@@ -79,6 +80,14 @@ func get_sway(character: StringName) -> Array:
 
 func get_player() -> PlayerTuning:
 	return _player
+
+
+## 物の使い方 1 種類（data/player.json の interactions）。
+func get_interaction(id: StringName) -> InteractData:
+	if not _interactions.has(id):
+		_missing("物の使い方", id)
+		return InteractData.new()
+	return _interactions[id]
 
 
 func get_camera() -> CameraTuning:
@@ -191,10 +200,12 @@ func _missing(kind: String, id: String) -> void:
 
 func _load_all() -> void:
 	# 読めなかったファイルは、ここで既定値のままにする（欠けたキーを全部並べない）。
-	var player := _read_table("data/player.json", "player")
+	var player_file := _read_file("data/player.json", ["player", "interactions"])
+	var player := _table(player_file, "data/player.json", "player")
 	if not player.is_empty():
 		_player = PlayerTuning.from_dict(_label("player", "data/player.json"), player)
 		_player.id = PLAYER
+	_fill(_interactions, "data/player.json", _table(player_file, "data/player.json", "interactions"), InteractData.from_dict)
 	var camera := _read_table("data/camera.json", "camera")
 	if not camera.is_empty():
 		_camera = CameraTuning.from_dict(_label("camera", "data/camera.json"), camera)
@@ -441,6 +452,8 @@ func _check_references() -> void:
 		_check_move("data/weapons.json", "%s.heavy" % id, PLAYER, weapon.heavy)
 		_check_move("data/weapons.json", "%s.run" % id, PLAYER, weapon.run)
 		_check_move("data/weapons.json", "%s.dodge" % id, PLAYER, weapon.dodge)
+	for id: StringName in _interactions:
+		_check_interaction(id, _interactions[id])
 	if not _shields.has(SHIELD):
 		_error("data/weapons.json", "shields.%s" % SHIELD, "盾がない")
 	for id: StringName in _arts:
@@ -474,6 +487,20 @@ func _check_move(path: String, key: String, character: StringName, move_id: Stri
 			_pending.append(file)
 	elif move_id != &"" and not _moves[character].has(move_id):
 		_error(path, key, "%s にない技: %s" % [file, move_id])
+
+
+## 物を使う動きが、知らせる時刻の event を持っているか。無いと、使っても何も起きない。
+func _check_interaction(id: StringName, data: InteractData) -> void:
+	for clip: StringName in [data.clip, data.hold, data.after]:
+		if clip != &"" and not _clips.get(PLAYER, {}).has(clip):
+			_error("data/player.json", id, "data/moves/player.json にないクリップ: %s" % clip)
+			return
+	if data.clip == &"":
+		return
+	for event: Dictionary in _clips[PLAYER][data.clip]["events"]:
+		if event["name"] == &"use" and event["value"] == String(data.use):
+			return
+	_error("data/player.json", "%s.use" % id, "%s の events に use の %s がない" % [data.clip, data.use])
 
 
 func _is_number(value: Variant) -> bool:

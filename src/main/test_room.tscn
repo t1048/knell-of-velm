@@ -5,6 +5,12 @@
 [ext_resource type="PackedScene" path="res://src/main/lock_dummy.tscn" id="3_dummy"]
 [ext_resource type="Script" path="res://src/enemies/enemy_spawn.gd" id="4_spawn"]
 [ext_resource type="NavigationMesh" path="res://src/main/test_room_nav.tres" id="5_nav"]
+[ext_resource type="Script" path="res://src/main/samples/sample_door.gd" id="s_door"]
+[ext_resource type="Script" path="res://src/main/samples/sample_lever.gd" id="s_lever"]
+[ext_resource type="Script" path="res://src/main/samples/sample_pickup.gd" id="s_pickup"]
+[ext_resource type="Script" path="res://src/main/samples/sample_slab.gd" id="s_slab"]
+[ext_resource type="Script" path="res://src/main/samples/sample_bell.gd" id="s_bell"]
+[ext_resource type="Script" path="res://src/main/samples/sample_rope.gd" id="s_rope"]
 
 [sub_resource type="Shader" id="Shader_stone"]
 code = "shader_type spatial;
@@ -621,6 +627,56 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.5, 0, 5)
 attacks = true
 
 [node name="Interactables" type="Node3D" parent="."]
+editor_description = "使える物の見本。WLD-3・WLD-4 の本物ができたら、子を全部と src/main/samples/ を消す"
+
+[node name="Rope" type="Area3D" parent="Interactables"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.8, 0, 7)
+script = ExtResource("s_rope")
+action = &"great_bell"
+prompt_key = &"prompt_knell"
+
+[node name="Pickup" type="Area3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.4)
+script = ExtResource("s_pickup")
+action = &"pickup"
+prompt_key = &"prompt_pickup"
+
+[node name="Slab" type="Area3D" parent="Interactables"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.6, 0, 7.5)
+script = ExtResource("s_slab")
+action = &"look"
+prompt_key = &"prompt_read"
+
+[node name="RestBell" type="Area3D" parent="Interactables"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.3, 0, 6.6)
+script = ExtResource("s_bell")
+action = &"rest_bell"
+prompt_key = &"prompt_rest_first"
+
+[node name="TollBell" type="Area3D" parent="Interactables"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.8, 0, 6.4)
+script = ExtResource("s_bell")
+action = &"toll_bell"
+prompt_key = &"prompt_toll"
+
+[node name="DoorSmall" type="Area3D" parent="Interactables"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.5, 0, 5.6)
+script = ExtResource("s_door")
+action = &"door_2"
+prompt_key = &"prompt_door"
+
+[node name="Lever" type="Area3D" parent="Interactables"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12.6, 0, 7)
+script = ExtResource("s_lever")
+action = &"lever"
+prompt_key = &"prompt_lever"
+
+[node name="DoorGreat" type="Area3D" parent="Interactables"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.6, 0, 2.4)
+script = ExtResource("s_door")
+double = true
+action = &"door_4"
+prompt_key = &"prompt_door"
 
 [node name="Zones" type="Node3D" parent="."]
 

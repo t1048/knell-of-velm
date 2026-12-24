@@ -1,6 +1,6 @@
 class_name AnimUpperLayer
 extends RefCounted
-## 上半身だけの重ね（ガード・武器の付け替え）。AnimDriver が姿勢を決めた直後に、背骨から先の骨へ上書きする。
+## 上半身だけの重ね（ガード・飲む・武器の付け替え）。AnimDriver が姿勢を決めた直後に、背骨から先の骨へ上書きする。
 ## 胸から先は重ねるクリップの腰の向きに合わせる。脚が走っていても、盾の向きは揺れない。
 ## 腰とのねじれは背骨の節に等分する（根元 1 節に集めると、腰の小物が体から離れて見える）。
 
@@ -59,6 +59,11 @@ func set_target(clip: StringName, weight: float, row: Dictionary) -> void:
 	_animation = _player.get_animation(clip)
 	_time = 0.0
 	_rate = _animation.length / float(row.get("length", _animation.length)) if row.get("loop", false) else 1.0
+
+
+## 次の set_target が同じクリップでも、始めから動かす。
+func restart() -> void:
+	_clip = &""
 
 
 func apply(delta: float) -> void:

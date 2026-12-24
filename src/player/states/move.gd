@@ -1,6 +1,7 @@
+class_name PlayerMoveState
 extends PlayerState
 ## 待機・歩き・走り・ダッシュ・ガード（combat.md 4・5・7 章）。ロックオン中は相手を向いて前後左右へ動く。
-## ガードは上半身だけの構えで、歩きながら使える。ダッシュの間は盾を下ろす。
+## ガードは上半身だけの構えで、歩きながら使える。ダッシュの間は盾を下ろす。武器の持ち替えの間は、回避と落下だけができる。
 
 const GAIT_MARGIN := 0.05  ## 走りから歩きへ戻る傾きを少し低くして、境で行き来しないようにする
 const AXIS_MARGIN := 1.15  ## ロックオン中の前後と左右も同じ
@@ -21,12 +22,17 @@ func enter(_from: StringName, _params: Dictionary) -> void:
 
 func exit(_to: StringName) -> void:
 	player.get_looks().set_twist(0.0)
+	player.get_items().cancel_swap()
 
 
 func decide() -> void:
-	if player.try_dodge() or player.try_parry():
+	if player.try_dodge() or player.try_parry() or player.try_attack() or player.try_heal() or player.try_interact():
 		return
-	player.try_attack()
+	player.try_swap()
+
+
+func allows(to: StringName) -> bool:
+	return to in [Player.DODGE, Player.FALL] or not player.get_items().is_swapping()
 
 
 func physics_update(delta: float) -> void:
@@ -34,7 +40,7 @@ func physics_update(delta: float) -> void:
 	var tilt := wish.length()
 	var target := player.get_lock_target()
 	_sprinting = _update_sprint(tilt, delta)
-	_running = tilt >= tuning.run_threshold - (GAIT_MARGIN if _running else 0.0)
+	_running = tilt >= tuning.run_threshold - (GAIT_MARGIN if _running else 0.0) and not _is_slow()
 	var guarding := is_guarding()
 	var clip := &"sprint"
 	var speed := tuning.sprint_speed
@@ -44,6 +50,8 @@ func physics_update(delta: float) -> void:
 	elif not _sprinting:
 		clip = &"run_f" if _running else &"walk_f"
 		speed = tuning.run_speed if _running else tuning.walk_speed
+	if _is_slow():
+		speed = tuning.heal_speed
 	var facing := wish
 	var twist := 0.0
 	if target != null and not _sprinting:
@@ -63,7 +71,12 @@ func physics_update(delta: float) -> void:
 
 
 func is_guarding() -> bool:
-	return not _sprinting and player.get_input().is_guard_held()
+	return not _sprinting and player.get_input().is_guard_held() and not player.get_items().is_swapping()
+
+
+## 飲みながらのゆっくりした歩き（use_item）。
+func _is_slow() -> bool:
+	return false
 
 
 func _update_sprint(tilt: float, delta: float) -> bool:

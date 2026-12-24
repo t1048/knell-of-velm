@@ -4,15 +4,12 @@ extends RefCounted
 ## 向きは「攻撃側 → 相手」の線に合わせ、相手はその場で向き直る。間合いは攻撃側が動いて合わせ、下がれなければ相手が動く。
 ## 壁・段・穴で合わせられないときは find が null を返し、致命は出ない。
 
-const FLOOR_MASK := 0b11  ## world と world_low
 const WALL_MASK := 0b100000001  ## world と arena_wall
-const ACTOR_MASK := 0b1100  ## player_body と enemy_body
+const ACTOR_MASK := BodyProbe.ACTOR_MASK
 const SHARES: Array[float] = [0.0, 0.5, 1.0]  ## 直す間合いのうち、相手が動く割合。前から順に試す
 const STILL := 0.03  ## 直す距離がこれ以下なら、足元を調べない m
 const LOW_SIGHT := 0.55  ## 2 体の間に腰までの壁が無いかを調べる高さ m
-const SAMPLE := 0.2  ## 通り道の床を調べる間隔 m
 const RIM := 0.25  ## 立つ所のまわりの、床が要る半径 m
-const SLIM := 0.04  ## 壁に触れて立っていてもよいように、体を細く見る m
 
 var kind: Defs.CriticalKind
 var axis: Vector3  ## 攻撃側から相手への水平の向き。長さ 1
@@ -62,53 +59,21 @@ func guide(body: ActorBase, time: float, delta: float) -> Vector3:
 ## 2 体の間に、壁も腰までの壁も無いか。
 static func _is_open(attacker: ActorBase, victim: ActorBase) -> bool:
 	var low := Vector3.UP * LOW_SIGHT
-	return _cast(attacker, attacker.get_lock_point(), victim.get_lock_point(), FLOOR_MASK | WALL_MASK).is_empty() \
-			and _cast(attacker, attacker.global_position + low, victim.global_position + low,
-			FLOOR_MASK | WALL_MASK).is_empty()
+	return BodyProbe.cast(attacker, attacker.get_lock_point(), victim.get_lock_point(), BodyProbe.FLOOR_MASK | WALL_MASK).is_empty() \
+			and BodyProbe.cast(attacker, attacker.global_position + low, victim.global_position + low,
+			BodyProbe.FLOOR_MASK | WALL_MASK).is_empty()
 
 
 ## 体を motion だけずらした所。途中と行き先の床が続いていて、壁に当たらないときだけ。だめなら INF。
 static func _find_spot(body: ActorBase, motion: Vector3, tuning: PlayerTuning) -> Vector3:
-	var at := body.global_position
-	var length := motion.length()
-	if length <= STILL:
-		return at + motion
-	if not _is_clear(body, motion, tuning.step_height):
+	if motion.length() <= STILL:
+		return body.global_position + motion
+	if BodyProbe.get_free_share(body, motion, tuning.step_height) < 1.0:
 		return Vector3.INF
-	var steps := ceili(length / SAMPLE)
-	for step: int in range(1, steps + 1):
-		at = _find_floor(body, body.global_position + motion * step / steps, at.y, tuning.step_height)
-		if not at.is_finite():
-			return Vector3.INF
+	var at := BodyProbe.follow_floor(body, motion, tuning.step_height)
+	if not at.is_finite():
+		return Vector3.INF
 	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-		if not _find_floor(body, at + side * RIM, at.y, tuning.step_height).is_finite():
+		if not BodyProbe.find_floor(body, at + side * RIM, at.y, tuning.step_height).is_finite():
 			return Vector3.INF
 	return at
-
-
-## height から step 以内の高さの床。無ければ INF。
-static func _find_floor(body: ActorBase, at: Vector3, height: float, step: float) -> Vector3:
-	var hit := _cast(body, Vector3(at.x, height + step + 0.05, at.z), Vector3(at.x, height - step - 0.05, at.z), FLOOR_MASK)
-	return hit["position"] if not hit.is_empty() else Vector3.INF
-
-
-## 上れる段より上の体が、壁に触れずに動けるか。ほかの敵は押しのけるので見ない。
-static func _is_clear(body: ActorBase, motion: Vector3, step: float) -> bool:
-	var node := body.get_node(^"Collision") as CollisionShape3D
-	var capsule := node.shape as CapsuleShape3D
-	if capsule == null:
-		return true
-	var top := node.position.y + capsule.height * 0.5
-	var slim := CapsuleShape3D.new()
-	slim.radius = capsule.radius - SLIM
-	slim.height = maxf(top - SLIM - step, slim.radius * 2.0)
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = slim
-	query.transform.origin = body.global_position + Vector3.UP * (top - SLIM - slim.height * 0.5)
-	query.motion = motion
-	query.collision_mask = body.collision_mask & ~ACTOR_MASK
-	return body.get_world_3d().direct_space_state.cast_motion(query)[0] >= 1.0
-
-
-static func _cast(body: ActorBase, from: Vector3, to: Vector3, mask: int) -> Dictionary:
-	return body.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, mask))

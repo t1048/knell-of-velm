@@ -30,6 +30,7 @@ func _ready() -> void:
 	Events.boss_ended.connect(_on_boss_ended)
 	Events.weapon_changed.connect(_on_weapon_changed)
 	Events.item_gained.connect(_on_item_gained)
+	Events.heal_charges_changed.connect(_on_heal_charges_changed)
 	Events.echo_pool_changed.connect(_on_echo_pool_changed)
 
 
@@ -94,6 +95,8 @@ func _on_player_state(state: StringName) -> void:
 			_play_on(_player, &"dodge_roll" if _player.get_wish() != Vector3.ZERO else &"dodge_step")
 		Player.LAND:
 			_play_on(_player, &"land")
+		Player.USE_ITEM:
+			_play_on(_player, &"drink" if GameState.get_heal_charges() > 0 else &"drink_empty")
 
 
 func _update_guard(delta: float) -> void:
@@ -184,6 +187,12 @@ func _on_boss_ended(_boss_id: StringName, defeated: bool) -> void:
 func _on_weapon_changed(_weapon_id: StringName) -> void:
 	if Game.get_mode() == Game.Mode.PLAYING and is_instance_valid(_player):
 		_play_on(_player, &"weapon_swap")
+
+
+## 休息で満ちたときや器を拾ったときは鳴らさない。
+func _on_heal_charges_changed(_current: int, _maximum: int) -> void:
+	if is_instance_valid(_player) and _player.get_state() == Player.USE_ITEM:
+		_play_on(_player, &"heal")
 
 
 ## 買い物でもらった物は、画面の音が鳴る。

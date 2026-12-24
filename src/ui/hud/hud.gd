@@ -2,7 +2,7 @@ class_name Hud
 extends Control
 ## 戦闘中の表示の根（docs/design/ui.md 5 章）。部品を並べ、値を渡し、濃さを決める。UiRoot の子 Hud に付ける。
 ## 値は Player・GameState・Events から受け取るだけで、ここには持たない。
-# STUB: BOS-1 … ボスの体力。UI-3 … 知らせ・区域名・調べる案内。PLY-6 … 清鐘の残り時間（読む関数がまだ無い）。
+# STUB: BOS-1 … ボスの体力。UI-3 … 知らせ・区域名。PLY-6 … 清鐘の残り時間（読む関数がまだ無い）。
 
 const VEIL := preload("res://assets/fx/hurt_veil.gdshader")
 const VEIL_LEVEL := 0.45  ## 体力が少ない間の、画面の縁の暗さ
@@ -22,6 +22,7 @@ var _slots := HudSlots.new()
 var _echoes := HudEchoes.new()
 var _lock := HudLock.new()
 var _foes := HudFoes.new()
+var _prompt := HudPrompt.new()
 var _veil := ColorRect.new()
 var _veil_material := ShaderMaterial.new()
 var _veil_level: float = 0.0
@@ -32,12 +33,13 @@ func _ready() -> void:
 	_veil.material = _veil_material
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for part: Control in [_veil, _foes, _lock, _bars, _bell, _slots, _echoes]:
+	for part: Control in [_veil, _foes, _lock, _bars, _bell, _slots, _echoes, _prompt]:
 		add_child(part)
 	UiStyle.place(_bars, HudBars.RECT, Vector2(0.5, 1.0))
 	UiStyle.place(_bell, HudBell.RECT, Vector2(0.5, 1.0))
 	UiStyle.place(_slots, HudSlots.RECT, Vector2(0.0, 1.0))
 	UiStyle.place(_echoes, HudEchoes.RECT, Vector2(1.0, 0.0))
+	UiStyle.place(_prompt, HudPrompt.RECT, Vector2(1.0, 1.0))
 	Events.player_spawned.connect(_on_player_spawned)
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.critical_landed.connect(_on_critical_landed)
@@ -82,6 +84,7 @@ func _process(delta: float) -> void:
 	var counting := ui != null and ui.get_top() in ECHO_SCREENS
 	_echoes.fade(1.0 if counting else 0.6 if fighting else 0.0, gone and not counting and not _echoes.is_sinking(), delta)
 	_lock.advance(gone, delta)
+	_prompt.advance(_player.get_nearest_interactable(), gone, delta)
 	_foes.visible = not gone
 	_foes.advance(locked, delta)
 	_veil_level = move_toward(_veil_level, VEIL_LEVEL if _bars.is_low() and not gone else 0.0, delta)
@@ -136,6 +139,8 @@ func _on_action_denied(reason: StringName) -> void:
 	if reason == &"stamina":
 		_bars.deny()
 		AudioManager.play_ui(&"ui_no_stamina")
+	elif reason == &"heal":
+		_slots.deny_heal()
 	else:
 		_bell.deny()
 

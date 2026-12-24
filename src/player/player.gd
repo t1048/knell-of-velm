@@ -2,13 +2,13 @@ class_name Player
 extends ActorBase
 ## 主人公（architecture.md 5.1）。シーンは src/player/player.tscn。
 ## 1 刻みの順番: 入力 → 状態の判断（decide）→ 状態の動き → move_and_slide → 床と着地の判定。
-# STUB: PLY-5 … get_nearest_interactable。PLY-6 … 共鳴ゲージ。
+# STUB: PLY-6 … 共鳴ゲージ。
 
 @warning_ignore_start("unused_parameter", "unused_signal")
 
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
-signal action_denied(reason: StringName)  ## 押した行動が今は出せない。1 回の押しに 1 回。&"stamina" … スタミナが無い
+signal action_denied(reason: StringName)  ## 押した行動が今は出せない。1 回の押しに 1 回。&"stamina" … スタミナが無い、&"heal" … 澄み水が無い
 signal charge_ready  ## 強攻撃が十分に溜まった瞬間
 
 const MOVE := &"move"
@@ -20,6 +20,8 @@ const GUARD_HIT := &"guard_hit"
 const GUARD_BREAK := &"guard_break"
 const HURT := &"hurt"
 const DEATH := &"death"
+const USE_ITEM := &"use_item"
+const INTERACT := &"interact"
 const FALL := &"fall"
 const LAND := &"land"
 const SCRIPTED := &"scripted"
@@ -35,6 +37,8 @@ var _roll_rest: float = INF  ## 最後の転がりが終わってからの秒
 @onready var _looks := $Looks as PlayerVisual
 @onready var _combat := $Combat as PlayerCombat
 @onready var _defense := $Defense as PlayerDefense
+@onready var _items := $Items as PlayerItems
+@onready var _reach := $Reach as PlayerReach
 
 
 func _ready() -> void:
@@ -43,9 +47,12 @@ func _ready() -> void:
 	_motor.setup(self)
 	_combat.setup(self)
 	_defense.setup(self)
+	_items.setup(self)
+	_reach.setup(self)
 	_motor.landed.connect(_on_landed)
 	_machine.transitioned.connect(_on_transitioned)
 	died.connect(_on_died)
+	Events.weapon_changed.connect(_equip)
 	refresh_from_state()
 	_machine.start()
 
@@ -58,17 +65,19 @@ func _physics_process(delta: float) -> void:
 		_motor.after_move(delta)
 		_looks.update(delta)
 		_defense.update(_state)
+		_reach.update()
 
 
 func _think(delta: float) -> void:
 	_roll_rest += delta
 	_combat.tick(delta)
+	_items.tick(delta)
 	if _state != null and not _try_fall():
 		_state.decide()
 
 
 func _is_untouchable() -> bool:
-	return get_state() == SCRIPTED or is_in_critical()
+	return get_state() == SCRIPTED or is_in_critical() or _state != null and _state.is_untouchable()
 
 
 func is_in_critical() -> bool:
@@ -93,6 +102,7 @@ func spawn_at(at: Transform3D) -> void:
 	_motor.reset()
 	_looks.reset()
 	_combat.reset()
+	_items.reset()
 	_input.clear_buffer()
 	refresh_from_state()
 	_health.setup(_health.get_maximum())
@@ -112,10 +122,13 @@ func refresh_from_state() -> void:
 	_stamina.empty_delay = growth.stamina_empty_delay
 	_stamina.setup(GameState.get_max_stamina(), growth.stamina_regen)
 	_poise.setup(GameState.get_max_poise(), growth.poise_regen_delay, growth.poise_regen)
-	var weapon := GameState.get_current_weapon()
-	_weapon = DataDB.get_weapon(weapon)
-	_combat.set_weapon(_weapon)
-	_looks.show_weapon(weapon)
+	_equip(GameState.get_current_weapon())
+
+
+## 体力・スタミナ・体幹を満たす（灯鐘の休息）。
+func restore() -> void:
+	refresh_from_state()
+	_health.setup(_health.get_maximum())
 
 
 ## false の間は scripted。会話・休息・演出で使う。
@@ -146,6 +159,18 @@ func play_scripted(clip: StringName) -> void:
 		_leave_scripted()
 
 
+## 灯鐘で、ひざまずいて待っているか。
+func is_kneeling() -> bool:
+	return _state != null and _state.is_kneeling()
+
+
+## ひざまずくのをやめて立つ。立ち終わるまで await できる。
+func stand_up() -> void:
+	_state.stand_up()
+	while is_inside_tree() and get_state() == INTERACT:
+		await get_tree().physics_frame
+
+
 ## 落下死など、命中でない死。
 func kill() -> void:
 	_health.damage(_health.get_maximum())
@@ -164,9 +189,9 @@ func add_resonance(amount: float) -> void:
 	pass
 
 
-## 無ければ null。
+## 今、調べるボタンで使える物。無ければ null。
 func get_nearest_interactable() -> Interactable:
-	return null
+	return _reach.get_target()
 
 
 func get_state() -> StringName:
@@ -198,6 +223,10 @@ func get_combat() -> PlayerCombat:
 
 func get_defense() -> PlayerDefense:
 	return _defense
+
+
+func get_items() -> PlayerItems:
+	return _items
 
 
 func get_stamina() -> Stamina:
@@ -246,6 +275,34 @@ func try_parry() -> bool:
 		return false
 	_input.consume_intent()
 	return _machine.request(PARRY)
+
+
+## 澄み水を飲み始める。残りが 0 でも始まり、空だと分かってやめる。
+func try_heal() -> bool:
+	return _input.peek_intent() == PlayerInput.Intent.HEAL and _try_free(USE_ITEM)
+
+
+## 手の届く物を使い始める。無ければ何も起きない。
+func try_interact() -> bool:
+	var target := _reach.get_target()
+	return target != null and _input.peek_intent() == PlayerInput.Intent.INTERACT \
+			and _try_free(INTERACT, {"target": target, "stand": _reach.get_stand()})
+
+
+## 移動しながら、次か前の武器に持ち替える。
+func try_swap() -> bool:
+	var next := _input.peek_intent() == PlayerInput.Intent.WEAPON_NEXT
+	if not next and _input.peek_intent() != PlayerInput.Intent.WEAPON_PREV or _motor.is_airborne():
+		return false
+	return _items.begin_swap(1 if next else -1) and _input.consume_intent() != PlayerInput.Intent.NONE
+
+
+## スタミナの要らない行動へ移る。
+func _try_free(to: StringName, params: Dictionary = {}) -> bool:
+	if _motor.is_airborne() or not _state.allows(to):
+		return false
+	_input.consume_intent()
+	return _machine.request(to, params)
 
 
 ## 今 target に致命か背後攻撃を出せるか。ロックオンの印の絵と、軽攻撃を押したときの判断が、同じ答えを使う。
@@ -306,6 +363,12 @@ func _can_begin(to: StringName) -> bool:
 	if _input.mark_denied():
 		action_denied.emit(&"stamina")
 	return false
+
+
+func _equip(id: StringName) -> void:
+	_weapon = DataDB.get_weapon(id)
+	_combat.set_weapon(_weapon)
+	_looks.show_weapon(id)
 
 
 func _leave_scripted() -> void:

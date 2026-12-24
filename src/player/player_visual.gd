@@ -1,10 +1,12 @@
 class_name PlayerVisual
 extends Node
-## 主人公の見た目: クリップの速さ合わせ、斜め移動のひねり、盾の構えの重ね、武器・盾の付け替え。Player の子。
+## 主人公の見た目: クリップの速さ合わせ、斜め移動のひねり、上半身の重ね（盾の構え・飲む・持ち替え）、武器・盾・小瓶。Player の子。
 ## 再生そのものは AnimDriver。
 
 const WEAPON_PATH := "res://assets/characters/weapons/%s.glb"
 const SHIELD := &"keeper_shield"
+const HANDS: Array[StringName] = [&"WeaponR", &"WeaponL"]
+const VIAL := preload("res://assets/characters/player/clear_vial.glb")
 const LIGHT_LAYER := 0b10  ## 主人公だけを照らす光 HeroLight が当たる、見た目の層 2（art.md 2 章）
 const RATE_MIN := 0.35  ## 走り出しで足が止まって見えないようにする、再生の速さの下限
 const RATE_MAX := 1.3
@@ -19,6 +21,7 @@ var _twist: float = 0.0
 var _wanted_twist: float = 0.0
 var _parts: Array[GeometryInstance3D] = []  ## 体・武器・盾の、今ある全部
 var _clear: float = 0.0
+var _overlay: StringName  ## 上半身に 1 回だけ重ねている動き
 
 
 func setup(anim: AnimDriver, character: StringName) -> void:
@@ -27,6 +30,7 @@ func setup(anim: AnimDriver, character: StringName) -> void:
 	_anim.setup(character)
 	_base_yaw = _anim.rotation.y
 	_anim.attach_weapon(&"WeaponL", load(WEAPON_PATH % SHIELD) as PackedScene)
+	_add_vial()
 	_collect_parts()
 
 
@@ -34,6 +38,9 @@ func setup(anim: AnimDriver, character: StringName) -> void:
 func reset() -> void:
 	_twist = 0.0
 	_wanted_twist = 0.0
+	stop_overlay()
+	show_vial(false)
+	show_weapons(true)
 	_anim.rotation.y = _base_yaw
 
 
@@ -52,9 +59,45 @@ func show_weapon(id: StringName) -> void:
 	if id == _weapon:
 		return
 	_weapon = id
-	var path := WEAPON_PATH % id
-	_anim.attach_weapon(&"WeaponR", load(path) as PackedScene if ResourceLoader.exists(path) else null)
+	_anim.attach_weapon(&"WeaponR", load(WEAPON_PATH % id) as PackedScene if has_model(id) else null)
 	_collect_parts()
+
+
+## 持ち替える相手を裏で読み始める。替わる瞬間に引っかからないようにする。
+func prepare_weapon(id: StringName) -> void:
+	if has_model(id):
+		ResourceLoader.load_threaded_request(WEAPON_PATH % id)
+
+
+func has_model(id: StringName) -> bool:
+	return ResourceLoader.exists(WEAPON_PATH % id)
+
+
+func has_clip(clip: StringName) -> bool:
+	return _anim.has_clip(clip)
+
+
+## 剣と盾を見せるか（大鐘の綱を両手で引く間は隠す）。
+func show_weapons(shown: bool) -> void:
+	for hand: StringName in HANDS:
+		var holder := _anim.get_skeleton().get_node_or_null(NodePath(hand)) as Node3D
+		if holder != null:
+			holder.visible = shown
+
+
+## 剣と同じ手の指で持つ、澄み水の小瓶。
+func show_vial(shown: bool) -> void:
+	(_anim.get_skeleton().get_node(^"Vial") as Node3D).visible = shown
+
+
+func _add_vial() -> void:
+	var holder := BoneAttachment3D.new()
+	holder.name = "Vial"
+	holder.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # 武器と同じ（AnimDriver.attach_weapon）
+	_anim.get_skeleton().add_child(holder)
+	holder.bone_name = &"WeaponR"
+	holder.add_child(VIAL.instantiate())
+	holder.visible = false
 
 
 ## 0 = ふつう、1 = 見えない。カメラが近すぎるときに、毎フレーム呼んでよい。
@@ -89,9 +132,22 @@ func play_once(clip: StringName, blend: float = 0.08) -> void:
 	_anim.play_clip(clip, blend)
 
 
-## 上半身だけの盾の構え。
+## 歩きながらの動き（飲む・持ち替え）を、上半身へ 1 回重ねる。盾の構えより優先する。
+func play_overlay(clip: StringName) -> void:
+	_overlay = clip
+	_anim.play_upper_body(clip)
+
+
+func stop_overlay() -> void:
+	_overlay = &""
+
+
+## 上半身だけの盾の構え。刻みごとに呼ばれ、重ねている動きがあればそちらを続ける。
 func show_guard(up: bool) -> void:
-	_anim.set_upper_body(&"guard_idle", 1.0 if up else 0.0)
+	if _overlay != &"":
+		_anim.set_upper_body(_overlay, 1.0)
+	else:
+		_anim.set_upper_body(&"guard_idle", 1.0 if up else 0.0)
 
 
 ## data の長さ。

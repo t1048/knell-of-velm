@@ -86,6 +86,15 @@ var guard_break_push: Vector2 = Vector2(0.7, 0.3)
 ## 澄み水（量と回復にかかる秒は GrowthData）
 var heal_at: float = 0.7  ## 回復が始まり、回数が減る時刻。前に攻撃を受けると中断
 var heal_cancel: float = 1.1  ## 回避・移動へ移れる時刻
+var heal_vial: Vector2 = Vector2(0.24, 1.08)  ## 小瓶を手に見せる間
+var heal_empty_time: float = 0.62  ## 残り 0 で押したとき、口もとまで運んでやめるまでの秒
+
+## 物を使う（物ごとの値は InteractData）
+var interact_angle: float = 75.0  ## 主人公の正面から、この片側の度までの物を選ぶ
+var interact_speed: float = 2.6  ## 立つ位置へ寄る速さ m/s
+var interact_slack: float = 0.12  ## 物に当たって体が届かない分を、見た目だけで埋めてよい距離 m
+var interact_limit: float = 0.9  ## この秒で立つ位置に着けなければ、やめる
+var interact_fight: Vector2 = Vector2(8.0, 3.0)  ## 気づいた敵が、水平 x m・上下 y m より近くにいる間は使えない
 
 
 ## 全部のキーが必須（書き忘れを見つけるため）。
