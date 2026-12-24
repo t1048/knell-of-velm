@@ -19,6 +19,7 @@ extends Node3D
 ##   --mode=moves         敵とボスの技を、data の時刻と前進のとおりに撮る: 構えの見分け、技ごとのコマ並び、移動・崩れ・登場・撃破 (boss_moves.gd)
 ##   --mode=npc           話せる 3 人を、荷の 4 段階・道具の拡大・主人公や民との並び (明るい所・暗い所・灯鐘のそば) で撮る (npc_stage.gd。--character は eda でよい)
 ##   --mode=lantern       光る持ち物の敵 (灯持ち) を、灯の強さ 3 段、真っ暗な所の 8・14・25 m、灯鐘や他の敵との並びで撮る (lantern_stage.gd)
+##   --mode=giant         通路に立つ大型の敵 (鐘割り) を、光る割れ目、主人公・兵・ガルムとの並び、幅 4 m の通路の奥 12 m と 20 m で撮る (giant_stage.gd)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
@@ -94,6 +95,8 @@ func _ready() -> void:
 		await (load("res://tools/preview/crit_duel.gd") as GDScript).new().run(self)
 	elif _mode == "boss":
 		await (load("res://tools/preview/boss_stage.gd") as GDScript).new().run(self)
+	elif _mode == "giant":
+		await (load("res://tools/preview/giant_stage.gd") as GDScript).new().run(self)
 	elif _mode == "moves":
 		await (load("res://tools/preview/boss_moves.gd") as GDScript).new().run(self)
 	elif _mode == "layer":

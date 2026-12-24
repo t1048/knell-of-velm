@@ -1,3 +1,12 @@
 {
-  "comment": "data/moves/<ID>.json がまだ無い敵を作る間だけ使う控え。形は同じ (clips と moves)。値は combat.md と architecture.md 12 章の写しなので、data 側ができたら消す。"
+  "comment": "data/moves/<ID>.json がまだ無い敵を作る間だけ使う控え。形は同じ (clips と moves)。値は combat.md と architecture.md 12 章の写しなので、data 側ができたら消す。",
+  "bell_breaker": {
+    "clips": {
+      "idle": {
+        "length": 2.8,
+        "loop": true
+      }
+    },
+    "moves": {}
+  }
 }
