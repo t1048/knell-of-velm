@@ -56,7 +56,7 @@ def heel(m, pitch):
 
 def grip(L, on, off, back=.40, at=GRIP2, slide=()):
     """左手を、on 秒までに柄へ寄せ、off 秒から離して back 秒かけて待機の高さへ戻す。at は握る所 (右の握りから m)。slide: 途中で握りをすべらせる [(秒, m), ...]。"""
-    return dict(poleL=[(0, (0, at)), (max(.02, on - .28), (0, at)), (on, (1, at)), *[(t, (1, x)) for t, x in slide], (off, (1, at)), (off + back, (0, at)), (L, (0, at))],
+    return dict(poleL=[(0, (0, at)), (max(.02, on - .28), (0, at)), (on, (1, slide[0][1] if slide else at)), *[(t, (1, x)) for t, x in slide], (off, (1, at)), (off + back, (0, at)), (L, (0, at))],
                 openL=[(0, (OPEN,)), (on - .06, (.40,)), (on + .03, (0,)), (off, (0,)), (off + back * .45, (.5,)), (L, (OPEN,))])
 
 

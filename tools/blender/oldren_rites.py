@@ -5,8 +5,10 @@
 座った形 (SIT) は、寝台の横の床に腰を下ろした形。登場はそこから始まり、撃破はそこで終わる。
 """
 import numpy as np
+from kov.anim import Clip
 from kov.mathx import UP, norm, pchip, rot, smoothstep
 from kov.pose import blend_rot
+from izel_hem import _turn
 from kov.shared_hits import PULL, STAB
 from oldren_hold import HOME, HOME_TIP, OPEN, ride, steps, stuck, swing  # noqa: F401
 from oldren_model import GRIP2, SWORD_TIP
@@ -154,7 +156,7 @@ def intro(m, L):
                       elbowL=T((0, (1, .4, -.4)), (1.6, (.95, .45, -.45)), (6, None)), shield=T((0, (.1, -.3, 1)), (1.6, (.4, -.2, .9)), (4.7, (.4, -.2, .9)), (6, None))),
                  right=T((0, 1, seatR), (.95, 1, seatR), (1.35, 0, seatR), (4.96, 0, hilt), (5.20, 1, hilt), (5.38, 1, hilt), (5.52, 1, hilt + [.0, .0, .30]), (5.74, 0, hilt + [0, 0, .30]), (6, 0, hilt)),
                  left=T((0, 1, seatL), (.95, 1, seatL), (1.35, 0, seatL), (6, 0, seatL)),
-                 ends=(-1,), dig=.14, weight=3.0, events={"listen": round(4.6 * u, 3), "draw": round(5.4 * u, 3)})
+                 ends=(-1,), dig=.14, weight=1.2, events={"listen": round(4.6 * u, 3), "draw": round(5.4 * u, 3)})
     first = clip.after
 
     def after(rig, Gs, t):                                    # 5.30 秒までは、剣は床に刺さったまま。その時刻の手の中の剣を、そのまま始めから置く
@@ -163,7 +165,14 @@ def intro(m, L):
         keep = Gs[i]["WeaponR"]
         for j in range(i):
             Gs[j]["WeaponR"] = keep
+        for g, x in zip(Gs, t / u):                           # 座っている間は、丸めた背の帯がマントから覗くので、布の真ん中を少し後ろへ出す
+            w = 1 - float(smoothstep(1.0, 1.5, x))
+            for c in ("CloakB_", "CloakC_") if w > 0 else ():
+                _turn(g, rig.chains[c]["bones"], 1, g["Hips"][0][:, 0] * np.radians(6.0) * w)
     clip.after = after
+    # 布の計算だけは、立った姿から腰を下ろして 2 秒待った所から始める。座った形からいきなり始めると、床の上のマントがねじれて溜まる
+    down = 1.95 * u
+    clip.lead = (Clip("before", down + 2.0, {k: (lambda t, k=k: clip.sample(np.maximum(0.0, down - np.asarray(t, float)))[k]) for k in clip.ch}), down + 1.95)
     return clip
 
 
