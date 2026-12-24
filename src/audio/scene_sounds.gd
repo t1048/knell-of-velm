@@ -7,7 +7,6 @@ const REGION_WAIT := 4.0  ## 新しい区域に出てから曲まで。環境音
 const REGION_FADE := 6.0
 const RESPAWN_WAIT := 3.0
 const VICTORY_WAIT := 15.0
-const PHASE_WAIT := 5.0  ## 沈王の段階の変わり目で、大鐘が鳴って 2 段階目の層が入るまで
 const BOSS_FADE := 0.05
 const SCREEN_HOLDS: Dictionary[StringName, StringName] = {  ## 画面 → 下げる規則
 	&"rest": &"rest", &"travel": &"rest", &"level_up": &"rest", &"dialogue": &"talk", &"message": &"talk",
@@ -110,11 +109,12 @@ func _on_boss_started(boss: BossBase) -> void:
 	AudioManager.play_music(data.music, BOSS_FADE)
 
 
-## 低い弦（0 番）だけを残し、大鐘の時刻に次の層を入れる。
+## 低い弦（0 番）だけを残し、変わり目の動きが終わる頃（沈王は大鐘の時刻）に次の層を入れる。
 func _on_boss_phase_changed(boss: BossBase, _phase: int) -> void:
 	if boss.get_boss_data() != null:
 		AudioManager.strip_music(0.5)
-		_phase_left = PHASE_WAIT
+		var mix := AudioManager.get_mix()
+		_phase_left = mix.phase_waits.get(boss.actor_id, mix.phase_wait)
 
 
 func _on_boss_ended(_boss_id: StringName, defeated: bool) -> void:

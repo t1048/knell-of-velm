@@ -55,6 +55,7 @@ func setup(library: SoundLibrary, sfx: SfxPlayer) -> void:
 	_sfx = sfx
 	for index: int in 2:
 		_beds.append(Bed.new(self))
+	Events.boss_ended.connect(_on_boss_ended)
 
 
 func _process(delta: float) -> void:
@@ -108,6 +109,12 @@ func set_quiet(quiet: bool) -> void:
 	_quiet = quiet
 
 
+## 倒した後の鐘と海の音だけを聞かせる。
+func _on_boss_ended(_boss_id: StringName, defeated: bool) -> void:
+	if defeated:
+		_hush = maxf(_hush, _library.mix.victory_hush)
+
+
 func _step_shots(delta: float) -> void:
 	var shots := _library.get_ambience(_id).shots
 	for index: int in shots.size():
@@ -125,7 +132,7 @@ func _step_far_bell(delta: float) -> void:
 	_far_wait -= delta
 	if _far_wait > 0.0:
 		return
-	if _far_next < 0 and _quiet:
+	if _far_next < 0 and (_quiet or _hush > 0.0):
 		_far_wait = _next_far_wait()
 		return
 	_far_next = maxi(_far_next, 0)

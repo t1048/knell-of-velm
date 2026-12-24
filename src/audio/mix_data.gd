@@ -26,6 +26,9 @@ var shot_distance: Vector2 = Vector2(8.0, 20.0)  ## 時々鳴る音を置く、�
 var far_bells: Array[Vector2] = []  ## 打ち直した鐘の数（1 から）→ 遠い鐘の間隔 秒
 var far_bell_step: float = 2.4  ## 遠い鐘どうしの間 秒
 var far_bell_hush: float = 6.0  ## 3 つ鳴った後、ほかの時々鳴る音も止める秒
+var victory_hush: float = 8.0  ## ボスを倒した後、時々鳴る音と遠い鐘を止める秒
+var phase_wait: float = 5.0  ## ボスの段階の変わり目で、次の層が入るまでの秒
+var phase_waits: Dictionary[StringName, float] = {}  ## ボスごとの phase_wait。無ければ上の値
 
 
 static func from_dict(row_id: StringName, source: Dictionary) -> MixData:

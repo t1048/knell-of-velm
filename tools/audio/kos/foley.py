@@ -60,6 +60,13 @@ class Stack:
         self.layers.append((part, layer))
         return self
 
+    def lay(self, part: str, x: np.ndarray, db: float = 0.0) -> "Stack":
+        """輪の音の層。長さが同じで継ぎ目のつながった波形を、端を消さずに重ねる。"""
+        layer = unit(x) * core.gain(db)
+        self.data += layer
+        self.layers.append((part, layer))
+        return self
+
 
 # ── 空気 ────────────────────────────────────────────
 def whoosh(name: str, pitch: Points, force: Points, width: float = 0.45, rough: float = 0.5, edge: float = 0.0) -> np.ndarray:

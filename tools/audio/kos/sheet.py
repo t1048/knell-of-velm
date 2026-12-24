@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import core, export, foley, measure
+from . import core, export, foley, measure, space
 
 ROOT = Path(__file__).resolve().parents[3]
 SFX = ROOT / "assets/audio/sfx"
@@ -62,12 +62,14 @@ def rows(owner: str) -> dict[str, Row]:
         if len(c) != 10 or c[-1] != owner or not re.fullmatch(r"`[a-z0-9_]+`", c[0]):
             continue
         name = c[0].strip("`")
-        found[name] = Row(name, c[1], float(c[2].split()[0]), int(c[4]), float(c[5].replace("−", "-")), int(c[6]),
+        found[name] = Row(name, c[1], float(c[2].split()[-1]), int(c[4]), float(c[5].replace("−", "-")), int(c[6]),
                           REACH[c[7][0]], int(c[8]), "輪" in c[7] + c[2])
     return found
 
 
 def finish(stack: foley.Stack, row: Row, recipe: Recipe) -> np.ndarray:
+    if row.loop:  # 端を消すと、1 周ごとに途切れる
+        return export.level_peak(space.loop_band(stack.data, 32.0, 16000.0), max(row.peak, -23.9))
     x = foley.press(core.band(stack.data, 32.0, None), recipe.press)
     x = export.level_peak(core.fade_edges(x, 0.001, recipe.tail), max(row.peak, -23.9))  # 検査の下限が −24.0
     return x if recipe.loud is None else x * min(1.0, core.gain(recipe.loud - export.loudness(x)))
@@ -176,12 +178,16 @@ def run(owner: str, recipes: dict[str, Recipe], out: Path, sample: list[str], pi
         results = list(pool.map(_make, jobs))
         made = {r[0]: r[1] for r in results}
         longest = max(r.seconds for r in table.values())  # 登場や撃破の音は、検査の既定 2.5 秒より長いのが設計どおり
-        checking = pool.submit(export.check, [SFX / f"{n}.wav" for n in made], "sfx", "--max-sfx-sec", str(max(2.5, longest + 0.1)))
+        loops = [SFX / f"{n}.wav" for r in table.values() if r.loop for n in r.files()]
+        shorts = [SFX / f"{n}.wav" for n in made if SFX / f"{n}.wav" not in loops]
+        checking = [pool.submit(export.check, shorts, "sfx", "--max-sfx-sec", str(max(2.5, longest + 0.1)))] if shorts else []
+        checking += [pool.submit(export.check, loops, "ambient", "--min-loop-sec", "3")] if loops else []
         shots = [pool.submit(measure.picture, [(n, made[n], 9000.0) for n in group], out / f"{file}.png")
                  for file, group in pictures.items() if set(group) <= set(made)]
         for s in shots:
             s.result()
-        good, text = checking.result()
+        good = all([c.result()[0] for c in checking])
+        text = "\n".join(c.result()[1] for c in checking)
     if only:
         print("\n".join([*report(table, results), text]))
         return 0 if good else 1
