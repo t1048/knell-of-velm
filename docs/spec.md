@@ -242,7 +242,7 @@
 | R-06 | 報告と実際の結果が食い違う | 中 | 大 | 報告に終了コード・パス・コミット。PL が証拠を見る。「未確認」を書かせる | 差分・ログの確認 | 監視中 |
 | R-07 | PC が突然落ちる・眠る | 中 | 大 | ワーカー同時 2 本、Godot と Blender は各 1 本。こまめなコミット。スリープを切る | イベントログ、時刻の飛び | 監視中 |
 | R-08 | **Godot の書き出しテンプレートがこの PC にない**（`%APPDATA%\Godot\export_templates` が無いことを 2026-12-24 に確認） | 確定 | 大 | REL-1 の前に、4.8 stable .NET 版のテンプレートの導入をディレクターに承認してもらう | REL-1 | **要対応** |
-| R-09 | 内蔵 GPU で重い・メモリが足りない | 中 | 大 | [architecture.md](design/architecture.md) 11 章の予算。区域は 1 つずつ。FSR | プレイ中の fps 表示、OPT-1 | 監視中 |
+| R-09 | 内蔵 GPU で重い・メモリが足りない | 中 | 大 | [architecture.md](design/architecture.md) 11 章の予算。区域は 1 つずつ。FSR | プレイ中の fps 表示、OPT-1b | 監視中 |
 | R-10 | 同じファイルの取り合いで壊れる | 低 | 中 | 持ち分のフォルダ、線ごとに 1 本、空の実装を先に作る | `git status`、起動のエラー | 監視中 |
 | R-11 | 署名どおりでない部品がつながらない | 中 | 中 | CORE-2〜6 で全部の空の実装を先に作り、起動を確かめる | 起動のエラー、審査 | 監視中 |
 | R-12 | 難しすぎる・易しすぎる | 中 | 中 | 数値は `data/` だけで直せる。プレイごとに 1 回直す | ディレクターの感想 | 監視中 |
@@ -429,7 +429,7 @@
 | WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 済 |
 | WLD-15a | 区域 D の配置: 敵・拾い物・巡礼・音 | A | src/world/levels/d_tower/ | WLD-14、WLD-12 | G | 済 |
 | WLD-15b | 区域 D の沈王の戦いの場（霧・大鐘・印） | A | src/world/levels/d_tower/ | WLD-15a、BOS-5 | G | 未 |
-| WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15a | G | 進行中 |
+| WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15a | G | 済 |
 | AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
 | AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 済 |
 | END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 進行中 |
@@ -443,9 +443,10 @@
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
-| OPT-1 | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | PLAY-4 | G | 未 |
+| OPT-1a | 灯した灯鐘の重さ・岸の組み直し・区域の境の引っかかり | A | src/world/、src/world/levels/a_shore/、src/fx/ | WLD-16、GATE-2b | G | 進行中 |
+| OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 未 |
 | POL-1 | 仮の素材・`STUB`・未使用の ID・文言の抜けの一掃 | A | （見つけた部品） | PLAY-4 | G | 未 |
-| POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1、POL-1 | G | 未 |
+| POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1 | G | 未 |
 | REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
 | REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | REL-2 | 文 | 未 |
 | DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 未 |
