@@ -1,5 +1,5 @@
-"""背景の部品を assets/world/common/<ID>.glb へ書き出し、当たりの表 assets/world/parts.json を作る。
-  blender --background --python tools/blender/world/build_kit.py -- [--only wall_4,floor_4]
+"""背景の部品を assets/world/<組>/<ID>.glb へ書き出し、当たりの表 assets/world/parts.json を作る。
+  blender --background --python tools/blender/world/build_kit.py -- [--only wall_4,floor_4] [--group a_shore]
 形は parts.py の一覧から。Blender は書き出しだけに使う (形の検査は check_kit.py。Blender なしで 1 秒)。
 """
 import json
@@ -16,8 +16,7 @@ sys.dont_write_bytecode = True
 import parts  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-GROUP = "common"
-OUT = os.path.join(ROOT, "assets", "world", GROUP)
+GROUP = lambda name: parts.GROUP.get(name, "common")
 IMPORT = """[remap]
 
 importer="scene"
@@ -89,7 +88,8 @@ def export(name):
     for node, m, mat, at, parent in parts.meshes(name):
         tris[node] = make(node, m, mat, at, parent)
         mats.add(mat)
-    path = os.path.join(OUT, name + ".glb")
+    path = os.path.join(ROOT, "assets", "world", GROUP(name), name + ".glb")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=False, export_texcoords=True, export_normals=True,
                               export_tangents=False, export_materials="EXPORT", export_vertex_color="ACTIVE", export_all_vertex_colors=False,
                               export_animations=False, export_skins=False, export_morph=False, export_cameras=False, export_lights=False)
@@ -97,7 +97,7 @@ def export(name):
     imp = path + ".import"
     if not os.path.exists(imp):                        # 2 回目からは Godot が書いた設定 (uid) を残す
         with open(imp, "w", encoding="utf-8", newline="\n") as f:
-            f.write(IMPORT.format(group=GROUP, name=name, materials=lines))
+            f.write(IMPORT.format(group=GROUP(name), name=name, materials=lines))
     print("GLB", name, sum(tris.values()), "三角形", os.path.getsize(path) // 1024, "KB")
     return tris
 
@@ -111,7 +111,7 @@ def table(names, tris):
         for h in hit:
             h = {k: ([[round(float(x), 4) for x in p] for p in v] if k == "points" else [round(float(x), 4) for x in v] if k in ("size", "at") else v) for k, v in h.items()}
             shapes.append({**h, "layers": h.get("layers", [1])})
-        row = dict(group=GROUP, scene=f"res://assets/world/{GROUP}/{name}.glb", surface=parts.SURFACE.get(name, "stone"), salt_steps=salt,
+        row = dict(group=GROUP(name), scene=f"res://assets/world/{GROUP(name)}/{name}.glb", surface=parts.SURFACE.get(name, "stone"), salt_steps=salt,
                    meshes=list(tris[name]), triangles=tris[name], collision=shapes)
         row.update(parts.notes(name))
         data[name] = row
@@ -124,7 +124,8 @@ def main():
     t0 = time.time()
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = args[args.index("--only") + 1].split(",") if "--only" in args else list(parts.PARTS)
-    os.makedirs(OUT, exist_ok=True)
+    if "--group" in args:
+        names = [n for n in names if GROUP(n) == args[args.index("--group") + 1]]
     tris = {n: export(n) for n in names}
     table(names, tris)
     print("秒", round(time.time() - t0, 1))

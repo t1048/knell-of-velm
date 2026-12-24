@@ -5,10 +5,11 @@
   cylinder {"radius", "height", "at"}
   hull     {"points": [[x, y, z], ...]}   坂など
 layers は architecture.md 6 章の番号。書かなければ [1] (world)。follows = そのメッシュと一緒に動く。only_for・not_for = 形違いごとの当たり。
-仕掛け・自然・遠景の 10 個は parts_more.py。
+仕掛け・自然・遠景の 10 個は parts_more.py、区域 A の 10 個は parts_shore.py。
 """
 import parts_build as B
 import parts_more as M
+import parts_shore as A
 import parts_stone as S
 
 box = lambda size, at, **k: dict(shape="box", size=size, at=at, **k)
@@ -58,13 +59,16 @@ PARTS = {
     "read_slab": (B.read_slab, 2, 160, [], 2, {"mark_v": B.read_slab_marks}),
 }
 PARTS.update(M.PARTS)
-SURFACE = {"door_2": "wood", "door_4": "wood", **M.SURFACE}
+PARTS.update(A.PARTS)
+SURFACE = {"door_2": "wood", "door_4": "wood", **M.SURFACE, **A.SURFACE}
+NODES = {**M.NODES, **A.NODES}                       # メッシュを自分で並べる部品
+GROUP = {name: "a_shore" for name in A.PARTS}         # 置き場の組。書いていない物は common
 
 
 def meshes(name):
     """[(ノード名, Mesh, 材質, 置く位置, 親), ...]"""
-    if name in M.NODES:
-        return M.NODES[name]()
+    if name in NODES:
+        return NODES[name]()
     fn, n, _, _, _, more = PARTS[name]
     if name == "door_2":
         at = (B.HINGE_2, 0, 0)
@@ -87,8 +91,9 @@ def meshes(name):
 
 def notes(name):
     """区域を組む人と、扉・壊れる壁を動かす人が使う値。"""
-    if name in M.NOTES:
-        return M.NOTES[name]
+    for table in (M.NOTES, A.NOTES):
+        if name in table:
+            return table[name]
     if name == "door_2":
         return {"doors": [{"node": "door_2_door", "axis": [B.HINGE_2, 0, 0], "open_degrees": 95}], "bar": {"node": "door_2_bar", "side": "+Z", "slide": [.45, 0, 0]}, "fits": "arch_2"}
     if name == "door_4":

@@ -61,7 +61,7 @@ def main():
             flip = int((np.einsum("ij,ij->i", area, N[T].mean(1)) < -1e-9).sum())
             thin = int((np.linalg.norm(area, axis=1) < 1e-9).sum())
             size = P.max(0) - P.min(0)
-            if name in parts.M.NODES:                     # 仕掛けは全部のメッシュの合計、形違いは 1 つずつ
+            if name in parts.NODES:                     # 仕掛けは全部のメッシュの合計、形違いは 1 つずつ
                 key = n[:len(name) + 2] if parts.PARTS[name][1] > 1 else name
             else:
                 key = n.replace("_marks", "") if "shard" not in n and "door" not in n else name + "+"

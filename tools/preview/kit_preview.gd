@@ -1,7 +1,7 @@
 extends Node3D
 ## 背景の部品を組んで撮り、明るさを測る場面 (art.md 2・4・7 章)。1 回の起動で全部撮って自動で終わる。
 ## 引数 (-- の後ろ):
-##   --shots=corner,floor,parts,measure   撮る組。書かなければ全部。props = 仕掛け・自然・遠景 (kit_props.gd。書いた時だけ)
+##   --shots=corner,floor,parts,measure   撮る組。書かなければ全部。props = 仕掛け・自然・遠景 (kit_props.gd。書いた時だけ)、shore = 区域 A の部品 (kit_shore.gd。同じ)
 ##   --views=yard,arch                    corner の中の場所を選ぶ
 ##   --out=kit1a                          docs/screenshots/<out>/ に置く
 ##   --only=wall_4,arch_2                 parts で撮る部品
@@ -12,6 +12,7 @@ const TIME_LIMIT_SEC: float = 60.0
 const PARTS_FILE: String = "res://assets/world/parts.json"
 const Corner = preload("res://tools/preview/kit_corner.gd")
 const Props = preload("res://tools/preview/kit_props.gd")
+const Shore = preload("res://tools/preview/kit_shore.gd")
 
 var table: Dictionary = {}
 var root: Node3D
@@ -24,6 +25,7 @@ var out_dir: String = "kit1a"
 var _elapsed: float = 0.0
 var _batches: Dictionary = {}          # メッシュの名前 -> [[Transform3D, Color], ...]
 var _meshes: Dictionary = {}           # メッシュの名前 -> Mesh
+var _writes: Array[int] = []           # 裏で書き出し中の画像
 
 
 func _ready() -> void:
@@ -69,6 +71,10 @@ func _ready() -> void:
 		await corner.sheets(only)
 	if shots.has("props"):
 		await Props.new(self).shoot(views)
+	if shots.has("shore"):
+		await Shore.new(self).shoot(views)
+	for task: int in _writes:
+		WorkerThreadPool.wait_for_task_completion(task)
 	get_tree().quit(0)
 
 
@@ -284,7 +290,10 @@ func shot(size: Vector2i = Vector2i.ZERO) -> Image:
 func save(img: Image, file_name: String) -> void:
 	var dir: String = ProjectSettings.globalize_path("res://docs/screenshots/%s" % out_dir)
 	DirAccess.make_dir_recursive_absolute(dir)
-	img.save_png(dir + "/" + file_name + ".png")
+	var path: String = dir + "/" + file_name + ".png"
+	_writes.append(WorkerThreadPool.add_task(func() -> void:
+		if img.save_png(path) != OK:
+			push_error("画像を書けない: " + path)))
 	print("saved ", file_name, " ", img.get_size())
 
 

@@ -51,9 +51,11 @@ NODES = {
 }
 leg = lambda k: [B.leg_line(k)[0][i] for i in (0, 3)]
 LEGS = [box([.40, 2.0, .40], [round(float(x), 2) for x in np.mean(leg(k), 0) * (1, 0, 1) + (0, 1.3, 0)]) for k in range(3)]
+# ひざまずく石: 上の面 0.043 m。縁を坂にして、足が引っかからないようにする
+KNEEL = dict(shape="hull", points=[[x * k, y, 1.465 + z * k] for k, y in ((1, 0), (.93, .043)) for x, z in ((-.55, -.35), (.55, -.35), (.55, .36), (-.55, .36))])
 rail = lambda n, long: box([long, 1.1, .16], [0, .55, 0], layers=[2], follows=n)
 PARTS = {
-    "rest_bell": (None, 1, 3500, [box([2, .38, 2], [0, .19, 0])] + [box([.32, 2.0, .46], [s * .90, 1.3, 0]) for s in (-1, 1)], 1, {}),
+    "rest_bell": (None, 1, 3500, [box([2, .38, 2], [0, .19, 0])] + [box([.32, 2.0, .46], [s * .90, 1.3, 0]) for s in (-1, 1)] + [KNEEL], 1, {}),
     "toll_bell": (None, 1, 5000, [dict(shape="cylinder", radius=1.5, height=.3, at=[0, .15, 0]), dict(shape="cylinder", radius=1.16, height=.6, at=[0, .3, 0]),
                                   dict(shape="cylinder", radius=.86, height=1.9, at=[0, 2.15, 0])] + LEGS, 1, {}),
     "lift_6": (None, 1, 1800, [box([5.94, .3, 5.94], [0, -.15, 0], follows="lift_6_deck"), rail("lift_6_rail_2", 2), rail("lift_6_rail_1", 1), rail("lift_6_gate", 2),
@@ -79,7 +81,7 @@ NOTES = {
         "axes": [{"node": "toll_bell_bell", "at": R3((0, B.T_AXLE, 0)), "axis": "X", "swing_degrees": 5}, {"node": "toll_bell_striker", "at": R3(B.BOOM), "axis": "X", "hit_degrees": 15, "pull_degrees": -6}],
         "choose_one": ["toll_bell_mark_a", "toll_bell_mark_b", "toll_bell_mark_c"], "glow_nodes": ["toll_bell_mark_a", "toll_bell_mark_b", "toll_bell_mark_c", "toll_bell_crack"],
         "light": {"at": [0, 2.0, 1.2], "color": "#A9E4F0", "energy": 1.2, "range": 10, "shadow": False},
-        "markers": {"strike": {"at": [0, 0, 2.95], "yaw": 0, "hand": [0, B.LOG_Y, 2.46]}}},
+        "markers": {"strike": {"at": [0, 0, 3.075], "yaw": 0, "hand": [0, B.LOG_Y, 2.46]}}},
     "lift_6": {
         "axes": [{"node": "lift_6_lever", "at": [0, L.LEVER_AXLE, 0], "parent": "lift_6_lever_base", "axis": "X", "swing_degrees": 28}],
         "slides": [{"node": "lift_6_gate", "open": [0, -1.14, 0]}], "rail_line": L.RAIL, "chain_at": [[s * L.RAIL, 1.47, t * L.RAIL] for s in (-1, 1) for t in (-1, 1)]},
