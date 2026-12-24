@@ -38,6 +38,7 @@
 | `risen_folk_model.py`、`risen_folk_clips.py`、`build_risen_folk.py` | 潮起きの民の形・動き 13・実行 | **敵を足すときの手本**（色違い、付け外しする部品、癖、素手の攻撃 3、伏せと起き上がり） |
 | `player_attacks.py` | 主人公の直剣の 2 段目以降・強・走り・回避後と、盾の動き | 技を書くときの手本 |
 | `player_reactions.py` | 主人公の被弾 4・致命 2・回復 | 倒れ・死亡・致命を書くときの手本 |
+| `player_rites.py` | 主人公の道具と演出 9（鐘を打つ・休息・立つ・押す・拾う・持ち替え・鐘技 2・大鐘） | 手を物に合わせる動きの手本（5.2i） |
 | `weapons_model.py`、`build_weapons.py` | 武器と盾、回復で手に持つ小瓶（`clear_vial`。主人公のフォルダへ出る） | 関数を足す |
 | `set_import.py` | Godot が glb から取り出した画像を VRAM 圧縮の設定にする | フォルダを渡す |
 | `check_clips.py` | 動きの数値確認（Blender を起動しない。約 4 秒） | `--character=<ID>` |
@@ -45,6 +46,7 @@
 | `compare_glb.py` | 2 つの glb の三角形・頂点・骨・クリップの差 | 共通部品（`kov/`）を直した後、前からあるキャラクターで使う |
 | `check_moves.py` | 攻撃の届く距離・刃の高さ・連撃のつなぎ目の確認（Blender を起動しない。数秒） | 名前の接頭辞と武器の長さを変える |
 | `check_floor.py` | 倒れる動きが床へめり込む深さを、実際のメッシュで測る | `--character=<ID>` |
+| `check_props.py` | 主人公の手・柄頭・盾と、実物の鐘・扉・梃子・綱とのへだたり（mm） | 主人公だけ。組は中の `CASES` に足す |
 | `check_actor.py` | 敵の攻撃が届く距離（`reach`）と、致命で主人公の刃が体のどこを通るか（`crit`） | `--character=<ID>`。`reach` は素手の技だけ |
 | `solve_clips.py` | クリップの計算を並行に行う（`kov/build.py` が呼ぶ） | `<ID>_clips.py` に `NAMES` と `build(only=None)` を書くと使われる |
 | `try_manner.py` | 敵の形ができる前に、癖の値を主人公の体で試す | 中の `M` を書き換える |
@@ -74,6 +76,7 @@ $t = 'D:/Document/repo/knell-of-velm/tools/blender/_tmp/new_player'
 & 'D:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe' tools/blender/compare_glb.py assets/characters/player/player.glb $t/player.glb   # 「違い 0 件」
 ```
 
+- 物に触れる動きを直したら `check_props.py`（同じ Python。約 10 秒。形を作り直した後は、先に `check_floor.py` を Blender で動かす）。
 - 攻撃と致命を直したら `check_moves.py`（同じ Python）も動かす。
 - 倒れる動きを直したら `check_floor.py <クリップ名>`（同じ Python。約 5 秒）。形を作り直した後だけ、先に `& $b --background --python tools/blender/check_floor.py` で重みを書き出す。
 - **動きの下見は `--sheets <名> --fast`**（24 コマを 1 枚の描画にまとめる。1 クリップ約 1.5 秒）。好きな瞬間は `--at 名前@秒@横の角度,...`（12 枚で約 1 秒）。床の板より下に見えるものは、床へ入っている。
@@ -274,6 +277,50 @@ Godot での確認は 6 章。
 - 剣は右手に持ったまま肩へ預け、同じ手の指で小瓶を持つ。瓶を腰から抜く 0.24 秒、面頬に当てる 0.54 秒、回復 0.70 秒、腰へ戻す 1.08 秒。
 - 小瓶は `assets/characters/player/clear_vial.glb`。骨 `WeaponR` に `BoneAttachment3D` をもう 1 つ付けて子に置く（位置と回転は 0）。見せるのは 0.24〜1.08 秒だけ（`player_clips.json` の `drink.vial`）。
 
+### 5.2i 物に手を合わせる（`player_rites.py`）
+
+手で触れる 9 クリップは、触れる点を世界の位置で書いて `pin` で留める。**物の動きは、手と同じ式から作った `player_clips.json` の `props` の表に出る。ゲームはこの表のとおりに物を回す**（自分で別の曲線を作ると、手と離れる）。動く手本は `tools/preview/player_props.gd`。
+
+**立つ位置**（物の原点から、手前 +Z へ。体は −Z を向く。x は体の右が +）
+
+| 物 | 立つ位置 z | x | 触れる所 | `props` の表 | 手とのへだたり（mm。− はめり込み） |
+|---|---|---|---|---|---|
+| 灯鐘 `rest_bell` | 1.30（床から 0.043 上げる） | 0 | 柄頭 → 綱の結び目 | `rest_bell_rope_degrees`: `rest_bell_rope` の X 回転 | −2〜0（0.42〜0.80 秒） |
+| 三つの鐘 `toll_bell` | **3.075** | 0 | 拳 → 丸太の尻 | `toll_bell_striker_degrees`: `toll_bell_striker` の X 回転 | −9〜+6（0.42〜0.70 秒） |
+| 小扉 `door_2` | 0.606（板の面 + 0.56） | 0 | 拳と盾 | 扉の Y 回転 = atan(`fist_forward` ÷ 1.08) | 拳 −3〜+6、盾 −4〜+21 |
+| 大扉 `door_4` | 0.655（板の面 + 0.56） | 0 | 右の扉に拳、左の扉に盾 | 右 = −atan(`fist_forward` ÷ 1.71)、左 = atan(`shield_forward` ÷ 1.645) | 拳 −15〜−2、盾 −8〜+21 |
+| 梃子 `lift_6_lever` | 1.082 | −0.23（梃子が体の右 0.23） | 拳 → 真鍮の輪の横 | X 回転 = asin((0.505 − `fist_forward`) ÷ 1.075)。+28 度から始める | −11〜−2（0.34〜1.00 秒） |
+| 拾い物 `echo_pool_b` | 0.60 | −0.09 | 右の拳 | なし。0.30 秒に消す | 測っていない（画像で確認） |
+| 大鐘の綱 | 0.40 | 0 | 両手。すり減った所の中心は、床から右手 1.73・左手 1.56 | `rope_up`: 綱全体の上下（m） | 綱の軸から 0、高さの差 4 以下 |
+
+- **`strike_bell` は 1 本で両方の鐘に使う。** 剣を立てると、柄頭と拳の高さの差が、灯鐘の結び目と丸太の高さの差に合う。分けるのは立つ位置だけ。`parts.json` の三つの鐘の印（z 2.95）は 3.075 に読み替える。
+- **ひざまずく石は高さ 0.043 だが当たりが無い。** 灯鐘の前では体を 0.043 上げる。上げないと足と膝が石に沈む（柄頭は 0 でも結び目に届く）。
+- **ひざまずく位置**: クリップの中で体が 0.22 m 退き、印の z 1.52 に来る。ゲームは体を z 1.30 から動かさない。`strike_bell` → `kneel_loop` → `kneel_up` は、同じ姿勢でつながる。読み込みの直後に `kneel_loop` から始めるときも、体は z 1.30 に置く。
+- **三つの鐘の後**は、`kneel_up` へ続ける（合計 2.8 秒）。立ったまま終えるなら、`stand_until`（0.88 秒）で切って待機へつなぐ。
+- **扉は押し始めだけ手と合う。** 1.10 秒で手が離れる（小扉は約 20 度、大扉は右 13 度・左 9 度）。残りは扉が自分の勢いで開く。小扉は、軸が体の左にある側から押す形。軸が右になる側から押すと、盾は扉から離れ、`fist_forward` の割る数は 0.78 になる（この側は撮っていない）。閂のある側は、先に閂を外す。
+- **大鐘の綱**は、まだ部品が無い。区域 D を作る人が、太さ半径 0.016 m 前後、床から 1.0 m より下まで垂れ、上の 2 か所がすり減った綱を作る。確認は仮の綱で行った。**剣と盾は隠す**（`weapons: false`）。
+
+**時刻**（秒。`player_clips.json` の各クリップに出る）
+
+| クリップ | 時刻 |
+|---|---|
+| `strike_bell` 1.8 | 触れる 0.42、**灯鐘が鳴る 0.70**（`ring`）、**三つの鐘が鳴る 1.00**（`ring_toll`）、膝が着く 1.3〜1.5 |
+| `push` 1.6 | 触れる 0.34、押す 0.42〜1.10 |
+| `pickup` 0.7 | つかむ 0.30 |
+| `weapon_swap` 0.45 | 持ち替える 0.22。上半身に重ねる |
+| `art_shockwave` 1.1 | 溜め 0.30〜0.36、**柄頭が胸の小鐘を打つ = 波 0.45**（`data` の `active` と同じ）、胸を開いた隙 0.55〜0.78 |
+| `art_clear` 1.4 | 刃を構える 0.50、**額に当てる 0.70**（`active` と同じ）、そのまま 1.00 まで、外へ下ろす 1.18 |
+| `ring_great_bell` 5.0 | 右手 0.38・左手 0.60 で綱を取る、引き始め 1.55、いちばん下 2.45、**撞木が当たる 3.20**（物語の 0.0 秒。クリップは −3.2 秒に始める） |
+
+**作るとき**
+
+- 触れる時刻と打つ時刻は、キーのコマに載せる。0.45 秒は 30 fps のコマの間に落ち、当たりの姿勢が消えた（`rate=60` で直した）。
+- 体の一部に当てる点（胸の小鐘、額）は、`on_body` でその時刻の姿勢から計算する。胸や頭を直しても、当たる所がずれない。
+- 左手で棒や綱を握る、盾を床にまっすぐ立てるときは `gripL`（握りの向き）を書く。`shield` だけでは、前腕の傾きに盾が付いて傾く。
+- 深くかがむ動きは `Clip(after=lap_skirt)`。前の腰布が腿に載り、膝から垂れる。
+- 足は床に着いても、膝は `check_floor.py` で見る。
+- **名前が `_loop` で終わるクリップ**は、Godot が取り込むときに末尾を外す（`kneel_loop` → `kneel`）。`export.retime` が `.glb` の中だけ `kneel_loop_loop` と書くので、取り込んだ後は `kneel_loop` になる。
+
 ### 5.2g 敵の共通の動き（`kov/shared.py`・`shared_hits.py`）
 
 民からボスまで、待機・歩き・走り・ひるみ・よろけ・致命を受ける・死亡は、`Manner`（体格と癖）の値を変えるだけで作る。長さの値は身長 1.8 m の体で書けば、脚と腕の長さに合わせて伸び縮みする。
@@ -369,6 +416,7 @@ shared_hits.crit_victim(M, 長さ);  shared_hits.crit_victim(M, 長さ, back=Tru
 |---|---|
 | `--character=<ID>` | 既定は `player` |
 | `--mode=sheet`／`demo`／`lineup` | コマ並び（既定）／続けて再生（主人公のクリップ名を使う）／**敵の見分け**: 色 × 部品の一覧、6 体と主人公の並び（明るい所と暗い所）、12 m と 20 m の遠目と白黒の輪郭 |
+| `--mode=props` | 主人公が物に触れるクリップを、実物の鐘・扉・梃子・仮の綱と並べて撮る。`--clips=rest,kneel,toll,door_2,door_4,lever,pickup,arts,rope,swap` で選ぶ |
 | `--mode=duel` | 致命を主人公の実物と 2 体並べて撮る（5.2h）。`--distance=正面,背後` |
 | `--mode=herd` | 6 体を、始まりと速さ（±10%）をずらして並べる。歩き・待機・伏せ・起き上がり |
 | `--clips=walk_f,death` | `sheet` で撮るクリップを選ぶ |
@@ -483,7 +531,7 @@ func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
 
 - 形: 鐘形の兜（上の輪・いぼ・帯・閉じた面頬）、胸の割れた小鐘、真鍮の胸当て・肩当て・籠手・すね当て、黒い鉄の腰板、藍の袖と腰布、青緑の外套と肩の重ね布（背に割れた鐘と波の紋、裾に潮の白い線）。
 - 盾は鐘の輪郭、直剣は鍔と柄頭が鐘。物語の中心を、遠目でも分かる形で繰り返す。
-- 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）。残りは spec.md の CHR-6 から。
+- 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）、道具と演出 9（CHR-6: `strike_bell`・`kneel_loop`・`kneel_up`・`push`・`pickup`・`weapon_swap`・`art_shockwave`・`art_clear`・`ring_great_bell`）。計 40。残りは大鉈・長槍・王の剣の 11。
 
 ## 11. 潮起きの民の記録（CHR-4・CHR-5）
 

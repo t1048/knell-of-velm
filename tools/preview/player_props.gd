@@ -116,7 +116,7 @@ func _door_2() -> void:
 	var leaf := _place("door_2", ["door_2_door"]).find_child("door_2_door", true, false) as Node3D
 	_stand(Vector3(0, 0, 0.606))
 	var move := func(time: float) -> void: leaf.rotation.y = atan(track("push", "fist_forward", time) / 1.08)
-	await _film("push", PUSH_AT, [[165.0, 1.0, 4.6, Vector3(0, 1.1, 0.3)], [115.0, 0.4, 3.6, Vector3(0, 1.1, 0.4)]], move, "door_2")
+	await _film("push", PUSH_AT, [[165.0, 1.0, 4.6, Vector3(0, 1.1, 0.3)], [115.0, 0.4, 3.6, Vector3(0, 1.1, 0.4)], [-140.0, 0.5, 1.7, Vector3(0.15, 1.25, 0.1)]], move, "door_2")
 
 
 func _door_4() -> void:
@@ -128,7 +128,7 @@ func _door_4() -> void:
 	var move := func(time: float) -> void:
 		left.rotation.y = atan(track("push", "shield_forward", time) / 1.645)
 		right.rotation.y = -atan(track("push", "fist_forward", time) / 1.71)
-	await _film("push", PUSH_AT, [[165.0, 1.2, 6.4, Vector3(0, 1.6, 0.3)], [115.0, 0.4, 3.8, Vector3(0, 1.1, 0.4)]], move, "door_4")
+	await _film("push", PUSH_AT, [[165.0, 1.2, 6.4, Vector3(0, 1.6, 0.3)], [115.0, 0.4, 3.8, Vector3(0, 1.1, 0.4)], [-140.0, 0.5, 1.7, Vector3(0.15, 1.25, 0.1)]], move, "door_4")
 
 
 func _lever() -> void:
@@ -148,7 +148,7 @@ func _arts() -> void:
 	var around: Array[Array] = [[35.0, 0.3, 4.4, Vector3(0, 1.0, 0)], [180.0, 0.9, 4.6, Vector3(0, 1.1, 0)]]
 	await _film("art_shockwave", [0.0, 0.20, 0.33, 0.45, 0.50, 0.56, 0.70, 0.80], around, Callable(), "art_shockwave")
 	await _film("art_clear", [0.0, 0.25, 0.50, 0.65, 0.70, 0.90, 1.10, 1.25], around, Callable(), "art_clear")
-	await _film("art_shockwave", [0.42, 0.45, 0.48], [[50.0, 0.1, 1.5, Vector3(0, 1.25, -0.2)]], Callable(), "art_shockwave_close")
+	await _film("art_shockwave", [0.42, 0.45, 0.48], [[-75.0, 0.25, 1.5, Vector3(0, 1.25, -0.2)], [-20.0, 0.5, 1.5, Vector3(0, 1.25, -0.2)]], Callable(), "art_shockwave_close")
 	await _film("art_clear", [0.60, 0.70, 0.90], [[80.0, 0.1, 1.3, Vector3(0, 1.55, -0.2)]], Callable(), "art_clear_close")
 
 

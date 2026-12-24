@@ -60,7 +60,7 @@ TOUCH, HIT = .42, .70               # 触れる、灯鐘が鳴る
 PUSH = .163                         # 触れてから押す長さ
 FIRST = -.543                       # 触れたときの握りの y
 KNEEL = dict(                       # 休息の姿勢。両膝をつき、剣を腿に立てて肩へ預け、盾を床に立てる
-    hips=(0, .235, -.600), hips_rot=(9, 0, 0), spine=(17, 0, 0), head=(30, 0, 0),
+    hips=(0, .235, -.622), hips_rot=(9, 0, 0), spine=(17, 0, 0), head=(30, 0, 0),
     footL=(.125, .300, 0), footR=(-.125, .300, 0), footL_rot=(78, 5, 0), footR_rot=(78, -5, 0), kneeL=(.30, -1, 0), kneeR=(-.34, -1, 0),
     handR=(-.20, -.10, -.40), blade=(-.02, 0, 1), elbowR=(-.5, .5, -.9), handL=(.30, -.13, -.40), shield=(1, -.2, 0), elbowL=(.6, .8, -.6))
 REST = dict(handR=(-.205, -.075, .390), blade=norm([-.02, .03, 1]), elbowR=(-.5, .4, -1))
@@ -78,7 +78,7 @@ def strike_bell(L, s):
     """剣を立てて額を垂れ、柄頭 (三つの鐘では拳) を鐘へそっと押し当て、鳴ったまま少し待ち、一歩退いてひざまずく。"""
     fl, fr, kl, kr = s["footL"], s["footR"], KNEEL["footL"], KNEEL["footR"]
     ch = keyed(s, L, dict(
-        hips=[(.22, (-.004, .030, -.055)), (.42, (.000, -.015, -.060)), (HIT, (.010, -.095, -.075)), (.86, (.010, -.095, -.075)), (1.04, (.005, .030, -.100)), (1.24, (0, .150, -.300)), (1.44, (0, .205, -.470)), (1.66, (0, .232, -.590)), (L, KNEEL["hips"])],
+        hips=[(.22, (-.004, .030, -.055)), (.42, (.000, -.015, -.060)), (HIT, (.010, -.095, -.075)), (.86, (.010, -.095, -.075)), (1.04, (.005, .030, -.100)), (1.24, (0, .150, -.300)), (1.44, (0, .205, -.470)), (1.66, (0, .232, -.612)), (L, KNEEL["hips"])],
         hips_rot=[(.22, (5, -8, 0)), (.42, (6, 4, 0)), (HIT, (9, 14, -1)), (.86, (9, 14, -1)), (1.06, (10, -2, 0)), (1.30, (13, -4, 0)), (1.55, (10, 0, 0)), (L, KNEEL["hips_rot"])],
         spine=[(.24, (13, 2, 0)), (.44, (10, 6, 0)), (HIT + .01, (11, 12, -1)), (.88, (12, 12, -1)), (1.10, (18, 0, 0)), (1.36, (21, 0, 0)), (L, KNEEL["spine"])],
         head=[(.24, (20, 0, 0)), (.44, (15, 0, 0)), (HIT, (10, 0, 0)), (.90, (13, 0, 0)), (1.14, (22, 0, 0)), (1.50, (27, 0, 0)), (L, KNEEL["head"])],
@@ -178,7 +178,7 @@ def push(L, s):
     pin(solver, ch, L, on, handR=[(0, (FIST[0], -GAP + KNUCKLE + .05, FIST[1])), (.34, (FIST[0], -GAP + KNUCKLE, FIST[1]))] + span(a, b, lambda u: (FIST[0], -GAP + KNUCKLE - AWAY * go(u), FIST[1]), 12), blade=[(0, norm([-.22, .12, 1]))])
     pin(solver, ch, L, on, handL=[(0, (SHIELD_AT[0], -GAP + SHIELD_D + .06, SHIELD_AT[1])), (.34, (SHIELD_AT[0], -GAP + SHIELD_D, SHIELD_AT[1]))] + span(a, b, lambda u: (SHIELD_AT[0], -GAP + SHIELD_D - AWAY * SHIELD_K * go(u), SHIELD_AT[1]), 12), shield=[(0, (0, -1, 0))] + span(a, b, lambda u: turn(AWAY * go(u)), 12))
     way = lambda k: table([(0, 0)] + span(a, b, lambda u: AWAY * k * go(u), 12))
-    return Clip("push", L, ch, wind=still, weight=1.4, events={"touch": .34, "push": [a, b], "props": {"fist_forward": way(1), "shield_forward": way(SHIELD_K)}})
+    return Clip("push", L, ch, wind=still, weight=1.4, cling=1.0, events={"touch": .34, "push": [a, b], "props": {"fist_forward": way(1), "shield_forward": way(SHIELD_K)}})
 
 
 def pickup(L, s):
@@ -242,7 +242,7 @@ def art_shockwave(L, s, at):
     bell, D = on_body(ch, L, a, "UpperChest", (-.014, -.238, 1.262))
     grip = bell + ART_BLADE * .141
     pin(solver, ch, L, [(0, 0), (a - .085, 0), (a - .012, 1), (a + .012, 1), (o - .02, 0), (L, 0)], handR=[(0, grip)], blade=[(0, ART_BLADE)])
-    return Clip("art_shockwave", L, ch, wind=still, weight=1.1, drag=1.0, rate=60, events={"wave": at}, after=ring_chest(at, 34))
+    return Clip("art_shockwave", L, ch, wind=still, weight=1.3, cling=1.0, rate=60, events={"wave": at}, after=ring_chest(at, 34))
 
 
 ART_BLADE = norm([-.50, -1, .42])
@@ -278,9 +278,9 @@ def art_clear(L, s, at):
         footR_rot=[(.10, None), (.22, (14, -28, 0)), (.33, (0, -22, 0)), (1.02, (2, -22, 0)), (1.12, (12, -30, 0)), (1.21, None)],
         kneeR=[(.33, (-.20, -1, 0)), (1.02, (-.20, -1, 0)), (L, None)],
     ))
-    brow, D = on_body(ch, L, at, "Head", (0, -.177, 1.625))        # 面頬の稜。ここに刃の平を当てる
-    blade = norm(D @ [0, .06, 1])
-    grip = brow - D @ np.array([0, .006, 0]) - blade * .27
+    brow, D = on_body(ch, L, at, "Head", (0, -.153, 1.688))        # 額 (面頬の上の縁)。ここに刃の平を当てる
+    blade = norm(D @ [0, .22, 1])           # 面頬の傾きより少し寝かせ、顎に触れないようにする
+    grip = brow - D @ np.array([0, .006, 0]) - blade * .33
     pin(solver, ch, L, [(0, 0), (.30, 0), (.50, 1), (1.00, 1), (1.12, 0), (L, 0)], handR=[(0, grip)], blade=[(0, blade)], edge=[(0, (1, 0, 0))])
     ch["edge"] = [(t, np.asarray(v) * float(smoothstep(.30, .50, t) * smoothstep(1.12, 1.0, t))) for t, v in ch["edge"]]
     return Clip("art_clear", L, ch, wind=still, weight=1.1, rate=60, events={"touch": at}, after=ring_chest(at, 7, 1))
@@ -321,7 +321,7 @@ def ring_great_bell(L, s):
     reach = lambda h, t0, t1: [(0, 0), (t0, 0), (t1, 1), (L, 1)]
     pin(solver, ch, L, reach(0, .05, .38), handR=[(t, (x, y, HOLD[0] + d)) for t, d in up], blade=[(0, (0, 0, 1))])
     pin(solver, ch, L, reach(1, .25, .60), handL=[(t, (x, y, HOLD[1] + d)) for t, d in up], gripL=[(0, (0, 0, 1))])
-    return Clip("ring_great_bell", L, ch, wind=still, weight=1.3, relax=False,
+    return Clip("ring_great_bell", L, ch, wind=still, weight=1.3, relax=False, cling=1.0,
                 events={"take": [.38, .60], "pull": 1.55, "ring": R, "weapons": False, "props": {"rope_up": table(up)}}, after=lambda *a: (lap_skirt(*a), ring_chest(R, 26, 1)(*a)))
 
 
