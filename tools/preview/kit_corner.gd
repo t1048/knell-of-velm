@@ -20,6 +20,9 @@ const VIEWS: Dictionary = {
 ## HeroLight の置き方の比べ [体から見た位置, 強さ]。0 番が art.md の始めの値。
 const HERO_LIGHTS: Array = [[Vector3(0, 2.4, 1.2), 0.5], [Vector3(0, 2.7, 0.35), 0.5]]
 
+## 仕掛け・自然・遠景は kit_props.gd で撮る。
+const PROPS: PackedStringArray = ["rest_bell", "toll_bell", "fog_gate", "lift_6", "chain_4", "rubble_2", "rock_4", "echo_pool", "far_tower", "far_town"]
+
 var p: Node3D          # kit_preview.gd
 
 
@@ -206,7 +209,7 @@ func sheets(only: PackedStringArray) -> void:
 	p.environment.fog_enabled = false
 	var cells: Array[Image] = []
 	for part: String in p.table:
-		if not only.is_empty() and not only.has(part):
+		if not only.is_empty() and not only.has(part) or PROPS.has(part):
 			continue
 		var kinds: Array = (p.table[part]["meshes"] as Array).filter(func(n: String) -> bool: return not (n.ends_with("_marks") or n.contains("shard") or n.contains("bar")))
 		p.restart(3.0)

@@ -1,7 +1,7 @@
 extends Node3D
 ## 背景の部品を組んで撮り、明るさを測る場面 (art.md 2・4・7 章)。1 回の起動で全部撮って自動で終わる。
 ## 引数 (-- の後ろ):
-##   --shots=corner,floor,parts,measure   撮る組。書かなければ全部
+##   --shots=corner,floor,parts,measure   撮る組。書かなければ全部。props = 仕掛け・自然・遠景 (kit_props.gd。書いた時だけ)
 ##   --views=yard,arch                    corner の中の場所を選ぶ
 ##   --out=kit1a                          docs/screenshots/<out>/ に置く
 ##   --only=wall_4,arch_2                 parts で撮る部品
@@ -11,6 +11,7 @@ extends Node3D
 const TIME_LIMIT_SEC: float = 60.0
 const PARTS_FILE: String = "res://assets/world/parts.json"
 const Corner = preload("res://tools/preview/kit_corner.gd")
+const Props = preload("res://tools/preview/kit_props.gd")
 
 var table: Dictionary = {}
 var root: Node3D
@@ -66,6 +67,8 @@ func _ready() -> void:
 		await corner.floor_test()
 	if shots.has("parts"):
 		await corner.sheets(only)
+	if shots.has("props"):
+		await Props.new(self).shoot(views)
 	get_tree().quit(0)
 
 

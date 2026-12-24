@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/world/shared/kit_far.gdshader" id="1"]
+
+[resource]
+resource_name = "kit_far"
+shader = ExtResource("1")

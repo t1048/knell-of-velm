@@ -177,13 +177,13 @@ def brass():
     x, y = grid()
     line = spectrum(131, .7, 20, 420, (.03, 1))
     fine, mid = spectrum(132, .9, 40, 420), spectrum(133, 1.8, 3, 50)
-    run = step(spectrum(134, 1.4, 2, 220, (1, .07)) + .45 * mid, .55, 1.7)      # 上から流れる緑青
+    run = step(spectrum(134, 1.4, 2, 220, (1, .07)) + .45 * mid, .35, 1.5)      # 上から流れる緑青
     ids, _, dx, dy = cells(135, 500, .002)
     dent = np.clip(np.hypot(dx, dy) / .03, 0, 1) ** 2
-    h = .0004 * line + .0012 * dent + .0008 * mid + .0008 * run * (1 + fine)
-    v = (.88 + .10 * mid + .05 * line) * nz.cavity(h, 6, 60)
-    c = mix(tone("#8a784f", v), tone("#4f6e66", .85 + .14 * fine + .1 * mid), run * .85)
-    return c, np.clip(.40 + .05 * line + .45 * run, .25, .95), h
+    h = .00012 * line + .0014 * dent + .0010 * mid + .0008 * run * (1 + fine)
+    v = (.86 + .13 * mid + .018 * line) * nz.cavity(h, 6, 60)
+    c = mix(tone("#78694a", v), tone("#4f6e66", .85 + .14 * fine + .1 * mid), run * .85)
+    return c, np.clip(.46 + .02 * line + .05 * mid + .40 * run, .3, .95), h
 
 
 def salt():

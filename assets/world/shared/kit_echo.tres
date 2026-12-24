@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/world/shared/kit_halo.gdshader" id="1"]
+
+[resource]
+resource_name = "kit_echo"
+shader = ExtResource("1")
+shader_parameter/color = Color(0.663, 0.894, 0.941, 1)
+shader_parameter/energy = 1.15
+shader_parameter/period = 3.1
+shader_parameter/depth = 0.12
+shader_parameter/far_grow = 0.5

@@ -12,6 +12,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parts  # noqa: E402
 
 
+# 組んだ時に同時に見える数 {組み方: {メッシュの名前の終わり: 個数}}
+_rest = dict(base=1, marks=1, bell=1, rope=1, clapper=1)
+ASSEMBLED = {
+    "rest_bell": {"眠り": {**_rest, "crust": 1}, "灯": {**_rest, "glow": 1, "halo": 1}},
+    "toll_bell": {"a": dict(base=1, bell=1, crack=1, mark_a=1, striker=1)},
+    "lift_6": {"乗り口 1": dict(deck=1, rail_2=11, jamb=1, gate=1, lever_base=1, lever=1)},
+}
+
+
 def build(name):
     return name, [(n, *m.arrays()) for n, m, mat, at, parent in parts.meshes(name)]
 
@@ -52,13 +61,19 @@ def main():
             flip = int((np.einsum("ij,ij->i", area, N[T].mean(1)) < -1e-9).sum())
             thin = int((np.linalg.norm(area, axis=1) < 1e-9).sum())
             size = P.max(0) - P.min(0)
-            key = n.replace("_marks", "") if "shard" not in n and "door" not in n else name + "+"
+            if name in parts.M.NODES:                     # 仕掛けは全部のメッシュの合計、形違いは 1 つずつ
+                key = n[:len(name) + 2] if parts.PARTS[name][1] > 1 else name
+            else:
+                key = n.replace("_marks", "") if "shard" not in n and "door" not in n else name + "+"
             group[key] = group.get(key, 0) + len(T)
             print(f"{n:22s} {len(T):5d}         {len(P):5d}   {size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f}", f"裏返り {flip}" if flip else "", f"つぶれ {thin}" if thin else "", "" if np.isfinite(P).all() else "NaN")
             bad += flip + (not np.isfinite(P).all())
         total = {}
         for k, c in group.items():
             total[k] = c
+        if name in ASSEMBLED:                             # 置いた時に同時に見える数
+            tris = {n: len(T) for n, *_, T in got[name]}
+            total = {k: sum(tris[f"{name}_{n}"] * c for n, c in q.items()) for k, q in ASSEMBLED[name].items()}
         worst = max(total.values()) if name != "wall_crack_2" else sum(total.values())
         ok = worst <= cap
         bad += not ok
