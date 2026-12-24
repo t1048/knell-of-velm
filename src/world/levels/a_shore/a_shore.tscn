@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" path="res://src/world/objects/pickup.tscn" id="33_pickup"]
 [ext_resource type="Script" path="res://src/world/objects/locked_note.gd" id="34_note"]
 [ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_kit.tres" id="35_kit"]
+[ext_resource type="PackedScene" path="res://src/world/objects/inscription.tscn" id="36_read"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.0471, 0.0902, 0.1255, 1)
@@ -329,6 +330,76 @@ look_offset = Vector3(0, 1.2, -0.6)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 6, 0)
 item_id = &"bell_shard"
 flag_id = &"a.pickup.shard_02"
+
+[node name="ReadMove" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -58, 0, 68)
+flag_id = &"a.read.move"
+kit = ExtResource("35_kit")
+
+[node name="ReadInteract" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -54, 0, 68)
+flag_id = &"a.read.interact"
+kit = ExtResource("35_kit")
+
+[node name="ReadAttack" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -48, 0.144, 66)
+flag_id = &"a.read.attack"
+kit = ExtResource("35_kit")
+
+[node name="ReadDash" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, -0.143, 74)
+flag_id = &"a.read.dash"
+kit = ExtResource("35_kit")
+
+[node name="ReadLock" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40, 0.031, 78)
+flag_id = &"a.read.lock"
+kit = ExtResource("35_kit")
+
+[node name="ReadDodge" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, -0.002, 72)
+flag_id = &"a.read.dodge"
+kit = ExtResource("35_kit")
+
+[node name="ReadGuard" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.049, 57)
+flag_id = &"a.read.guard"
+kit = ExtResource("35_kit")
+
+[node name="ReadHeal" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 3, 46)
+flag_id = &"a.read.heal"
+kit = ExtResource("35_kit")
+
+[node name="ReadRest" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, 32)
+flag_id = &"a.read.rest"
+kit = ExtResource("35_kit")
+
+[node name="ReadHeavy" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -22, 3.019, 26)
+flag_id = &"a.read.heavy"
+kit = ExtResource("35_kit")
+
+[node name="ReadArt" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46, 3.079, 33)
+flag_id = &"a.read.art"
+kit = ExtResource("35_kit")
+
+[node name="ReadLockSwitch" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 2.91, 31)
+flag_id = &"a.read.lock_switch"
+kit = ExtResource("35_kit")
+
+[node name="ReadBackstab" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 6, 8)
+flag_id = &"a.read.backstab"
+kit = ExtResource("35_kit")
+
+[node name="ReadParry" parent="Interactables" instance=ExtResource("36_read")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31, 3, 30)
+flag_id = &"a.read.parry"
+kit = ExtResource("35_kit")
 
 [node name="Zones" type="Node3D" parent="."]
 
