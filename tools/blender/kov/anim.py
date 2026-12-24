@@ -1,7 +1,7 @@
 """クリップの計算: キー -> 姿勢 -> 揺れ骨の物理 -> Blender の Action。"""
 import numpy as np
 from .mathx import norm, pchip, rot_between, smoothstep, UP
-from .pose import DEFAULTS, Solver, to_local
+from .pose import DEFAULTS, Solver, blend_rot, to_local
 
 FPS = 30
 
@@ -138,7 +138,15 @@ class Sway:
         D = np.stack([G[p][0] for p in self.par])
         P = np.stack([G[p][1] for p in self.par])
         H = np.stack([self.rig[p].head for p in self.par])
-        return np.einsum("cij,ckj->cki", D, self.rest - H[:, None]) + P[:, None], D
+        q = np.einsum("cij,ckj->cki", D, self.rest - H[:, None]) + P[:, None]
+        for i, side in self.front if self.lap else ():      # 腿を上げた分だけ、裾の基準の形も腿に付いていく (付け根は腰のまま)
+            D[i] = blend_rot(D[i], G[side + "UpperLeg"][0], .9 * self._flex(G, side))
+            q[i, 1:] = q[i, 0] + (self.rest[i, 1:] - self.rest[i, 0]) @ D[i].T
+        return q, D
+
+    def _flex(self, G, side):
+        """腿を前へ上げている度合い (0..1)。lap の列だけで使う。"""
+        return float(smoothstep(.35, .75, norm(G[side + "LowerLeg"][1] - G[side + "UpperLeg"][1]) @ -G["Hips"][0][:, 1])) if self.lap else 0.0
 
     def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9, lead=(), weight=1.0, relax=True, cling=0.0):
         """frames: G の並び。返り値は節点の位置 (コマ, 列, 節, 3)。"""
@@ -156,7 +164,7 @@ class Sway:
         plane = [[self._over_thigh(g, s, np.zeros(3)) for _, s in self.front] for g in seq]     # (−面の位置, 面の向き)
         hips = [(g["Hips"][1], g["Hips"][0]) for g in seq]
         # 腿を前へ上げている度合い (lap の列だけ)。このとき、裾は腿に載って前へ倒れる
-        flex = [[float(smoothstep(.35, .75, norm(g[s + "LowerLeg"][1] - g[s + "UpperLeg"][1]) @ -g["Hips"][0][:, 1])) if self.lap else 0.0 for _, s in self.front] for g in seq]
+        flex = [[self._flex(g, s) for _, s in self.front] for g in seq]
         ymin = (self.rest[..., 1] - H[:, None, 1]) * .45
         x = tg[0][0].copy()
         prev = x.copy()
