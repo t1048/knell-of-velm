@@ -105,8 +105,10 @@ class Sway:
                 self.rest[i, j + 1] = bs[j].tail if j < len(bs) else self.rest[i, j] + bs[-1].dir * .05
                 self.mask[i, j] = j < len(bs)
         self.len = np.linalg.norm(np.diff(self.rest, axis=1), axis=-1)
+        self.lying = (self.rest[..., 2] < .05) & np.array([bool(rig.chains[c].get("floor")) for c in self.names])[:, None]      # 床を引く裾: 床に寝ている節は、上体が傾いても床を目指す
         # 隣の列 (同じ布) とは離れすぎない・近づきすぎない
-        self.pairs = [(i, i + 1) for i in range(C - 1) if self.names[i].startswith("Cloak") and self.names[i + 1].startswith("Cloak")]
+        cloth = [("Cloak" if c.startswith("Cloak") else rig.chains[c].get("pair")) for c in self.names]        # pair = 同じ布の列に付ける名前
+        self.pairs = [(i, i + 1) for i in range(C - 1) if cloth[i] and cloth[i] == cloth[i + 1]]
         self.pd = [np.linalg.norm(self.rest[i] - self.rest[j], axis=-1) for i, j in self.pairs]
         rest_G = {n: (np.eye(3), b.head) for n, b in rig.bones.items()}
         A, B, R = self._caps(rest_G)
@@ -150,6 +152,10 @@ class Sway:
                 for j in range(1, self.n):
                     d = norm(q[i, j + 1] - q[i, j])
                     q[i, j + 1] = q[i, j] + norm(d * (1 - k) - UP * k + 1e-6) * self.len[i, j]
+        if self.lying.any():
+            q[..., 2] = np.where(self.lying, self.rest[..., 2], q[..., 2])
+            drop = np.maximum(self.rest[:, 0, 2] - q[:, 0, 2], 0)[:, None] * .8 * self.lying       # 体が沈んだ分だけ、余った裾が後ろの床へ伸びる
+            q += drop[..., None] * norm(D[:, :, 1] * [1, 1, 0])[:, None]
         return q, D
 
     def _flex(self, G, side):
@@ -342,7 +348,12 @@ class Sway:
             p = G[self.par[i]][1] + D @ (self.rest[i, 0] - self.rig[self.par[i]].head)
             for j, b in enumerate(self.rig.chains[c]["bones"]):
                 bone = self.rig[b]
-                D = rot_between(D @ bone.dir, X[i, j + 1] - X[i, j]) @ D
+                to = X[i, j + 1] - X[i, j]
+                if self.lying[i].any():                         # 床を引く裾は、向きをならした後も床の下へ行かない
+                    u, z = norm(to), np.clip((.02 - p[2]) / self.len[i, j], -.999, .999)
+                    if u[2] < z:
+                        to = norm(u * [1, 1, 0] + [0, 1e-9, 0]) * np.sqrt(1 - z * z) + UP * z
+                D = rot_between(D @ bone.dir, to) @ D
                 G[b] = (D, p)
                 p = p + D @ (bone.tail - bone.head)
 

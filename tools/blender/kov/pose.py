@@ -51,6 +51,7 @@ class Solver:
         self.report = {}
         self.fingers = {s: self._unfold(s) for s in ("Right", "Left")} if "open" not in rig.hand["Left"] else {}
         self.sway = {n for c in rig.chains.values() for n in c["bones"]}
+        self.grown = {S: [n for n in b if b[n].parent == "Weapon" + S and n not in self.sway] for S in "RL"}
 
     def _unfold(self, side):
         """握った指を開く回転。[(骨, 1 つ前の骨 (無ければ None), 軸, 角度), ...]"""
@@ -214,6 +215,9 @@ class Solver:
                 out[n] = (Dw, ph + Dw @ (b[n].head - ha.head))
         if S == "R" and c["roll"][0]:
             out["WeaponR"] = (rot(Dw @ w.R[:, 1], np.radians(float(c["roll"][0]))) @ Dw, out["WeaponR"][1])
+        for n in self.grown[S]:                     # 武器の骨に付いた、もう 1 本の骨 (塩の刃)。武器と同じ向きで付いていく
+            D, p = out["Weapon" + S]
+            out[n] = (D, p + D @ (b[n].head - w.head))
         u = float(c["open" + S][0])
         if u > 0:
             for n, prev, ax, ang in self.fingers[side]:
