@@ -4,6 +4,86 @@
     "idle": {
       "length": 2.8,
       "loop": true
+    },
+    "walk_f": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.4
+    },
+    "run_f": {
+      "length": 0.75,
+      "loop": true,
+      "speed": 3.2
+    },
+    "hit_light": {
+      "length": 0.5,
+      "loop": false
+    },
+    "stagger": {
+      "length": 2.6,
+      "loop": false,
+      "brace": 0.6
+    },
+    "crit_victim_front": {
+      "length": 2.4,
+      "loop": false,
+      "stab": 0.55,
+      "pull": 1.25
+    },
+    "death": {
+      "length": 2.2,
+      "loop": false,
+      "toll": 1.56
+    },
+    "atk_slam": {
+      "length": 2.5,
+      "loop": false,
+      "active": [
+        [
+          1.1,
+          1.26
+        ]
+      ],
+      "lunge": [
+        0.98,
+        1.22,
+        0.35
+      ]
+    },
+    "atk_sweep": {
+      "length": 2.2,
+      "loop": false,
+      "active": [
+        [
+          0.95,
+          1.2
+        ]
+      ],
+      "lunge": [
+        0.91,
+        1.2,
+        0.4
+      ]
+    },
+    "atk_stomp": {
+      "length": 1.7,
+      "loop": false,
+      "active": [
+        [
+          0.7,
+          0.7
+        ]
+      ]
+    },
+    "atk_toll": {
+      "length": 2.4,
+      "loop": false,
+      "active": [
+        [
+          1.2,
+          1.2
+        ]
+      ]
     }
   },
   "sway": [
@@ -65,5 +145,13 @@
   ],
   "glow": [
     "bell_crack"
-  ]
+  ],
+  "hitbox": {
+    "maul": [
+      "WeaponR",
+      0.8,
+      1.4,
+      0.3
+    ]
+  }
 }

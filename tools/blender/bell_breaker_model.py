@@ -21,6 +21,7 @@ BUILD = Build(thigh=.56, shin=.54, ankle=.13, foot=.205, toe=.130, hip_w=.170, p
               shoulder_w=.45, arm=.50, forearm=.47, hand=.165)
 MAUL_TIP, MAUL_BUTT = 1.43, -.53      # 右手の握りから、槌の頭の底と石突きまで (m)
 MAUL_C = 1.250                        # 槌の頭の中心
+HELD = [("WeaponR", "槌の頭", [(x, MAUL_C + y, z) for x in (-.13, .13) for y in (-.14, .16) for z in (-.38, .38)]), ("WeaponR", "石突き", [(0, MAUL_BUTT, 0)])]      # check_clips.py が床への刺さりを見る点
 
 
 # ---------------------------------------------------------------- 素材

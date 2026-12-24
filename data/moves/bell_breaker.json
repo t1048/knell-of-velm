@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "character": "bell_breaker",
+  "clips": {
+    "idle": { "length": 2.8, "loop": true },
+    "walk_f": { "length": 1.1, "loop": true, "speed": 1.4, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "run_f": { "length": 0.75, "loop": true, "speed": 3.2, "events": [[0.0, "foot", "L"], [0.375, "foot", "R"]] },
+    "hit_light": { "length": 0.5, "loop": false },
+    "stagger": { "length": 2.6, "loop": false, "events": [[0.36, "foot", "R"], [0.6, "brace", "maul"], [2.42, "foot", "R"]] },
+    "crit_victim_front": { "length": 2.4, "loop": false, "events": [[2.04, "foot", "R"]] },
+    "death": { "length": 2.2, "loop": false, "events": [[0.0, "sfx", "breaker_die"], [0.3, "brace", "maul"], [0.62, "knee", "R"], [0.8, "knee", "L"], [1.56, "toll", "bell"]] },
+    "atk_slam": { "length": 2.5, "loop": false },
+    "atk_sweep": { "length": 2.2, "loop": false },
+    "atk_stomp": { "length": 1.7, "loop": false },
+    "atk_toll": { "length": 2.4, "loop": false }
+  },
+  "moves": {
+    "atk_slam": {
+      "clip": "atk_slam", "active": [[1.1, 1.26]], "hitbox": "maul",
+      "track_until": 0.92, "lunge": [0.98, 1.22, 0.35],
+      "damage": 200.0, "poise": 70.0, "guard_stamina": 60.0,
+      "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
+      "range": [1.7, 3.2], "angle": 30.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "breaker_windup"], [1.04, "sfx", "swing_giant"], [1.17, "foot", "L"], [1.22, "strike", "maul"], [1.22, "sfx", "slam_ground"], [1.88, "pull", "maul"], [2.22, "foot", "L"], [2.4, "foot", "R"]]
+    },
+    "atk_sweep": {
+      "clip": "atk_sweep", "active": [[0.95, 1.2]], "hitbox": "maul",
+      "track_until": 0.8, "lunge": [0.91, 1.2, 0.4],
+      "damage": 170.0, "poise": 60.0, "guard_stamina": 50.0,
+      "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
+      "range": [1.6, 3.4], "angle": 60.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "breaker_windup"], [0.34, "foot", "R"], [0.92, "sfx", "swing_giant"], [1.03, "foot", "L"], [1.38, "foot", "R"], [1.92, "foot", "L"], [2.1, "foot", "R"]]
+    },
+    "atk_stomp": {
+      "clip": "atk_stomp", "active": [[0.7, 0.7]],
+      "track_until": 0.55,
+      "damage": 90.0, "poise": 45.0, "guard_stamina": 35.0,
+      "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.06,
+      "range": [0.0, 2.2], "angle": 180.0, "weight_ai": 0.9, "cooldown": 3.0,
+      "events": [[0.0, "sfx", "breaker_windup"], [0.7, "strike", "foot"], [0.7, "sfx", "slam_ground"], [1.5, "foot", "L"]]
+    },
+    "atk_toll": {
+      "clip": "atk_toll", "active": [[1.2, 1.2]],
+      "track_until": 0.9,
+      "damage": 60.0, "damage_type": "resonance", "poise": 90.0, "guard_stamina": 0.0,
+      "guardable": false, "parryable": false, "weight": "heavy", "hit_stop": 0.05,
+      "range": [0.0, 5.0], "angle": 180.0, "weight_ai": 0.5, "cooldown": 9.0,
+      "events": [[0.0, "sfx", "breaker_windup"], [0.05, "glow", "on"], [1.2, "strike", "bell"], [1.2, "sfx", "breaker_toll"], [1.4, "glow", "off"]]
+    }
+  },
+  "sway": [
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtL_1", "end": "SkirtL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBL_1", "end": "SkirtBL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBR_1", "end": "SkirtBR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtR_1", "end": "SkirtR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "Mask_1", "end": "Mask_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 },
+    { "root": "Tongue_1", "end": "Tongue_2", "stiffness": 0.6, "drag": 0.2, "gravity": 1.0 },
+    { "root": "LashL_1", "end": "LashL_2", "stiffness": 0.8, "drag": 0.3, "gravity": 1.0 },
+    { "root": "LashR_1", "end": "LashR_2", "stiffness": 0.8, "drag": 0.3, "gravity": 1.0 },
+    { "root": "Tally_1", "end": "Tally_2", "stiffness": 1.0, "drag": 0.35, "gravity": 1.0 }
+  ]
+}

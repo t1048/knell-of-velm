@@ -1,21 +1,18 @@
-"""鐘割りの構えと待機。ほかのクリップ 10 は CHR-18b。時刻は data/moves/bell_breaker.json から読む (できるまでは moves_fallback.json)。
+"""鐘割りのクリップ 11。待機と移動、共通の動きの癖 (MANNER) をここに書く。技 4 つは bell_breaker_attacks.py、ひるみ・崩れ・致命・死亡は bell_breaker_hits.py。
+時刻は data/moves/bell_breaker.json から読む。
 
 構え: 大槌の頭を右前の床に立て、石突きの上に左の手のひらを重ね、そこへ額を寄せて休む。手と槌は床に留まったまま、体だけが息で上下する。
-両手で握るときは poleL の割合を 1 にする (左手は GRIP2 の所へ付く)。技の構えの値は SWING。
+両手で握るときは poleL の割合を 1 にする (左手は GRIP2 の所へ付く)。
 """
 import numpy as np
+import bell_breaker_hits as hits
 from kov import shared
 from kov.clips import times
 from kov.mathx import norm, UP
 from kov.rig import Rig
+from bell_breaker_attacks import HITBOX, NAMES as ATTACKS, Moves  # noqa: F401  (HITBOX は check_actor.py が読む)
+from bell_breaker_hold import GRIP2, LEFT_AT, RIGHT, SHAFT, quake, steady
 from bell_breaker_model import BUILD, MAUL_BUTT, MAUL_TIP
-
-GRIP2 = -.40                                    # 両手で振るとき、左手が握る所 (右手の握りから。負 = 石突きの側)
-FOOT = np.array([-.55, -.82, .035])               # 槌の頭の底の中心 (体の中心から)。柄が傾くので、角が床に着く分だけ浮かせる
-SHAFT = norm([.20, -.05, 1])                     # 床から石突きへの向き
-RIGHT = FOOT + SHAFT * MAUL_TIP                 # 右手の握りの中心
-PALM = FOOT + SHAFT * (MAUL_TIP - MAUL_BUTT)    # 石突きの上
-LEFT_AT = PALM + np.array([.02, -.005, .030])   # 左手の握りの中心 (手のひらが石突きに載る)
 
 MANNER = shared.Manner(Rig(BUILD), hunch=31, crouch=.070, skew=.10, head=(24, -12, -5), step=(-.075, .110), width=.245, toes=(18, -24), hang=(0, 0), loose=0,
                        hold=dict(handR=(-.4, -.5, -.3), blade=-SHAFT, elbowR=(-1.3, -1, 2), handL=(-.3, -.5, .1), shield=(.35, 0, 1), elbowL=(1.5, -1, .1)),
@@ -23,8 +20,10 @@ MANNER = shared.Manner(Rig(BUILD), hunch=31, crouch=.070, skew=.10, head=(24, -1
 MANNER.stance["poleL"] = (0, GRIP2)
 MANNER.stance["turnR"] = (52,)                  # 親指が槌の頭を向く握りなので、手を柄のまわりに回して手首を楽にする
 MANNER.stance["roll"] = (90,)                   # 槌の頭の長い向きを、体の左右へ
-SWING = dict(handR=(-.34, -.56, -.30), blade=norm([-.45, -.25, .85]), elbowR=(-.8, .5, -.7), elbowL=(.8, .4, -.5))
-NAMES = ["idle"]
+# 歩くときの癖: 槌の頭を床から少し浮かせて、体の右前に両手で提げる。背の鐘が重く、1 歩ごとに肩が左右へ大きく揺れる
+CARRY = MANNER.but(sway=2.2)
+CARRY.stance["poleL"] = (1, GRIP2)
+NAMES = ["idle", "walk_f", "run_f", "hit_light", "stagger", "crit_victim_front", "death", *ATTACKS]
 
 
 def idle(m, L):
@@ -50,7 +49,27 @@ def idle(m, L):
     ), dict(blade=fixed(-SHAFT)), loop=True, reach={"R": ([(0, 1)], [(0, RIGHT)]), "L": ([(0, 1)], [(0, LEFT_AT)])})
 
 
+def carried(L, speed, name, bell, late, **kw):
+    """歩き・走り。背の鐘は、足が着くたびに late 秒遅れて前へのめり (bell[0] 度)、左右へは 1 周で 1 往復する (bell[1] 度)。"""
+    clip = steady(CARRY, shared.gait(CARRY, L, speed, name, **kw), 0)
+    w = 2 * np.pi / L
+    return quake(clip, lambda t: (bell[0] * np.cos(2 * w * (t - late)), bell[1] * np.sin(w * (t - late))))
+
+
 def build(only=None):
     m, tm = MANNER, times("bell_breaker")
-    make = {"idle": lambda: idle(m, tm["clips"]["idle"]["length"])}
+    n, v = (lambda name: tm["clips"][name]["length"]), (lambda name: tm["clips"][name]["speed"])
+    moves = Moves(m, tm)
+    make = {
+        "idle": lambda: idle(m, n("idle")),
+        "walk_f": lambda: carried(n("walk_f"), v("walk_f"), "walk_f", (3.4, 2.6), .15, lean=4, swing=(.03, 0),
+                                  arms=dict(handR=(-.42, -.58, -.62), blade=norm([-.50, -.40, -.62]), elbowR=(-1, .5, -.4), elbowL=(1, .4, -.5))),
+        # 走ると槌を右の後ろへ引きずるように下げ、鐘に押されて前へのめる
+        "run_f": lambda: carried(n("run_f"), v("run_f"), "run_f", (4.5, 2.4), .11, run=True, lean=14, swing=(.05, 0),
+                                 arms=dict(handR=(-.48, -.46, -.55), blade=norm([-.50, .86, -.12]), elbowR=(-1, .3, .1), elbowL=(.8, .2, -.8))),
+        "hit_light": lambda: hits.hit_light(m, n("hit_light")),
+        "stagger": lambda: hits.stagger(m, n("stagger")),
+        "crit_victim_front": lambda: hits.crit_victim(m, n("crit_victim_front")),
+        "death": lambda: hits.death(m, n("death")),
+        **{k: getattr(moves, k) for k in ATTACKS}}
     return [make[k]() for k in NAMES if only is None or k in only]
