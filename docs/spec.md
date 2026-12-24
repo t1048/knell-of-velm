@@ -404,7 +404,7 @@
 | BOS-3a | イゼル 前半: 体・刃の技 4・登場と撃破 | A | src/bosses/izel/、data/ | BOS-2、PLY-6、CHR-20 | G | 済 |
 | BOS-3b | イゼル 後半: 塩柱・輪・塩片の効果と、壊れる柱 | A | 同上、src/fx/ | BOS-3a、KIT-4 | G | 進行中 |
 | KIT-4 | 区域 C の背景部品（塩の柱・棺・聖堂） | B | tools/blender/world/、assets/world/c_crypt/ | KIT-3 | B | 済 |
-| WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 進行中 |
+| WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 済 |
 | WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 未 |
 | WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 未 |
 | REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 未 |
@@ -417,7 +417,7 @@
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
 | CHR-21 | 沈王オルドレンのモデル | B | tools/blender/、assets/characters/oldren/ | CHR-20 | B | 済 |
-| CHR-22 | オルドレンの共通の動き 9 と 1 段階目の技 5 | B | 同上 | CHR-21 | B | 進行中 |
+| CHR-22 | オルドレンの共通の動き 9 と 1 段階目の技 5 | B | 同上 | CHR-21 | B | 未 |
 | CHR-23 | オルドレンの 2 段階目の技 4 と段階の切り替え 1 | B | 同上 | CHR-22 | B | 未 |
 | BOS-4 | オルドレンの 1 段階目 | A | src/bosses/oldren/、data/ | BOS-3b、CHR-22 | G | 未 |
 | BOS-5 | オルドレンの 2 段階目（鐘の衝撃波・拍に合わせる） | A | src/bosses/oldren/、data/ | BOS-4、CHR-23 | G | 未 |
