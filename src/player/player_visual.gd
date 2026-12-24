@@ -8,6 +8,8 @@ const SHIELD := &"keeper_shield"
 const HANDS: Array[StringName] = [&"WeaponR", &"WeaponL"]
 const VIAL := preload("res://assets/characters/player/clear_vial.glb")
 const AURA := "res://assets/fx/clear_aura.gdshader"
+const AURA_TINT := Color(0.373, 0.722, 1.0)  ## 清鐘の光の色。響きの青（art.md 1 章）
+const FLUSH_TIME := 1.1  ## 1 度だけの光が消えるまで 秒
 const WARM_FRAMES := 3  ## 現れてすぐ、暗転の間に薄い描き方を 1 度使っておくフレームの数。初めて薄くなる瞬間に、描き方の用意で止まらない
 const WARM_CLEAR := 0.004  ## その間の透け具合。目には見えない
 const LIGHT_LAYER := 0b10  ## 主人公だけを照らす光 HeroLight が当たる、見た目の層 2（art.md 2 章）
@@ -43,6 +45,9 @@ var _thin := ThinLook.new()
 var _warm_up: int = WARM_FRAMES
 var _aura: float = 0.0  ## 清鐘の光 0〜1
 var _blade_glow: bool = false  ## 溜め終えて、波を出せる
+var _flush := Vector2.ZERO  ## 1 度だけの光の強さ。x = 体、y = 手の武器
+var _flush_left: float = 0.0  ## 1 → 0
+var _flush_tint := AURA_TINT
 var _lit := Vector2i.ZERO  ## 光を重ねているか。x = 体、y = 手の武器
 var _aura_body := ShaderMaterial.new()
 var _aura_blade := ShaderMaterial.new()
@@ -67,6 +72,8 @@ func setup(anim: AnimDriver, character: StringName) -> void:
 func reset() -> void:
 	_twist = 0.0
 	_wanted_twist = 0.0
+	_flush_left = 0.0
+	_light_up()
 	stop_overlay()
 	_at_ease = false
 	show_vial(false)
@@ -79,6 +86,9 @@ func update(delta: float) -> void:
 	_twist = move_toward(_twist, _wanted_twist, TWIST_SPEED * delta)
 	_anim.rotation.y = _base_yaw + deg_to_rad(_twist)
 	_update_grip(delta)
+	if _flush_left > 0.0:
+		_flush_left = maxf(_flush_left - delta / FLUSH_TIME, 0.0)
+		_light_up()
 
 
 ## 判定や盾の向き（体の向き）は変えず、見た目だけをひねる。度。左が正。
@@ -233,11 +243,24 @@ func set_blade_glow(shown: bool) -> void:
 		_light_up()
 
 
+## 体の縁か手の武器が、1 度だけ光って消える（澄み水・休息・打ち直し）。清鐘の間は、強いほうの光が見える。
+func flush(tint: Color, body: float, blade: float) -> void:
+	_flush_tint = tint
+	_flush = Vector2(body, blade)
+	_flush_left = 1.0
+	_light_up()
+
+
 func _light_up() -> void:
+	var glow := _flush * _flush_left * _flush_left
 	var blade := maxf(_aura, 1.0 if _blade_glow else 0.0)
-	_aura_body.set_shader_parameter(&"level", _aura)
+	_aura_body.set_shader_parameter(&"tint", _flush_tint if glow.x > _aura else AURA_TINT)
+	_aura_blade.set_shader_parameter(&"tint", _flush_tint if glow.y > blade else AURA_TINT)
+	blade = maxf(blade, glow.y)
+	var body := maxf(_aura, glow.x)
+	_aura_body.set_shader_parameter(&"level", body)
 	_aura_blade.set_shader_parameter(&"level", blade)
-	var lit := Vector2i(int(_aura > 0.0), int(blade > 0.0))
+	var lit := Vector2i(int(body > 0.0), int(blade > 0.0))
 	if lit != _lit:
 		_lit = lit
 		_show_aura()

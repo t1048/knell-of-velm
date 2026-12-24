@@ -19,6 +19,7 @@ const SPRING := 4.0  ## 開き切るまでの速さ。大きいほど速い
 const BACK_SPEED := 60.0  ## 途中でやめたとき、閉じる速さ 度/秒
 const BOLT_TIME := Vector2(0.04, 0.32)  ## 閂を引く時刻（始め、終わり）。手が触れるのは 0.34
 const BOLT_SLIDE := 0.45
+const SALT_HEIGHT := 2.2  ## 初めて動いた時に、塩がこぼれる高さ m
 const NOTE_OUT := 0.25  ## 文の出る所を、板の面から手前へ出す m。板の中だと、板に遮られて選べない
 
 @export var flag_id: StringName  ## 開いた印。&"a.shortcut.pier_gate" など。空なら覚えない
@@ -138,8 +139,15 @@ func interact(player: Player) -> void:
 	_held = held
 	if _gate == null:
 		AudioManager.play_sfx_at(sound, global_position + Vector3.UP)
+		_shed_salt()
 	if open_side_only:
 		Game.get_ui().show_toast(DataDB.get_text(&"toast_bolt" if bolted else &"toast_door"))
+
+
+## 初めて動く扉から、つぎ目の塩がこぼれる。
+func _shed_salt() -> void:
+	Fx.spawn_sized(&"salt_fall", global_position + Vector3.UP * SALT_HEIGHT, Vector3.UP, 1.6)
+	Fx.spawn_sized(&"dust", global_position + Vector3.UP * 0.08, Vector3.UP, 1.2)
 
 
 func end_use(_used: bool) -> void:

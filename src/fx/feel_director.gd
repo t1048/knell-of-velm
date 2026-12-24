@@ -11,6 +11,13 @@ const MARK := &"shield_mark"
 const SPRINT_MARGIN := 0.5  ## 走りとダッシュの速さの、この割合より速ければ足もとに砂を出す
 const FOOT_LIFT := 0.06  ## 足もとの効果を床から浮かせる m
 const WORLD_MASK := 0b11  ## 床を調べる層: world と world_low
+const GLOW := &"bell_glow"  ## 胸の小鐘に出す。ほかは足もと
+const PALE := Color("#A9E4F0")  ## 手がかりの青白（art.md 1 章）
+const HEAL_LIGHT := 2.2  ## 澄み水が効いた時の、体の縁の光
+const REST_LIGHT := 1.2
+const FORGE_LIGHT := Vector2(1.4, 2.6)  ## 打ち直した時の、体の縁と刃の光
+const FORGE_MOTES := 40
+const LEVEL_MOTES := 300  ## 能力を高めた時に昇る粒。残響の数に直した値
 
 var _player: Player
 var _was: StringName  ## 主人公の、1 つ前の状態
@@ -24,6 +31,7 @@ func _ready() -> void:
 	Events.hit_landed.connect(_on_hit_landed)
 	Events.critical_landed.connect(_on_critical.bind(&"critical", 1.0))
 	Events.critical_pulled.connect(_on_critical.bind(&"critical_pull", -1.0))
+	Events.bell_rested.connect(func(_bell: StringName) -> void: play_refill())
 
 
 func _on_player_spawned(player: Player) -> void:
@@ -33,9 +41,55 @@ func _on_player_spawned(player: Player) -> void:
 	_player = player
 	player.state_changed.connect(_on_player_state)
 	player.art_rung.connect(_play_at_feet)  # 行の名前は鐘技の ID
+	player.get_items().drunk.connect(_on_drunk)
 	player.get_anim().action_event.connect(_on_player_anim_event)
 	Fx.add_trails(player)
 
+
+# --- 主人公の体に出す物 ---
+
+## 主人公についていく効果と、揺れ・振動。strength は大きさの倍率。
+func play_on_player(kind: StringName, strength: float = 1.0) -> void:
+	if not is_instance_valid(_player) or not _player.is_alive():
+		return
+	var feel := DataDB.get_feel(kind)
+	for effect: StringName in feel.effects:
+		var lift := EchoMotes.get_chest(_player) - _player.global_position if effect == GLOW else Vector3.UP * FOOT_LIFT
+		Fx.attach_sized(effect, _player, lift, feel.size * strength)
+	_shake_and_rumble(feel)
+
+
+## 灯鐘で満たされた（休んだ・渡って着いた）。
+func play_refill() -> void:
+	play_on_player(&"rest")
+	_flush(REST_LIGHT, 0.0)
+
+
+## 能力を高める画面を閉じた時。足もとから粒が昇り、小鐘が鳴る。
+func play_level_up() -> void:
+	if is_instance_valid(_player) and _player.is_alive():
+		Fx.echoes.rise(_player, LEVEL_MOTES, &"level_up")
+		_flush(REST_LIGHT, 0.0)
+
+
+## 打ち直した武器を手にして、鍛冶の画面を閉じた時。粒が昇り、刃が 1 度光る。
+func play_forged() -> void:
+	if is_instance_valid(_player) and _player.is_alive():
+		Fx.echoes.rise(_player, FORGE_MOTES, &"forged")
+		_flush(FORGE_LIGHT.x, FORGE_LIGHT.y)
+
+
+func _on_drunk() -> void:
+	play_on_player(&"heal")
+	_flush(HEAL_LIGHT, 0.0)
+
+
+func _flush(body: float, blade: float) -> void:
+	if is_instance_valid(_player) and _player.is_alive():
+		_player.get_looks().flush(PALE, body, blade)
+
+
+# --- 命中 ---
 
 func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 	if not is_instance_valid(result.target):

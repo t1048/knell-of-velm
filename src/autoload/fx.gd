@@ -2,15 +2,19 @@ extends Node
 ## 粒子などの効果のプール（architecture.md 5.11）。毎回作って捨てず、使い回す。
 ## 命中などの出来事に合わせて出すのは、子の FeelDirector（src/fx/feel_director.gd）。
 ## 効果を足すとき: src/fx/effects/<ID>.tscn（根は FxEffect）を作り、IDS に足す。
-# STUB: FX-2 … shockwave・art_clear_aura・echo_rise・heal・bell_glow はまだ無い。火だまりは効果でなく、当たる物（src/enemies/lantern_bearer/fire_pool.gd）。
+## 粒でない物: 響撃の波は RingWave、残響の粒は EchoMotes、火だまりは当たる物（src/enemies/lantern_bearer/fire_pool.gd）。
 # 無い効果は debug ビルドで 1 回だけ警告する。
 
 const PATH := "res://src/fx/effects/%s.tscn"
 const IDS: Array[StringName] = [
 	&"spark", &"splash", &"salt_burst", &"dust", &"parry_ring", &"shield_mark", &"warn",
 	&"ripple", &"wade", &"ember", &"douse", &"rubble", &"salt_spray", &"salt_fall",
+	&"heal", &"refill", &"bell_glow",
 ]
 const WARN := &"warn"
+const WARM_FRAMES := 4  ## 暗転の間に、全部の描き方を 1 度使っておくフレームの数。初めて出る瞬間に、描き方の用意で止まらない
+const WARM_AHEAD := 1.0  ## そのとき置く所。カメラの前 m
+const WARM_SIZE := 0.01
 ## 火の材質と形。起動のときに本体のスレッドで読んでおく。区域と一緒に裏で初めて読むと、終了時に漏れの知らせが出る。
 const FIRE: Array[Resource] = [
 	preload("res://assets/fx/flame.gdshader"), preload("res://assets/fx/fire_floor.gdshader"),
@@ -18,9 +22,12 @@ const FIRE: Array[Resource] = [
 ]
 
 var fire_lights := FireLights.new()  ## 同時に灯る火の光を絞る
+var feel := FeelDirector.new()  ## 手応え。主人公に出す物は play_on_player
+var echoes := EchoMotes.new()  ## 残響の粒
 
 var _pools: Dictionary[StringName, Array] = {}  ## ID → FxEffect の並び
 var _warned: Dictionary[StringName, bool] = {}
+var _warm_left: int = WARM_FRAMES
 
 
 func _ready() -> void:
@@ -35,9 +42,12 @@ func _ready() -> void:
 		for effect: FxEffect in pool:
 			add_child(effect)
 		_pools[id] = pool
-	add_child(FeelDirector.new())
+	add_child(feel)
+	add_child(echoes)
 	add_child(WaterFeet.new())
 	add_child(fire_lights)
+	set_process(false)
+	Events.player_spawned.connect(_on_player_spawned)
 
 
 func spawn(id: StringName, position: Vector3, direction: Vector3 = Vector3.UP) -> void:
@@ -56,6 +66,13 @@ func attach(id: StringName, to: Node3D, seconds: float) -> void:
 	var effect := _take(id)
 	if effect != null:
 		effect.play(to.global_position, Vector3.UP, 1.0, to, seconds)
+
+
+## to から lift だけ離れた所に 1 度だけ出し、to についていく。
+func attach_sized(id: StringName, to: Node3D, lift: Vector3, size: float) -> void:
+	var effect := _take(id)
+	if effect != null:
+		effect.play(to.get_global_transform_interpolated().origin + lift, Vector3.UP, size, to)
 
 
 ## 防げない攻撃の赤橙の光と、合図の音。seconds は予備動作の長さ。
@@ -99,3 +116,41 @@ func _warn_missing(id: StringName) -> void:
 	if OS.is_debug_build() and not _warned.has(id):
 		_warned[id] = true
 		push_warning("Fx: 無い効果: " + id)
+
+
+# --- 描き方の用意 ---
+
+## 初めて区域に立つ時は、画面が暗い。その間だけ行う。
+func _on_player_spawned(_player: Player) -> void:
+	set_process(_warm_left > 0 and Game.get_mode() == Game.Mode.LOADING)
+
+
+func _process(_delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var at := camera.global_position - camera.global_basis.z * WARM_AHEAD
+	if _warm_left == WARM_FRAMES:
+		_warm_wave(at)
+	for id: StringName in _pools:
+		if not _pools[id].is_empty():
+			var effect := _pools[id][0] as FxEffect
+			if _warm_left == WARM_FRAMES:
+				effect.play(at, Vector3.UP, WARM_SIZE)
+			effect.global_position = at
+			if _warm_left == 1:
+				effect.stop()
+	echoes.warm(at)
+	_warm_left -= 1
+	if _warm_left <= 0:
+		echoes.clear()
+		set_process(false)
+
+
+func _warm_wave(at: Vector3) -> void:
+	var ring := RingWave.new()
+	ring.flash = 0.0
+	ring.glow = 0.01
+	add_child(ring)
+	ring.global_position = at
+	ring.start(null, 0.1, 1.0, 0.01, 0.05)

@@ -20,6 +20,7 @@ var _echoes := HudEchoes.new()
 var _bar := HintBar.new()
 var _struck: ForgeRow  ## 今打っているか、打ち終えたばかりの武器
 var _lines: Array[TradeDetail.Line] = []  ## その前と後
+var _forged: Array[StringName] = []  ## この画面で打ち直した武器
 var _time: float = 0.0  ## 打ち始めてからの秒
 
 
@@ -45,6 +46,13 @@ func open(params: Dictionary) -> void:
 	put(_detail, DETAIL)
 	put(_bar, Rect2(160, 964, 1600, 56))
 	selection_changed.connect(func(_item: UiItem) -> void: _refresh())
+
+
+## 手にしている武器を打ち直していれば、閉じた時に刃が光る。
+func close() -> void:
+	super()
+	if _forged.has(GameState.get_current_weapon()):
+		Fx.feel.play_forged()
 
 
 func get_first_focus() -> Control:
@@ -136,6 +144,7 @@ func _strike(row: ForgeRow) -> void:
 		return
 	SaveManager.request_autosave()
 	AudioManager.play_ui(&"ui_forge")
+	_forged.append(row.id)
 	_struck = row
 	_lines = lines
 	_time = 0.0

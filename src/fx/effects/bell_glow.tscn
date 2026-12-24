@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/bell_glow.gdshader" id="glow"]
+
+[sub_resource type="ShaderMaterial" id="m_glow"]
+render_priority = 0
+shader = ExtResource("glow")
+
+[sub_resource type="QuadMesh" id="q_glow"]
+material = SubResource("m_glow")
+size = Vector2(1.9, 1.9)
+
+[node name="BellGlow" type="Node3D"]
+editor_description = "胸の小鐘が鳴った光。残響や拾った物が届いた時"
+script = ExtResource("effect")
+pool_size = 3
+seconds = 0.6
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_glow")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.6627451, 0.89411765, 0.9411765, 1)
+light_energy = 1.1
+light_specular = 0.2
+omni_range = 3.2

@@ -90,6 +90,7 @@ func greet() -> void:
 	_bell_swing.kick(GREET.x)
 	_light.strike(0.5)
 	_wave.play(WARM, 7.0, 1.6, 0.2)
+	Fx.feel.play_refill()
 	AudioManager.play_sfx_at(&"rest_bell", _bell.global_position, GREET.y)
 	set_physics_process(true)
 
@@ -136,6 +137,7 @@ func _kindle() -> void:
 	_show_lit(true)
 	for height: float in [1.35, 2.0]:
 		Fx.spawn_sized(&"salt_burst", global_position + Vector3.UP * height, global_basis.z + Vector3.UP * 0.4, 2.2)
+		Fx.spawn_sized(&"salt_fall", global_position + Vector3.UP * height, Vector3.UP, 1.8)
 	_wave.play(WARM, 16.0, 2.4, 0.36)
 	Game.get_ui().show_banner(&"bell", DataDB.get_text(&"banner_bell_lit"))
 	_hum()

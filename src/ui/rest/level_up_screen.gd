@@ -29,6 +29,7 @@ var _decide := UiItem.new(DataDB.get_text(&"level_decide"))
 var _bar := HintBar.new()
 var _rest: float = 0.0
 var _settle: float = 0.0
+var _raised: bool = false  ## 1 つでも上げた。閉じた時に、体に効果を出す
 
 
 func _init() -> void:
@@ -57,6 +58,8 @@ func open(params: Dictionary) -> void:
 
 func close() -> void:
 	super()
+	if _raised:
+		Fx.feel.play_level_up()
 	finished.emit()
 
 
@@ -187,6 +190,7 @@ func _raise() -> void:
 	if raised.is_empty():
 		_refresh()
 		return
+	_raised = true
 	_renew_player()
 	SaveManager.request_autosave()
 	_rest = REST

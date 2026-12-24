@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/world/levels/a_shore/part_look.gd" id="1_part_look"]
 [ext_resource type="PackedScene" path="res://src/world/levels/a_shore/a_shore_geometry.scn" id="2_a_shore_geometry"]
 [ext_resource type="PackedScene" path="res://assets/world/common/rest_bell.glb" id="3_rest_bell"]
-[ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_hearth.tres" id="4_a_shore_hearth"]
+[ext_resource type="PackedScene" path="res://src/fx/chimney_smoke.tscn" id="70_smoke"]
 [ext_resource type="PackedScene" path="res://assets/world/a_shore/hut_8.glb" id="6_hut_8"]
 [ext_resource type="NavigationMesh" path="res://src/world/levels/a_shore/a_shore_nav.res" id="9_a_shore_nav"]
 [ext_resource type="PackedScene" path="res://src/world/objects/rest_bell.tscn" id="10_rest_bell"]
@@ -140,12 +140,8 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -43.5, -0.15, 81.75)
 [node name="p" type="Node3D" parent="Props"]
 
 
-[node name="EdaSmoke" type="Node3D" parent="Props/e"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 6.85, 18.75)
-script = ExtResource("1_part_look")
-part = ExtResource("3_rest_bell")
-hidden = PackedStringArray("rest_bell_base", "rest_bell_marks", "rest_bell_bell", "rest_bell_crust")
-material = ExtResource("4_a_shore_hearth")
+[node name="EdaSmoke" parent="Props/e" instance=ExtResource("70_smoke")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 7.86, 18.75)
 
 [node name="EdaHutDoor" type="Node3D" parent="Props/e"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, 19.5)
@@ -248,12 +244,8 @@ part = ExtResource("61_forge")
 hidden = PackedStringArray("forge_set_a", "forge_set_b")
 material = ExtResource("62_ember")
 
-[node name="Smoke" type="Node3D" parent="Props/e/TolkHome"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.89, 7.35, 25.22)
-script = ExtResource("1_part_look")
-part = ExtResource("3_rest_bell")
-hidden = PackedStringArray("rest_bell_base", "rest_bell_marks", "rest_bell_bell", "rest_bell_crust")
-material = ExtResource("4_a_shore_hearth")
+[node name="Smoke" parent="Props/e/TolkHome" instance=ExtResource("70_smoke")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9, 8.36, 25.22)
 
 [node name="ForgeLight" type="OmniLight3D" parent="Props/e/TolkHome"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 3.95, 23.53)

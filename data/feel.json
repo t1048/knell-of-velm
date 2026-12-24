@@ -36,6 +36,15 @@
     "lancer_knee": { "effects": ["dust"], "size": 0.55 },
     "lancer_crumble": { "effects": ["salt_fall"], "size": 1.0 },
 
+    "heal": { "rumble": [0.25, 0.1], "rumble_time": 0.18, "effects": ["heal", "bell_glow"] },
+    "rest": { "effects": ["refill"] },
+    "echo_in": { "effects": ["bell_glow"], "size": 0.8 },
+    "echo_back": { "rumble": [0.35, 0.2], "rumble_time": 0.25, "effects": ["bell_glow"], "size": 1.2 },
+    "level_up": { "effects": ["bell_glow"], "size": 1.0 },
+    "forged": { "effects": ["bell_glow"], "size": 0.9 },
+    "gain": { "effects": ["bell_glow"], "size": 0.6 },
+    "gain_great": { "rumble": [0.3, 0.15], "rumble_time": 0.2, "effects": ["bell_glow"], "size": 1.4 },
+
     "rest_bell": { "shake": [0.10, 0.25], "rumble": [0.35, 0.15], "rumble_time": 0.30, "effects": [] },
     "toll_bell": { "shake": [0.32, 0.55], "rumble": [0.6, 1.0], "rumble_time": 0.50, "effects": [] },
     "wall_break": { "shake": [0.45, 0.40], "rumble": [0.8, 1.0], "rumble_time": 0.35, "effects": [] },

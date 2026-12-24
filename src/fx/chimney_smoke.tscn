@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/fx/chimney_smoke.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="Smoke"]
+render_priority = 0
+shader = ExtResource("1")
+
+[sub_resource type="QuadMesh" id="Sheet"]
+material = SubResource("Smoke")
+size = Vector2(1.2, 3)
+center_offset = Vector3(0, 1.5, 0)
+
+[node name="ChimneySmoke" type="MeshInstance3D"]
+editor_description = "煙出しの煙。人がいる小屋の印。原点は筒の口。暖かい光の玉にしない（灯鐘と見分けがつかなくなる）"
+cast_shadow = 0
+extra_cull_margin = 1.5
+mesh = SubResource("Sheet")

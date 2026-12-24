@@ -3,6 +3,8 @@ extends Node
 ## 主人公の持ち物の効き目: 澄み水で戻る体力と、武器の持ち替え。Player の子。
 ## 飲む動きは states/use_item.gd、持ち替えは移動しながら（states/move.gd）。
 
+signal drunk  ## 澄み水が効いた瞬間
+
 const SWAP := &"weapon_swap"
 const SWAP_INTENTS: Array[PlayerInput.Intent] = [PlayerInput.Intent.WEAPON_NEXT, PlayerInput.Intent.WEAPON_PREV]
 
@@ -44,6 +46,7 @@ func tick(delta: float) -> void:
 func drink() -> void:
 	if GameState.use_heal():
 		_healing += _health.get_maximum() * DataDB.get_growth().heal_ratio
+		drunk.emit()
 
 
 # --- 武器の持ち替え ---

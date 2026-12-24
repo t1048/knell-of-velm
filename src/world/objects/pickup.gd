@@ -8,6 +8,7 @@ const ENERGY := 1.0
 const TAKEN := 0.55  ## 拾われた光が、胸へ上がって消える秒
 const APPEAR := 0.6
 const CHEST := 1.1
+const GREAT: Array[StringName] = [&"clear_vessel"]  ## 武器・鐘技と同じく、胸の光を大きくする道具
 const SCENE := "res://src/world/objects/pickup.tscn"
 
 @export var item_id: StringName
@@ -78,6 +79,10 @@ func _get_hint() -> StringName:
 	return &"toast_art" if DataDB.get_ids(&"art").has(item_id) else &""
 
 
+func _is_great() -> bool:
+	return GREAT.has(item_id) or DataDB.get_ids(&"weapon").has(item_id) or DataDB.get_ids(&"art").has(item_id)
+
+
 func _process(delta: float) -> void:
 	_age += delta
 	var level := clampf(_age / APPEAR, 0.0, 1.0)
@@ -90,5 +95,6 @@ func _process(delta: float) -> void:
 		_light.scale = Vector3.ONE * lerpf(1.0, 0.15, done)
 		level *= (1.0 + 1.5 * sin(PI * done)) * (1.0 - done * done)
 		if done >= 1.0:
+			Fx.feel.play_on_player(&"gain_great" if _is_great() else &"gain")
 			queue_free()
 	_look.set_shader_parameter(&"energy", ENERGY * level)

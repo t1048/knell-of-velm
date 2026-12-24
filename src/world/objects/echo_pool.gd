@@ -44,7 +44,8 @@ func interact(player: Player) -> void:
 		return
 	super(player)
 	_taker = player
-	GameState.collect_echo_pool()
+	var amount := GameState.collect_echo_pool()
+	Fx.echoes.gather(Fx.echoes.get_ring(global_position), player, amount, &"echo_back")
 	SaveManager.request_autosave()
 	Game.get_ui().show_toast(DataDB.get_text(&"toast_echo_back"))
 

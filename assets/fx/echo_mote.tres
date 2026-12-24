@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/fx/burst_draw.gdshader" id="1"]
+
+[resource]
+resource_name = "echo_mote"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/tint = Color(0.78, 0.95, 1, 1)
+shader_parameter/tint_end = Color(0.45, 0.78, 1, 1)
+shader_parameter/energy = 1.6
+shader_parameter/opacity = 0.95
+shader_parameter/stretch = 0.075
+shader_parameter/softness = 0.9

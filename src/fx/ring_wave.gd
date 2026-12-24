@@ -36,6 +36,7 @@ const ENERGY := 1.5
 @export var ignores_walls: bool = false  ## 壁を抜けて進む（大鐘の衝撃波など）
 @export var tint := Color.TRANSPARENT  ## 光の色。透明なら、敵の防げない攻撃は赤橙、ほかは響きの青
 @export var glow: float = 1.0  ## 光の強さの倍率
+@export var linger: float = FADE  ## 広がり切った輪が、その場に残って消える秒。当たりは無い
 @export var flash: float = 2.5  ## 出た瞬間に中心で光る強さ。0 なら光らない
 
 var _hit: HitData  ## 雛形。null なら当たらない（見た目だけ）
@@ -119,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	_last = _front
 	if _over:
 		_ending += delta
-		if _ending >= FADE:
+		if _ending >= linger:
 			_finish()
 		return
 	_front = minf(_front + _speed * delta, _max)
@@ -303,7 +304,7 @@ func _process(delta: float) -> void:
 	if _light != null:
 		_light.light_energy = move_toward(_light.light_energy, 0.0, flash * delta / FLASH_TIME)
 	var front := lerpf(_last, _front, Engine.get_physics_interpolation_fraction())
-	var life := 1.0 - clampf(_ending / FADE, 0.0, 1.0)
+	var life := 1.0 - clampf(_ending / linger, 0.0, 1.0)
 	_strip.clear_surfaces()
 	if front <= 0.0 or life <= 0.0 or _cells.all(func(cell: Cell) -> bool: return cell.fade <= 0.0):
 		return
