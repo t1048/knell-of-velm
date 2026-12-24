@@ -84,12 +84,13 @@ func _find_next(direction: int) -> StringName:
 	var now := owned.find(GameState.get_current_weapon())
 	for step: int in range(1, owned.size()):
 		var id := owned[posmod(now + step * direction, owned.size())]
-		if _is_ready(id):
+		if can_use(id):
 			return id
 	return &""
 
 
-func _is_ready(id: StringName) -> bool:
+## 技の動きと見た目がそろっていて、持てる武器か。ポーズの所持品も使う。
+func can_use(id: StringName) -> bool:
 	var weapon := DataDB.get_weapon(id)
 	var looks := _player.get_looks()
 	return looks.has_model(id) and (weapon.light + [weapon.heavy, weapon.run, weapon.dodge]).all(

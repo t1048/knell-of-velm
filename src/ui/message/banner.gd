@@ -53,7 +53,8 @@ func _begin(kind: StringName, text: String) -> void:
 	_kind = kind
 	_text = text
 	_age = 0.0
-	AudioManager.play_ui(&"ui_banner")
+	if kind != BELL:  # 灯鐘と三つの鐘は、その鐘の音だけを聞かせる（鐘 C とは半音でぶつかる）
+		AudioManager.play_ui(&"ui_banner")
 
 
 ## 種類は、文の上の印でも見分けられる: 区域名は印なし、鐘は鐘、撃破は塩で消された線。

@@ -49,6 +49,10 @@ func open(params: Dictionary) -> void:
 | `ScrollText` | 枠より長くてもよい文。画面の `on_scroll(行)` と `on_move` を `scroll(行)` へ渡す。`get_overflow()` が 0 より大きい間だけ、帯に `ui_scroll` を出す |
 | `await ui.ask(&"confirm_title")` | 確認の板。進むなら true。文は `confirm_title`・`_yes`・`_no` |
 
+## ポーズの札
+
+`pause/pause_screen.gd` が一覧・選択・操作の帯を持ち、札 1 枚は `PausePage` を継ぐ。上書きするのは、並べる物 `get_ids`、行の名前と値 `fill`、右の中身 `show_item`、決定の文言 `get_action`（空なら何も起きない行）と動き `use`。進行を変えたら `changed` を出すと、一覧が読み直される。
+
 ## 画面を開かずに文を出す
 
 遊びを止めない物は、画面にせず `Game.get_ui()` の次を呼ぶ。

@@ -773,6 +773,13 @@
 | `pause_controls` | 操作の一覧 | そのほか |
 | `pause_to_title` | タイトルへ戻る | 同じ |
 | `pause_resume` | 遊びに戻る | 同じ |
+| `pause_in_use` | 使用中 | 今持っている武器と、選んでいる鐘技 |
+| `pause_busy` | 今は替えられない | 武器を振っている途中 |
+| `pause_settings_desc` | 画面、音、操作、割り当てを変える。 | そのほか。選んだ項目の説明 |
+| `pause_to_title_desc` | ここまでを記録して、タイトルへ戻る。／続きは、最後の灯鐘から。 | 同じ |
+| `pause_resume_desc` | 止めた所から続ける。 | 同じ |
+| `value_upgrade` | 強化 | 武器の値の名前 |
+| `value_trait` | 持ち味 | 同じ。文は 7.1 の「持ち味」で、キーは `trait_<武器の ID>` |
 | `item_vial_name` | 澄み水 | 所持品 |
 | `item_vial_desc` | 飲むと傷がふさがる。灯鐘で休むと満ちる。／死者の口をぬらすための、塩のない水。／生きた者が飲んでも、ただの水だ。 | 所持品 |
 
