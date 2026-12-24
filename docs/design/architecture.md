@@ -114,18 +114,20 @@ func get_player() -> Player                 # いなければ null
 func get_camera() -> CameraRig
 func get_ui() -> UiRoot
 func get_loader() -> LevelLoader
-func new_game(slot: int) -> void
-func continue_game(slot: int) -> void
-func return_to_title() -> void
+func new_game(slot: int) -> void            # タイトルからだけ。枠を消して始める
+func continue_game(slot: int) -> void       # タイトルからだけ。読めなければ何も起きず、SaveManager.get_active_slot() も替わらない
+func return_to_title() -> void              # どこからでも。保存して枠を離れ、区域と主人公を片付ける。await しなくてよい
 func set_paused(paused: bool) -> void       # PLAYING と PAUSED の間だけ
 func set_scripted(active: bool) -> void     # 会話・休息・演出の間は true。操作を止める
 func rest_at(bell_id: StringName) -> void    # RestBell が、鳴った瞬間に呼ぶ。8.2 の休息
 func finish_rest() -> void                  # 立たせて操作を戻す。画面 rest は閉じるだけでよく、呼ばなくてよい
-func travel_to(bell_id: StringName) -> void
-func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめるの共通の道。await できる
+func travel_to(bell_id: StringName) -> void # 打ったことのある灯鐘だけ。開いている画面は、暗くなってから Game が閉じる
+func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめると同じ道。澄み水は満ち、着いたら保存する。await できる
 func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）
 func quit_game() -> void
 ```
+
+時間の掛かる流れ（移動・死亡・休息・タイトルへ）は通し番号を持ち、新しい流れが始まると古いほうは黙ってやめる。操作は**明け始めと同時に**返すので、`LOADING` の間に倒れても、休息の途中で移動しても、固まらない。
 
 `Game.Mode` を見て操作を受けるかを決めるのは `PlayerInput`・`CameraInput`（視点。遊んでいる間だけマウスの矢印を消す）・`UiRoot` だけ。ほかの部品は `mode_changed` で見た目を変える程度にとどめる。
 
@@ -541,7 +543,7 @@ func get_top() -> StringName                           # 無ければ &""
 func fade_out(seconds: float) -> void                  # await できる
 func fade_in(seconds: float) -> void                   # await できる
 func show_toast(text: String, icon: Texture2D = null) -> void
-func show_banner(kind: StringName, text: String) -> void   # &"region" &"death" &"boss_down" &"bell"
+func show_banner(kind: StringName, text: String) -> void   # &"region" &"boss_down" &"bell"。死亡は画面 death
 
 class_name UiScreen extends Control                    # すべての画面の親
 @export var pauses_game: bool = true
@@ -567,6 +569,7 @@ func set_glyph_text(text: String) -> void
 | `forge` | 武器の強化 | トルク |
 | `dialogue` | 会話 | `Npc` |
 | `message` | 碑文・記録・確認の問い | 各所 |
+| `death` | 「鐘は、途絶えた」。`finished` を待って暗転する | `Game` |
 | `disconnected` | コントローラーが外れた | `InputDevice` |
 | `ending` | 結末と制作の表示 | `Game.play_ending` |
 
@@ -919,7 +922,7 @@ signal ending_started(ending_id: StringName)
 
 **命中**: `Hitbox` が相手を見つける → `Hurtbox.take_hit` → `ActorBase.receive_hit` が結果を決める → 攻撃側と防御側が `freeze` → `Events.hit_landed` → `FeelDirector` が効果（`Fx`）・揺れ（`CameraRig`）・振動（`InputDevice`）を出し、音は `AudioManager` が聞いて鳴らす。
 
-**死亡**: `Player.died` → `Game` が `DEAD` にし、`GameState.drop_echoes`（位置は `SafeGround`）→ `request_autosave(true)` → 表示「鐘は、途絶えた」→ 暗転 → `LevelLoader.enter_region`（最後の灯鐘の区域）→ `LevelRoot.reset_actors` → `Player.spawn_at` → 明転 → `PLAYING`。死亡から操作できるまで 8 秒以内。
+**死亡**: `Player.died` → `GameState.drop_echoes`（位置は `SafeGround`）→ `request_autosave(true)` → `DEAD`、戻る区域が別なら裏で読み始める → 1.0 秒後に画面 `death`（1.9 秒。開いて 0.4 秒からは決定で飛ばせる）→ 暗転 0.5 秒 → `refill` → `LevelLoader.enter_region`（最後の灯鐘の区域。まだ打っていなければ始まりの区域の開始点。敵が戻る）→ `Player.spawn_at` → `PLAYING` → 明転 0.7 秒。操作できるまで 3.8 秒、飛ばせば最短 2.2 秒（別の区域でも同じ。上限は 8 秒）。ボスの部屋は `player_died` を自分で聞く。
 
 **落下死**: `KillZone` → 体力を 0 にして上と同じ。響き溜まりは、最後に 0.5 秒以上立っていた安全な床に置く。
 
@@ -927,7 +930,9 @@ signal ending_started(ending_id: StringName)
 
 **ボス**: 霧に入る → `BossArena` が壁を閉じる → `start_fight` → `boss_started`（曲・体力の棒）→ 撃破なら `set_flag(defeat_flag)`・残響・`boss_ended(true)`・壁を開く・保存。プレイヤーが死ねば `abort_fight`・`boss_ended(false)`。
 
-**切断**: `Input.joy_connection_changed` → `InputDevice.gamepad_lost` → `Game.set_paused(true)` → 画面 `disconnected`。再接続か、別の機器の決定で戻る。会話や休息の間は表示だけ出し、流れを壊さない。
+**ポーズ**: 止められるのは `PLAYING` の間だけ。会話・休息・死亡・暗転の間は、Start も窓から離れることも何も起こさない。止まるのは `World` と効果と世界の音、止まらないのは画面と曲・環境音（−8 dB、こもらせる）。窓から離れると画面 `pause` が開く。休息や死亡の途中で離れたら、遊びに戻った所で開く。
+
+**切断**: `Input.joy_connection_changed` → `InputDevice.gamepad_lost` → 画面 `disconnected`（遊んでいれば止まる）。再接続か、別の機器の決定で閉じ、止めていたのがこの知らせだけなら `pause` を開いて戻る。会話・休息・死亡の間は表示だけ出し、流れは裏で進む。
 
 ## 9. データの形式（`data/`）
 

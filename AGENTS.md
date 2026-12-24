@@ -110,6 +110,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - `Area3D` の `body_entered` の中で、当たりのある物を木に足したり消したりしない。`call_deferred` で後回しにする（手本 `src/world/objects/kill_zone.gd`）。
 - 倒れた敵は当たりの層が消えるので、領域の中にいても `body_exited` が来る。
 
+- `process_mode` で止めた体を戻すと、物理（Jolt）は初めの 1 刻みだけ、止めた場所にあるものとして数える。先に動かしても同じで、前にいた領域が `body_entered` を出す。戻す時は `collision_layer` を 0 にし、2 刻み待って戻す（手本 `Game._place_player`）。
+- 強制終了で保存を確かめるときは、外から `taskkill /F` で落とし、「保存していないので戻らない」対照を必ず 1 件入れる。確認用のスクリプトが普通に終わると、終了時の保存が走り、自動保存の証拠と取り違える。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

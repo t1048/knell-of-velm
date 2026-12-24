@@ -17,15 +17,15 @@
 
 | 場面 | 呼ぶもの | 担当 |
 |---|---|---|
-| 続きから | `SaveManager.get_latest_slot()` → `load_slot(n)` → `GameState.get_resume_region()` へ入り、`get_last_bell()` の灯鐘に置く（空なら区域の `start_marker`） | GAM-1 |
-| はじめる（空・壊れている・新しい版の枠） | `SaveManager.start_slot(n)`。消して、初めに戻して、最初の記録まで書く | GAM-1 |
-| タイトルへ戻る | `request_autosave()` → `set_active_slot(0)`。書き終えてから枠を離れる | GAM-1 |
+| 続きから | 画面は `Game.continue_game(SaveManager.get_latest_slot())` を呼ぶだけ。`load_slot(n)` → `GameState.get_resume_region()` へ入り、`get_last_bell()` の灯鐘に置く（空なら区域の `start_marker`）。澄み水は満ちる | `Game` |
+| はじめる（空・壊れている・新しい版の枠） | 画面は `Game.new_game(n)` を呼ぶだけ。`SaveManager.start_slot(n)` が、消して、初めに戻して、最初の記録まで書く | `Game` |
+| タイトルへ戻る | 画面は `Game.return_to_title()` を呼ぶだけ。`request_autosave()` → `set_active_slot(0)`。書き終えてから枠を離れる | `Game` |
 | 終了 | 何も呼ばない。`Game.quit_game()` でも窓の × でも、`SaveManager` が木を抜けるときに書く | — |
 | **死亡** | `Player.died` を受けた**その場で**（暗転や `await` より前に）`GameState.drop_echoes(ground.get_region(), ground.get_position())` → `SaveManager.request_autosave(true)` | `Game`（WLD-3 が実装済み） |
 | 休息 | `set_last_bell`（初めてなら `Events.bell_lit` が出る。ほかの所では出さない）→ `refill` → `request_autosave()` | `Game.rest_at`（WLD-3 が実装済み） |
-| 拾得・扉・近道・ボス撃破 | 印と中身を**同じフレームで**変えてから `request_autosave()`。例: `set_flag(拾った印)` と `add_item`、`set_flag(倒した印)` と `add_echoes` | WLD-4・BOS |
+| 拾得・扉・近道・ボス撃破 | 印と中身を**同じフレームで**変える。保存は、`Events` の `item_gained`・`flag_changed`・`boss_ended` を聞いて `Game` が頼むので、呼び忘れても残る（重ねて呼んでもよい）。例: `set_flag(拾った印)` と `add_item`、`set_flag(倒した印)` と `add_echoes` | WLD-4・BOS |
 | レベルアップ・強化・売買 | `level_up`・`upgrade_weapon`・`buy_item`・`sell_item` が true なら `request_autosave()`。レベルアップの後は `Player.refresh_from_state()` も呼ぶ | UI-4・UI-7 |
-| 区域の移動 | 入り終えたら `request_autosave()` | GAM-1 |
+| 区域の移動 | 何も呼ばない。灯鐘の移動・復帰は着いたとき、歩きは `region_entered` で、`Game` が `request_autosave()` を呼ぶ | `Game` |
 
 - 遊んでいる間の保存は `request_autosave` だけ。`save_slot` はその場で書き終えるまで止まる（実測で平均 8 ms、最大 9 ms。`request_autosave` は最大 0.3 ms）。
 - 枠が 0（タイトル・`--level` の検証用の部屋）の間は、何を呼んでも書かない。
