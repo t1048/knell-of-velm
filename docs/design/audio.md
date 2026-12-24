@@ -781,7 +781,7 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | 火だまりなど輪の音 | `AudioManager.start_loop(ID, 付ける物)`。物が消えれば止まる |
 | INP・UI | 設定の「音」の札で値を変えた時に鳴らす物: 全体と効果音は `ui_accept`、曲は今の曲、環境音は今の環境音 |
 | 済（AUD-5） | `cue_room.py town crypt` で測った。悪い 1 割の時刻でも、いちばん埋もれやすい `breaker_toll`・`breaker_windup` が街 +5 dB、墓所 +5 dB（岸も +5 dB） |
-| 済（AUD-5b） | 本物の環境音で `cue_room.py town crypt` を測り直した。いちばん悪い値は街 +6.7 dB（`soldier_windup`）、墓所 +7.0 dB（`breaker_windup`・`breaker_toll`）。どちらも戦いの層 |
+| 済（AUD-5b） | 本物の環境音で `cue_room.py town crypt` を測り直した。いちばん悪い値は街 +6.7 dB（`soldier_windup` と `breaker_toll` がほぼ並ぶ）、墓所 +7.0 dB（`breaker_windup`・`breaker_toll`）。どちらも戦いの層 |
 | PL（src の変更が要る） | 環境音の行に、鐘の印で変わる遠い鐘（墓所は鐘 C の後の低い倍音、通路は直前の鐘の余韻）と、高さか部屋で変わる風の大きさ（鐘楼）の欄を足すか。足さなくても、風と水と時々の音は鳴る |
 | WLD-9・NPC | B の印 `amb_clock`・`amb_shrine_bells` は場所だけで、鳴らす物がまだ無い。`clock_tick` は 1 歩ずつ呼び、間を 0.8 → 1.6 → 0.8 秒のように伸び縮みさせる。`shrine_bells` は 2.5〜6 秒おき。`forge_hammer` は 1 本に大小 2 打（0.30 秒おき）が入っていて、動き `work` の 0.60・0.90 秒に合う。2 打目を別に鳴らさない |
 | AUD-6b | 人の大きさの敵の足は、何もしなければ `step_boot`。槍兵の塩の足などを分けるなら、`FootstepPlayer` の `FEET` に `voice` と ID を 1 行足す。ボスは、技ごとに声の ID を分ける（ガルムが手本） |

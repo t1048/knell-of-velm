@@ -152,6 +152,15 @@
     "breaker_die": {"files": ["breaker_die"], "reach": "far", "max": 1, "priority": 4},
     "breaker_toll": {"files": ["breaker_toll"], "reach": "far", "max": 1, "priority": 5},
     "swing_giant": {"files": ["swing_giant_a", "swing_giant_b"], "reach": "far", "max": 2, "priority": 4, "pitch": 0.03},
-    "slam_ground": {"files": ["slam_ground_a", "slam_ground_b", "slam_ground_c"], "reach": "far", "max": 2, "priority": 5, "pitch": 0.03}
+    "slam_ground": {"files": ["slam_ground_a", "slam_ground_b", "slam_ground_c"], "reach": "far", "max": 2, "priority": 5, "pitch": 0.03},
+    "forge_hammer": {"files": ["forge_hammer_a", "forge_hammer_b", "forge_hammer_c"], "reach": "mid", "max": 1, "priority": 1, "pitch": 0.02},
+    "clock_tick": {"files": ["clock_tick_a", "clock_tick_b", "clock_tick_c"], "reach": "near", "max": 1, "priority": 1, "pitch": 0.02},
+    "shrine_bells": {"files": ["shrine_bells_a", "shrine_bells_b", "shrine_bells_c", "shrine_bells_d"], "reach": "mid", "max": 2, "priority": 1},
+    "amb_shutter": {"files": ["amb_shutter_a", "amb_shutter_b", "amb_shutter_c"], "reach": "mid", "max": 1, "priority": 1, "pitch": 0.04},
+    "amb_drip": {"files": ["amb_drip_a", "amb_drip_b", "amb_drip_c", "amb_drip_d", "amb_drip_e"], "reach": "mid", "max": 2, "priority": 1, "pitch": 0.04},
+    "amb_salt": {"files": ["amb_salt_a", "amb_salt_b", "amb_salt_c", "amb_salt_d"], "reach": "mid", "max": 1, "priority": 1, "pitch": 0.04},
+    "amb_moan": {"files": ["amb_moan_a", "amb_moan_b", "amb_moan_c"], "reach": "wide", "max": 1, "priority": 1, "pitch": 0.02},
+    "amb_gear": {"files": ["amb_gear_a", "amb_gear_b", "amb_gear_c"], "reach": "wide", "max": 1, "priority": 1, "pitch": 0.04},
+    "amb_creak_iron": {"files": ["amb_creak_iron_a", "amb_creak_iron_b", "amb_creak_iron_c"], "reach": "mid", "max": 1, "priority": 1, "pitch": 0.04}
   }
 }
