@@ -223,7 +223,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## InteractData — `data/player.json` の `interactions`
 
-物の使い方 1 種類。使う側の約束は [全体設計 4.7](../docs/design/architecture.md)、立つ位置の値は [characters.md](../docs/design/characters.md) 5.2i。
+物の使い方 1 種類。使う側の約束は [全体設計 4.7](../docs/design/architecture.md)、立つ位置の値は [animation.md](../docs/design/animation.md) 8 章。
 
 | キー | 形 | 省略 | 意味 |
 |---|---|---|---|

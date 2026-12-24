@@ -7,7 +7,7 @@ extends Interactable
 ##   鐘の門         … needs。印が全部立つまで開かず、調べると文が出る
 ## 一度開いたら flag_id の印が立ち、閉じない。境の通路の端の扉は RegionGate が動かすので、gate_door にそれを選ぶ
 ## （ここは案内と印だけを受け持ち、印が立てば RegionGate が開ける）。
-## 手が触れている間は props の表のとおりに回し、手が離れた後は自分の勢いで開き切る（characters.md 5.2i）。
+## 手が触れている間は props の表のとおりに回し、手が離れた後は自分の勢いで開き切る（animation.md 8 章）。
 
 const HINGE := 1.08  ## 押す拳から、小扉の軸まで m
 const HINGE_BEHIND := 0.78  ## 軸が体の右になる側から押すとき

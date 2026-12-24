@@ -5,7 +5,7 @@ extends Interactable
 
 signal pulled(player: Player)
 
-const ARM := 1.075  ## 軸から、拳が押す所まで m（characters.md 5.2i）
+const ARM := 1.075  ## 軸から、拳が押す所まで m（animation.md 8 章）
 const REST := 28.0  ## 始めの角度 度
 const BACK_SPEED := 40.0
 

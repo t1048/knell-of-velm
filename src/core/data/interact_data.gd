@@ -1,6 +1,6 @@
 class_name InteractData
 extends DataRow
-## 物の使い方 1 種類: 立つ位置、体の動き、物へ知らせる時刻。data/player.json の interactions（characters.md 5.2i）。
+## 物の使い方 1 種類: 立つ位置、体の動き、物へ知らせる時刻。data/player.json の interactions（animation.md 8 章）。
 ## 物（Interactable）は action にこの ID を書くだけでよい。
 
 var clip: StringName  ## 体の動き。空なら、その場で物を向くだけ（読む・話す・開かない扉）
