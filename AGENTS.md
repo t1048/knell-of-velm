@@ -181,6 +181,8 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 止めた敵の前で三角形を数えると、灯の影が使い回されて少なく出ることがある。毎コマ少し動かして数える（手本 `docs/screenshots/wld10/scripts/view.txt` の `live`）。
 - 色の測定は、流れる雲の影で L* が 6 ほど揺れる。材質の `cloud_shade` を 0 にした値も並べる。
 
+- 確認の場面で効果を撮るときは、背後のカメラでも撮る。主人公の正面で起きる事（残響の流れ込み・刃の光）は、体に隠れてほとんど見えない。肩ごしに回り込ませる（手本 `src/fx/echo_motes.gd` の `bend`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
