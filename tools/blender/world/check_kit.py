@@ -1,6 +1,6 @@
 """部品の数値の検査 (Blender も Godot も使わない。数秒)。違反があれば終了コード 1。
   .venv/Scripts/python tools/blender/world/check_kit.py [部品 ...]
-1. 三角形の数と上限、寸法  2. 隣り合わせたときの境の点の一致 (隙間 0)  3. 向きの裏返り  4. 桟橋・水道橋の歩く面の隙間と段
+1. 三角形の数と上限、寸法  2. 隣り合わせたときの境の点の一致 (隙間 0)  3. 向きの裏返り  4. 桟橋・水道橋・屋根・水路・橋の歩く面の隙間と段
 """
 import os
 import sys
@@ -19,6 +19,8 @@ ASSEMBLED = {
     "rest_bell": {"眠り": {**_rest, "crust": 1}, "灯": {**_rest, "glow": 1, "halo": 1}},
     "toll_bell": {"a": dict(base=1, bell=1, crack=1, mark_a=1, striker=1)},
     "lift_6": {"乗り口 1": dict(deck=1, rail_2=11, jamb=1, gate=1, lever_base=1, lever=1)},
+    "tide_gate_4": {"印 a": dict(frame=1, wheel=1, door=1, mark_a=1)},
+    "forge_set": {"工房": dict(a=1, ember=1), "移った先": dict(b=1, ember=1)},
 }
 
 
@@ -70,8 +72,8 @@ def walk_heights(P, T, xs, zs, low=-.12, high=.40):
     return out
 
 
-def walk_check(name, meshes, floor, wide, long, along):
-    """歩く面。隙間 (穴に収まるいちばん大きな円の直径) 0.20 m 以下、当たりの面 (y = floor) との差 -0.085〜+0.02 m。
+def walk_check(name, meshes, floor, wide, long, along, deep=.085, high=.02):
+    """歩く面。隙間 (穴に収まるいちばん大きな円の直径) 0.20 m 以下、当たりの面 (y = floor) との差 -deep〜+high m。
     along = つなぐ軸 (0 = X、2 = Z)。形違いのどの 2 枚の並びでも、境をまたいで調べる。wide・long = 横と、つなぐ向きの半分。"""
     step = .02
     across, run = np.arange(-wide + .09, wide - .08, step), np.arange(-long + step / 2, long, step)
@@ -81,12 +83,46 @@ def walk_check(name, meshes, floor, wide, long, along):
     for a in H.values():
         for b in H.values():
             line = np.concatenate([a, b], 1)
-            solid = np.isfinite(line) & (np.nan_to_num(line, nan=-9) > -.085)
+            solid = np.isfinite(line) & (np.nan_to_num(line, nan=-9) > -deep)
             top, sink = max(top, np.nanmax(line)), min(sink, line[solid].min())
             worst = max(worst, (2 * distance_transform_edt(~solid).max() - 1) * step)
-    fine = worst <= .201 and top <= .02
+    fine = worst <= .201 and top <= high
     print(f"歩く面 {name}: いちばん広い隙間 {worst:.2f} m、高さ {sink:+.3f}〜{top:+.3f} m", "" if fine else "  基準の外")
     return int(not fine)
+
+
+def town_check(got):
+    """区域 B の歩く面 (KIT-3)。屋根は 15 度の当たりの面からの高さ、水路と橋は当たりの箱からの高さで調べる。"""
+    import parts_roof as R
+    bad = 0
+    if "roof_4" in got:                                       # 傾きを引いて平らにし、縦 (Z)・横 (X) につなぐ
+        flat = [(n, P - np.stack([0 * P[:, 0], (2 - P[:, 2]) * R.T15 + R.STAND / R.C15, 0 * P[:, 0]], 1), *rest, T) for n, P, *rest, T in got["roof_4"]]
+        bad += walk_check("roof_4 (上へつなぐ)", flat, 0, 2, 2, 2, .125, .060) + walk_check("roof_4 (横へつなぐ)", flat, 0, 2, 2, 0, .125, .060)
+        for n, P, *_, T in flat:                              # 境の高さ: 上の端は次の 1 枚の下の端の下に隠れるか、同じ
+            lo, hi = P[np.abs(P[:, 0] + 2) < 1e-5], P[np.abs(P[:, 0] - 2) < 1e-5]
+            a, b = ({(round(y, 4), round(z, 4)) for _, y, z in Q} for Q in (lo, hi))
+            if a != b:
+                print("屋根の左右の境が違う", n, sorted(a ^ b)[:4])
+                bad += 1
+    if "canal_4" in got:
+        for n, P, N, UV, UV2, C, T in got["canal_4"]:
+            T = T[UV2[T[:, 0], 0] != 7]                        # つなぎ輪 (鉄) は歩く面でない
+            for z0, z1, y in ((-.5, 0, 0), (0, .5, -.3)):
+                h = walk_heights(P - (0, y, 0), T, np.arange(-1.98, 2, .02), np.arange(z0 + .03, z1 - .05, .02), -.12, .1)
+                hole, top, low = int(np.isnan(h).sum()), np.nanmax(h), np.nanmin(h)
+                ok = hole == 0 and top <= .04 and low >= -.085
+                print(f"歩く面 {n} 段 y {y:+.1f}: 高さ {low:+.3f}〜{top:+.3f} m、穴 {hole}", "" if ok else "  基準の外")
+                bad += not ok
+    if "bridge_6" in got:
+        for n, P, *_, T in got["bridge_6"]:
+            h = walk_heights(P, T, np.arange(-1.95, 1.96, .02), np.arange(-2.95, 2.96, .02), -.12, .1)
+            X, Z = np.meshgrid(np.arange(-1.95, 1.96, .02), np.arange(-2.95, 2.96, .02), indexing="ij")
+            h[np.hypot(abs(X) - 1.70, abs(Z) - 2.70) < .28] = 0      # 親柱の所を除く
+            hole, top, low = int(np.isnan(h).sum()), np.nanmax(h), np.nanmin(h)
+            ok = hole == 0 and top <= .06 and low >= -.085
+            print(f"歩く面 {n}: 高さ {low:+.3f}〜{top:+.3f} m、穴 {hole}", "" if ok else "  基準の外")
+            bad += not ok
+    return bad
 
 
 def main():
@@ -109,6 +145,9 @@ def main():
             else:
                 key = n.replace("_marks", "") if "shard" not in n and "door" not in n else name + "+"
             group[key] = group.get(key, 0) + len(T)
+            flips = np.where(np.einsum("ij,ij->i", area, N[T].mean(1)) < -1e-9)[0] if flip else ()
+            for t in flips:
+                print("  裏返り", n, np.round(P[T[t]], 3).tolist())
             print(f"{n:22s} {len(T):5d}         {len(P):5d}   {size[0]:.2f} x {size[1]:.2f} x {size[2]:.2f}", f"裏返り {flip}" if flip else "", f"つぶれ {thin}" if thin else "", "" if np.isfinite(P).all() else "NaN")
             bad += flip + (not np.isfinite(P).all())
         total = {}
@@ -126,6 +165,7 @@ def main():
         bad += walk_check("pier_4 (奥へつなぐ)", got["pier_4"], 0, 2, 2, 2) + walk_check("pier_4 (横へつなぐ)", got["pier_4"], 0, 2, 2, 0)
     if "aqueduct_8" in got:
         bad += walk_check("aqueduct_8", got["aqueduct_8"], 9.0, 1.65, 4, 0)
+    bad += town_check(got)
     # 床: 4 つの辺の線を、内側を向く同じ座標へ直して比べる (どの向き・どの床とも合うか)
     def floor_edges(P, T, half):
         out = []

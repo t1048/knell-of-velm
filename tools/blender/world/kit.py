@@ -11,6 +11,7 @@
 import numpy as np
 
 LAYER = {n: i for i, n in enumerate(["ashlar", "slab", "rock", "sand", "plaster", "roof_tile", "plank", "iron", "brass", "salt", "cloth", "rope"])}
+LAYER.update(dye=LAYER["cloth"] + .25, ink=LAYER["roof_tile"] + .25)      # 藍に染めた布と、藍の液。画像は元の層のまま、kit.gdshader が色を掛ける
 RIM = .028               # 格子をまたぐ辺の端の面取り
 
 

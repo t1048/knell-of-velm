@@ -354,7 +354,7 @@ func _beach() -> void:
 ## parts.json の当たりを線で重ねる。緑 = レイヤー 1 (カメラも遮る)、黄 = レイヤー 2 (体だけ)。
 func hits(part: String, at: Vector3, mesh: String) -> void:
 	for row: Dictionary in p.table[part]["collision"]:
-		if row.has("only_for") and not (row["only_for"] as Array).has(mesh):
+		if row.has("only_for") and not (row["only_for"] as Array).has(mesh) or (row.get("not_for", []) as Array).has(mesh):
 			continue
 		var shape: Shape3D
 		match str(row["shape"]):
@@ -376,6 +376,8 @@ func hits(part: String, at: Vector3, mesh: String) -> void:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.albedo_color = Color.GREEN if (row["layers"] as Array).has(1.0) else Color.YELLOW
+		mat.albedo_color.a = 0.35
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.no_depth_test = true
 		line.material_override = mat
 		var home := Vector3.ZERO

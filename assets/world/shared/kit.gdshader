@@ -1,6 +1,6 @@
 shader_type spatial;
 // 背景の部品すべてで使う材質 (art.md 5 章)。1 つの部品を 1 回の描画で済ませる。
-// UV2.x = 層の番号 0..11。UV2.y = 模様の貼り方:
+// UV2.x = 層の番号 0..11 (10.25 = 藍に染めた布。画像は 10 のまま、色だけ掛ける)。UV2.y = 模様の貼り方:
 //   0 = UV をそのまま使う (曲がった面、動く扉)。1 UV = 4 m
 //   1・2・3 = 部品の X・Y・Z の向きへ平らに投影する。模様の場所はワールドの位置で決まるので、
 //             部品をどの向きに並べても、隣の部品と切れ目なくつながる。UV には石の「種」の位置 (m) が入る。
@@ -23,6 +23,7 @@ uniform vec3 stone_tint : source_color = vec3(1.0);
 group_uniforms look;
 uniform vec3 salt_color : source_color = vec3(0.788, 0.820, 0.808);
 uniform vec3 moss_color : source_color = vec3(0.185, 0.225, 0.190);
+uniform vec3 dye = vec3(0.34, 0.41, 0.64);   // 染め布に掛ける値 (線形)。灰に寄せた藍 #2A3345 になる
 uniform float stone_vary = 0.17;   // 石 1 個ごとの明るさの幅
 uniform float normal_depth = 1.0;
 
@@ -42,7 +43,7 @@ float hash(vec3 p) {
 void vertex() {
 	mat3 basis = mat3(MODEL_MATRIX);
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_layer = floor(UV2.x + 0.5);
+	v_layer = floor(UV2.x * 4.0 + 0.5) * 0.25;
 	int mode = int(floor(UV2.y + 0.5));
 	v_inst = INSTANCE_CUSTOM;
 	if (dot(v_inst, v_inst) < 0.0001) {
@@ -94,7 +95,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 uvw = vec3(UV, v_layer);
+	vec3 uvw = vec3(UV, floor(v_layer));
 	vec3 color = texture(kit_color, uvw).rgb;
 	vec3 surf = texture(kit_surf, uvw).rgb;
 	vec4 wide = texture(kit_overlay, v_plane / 24.0);     // 24 m 周期の大きなむら
@@ -106,6 +107,9 @@ void fragment() {
 	color *= (1.0 + (v_stone - 0.5) * 2.0 * vary) * (is_floor ? 0.92 + 0.22 * wide.r : 0.82 + 0.36 * wide.r) * (0.70 + 0.60 * v_inst.z);
 	if (is_stone) {
 		color *= mix(vec3(0.985, 1.0, 1.015), vec3(1.02, 1.0, 0.965), fract(v_stone * 7.31)) * stone_tint;
+	}
+	if (fract(v_layer) > 0.1) {
+		color *= dye;
 	}
 	float occ = COLOR.r;
 	color *= mix(0.30, 1.0, occ) * (1.0 + 0.30 * COLOR.a * (0.4 + near.a));   // 擦れた角は明るい
