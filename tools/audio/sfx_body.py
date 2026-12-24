@@ -465,7 +465,7 @@ def walk(path: Path) -> list[str]:
     gen = core.rng("walk")
     sounds = json.loads(sheet.SOUNDS.read_text(encoding="utf-8"))["sounds"]
     last: dict[str, str] = {}
-    page = np.zeros((core.samples(44.0), 2))
+    page = np.zeros((core.samples(60.0), 2))
 
     def put(name: str, at: float, db: float = 0.0, slow: float = 1.0) -> None:
         files = [f for f in sounds[name]["files"] if f != last.get(name)] or sounds[name]["files"]
