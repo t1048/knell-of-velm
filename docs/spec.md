@@ -399,7 +399,7 @@
 | AUD-6 | 槍兵・灯持ち・鐘割り・王の剣の波の音（26 ID・52 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
 | AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 済 |
 | CHR-19 | 塩の聖女イゼルのモデル | B | tools/blender/、assets/characters/izel/ | CHR-10 | B | 済 |
-| CHR-20 | イゼルのクリップ 16 | B | 同上 | CHR-19 | B | 未 |
+| CHR-20 | イゼルのクリップ 16 | B | 同上 | CHR-19 | B | 進行中 |
 | BOS-3 | イゼルの技 7 つ | A | src/bosses/izel/、data/ | BOS-2、PLY-6、FX-2、CHR-20 | G | 未 |
 | KIT-4 | 区域 C の背景部品（塩の柱・棺・聖堂） | B | tools/blender/world/、assets/world/c_crypt/ | KIT-3 | B | 未 |
 | WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 未 |
@@ -423,7 +423,7 @@
 | WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 未 |
 | WLD-15 | 区域 D の配置・三つの鐘の扉・ボス | A | src/world/levels/d_tower/ | WLD-14、WLD-12、BOS-5 | G | 未 |
 | WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15 | G | 未 |
-| AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 進行中 |
+| AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
 | AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 未 |
 | END-1 | 結末 2 種の演出と制作の表示 | A | src/ui/ending/、src/world/objects/final_choice* | WLD-15、UI-3、AUD-8 | G | 未 |
 | REV-4 | M4 の審査 | 審 | （所見だけ） | END-1、WLD-16 | 文 | 未 |
