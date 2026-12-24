@@ -367,7 +367,7 @@
 | REV-2 | M2 の審査 | 審 | （所見だけ） | WLD-7、PLY-6、UI-5、UI-6 | 文 | 済 |
 | GATE-1a | 区切り 1（区域 A）の確認だけ 前半: 操作・機器・カメラ・戦闘・画面の 29 基準 | 審 | docs/test-report.md（結果だけ） | UI-5、UI-6 | G | 済 |
 | GATE-1b | 同 後半: 死亡・成長・保存・世界・美術・音・重さ | 審 | 同上 | GATE-1a | G | 済 |
-| FIX-2a | 区切り 1 のまとめ直し: 主人公・敵・画面 | A | src/player/、src/enemies/、src/bosses/、src/fx/、src/ui/ | GATE-1a、GATE-1b、REV-2 | G | 進行中 |
+| FIX-2a | 区切り 1 のまとめ直し: 主人公・敵・画面 | A | src/player/、src/enemies/、src/bosses/、src/fx/、src/ui/ | GATE-1a、GATE-1b、REV-2 | G | 済 |
 | FIX-2b | 同: 世界とカメラ | A | src/world/、src/camera/、src/save/safe_ground.gd | 同上 | G | 進行中 |
 | PLAY-2 | **ディレクターのプレイ 2**: タイトルからガルム撃破まで | 遊 | — | REV-2、AUD-4、AUD-4b、AUD-4c | 人 | 未 |
 
@@ -377,7 +377,7 @@
 |---|---|---|---|---|---|---|
 | CHR-13 | 大鉈のモデルと動き 5 | B | tools/blender/、assets/characters/weapons/、player/ | CHR-6 | B | 済 |
 | CHR-14 | 長槍・王の剣のモデルと動き 6 | B | 同上 | CHR-13 | B | 済 |
-| PLY-7 | 武器 3 種の技と切り替え（大鉈の踏ん張り・王の剣の波） | A | src/player/、data/ | PLY-6、CHR-14 | G | 未 |
+| PLY-7 | 武器 3 種の技と切り替え（大鉈の踏ん張り・王の剣の波） | A | src/player/、data/ | PLY-6、CHR-14 | G | 進行中 |
 | CHR-15 | 灯持ちのモデル | B | tools/blender/、assets/characters/lantern_bearer/ | CHR-5 | B | 済 |
 | CHR-15b | 灯持ちのクリップ 13（rise を含む） | B | 同上 | CHR-15 | B | 済 |
 | CHR-16 | 塩の槍兵のモデル | B | tools/blender/、assets/characters/salt_lancer/ | CHR-5 | B | 済 |
