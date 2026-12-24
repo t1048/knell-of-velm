@@ -12,7 +12,7 @@
 ## 1. 今の状態
 
 - 作品: 「沈鐘のヴェルム ― KNELL OF VELM」。Godot 4.8・GDScript のソウルライク。**コントローラー対応は必須**（ディレクターの条件）。初見 60〜90 分。
-- 作業場所: `D:/Document/repo/knell-of-velm`（main に直接コミット、push なし）。C への控えは、コミットのたびに自動（post-commit）と `sh _tmp_specs/backup.sh`。
+- 作業場所: `D:/Document/repo/knell-of-velm`（main に直接コミット、push なし）。2026-12-25 の 1〜3 時ごろに、D ドライブは外付け HDD（I-O DATA、USB）へ移行済み。そのとき C の控えは外され（post-commit と backup.sh は `.disabled`）、GitHub の origin に `347b0ff` まで上がった。**控えは作り直さない。その後の push はディレクターに確認中。**試遊版は D のリポジトリから直接更新する。
 - 作業ボード: 全 135 行のうち 74 行が済。岸（区域 A）は始まりからガルム撃破・鐘 A まで遊べる。街（区域 B）は地形だけ。墓所（C）・大鐘楼（D）・結末はこれから。
 - 試遊用のコピー: `C:/Users/kento/KnellPlaytest`（`PLAY.bat` ほか）。更新は `pwsh -File _tmp_specs/playtest.ps1`（Godot の順番待ちがあるので、バックグラウンドで動かす）。
 - Claude の 5 時間枠は、Opus 3 本を動かすと約 3 時間半で使い切った（2026-12-24 22:36 ごろ、3 本とも止まった。22:50 のリセットで Orca が自動で再開）。週間枠は木曜 22:00 にリセット。Antigravity（Gemini）は余裕がある。Muse・Cursor の CLI はこの PC に無い。
@@ -97,7 +97,7 @@ CHR-18b（鐘割りのクリップ）は受け入れ済み。申し送り: comba
 - 岸の試遊の感想は届いた（2026-12-25「いい感じ」。直す 2 点は FIX-2d）。
 - クレジットの「企画・監督」の名前（今は仮に t1048。END-1 までに要る）。
 - `agent-ops/config/model-routing.json` の古い Luna・Terra の行を消してよいか（`orchestrator.mjs` が起動しない原因。**許可が出るまで触らない**。決定ログは手で追記している）。
-- D ドライブの別の HDD への移行は「待って」と言われている。**始めない。** 岸も街も D で作っている。
+- GitHub へ、区切りごとに push してよいか（移行の後、C の控えが無いため）。
 
 ## 5. 決まり（守らないと起きたこと）
 
