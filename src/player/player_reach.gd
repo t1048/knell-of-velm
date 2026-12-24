@@ -97,7 +97,7 @@ func _get_cost(thing: Interactable) -> float:
 	var gap := thing.global_position - _player.global_position
 	gap.y = 0.0
 	var distance := gap.length()
-	var angle := rad_to_deg(_player.get_facing().angle_to(gap)) if distance > UNDERFOOT else 0.0
+	var angle := rad_to_deg(_player.get_facing().angle_to(gap)) if distance > maxf(UNDERFOOT, thing.underfoot) else 0.0
 	if angle > _tuning.interact_angle:
 		return INF
 	return distance + TURN_COST * angle / _tuning.interact_angle - (KEEP if thing == get_target() else 0.0)
@@ -118,7 +118,7 @@ func _find_stand(thing: Interactable) -> bool:
 	if absf(gap.y) > WAIST or not _is_open(thing):
 		return false
 	gap.y = 0.0
-	_stand = Transform3D(Basis.looking_at(gap) if gap.length() > 0.05 else _player.global_basis, _player.global_position)
+	_stand = Transform3D(Basis.looking_at(gap) if gap.length() > maxf(0.05, thing.underfoot) else Basis.looking_at(_player.get_facing()), _player.global_position)
 	return true
 
 

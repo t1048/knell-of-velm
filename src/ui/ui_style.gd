@@ -13,6 +13,7 @@ const STAMINA := Color("7fb59e")
 const RESONANCE := Color("a9e4f0")
 const PANEL := Color("0a151c")
 
+const SIZE_BANNER := 64
 const SIZE_HEADING := 44
 const SIZE_ITEM := 34
 const SIZE_BODY := 30
@@ -88,20 +89,24 @@ static func draw_text(on: CanvasItem, text: String, at: Vector2, size: int, colo
 	on.draw_string(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, real, color)
 
 
-## 左右の端が fade px かけて消える、暗い帯。
-static func draw_band(on: CanvasItem, rect: Rect2, alpha: float = 0.6, fade: float = 24.0) -> void:
-	var solid := Color(PANEL, alpha)
-	var clear := Color(PANEL, 0.0)
+## 左右の端が fade px かけて消える、暗い帯。rise を渡すと、上下の端も消える。
+static func draw_band(on: CanvasItem, rect: Rect2, alpha: float = 0.6, fade: float = 24.0, rise: float = 0.0) -> void:
 	fade = minf(fade, rect.size.x * 0.5)
+	rise = minf(rise, rect.size.y * 0.5)
 	var xs: Array[float] = [rect.position.x, rect.position.x + fade, rect.end.x - fade, rect.end.x]
-	var colors: Array[Color] = [clear, solid, solid, clear]
-	for i: int in 3:
-		if xs[i + 1] - xs[i] < 0.5:
-			continue
-		on.draw_polygon(
-				PackedVector2Array([Vector2(xs[i], rect.position.y), Vector2(xs[i + 1], rect.position.y),
-						Vector2(xs[i + 1], rect.end.y), Vector2(xs[i], rect.end.y)]),
-				PackedColorArray([colors[i], colors[i + 1], colors[i + 1], colors[i]]))
+	var ys: Array[float] = [rect.position.y, rect.position.y + rise, rect.end.y - rise, rect.end.y]
+	var across: Array[float] = [0.0, alpha, alpha, 0.0]
+	var down: Array[float] = [0.0 if rise > 0.0 else 1.0, 1.0, 1.0, 0.0 if rise > 0.0 else 1.0]
+	for j: int in 3:
+		for i: int in 3:
+			if xs[i + 1] - xs[i] < 0.5 or ys[j + 1] - ys[j] < 0.5:
+				continue
+			var points := PackedVector2Array()
+			var colors := PackedColorArray()
+			for corner: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
+				points.append(Vector2(xs[corner.x], ys[corner.y]))
+				colors.append(Color(PANEL, across[corner.x] * down[corner.y]))
+			on.draw_polygon(points, colors)
 
 
 ## 設計の座標（1920×1080）で置く。画面の比率が違っても、anchor（0〜1）の側からの距離を保つ。

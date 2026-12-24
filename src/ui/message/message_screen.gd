@@ -1,9 +1,9 @@
 class_name MessageScreen
 extends UiScreen
-## 文を 1 つ見せる画面（docs/design/ui.md 6.11）。今は確認（confirm）と知らせ（alert）。
+## 答えを待つ板（docs/design/ui.md 6.11）。確認（confirm）と知らせ（alert）。
+## 碑文と短い文は ReadBoard（UiRoot.show_reading）、記録は NoteScreen、会話は DialogueScreen。
 ## params: kind、text、accept（進むボタンの文）、cancel（やめる・閉じるボタンの文）。
 ## 答えは answered。閉じてから出るので、受けた側はすぐ次の画面を開いてよい。UiRoot.ask を使うと 1 行で書ける。
-# STUB: UI-3 … 碑文 read・記録 note の形。
 
 signal answered(accepted: bool)
 

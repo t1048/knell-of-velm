@@ -240,6 +240,26 @@
     "act_weapon_switch": "武器の切替",
     "act_weapon_prev": "前の武器",
     "act_weapon_next": "次の武器",
-    "act_pause": "ポーズ"
+    "act_pause": "ポーズ",
+    "a.read.move": "起きた鐘守は、光のあるほうへ。\n{move} 歩く　{look} 見まわす",
+    "a.read.interact": "戸は押す。鐘は打つ。文字は読む。\n{interact} 調べる",
+    "a.read.attack": "眠れない者は、鐘の音に寄ってくる。\n{attack_light} 軽攻撃",
+    "a.read.dash": "砂の上で止まると、足が沈む。\n{dodge} 長押しでダッシュ",
+    "a.read.lock": "一人を見て、ほかの者は耳で聞く。\n{lock_on} ロックオン",
+    "a.read.dodge": "振り上げた腕の、横を抜ける。\n{move}＋{dodge} 短く押して回避",
+    "a.read.guard": "盾は鐘の形。正面で受けること。\n{guard} 押すあいだガード",
+    "a.read.heal": "水は、相手から離れて飲むこと。\n{heal} 澄み水を飲む",
+    "a.read.rest": "火のある鐘を打てば、休める。\n{interact} 休む（倒した相手も戻る）",
+    "a.read.heavy": "軽い三度は盾が弾く。重い二度で崩れる。\n{attack_heavy} 強攻撃　長押しで溜め",
+    "a.read.lock_switch": "二人いたら、近いほうから。\n{lock_switch} ロックオンの相手を替える",
+    "a.read.art": "塩のひびは、胸の鐘で割れる。\n{bell_art} 響撃",
+    "a.read.backstab": "祈る者の後ろは、静かに歩くこと。\n真後ろで {attack_light} 背後攻撃",
+    "a.read.parry": "当たる寸前に、盾で鐘を打つように。\n{parry} 受け流し　崩れたら {attack_light}",
+    "b.read.market": "岸の鐘で量りをしまい、街の鐘で店を閉める。\n塔が鳴ったら、夜回りが火を消す。",
+    "b.read.belfry": "岸が鳴ったら、二十数えて打つ。\n塔を待たずに帰ってよい。",
+    "c.read.gate": "ここからは、声を小さく。\n寝つきのよい者ばかりではない。",
+    "c.read.choir": "鐘の鳴らない晩は、十二人で歌う。\n四つ目は塔に任せること。",
+    "d.read.way": "王にご用の方は、夕の鐘のあとで。\nそれまでは、上で歌っておられます。",
+    "d.read.stairs": "（どの段も、王の名が削られている）\n最後の段に、小さく「まだ」。"
   }
 }

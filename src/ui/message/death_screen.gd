@@ -6,12 +6,9 @@ extends UiScreen
 signal finished
 
 const RECT := Rect2(360, 480, 1200, 120)
-const BANNER_SIZE := 64  ## 大きな知らせの文字 px
 const APPEAR := 0.6
 const STAY := 1.9  ## 開いてから暗くなり始めるまで
 const SKIP_WAIT := 0.4  ## 倒れる前からの連打では飛ばさない
-const LINE := 260.0  ## 文の両側へ伸びる線
-const LINE_GAP := 40.0
 
 var _age: float = 0.0
 var _done: bool = false
@@ -72,15 +69,7 @@ func _finish() -> void:
 		finished.emit()
 
 
-## 音が途切れるように、線は文から離れるほど薄い。
 func _draw_banner() -> void:
 	var shown := smoothstep(0.0, 1.0, clampf(_age / APPEAR, 0.0, 1.0))
-	var middle := RECT.size * 0.5
-	var half := UiStyle.get_text_width(_text, BANNER_SIZE) * 0.5
 	UiStyle.draw_band(_banner, Rect2(-RECT.position.x, -20.0, UiStyle.DESIGN.x, RECT.size.y + 40.0), 0.5 * shown, 700.0)
-	UiStyle.draw_text(_banner, _text, middle, BANNER_SIZE, Color(UiStyle.TEXT, shown), HORIZONTAL_ALIGNMENT_CENTER)
-	for side: float in [-1.0, 1.0]:
-		var from := middle + Vector2(side * (half + LINE_GAP), 0.0)
-		var to := from + Vector2(side * LINE * shown, 0.0)
-		_banner.draw_polyline_colors(PackedVector2Array([from, to]),
-				PackedColorArray([Color(UiStyle.TEXT_WEAK, 0.9 * shown), Color(UiStyle.TEXT_WEAK, 0.0)]), 2.0, true)
+	UiShapes.draw_banner(_banner, _text, RECT.size * 0.5, shown)

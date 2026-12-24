@@ -33,12 +33,14 @@ const GROUPS: Dictionary[StringName, Array] = {
 	&"ui_move": [&"ui_up", &"ui_left", &"ui_down", &"ui_right"],
 	&"ui_side": [&"ui_left", &"ui_right"],
 	&"ui_tab": [&"ui_tab_left", &"ui_tab_right"],
+	&"ui_scroll": [&"look_up", &"look_down"],
 }
-## 割り当てでなく、マウスの動きで行う操作。
+## 割り当てでなく、マウスの動きかホイールで行う操作。
 const MOUSE_MOVES: Dictionary[StringName, StringName] = {
 	&"look": &"mouse_move", &"look_left": &"mouse_move", &"look_right": &"mouse_move",
 	&"look_up": &"mouse_move", &"look_down": &"mouse_move",
 	&"lock_switch": &"mouse_lr", &"lock_left": &"mouse_lr", &"lock_right": &"mouse_lr",
+	&"ui_scroll": &"mouse_wheel_down",
 }
 const KEY_NAMES: Dictionary[int, String] = {
 	KEY_ESCAPE: "Esc", KEY_CTRL: "Ctrl", KEY_BACKSPACE: "Back", KEY_DELETE: "Del", KEY_INSERT: "Ins",

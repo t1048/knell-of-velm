@@ -23,16 +23,13 @@ func is_over() -> bool:
 	return not until_flags.is_empty() and _count() == until_flags.size()
 
 
-# STUB: UI-3 … 碑文の形（kind = "read"）ができるまでは、知らせと同じ板で出る。
+## 文は碑文と同じ板。操作は止めないので、追われているときに調べても動ける。
 func interact(player: Player) -> void:
 	super(player)
 	if sound != &"":
 		AudioManager.play_sfx_at(sound, global_position + Vector3.UP * 1.2)
-	Game.set_scripted(true)
 	var key := StringName("%s_%d" % [text_key, _count()]) if counts_flags else text_key
-	var board := Game.get_ui().open_screen(&"message", {"kind": "read", "text": DataDB.get_text(key)}) as MessageScreen
-	await board.answered
-	Game.set_scripted(false)
+	Game.get_ui().show_reading(DataDB.get_text(key), self)
 
 
 func _count() -> int:

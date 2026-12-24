@@ -27,9 +27,9 @@
 | `regions.json` | `regions` | ID → 行 | `RegionData` |
 | `sounds.json`、`music.json`（まだ無い）、`audio_mix.json` | `sounds`／`music`・`ambience`／`mix`・`rooms` | 音。キーは [音の設計](../docs/design/audio.md) 7 章と `src/audio/*_data.gd` | `SoundData`、`MusicData`・`AmbienceData`、`MixData`・`RoomData` |
 | `moves/<ID>.json` | `character`、`clips`、`moves`、`sway` | `character` はファイル名と同じ ID。`moves` と `sway` は省略できる | `MoveData` |
-| `items.json`（まだ無い） | `items` | ID → 行 | `ItemData` |
+| `items.json` | `items` | ID → 行。武器と鐘技の拾い物はまだ無い（名前は `weapons.json`・`bell_arts.json` から出る） | `ItemData` |
 | `shop.json`（まだ無い） | `shop` | `[{ "item": ID, "price": 整数, "stock": 整数 }, …]`。並びが画面の順 | 辞書 |
-| `text/ui.json`、`text/notes.json`（`notes` はまだ無い） | `text`、`notes` | キー → 文。2 つのファイルで同じキーは使えない | 文字 |
+| `text/ui.json`、`text/notes.json` | `text`、`notes` | キー → 文。`{dodge}` はボタンの絵になる。碑文のキーは読んだ印と同じ（`a.read.move`）。2 つのファイルで同じキーは使えない | 文字 |
 | `text/dialogue.json`（まだ無い） | `dialogue` | ID → 会話 1 つ `{ }`。中の形は NPC-1 が決める | 辞書 |
 
 「まだ無い」ファイルは、この形で作れば `DataDB` がそのまま読む。

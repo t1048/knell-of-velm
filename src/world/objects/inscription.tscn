@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/objects/inscription.gd" id="1_inscription"]
+[ext_resource type="PackedScene" path="res://assets/world/common/read_slab.glb" id="2_part"]
+
+[node name="Inscription" type="Area3D"]
+script = ExtResource("1_inscription")
+action = &"look"
+prompt_key = &"prompt_read"
+underfoot = 0.9
+part = ExtResource("2_part")

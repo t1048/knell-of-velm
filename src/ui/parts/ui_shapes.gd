@@ -4,6 +4,8 @@ extends RefCounted
 
 const BELL_SIZE := Vector2(72, 86)  ## HudBell.BELL の元の大きさ
 const SALT_STEP := 9.0
+const BANNER_LINE := 260.0  ## 大きな知らせの、文の両側へ伸びる線
+const BANNER_GAP := 40.0
 
 
 ## 鐘。at は吊り元（上の中央）、height は舌を含まない高さ。swing は度。fill の濃さが 0 なら線だけ。
@@ -62,3 +64,16 @@ static func draw_board(on: CanvasItem, rect: Rect2, alpha: float = 0.96) -> void
 	on.draw_rect(rect, Color(UiStyle.PANEL, alpha))
 	on.draw_line(rect.position, Vector2(rect.end.x, rect.position.y), UiStyle.ROPE, 4.0)
 	on.draw_line(Vector2(rect.position.x, rect.end.y), rect.end, UiStyle.RULE, 2.0)
+
+
+## 大きな知らせの文と、両側へ伸びる線。middle は文の中央、shown は現れた度合い 0〜1。返すのは文の幅の半分。
+## 音が途切れるように、線は文から離れるほど薄い。
+static func draw_banner(on: CanvasItem, text: String, middle: Vector2, shown: float) -> float:
+	var half := UiStyle.get_text_width(text, UiStyle.SIZE_BANNER) * 0.5
+	UiStyle.draw_text(on, text, middle, UiStyle.SIZE_BANNER, Color(UiStyle.TEXT, shown), HORIZONTAL_ALIGNMENT_CENTER)
+	for side: float in [-1.0, 1.0]:
+		var from := middle + Vector2(side * (half + BANNER_GAP), 0.0)
+		var to := from + Vector2(side * BANNER_LINE * shown, 0.0)
+		on.draw_polyline_colors(PackedVector2Array([from, to]),
+				PackedColorArray([Color(UiStyle.TEXT_WEAK, 0.9 * shown), Color(UiStyle.TEXT_WEAK, 0.0)]), 2.0, true)
+	return half

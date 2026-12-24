@@ -74,6 +74,11 @@ func on_detail() -> void:
 	pass
 
 
+## 右スティックの上下とホイール。長い文を送る行の数で、正が下（ScrollText.scroll へ渡す）。
+func on_scroll(_lines: float) -> void:
+	pass
+
+
 ## 上に重なった画面が閉じて、また見えるようになった。値を読み直す所。
 func on_revealed() -> void:
 	pass

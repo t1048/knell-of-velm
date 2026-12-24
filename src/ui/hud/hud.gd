@@ -2,7 +2,6 @@ class_name Hud
 extends Control
 ## 戦闘中の表示の根（docs/design/ui.md 5 章）。部品を並べ、値を渡し、濃さを決める。UiRoot の子 Hud に付ける。
 ## 値は Player・GameState・Events から受け取るだけで、ここには持たない。
-# STUB: UI-3 … 知らせ・区域名。
 
 const VEIL := preload("res://assets/fx/hurt_veil.gdshader")
 const VEIL_LEVEL := 0.45  ## 体力が少ない間の、画面の縁の暗さ
@@ -15,7 +14,7 @@ const ECHO_SCREENS: Array[StringName] = [&"rest", &"level_up", &"shop", &"forge"
 var _player: Player
 var _fight: float = 0.0
 var _boss: bool = false
-var _was_fighting: bool = false
+var _was_fighting: bool = false  ## 前のフレームで戦っていた。外からは is_fighting で読む
 var _quiet: float = 0.0
 var _bars := HudBars.new()
 var _bell := HudBell.new()
@@ -89,7 +88,7 @@ func _process(delta: float) -> void:
 	var counting := ui != null and ui.get_top() in ECHO_SCREENS
 	_echoes.fade(1.0 if counting else 0.6 if fighting else 0.0, gone and not counting and not _echoes.is_sinking(), delta)
 	_lock.advance(gone, delta)
-	_prompt.advance(_player.get_nearest_interactable(), gone, delta)
+	_prompt.advance(_player.get_nearest_interactable(), gone or ui != null and ui.is_reading(), delta)
 	_boss_bar.advance(delta)
 	_boss_bar.fade(1.0 if _boss_bar.is_wanted() else 0.0, gone, delta)
 	_foes.visible = not gone
@@ -97,6 +96,11 @@ func _process(delta: float) -> void:
 	_veil_level = move_toward(_veil_level, VEIL_LEVEL if _bars.is_low() and not gone else 0.0, delta)
 	_veil.visible = _veil_level > 0.0
 	_veil_material.set_shader_parameter(&"level", _veil_level)
+
+
+## 戦いの最中か（docs/design/ui.md 5.3）。敵が気づいている・ロックオン中・ボス戦・当てた後と受けた後の 5 秒。
+func is_fighting() -> bool:
+	return is_instance_valid(_player) and _was_fighting
 
 
 func _get_locked() -> ActorBase:

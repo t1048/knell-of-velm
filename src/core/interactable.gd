@@ -17,6 +17,7 @@ const ZONE_MIDDLE := 0.9
 @export var action: StringName = &"look"  ## data/player.json の interactions の ID
 @export var prompt_key: StringName  ## data/text/ui.json のキー。いつ変えてもよい
 @export var focus_priority: int = 0  ## 重なったときに大きいほうを選ぶ
+@export var underfoot: float = 0.0  ## 踏んで使う物（床の碑文）。原点からこの距離 m の中では、どちらを向いていても使え、体の向きも変えない
 @export var needs_calm: bool = false  ## 気づいた敵が近くにいる間と、ボス戦の間は使えない。休息と会話だけ true（D-020）
 
 

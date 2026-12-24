@@ -8,12 +8,16 @@ signal screen_changed(top: StringName)
 const DISCONNECTED := &"disconnected"
 const PAUSE := &"pause"
 const DEATH := &"death"
+const WHEEL_LINES := 2.0  ## ホイール 1 目盛りで送る行
+const STICK_LINES := 16.0  ## 右スティックを倒し切ったとき、1 秒に送る行
+const STICK_REST := 0.2
 ## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
-## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: UI-3〜7・END-1）。
+## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: UI-4〜7・END-1）。
 const SCREENS: Dictionary[StringName, String] = {
 	&"title": "res://src/ui/title/title_screen.gd",
 	&"slots": "res://src/ui/slots/slots_screen.gd",
 	&"message": "res://src/ui/message/message_screen.gd",
+	&"note": "res://src/ui/message/note_screen.gd",
 	&"death": "res://src/ui/message/death_screen.gd",
 	&"dialogue": "res://src/ui/message/dialogue_screen.gd",
 	&"rest": "res://src/ui/rest/rest_screen.gd",
@@ -33,12 +37,23 @@ var _navigator := UiNavigator.new()
 var _dark: bool = false  ## 暗転に入ってから、明け始めるまで。画面の操作を受けない
 var _fade_serial: int = 0
 var _left: bool = false  ## 窓から離れている
+var _reading := ReadBoard.new()
+var _notices := Notices.new()
 
+@onready var _hud: Hud = $Hud
 @onready var _screens: Control = $Screens
 @onready var _fader: ColorRect = $Fader
 
 
 func _ready() -> void:
+	# 後ろから: HUD、読む板、知らせ、画面、暗転
+	_reading.name = "Reading"
+	_notices.name = "Notices"
+	_notices.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_notices.setup(_hud)
+	for part: Control in [_reading, _notices]:
+		add_child(part)
+		move_child(part, _screens.get_index())
 	InputDevice.gamepad_lost.connect(_on_gamepad_lost)
 	InputDevice.kind_changed.connect(func(_kind: InputDevice.Kind) -> void: _sync_mouse())
 	Game.mode_changed.connect(_on_mode_changed)
@@ -140,15 +155,24 @@ func _fade_to(alpha: float, seconds: float) -> void:
 
 # --- お知らせ ---
 
-# STUB: UI-3 … 今は表示しない。
-func show_toast(_text: String, _icon: Texture2D = null) -> void:
-	pass
+## 左の小さな知らせ。文に {weapon_switch} などのボタンの絵を入れられる。icon が無ければ小さな鐘。
+## 拾った物の名前は Events.item_gained から自分で出すので、呼ばなくてよい。
+func show_toast(text: String, icon: Texture2D = null) -> void:
+	_notices.add_toast(text, icon)
 
 
-## kind は &"region" &"boss_down" &"bell"。死亡だけは画面 death（DeathScreen）で、Game が開く。
-# STUB: UI-3 … 今は表示しない。
-func show_banner(_kind: StringName, _text: String) -> void:
-	pass
+## 中央の大きな知らせ。kind は &"region" &"boss_down" &"bell"。重なったら順に出す。死亡だけは画面 death（DeathScreen）で、Game が開く。
+func show_banner(kind: StringName, text: String) -> void:
+	_notices.add_banner(kind, text)
+
+
+## 碑文と、調べたときの短い文。操作は止めない（set_scripted は要らない）。source は読んだ物で、そこから離れると閉じる。
+func show_reading(text: String, source: Node3D) -> void:
+	_reading.open(text, source)
+
+
+func is_reading() -> bool:
+	return _reading.is_open()
 
 
 # --- 操作 ---
@@ -158,12 +182,17 @@ func _process(delta: float) -> void:
 		var step := _navigator.tick(delta)
 		if step != Vector2i.ZERO:
 			_stack[-1].on_move(step, _navigator.held)
+		var tilt := Input.get_axis(&"look_up", &"look_down")
+		if absf(tilt) > STICK_REST and not _stack.is_empty():
+			_stack[-1].on_scroll(tilt * STICK_LINES * delta)
 
 
 ## 切断の知らせが出ている間は、知らせが先に受け取るので、ここへは来ない。
 func _input(event: InputEvent) -> void:
 	if _stack.is_empty():
-		if event.is_action_pressed(&"pause") and Game.get_mode() == Game.Mode.PLAYING:
+		if is_reading() and _close_reading(event):
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed(&"pause") and Game.get_mode() == Game.Mode.PLAYING:
 			get_viewport().set_input_as_handled()
 			open_screen(PAUSE)
 		return
@@ -189,6 +218,22 @@ func _input(event: InputEvent) -> void:
 			return
 
 
+## 読む板を閉じる押し方か。閉じた A は調べるに、B は回避に使わせない。ただし戦っている間の B は、閉じながら避ける。
+## マウスのボタンでは閉じない（読みながら軽攻撃やガードを試せる）。
+func _close_reading(event: InputEvent) -> bool:
+	if Game.get_mode() != Game.Mode.PLAYING or event is InputEventMouse:
+		return false
+	var back := event.is_action_pressed(&"ui_cancel")
+	if not back and not event.is_action_pressed(&"ui_accept") and not event.is_action_pressed(&"interact"):
+		return false
+	_reading.close()
+	var spent: Array[StringName] = [&"interact"]
+	if not _hud.is_fighting():
+		spent.append(&"dodge")
+	Game.get_player().get_input().ignore_until_released(spent)
+	return true
+
+
 func _on_mouse_button(event: InputEventMouseButton) -> void:
 	if not event.pressed:
 		return
@@ -200,6 +245,9 @@ func _on_mouse_button(event: InputEventMouseButton) -> void:
 	elif event.button_index == MOUSE_BUTTON_RIGHT:
 		get_viewport().set_input_as_handled()
 		_do(&"ui_cancel")
+	elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		get_viewport().set_input_as_handled()
+		_stack[-1].on_scroll(WHEEL_LINES if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -WHEEL_LINES)
 
 
 func _do(action: StringName) -> void:

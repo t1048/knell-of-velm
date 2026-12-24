@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "items": {
+    "bell_shard": {
+      "name": "鐘片", "kind": "material", "sell_price": 150,
+      "description": "トルクに渡すと、武器を打ち直せる。\n割られた鐘のかけら。爪ではじくと、\n割れる前の音が、少しだけする。"
+    },
+    "echo_small": {
+      "name": "残響の欠片（小）", "kind": "echo", "echoes": 100,
+      "description": "使うと、残響を 100 得る。\n貝の内側に、誰かの声がこびりついた物。\n言葉までは聞き取れない。"
+    },
+    "echo_large": {
+      "name": "残響の欠片（大）", "kind": "echo", "echoes": 300,
+      "description": "使うと、残響を 300 得る。\n塩の中に、ひとりぶんの声が固まった物。\n笑っているように聞こえる。"
+    },
+    "clear_vessel": {
+      "name": "澄み水の器", "kind": "vessel",
+      "description": "澄み水を、一杯多く持てるようになる。\n岸守が弔いの家に配った器。\n底に、返す先の名が彫ってある。"
+    },
+    "note_a1": {
+      "name": "渡し守の帳面", "kind": "note",
+      "description": "舟の底板にはさまっていた。\n最後の方は、字が水ににじんでいる。"
+    },
+    "note_a2": {
+      "name": "ふたの裏の書きつけ", "kind": "note",
+      "description": "小さな棺のふたの裏に、炭で書いてある。\n網の結び目に似た、癖のある字。"
+    },
+    "note_b1": {
+      "name": "鋳掛け屋の注文帳", "kind": "note",
+      "description": "煤で黒くなった帳面。\n直した物には、丸が付いている。"
+    },
+    "note_b2": {
+      "name": "時計師の日誌", "kind": "note",
+      "description": "止まった時計の中に入っていた。\nどの時計も、同じ時刻で止めてある。"
+    },
+    "note_c1": {
+      "name": "写字生の控え", "kind": "note",
+      "description": "書庫の本に、一枚だけはさまっていた。\n清書する前の、下書きらしい。"
+    },
+    "note_c2": {
+      "name": "棺の名札", "kind": "note",
+      "description": "真鍮の名札。よく磨かれている。\n裏まで、刃物の跡がある。"
+    },
+    "note_d1": {
+      "name": "玩具に結んだ手紙", "kind": "note",
+      "description": "玩具の鐘に結んであった。結び目は固く、\n一度もほどかれていなかった。"
+    },
+    "note_d2": {
+      "name": "窓辺の手控え", "kind": "note",
+      "description": "濡れて乾いた紙の束。\n日付は、途中から書かれていない。"
+    }
+  }
+}

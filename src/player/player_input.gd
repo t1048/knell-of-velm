@@ -89,6 +89,12 @@ func clear_buffer() -> void:
 	_intent_age = 0.0
 
 
+## 今押したボタンを、離すまで遊びに渡さない。遊びを止めない板（ReadBoard）を閉じたときに UiRoot が呼ぶ。
+func ignore_until_released(actions: Array[StringName]) -> void:
+	for action: StringName in actions:
+		_ignored[action] = true
+
+
 ## 覚えている行動が出せない。この押しで初めてなら true。
 func mark_denied() -> bool:
 	var first := not _denied

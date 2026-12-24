@@ -11,6 +11,7 @@
 
 | `door_2.tscn`・`door_4.tscn` 扉 | `Interactables`。口（`arch_2`・`arch_4`）と同じ原点 | 下の「扉」 | 閂と、押す人の側が +Z。開く葉の先は、口から奥へ 1.9 m |
 | `locked_note.gd` 開かない理由の文 | `Interactables` に `Area3D` を置いて付ける | `text_key`、`until_flags`（全部立ったら無くなる）、`counts_flags`（立った数で文を替える） | 読む人の側が +Z。壁や板の面から 0.25 m 手前に置く（中に入れると選べない） |
+| `inscription.tscn` 床の碑文 | `Interactables` | `flag_id`（`a.read.move` など。story.md 5 章）と、区域の材質 `kit`。割れた版は `cracked` | 原点は床。1.2 × 0.8 m で、当たりは無い。踏むか 1.3 m まで近づくと読める。文は `ui.json` の、印と同じ名前のキー（全区域ぶん入っている） |
 | `pickup.tscn` 拾い物 | `Interactables` | `item_id`・`count`・`flag_id` | 原点は、立てる床。**台の上の物は、原点を台の手前の床に置き、`look_offset` で光だけを台へ上げる**（手本 `a_shore` の `PickupVessel01`） |
 | `break_wall.tscn` 壊れる壁・石板 | `Props/<部屋>`。口（`arch_2`）と同じ原点 | `flag_id`、`fragile`、`kit`（区域の材質） | どちらの側からでも壊せる |
 | `fog_gate.tscn` 霧の壁 | `Interactables` | `flag_id`（ボスを倒した印）、`passable`、`wide`（幅 8 m） | 外が +Z、闘技場の中が −Z。前後 1.5 m を平らに空ける |
