@@ -1,10 +1,12 @@
 class_name AnimUpperLayer
 extends RefCounted
 ## 上半身だけの重ね（ガード・武器の付け替え）。AnimDriver が姿勢を決めた直後に、背骨から先の骨へ上書きする。
-## 背骨の根元は重ねるクリップの腰の向きに合わせる。脚が走っていても、盾の向きは揺れない。
+## 胸から先は重ねるクリップの腰の向きに合わせる。脚が走っていても、盾の向きは揺れない。
+## 腰とのねじれは背骨の節に等分する（根元 1 節に集めると、腰の小物が体から離れて見える）。
 
 const HIPS := &"Hips"
 const SPINE := &"Spine"  ## ここから先を重ねる
+const SPINE_CHAIN: Array[StringName] = [&"Spine", &"Chest", &"UpperChest"]  ## ねじれを分ける節。根元から順
 const FADE := 0.12  ## 重ね始め・外し・重ねるクリップの切り替えにかける秒
 
 var _skeleton: Skeleton3D
@@ -12,6 +14,7 @@ var _player: AnimationPlayer
 var _prefix: String  ## トラックのパスの、骨の名前の前まで
 var _hips: int = -1
 var _bones: PackedInt32Array = []  ## 先頭が背骨の根元
+var _chain: PackedInt32Array = []  ## _bones のうち SPINE_CHAIN にある骨。根元から順
 var _tracks: Dictionary[StringName, PackedInt32Array] = {}  ## クリップ → 骨ごとの回転のトラック
 var _hips_paths: Array[int] = []  ## 腰から根元までの骨
 
@@ -37,6 +40,10 @@ func _init(skeleton: Skeleton3D, player: AnimationPlayer, skip: PackedInt32Array
 		_hips_paths.push_front(bone)
 		bone = skeleton.get_bone_parent(bone)
 	_collect(skeleton.find_bone(SPINE), skip)
+	for id: StringName in SPINE_CHAIN:
+		var spine := skeleton.find_bone(id)
+		if _bones.has(spine):
+			_chain.append(spine)
 	_pose.resize(_bones.size())
 	_from.resize(_bones.size())
 
@@ -69,11 +76,16 @@ func apply(delta: float) -> void:
 	for i: int in _hips_paths.size():
 		wanted *= _sample(tracks[i], _hips_paths[i])
 	var current := _skeleton.get_bone_global_pose(_hips).basis.get_rotation_quaternion()
+	# 今の腰から見た、合わせる向きまでのねじれ。1 節の分ずつ、その節より下の向き（below）を通して掛ける。
+	var share := Quaternion.IDENTITY.slerp((current.inverse() * wanted).normalized(), 1.0 / maxi(_chain.size(), 1))
+	var below := Quaternion.IDENTITY
 	for i: int in _bones.size():
 		var bone := _bones[i]
 		var pose := _sample(tracks[_hips_paths.size() + i], bone)
-		if i == 0:
-			pose = (current.inverse() * wanted * pose).normalized()
+		if _chain.has(bone):
+			var turned := (below.inverse() * share * below * pose).normalized()
+			below = (below * pose).normalized()
+			pose = turned
 		if _switch > 0.0:
 			pose = pose.slerp(_from[i], smoothstep(0.0, 1.0, _switch))
 		_pose[i] = pose
