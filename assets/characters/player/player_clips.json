@@ -310,6 +310,87 @@
         1.0
       ]
     },
+    "spear_light_1": {
+      "length": 0.9,
+      "loop": false,
+      "active": [
+        0.28,
+        0.38
+      ],
+      "lunge": [
+        0.18,
+        0.38,
+        0.8
+      ]
+    },
+    "spear_light_2": {
+      "length": 0.95,
+      "loop": false,
+      "active": [
+        0.3,
+        0.4
+      ],
+      "lunge": [
+        0.2,
+        0.4,
+        0.8
+      ]
+    },
+    "spear_heavy": {
+      "length": 1.4,
+      "loop": false,
+      "active": [
+        0.62,
+        0.78
+      ],
+      "lunge": [
+        0.52,
+        0.78,
+        1.6
+      ],
+      "hold_at": 0.465
+    },
+    "spear_run": {
+      "length": 1.1,
+      "loop": false,
+      "active": [
+        0.38,
+        0.52
+      ],
+      "lunge": [
+        0.28,
+        0.52,
+        2.4
+      ]
+    },
+    "spear_dodge": {
+      "length": 0.85,
+      "loop": false,
+      "active": [
+        0.24,
+        0.35
+      ],
+      "lunge": [
+        0.14,
+        0.35,
+        1.2
+      ]
+    },
+    "royal_heavy": {
+      "length": 1.55,
+      "loop": false,
+      "active": [
+        0.7,
+        0.88
+      ],
+      "lunge": [
+        0.6,
+        0.88,
+        0.9
+      ],
+      "hold_at": 0.525,
+      "wave": 0.7
+    },
     "hit_light": {
       "length": 0.45,
       "loop": false

@@ -11,8 +11,19 @@ from kov.body import _grid_flip
 Y = np.array([0, 1.0, 0])
 
 
+def pure(g, white, deep, rough=0.30, metalness=0.12):
+    """王の剣の刃。塩の白。錆も欠けも汚れも無く、奥まった所だけが少し沈む。"""
+    n = g.noise(9, 3, stretch=(3, 3, 0.4))
+    cav = 1.0 - g.ao
+    c = g.mix(white, deep, ((n - 0.5) * 0.5 + cav * 0.9).step(0.10, 0.75))
+    line = g.edge.step(0.0105, 0.0120) * g.edge.step(0.0150, 0.0135)      # 縁に沿う、まっすぐな彫り線 1 本
+    c = g.mix(c, tuple(x * 0.45 for x in deep), line * 0.85)
+    c = g.mix(c, (0.80, 0.85, 0.83), g.edge.step(0.0060, 0.0015) * 0.7)
+    g.finish(c, (rough + (n - 0.5) * 0.10).clamp(), n * 0.0 + metalness, g.noise(50, 2, stretch=(3, 3, 0.15)) * 0.00006 - line * 0.0010)
+
+
 def extra_materials(xs=1.0):
-    from kov.materials import cloth, leather, metal, wood
+    from kov.materials import BRASS, cloth, leather, metal, wood
     return {
         "shield_face": (cloth, dict(dark=(0.012, 0.021, 0.064), light=(0.037, 0.059, 0.150), salt=0.0, rough=0.62, emblem=(0.36, 0.33, 0.25), emblem_at=((-.055 * xs, .035), .40), weave=.005)),
         "wood": (leather, dict(dark=(0.035, 0.022, 0.014), light=(0.115, 0.072, 0.040), stitch=False)),
@@ -20,6 +31,12 @@ def extra_materials(xs=1.0):
         "cleaver_body": (metal, dict(base=(0.105, 0.112, 0.118), bright=(0.34, 0.35, 0.34), dark=(0.034, 0.036, 0.040), rust=(0.105, 0.052, 0.026), rough=0.46, metalness=0.85, groove=False, verd=0.85, scratch=(1.5, 1.5, 0.4))),
         "honed": (metal, dict(base=(0.50, 0.52, 0.53), bright=(0.82, 0.83, 0.82), dark=(0.27, 0.28, 0.29), rough=0.20, metalness=0.97, groove=False, scratch=(3, 0.2, 3), scratch_h=0.00010)),
         "greased": (wood, dict(dark=(0.014, 0.009, 0.006), light=(0.062, 0.038, 0.021), rough=0.36, salt=0.7, crack=0.5)),
+        # 長槍: 塩で白く枯れた柄、暗い鉄の穂。刃の縁だけが光る
+        "bleached": (wood, dict(dark=(0.075, 0.070, 0.060), light=(0.235, 0.225, 0.195), rough=0.72, salt=0.5, crack=0.8)),
+        "spearhead": (metal, dict(base=(0.27, 0.29, 0.30), bright=(0.74, 0.76, 0.75), dark=(0.085, 0.095, 0.10), rust=(0.12, 0.066, 0.036), rough=0.30, metalness=0.92, groove=False, verd=0.70, scratch=(3, 3, 0.15), scratch_h=0.00012)),
+        # 王の剣: 塩の白の刃と、曇りの無い真鍮
+        "salt_white": (pure, dict(white=(0.620, 0.675, 0.655), deep=(0.33, 0.39, 0.39))),
+        "royal_brass": (metal, dict({k: v for k, v in BRASS.items() if k not in ("verdigris", "rust")}, groove=False)),
     }
 
 
@@ -113,6 +130,101 @@ def cleaver():
         s = 1 if i % 2 else -1
         parts.append(dome([s * rs.uniform(.008, .012), rs.uniform(-.026, .022), rs.uniform(.106, .152)], [s, rs.uniform(-.5, .5), .5], rs.uniform(.0025, .0050), rs.uniform(.002, .004), "salt", 6, 2))
     return join(parts, "cleaver")
+
+
+SPEAR = dict(length=1.75, butt=.38)                   # 握りから穂先まで (combat.md 8 章)、握りから石突きまで (膝をつくと、石突きがちょうど床に着く)
+
+
+def long_spear():
+    """長槍。墓所の番の槍。塩で白く枯れた柄の先に、口を手元へ向けた鐘があり、その上から細長い穂が伸びる。石突きは小さな鉄の釣鐘のおもり。"""
+    zs = np.array([1.300, 1.320, 1.350, 1.395, 1.440, 1.500, 1.560, 1.620, 1.670, 1.710, 1.735, 1.750])
+    half = pchip([1.300, 1.320, 1.350, 1.395, 1.440, 1.560, 1.670, 1.735, 1.750], [.0110, .0125, .0230, .0350, .0385, .0315, .0190, .0062, .0004], zs)
+    tk = pchip([1.30, 1.36, 1.44, 1.62, 1.75], [.0120, .0110, .0095, .0062, .0010], zs)
+    rows = []
+    for z, w, t in zip(zs, half, tk):                   # 菱形の断面に、中央の峰
+        q = [(0, w), (t * .34, w * .58), (t * .72, w * .16), (t, 0), (t * .72, -w * .16), (t * .34, -w * .58)]
+        rows.append([(x, y, z) for x, y in q] + [(-x, -y, z) for x, y in q])
+    P = np.array(rows)
+    e = np.tile([0, .010, .02, .02, .02, .010], 2)[None] * np.ones((len(zs), 1))
+    parts = [sheet(P, "spearhead", True, flip=_grid_flip(P), edge=e).tint(wear=.7)]
+    # 鐘: 口が手元の側。穂を受ける筒を兼ねる
+    parts.append(revolve([(1.128, .0150), (1.112, .0470), (1.118, .0540), (1.131, .0520), (1.156, .0415), (1.195, .0330), (1.232, .0295), (1.256, .0235), (1.268, .0160), (1.300, .0150), (1.326, .0128), (1.332, .0060)],
+                         [0, 0, 0], "brass_plain", UP, sides=16, sx=.86).tint(wet=.5, wear=.55).density(1.5))
+    parts.append(revolve([(1.166, .0375), (1.168, .0422), (1.178, .0408), (1.180, .0345)], [0, 0, 0], "brass_plain", UP, sides=16, sx=.86))
+    # 柄: わずかに曲がった 1 本の木。握りだけ革を巻く
+    g = np.concatenate([np.linspace(-.325, -.105, 5), np.linspace(.105, 1.150, 14)])
+    calm = lambda z: smoothstep(.10, .5, z) * smoothstep(1.15, .8, z)
+    bow = lambda z: np.stack([.0030 * np.sin(z * 4.1) * calm(z), .0040 * np.sin(z * 3.1) * calm(z), z], 1)
+    for a, b in ((0, 5), (5, 19)):
+        z = g[a:b]
+        shaft = tube(bow(z), np.interp(z, [-.325, -.1, .1, 1.15], [.0150, .0148, .0152, .0136]), "bleached", 10, 1.0, up=Y, caps=False)
+        shaft.wet = smoothstep(.75, 1.12, shaft.V[:, 2]) * .8 + smoothstep(-.2, -.32, shaft.V[:, 2]) * .6
+        parts.append(shaft.tint(wear=.5).density(1.3))
+    h = lin(-.112, .112, 11)
+    parts.append(tube(np.stack([0 * h, 0 * h, h], 1), np.interp(h, [-.112, 0, .112], [.0160, .0168, .0160]), "grip", 10, 1.0, up=Y, caps=False).density(1.3))
+    for z, r in ((-.112, .0185), (.112, .0185), (.62, .0165), (.645, .0165), (1.078, .0172), (1.100, .0178)):       # 柄を締める綱と金具
+        parts.append(revolve([(z - .010, r * .72), (z - .009, r), (z + .009, r), (z + .010, r * .72)], [0, 0, 0], "iron" if abs(z) < .2 else "cord", UP, sides=10))
+    # 石突き: 小さな鐘形のおもり
+    parts.append(revolve([(-.300, .0150), (-.304, .0185), (-.322, .0205), (-.346, .0230), (-.358, .0275), (-.364, .0270), (-.366, .0150), (-.372, .0110), (-.380, .0)], [0, 0, 0], "iron", UP, sides=14).tint(wear=.7))
+    rs = np.random.RandomState(14)                      # 墓所の塩: 鐘の肩と、穂の付け根に育った粒
+    for i in range(16):
+        a, up = rs.uniform(0, 2 * np.pi), i % 4 == 0
+        z, r = (rs.uniform(1.300, 1.322), .0135) if up else (rs.uniform(1.124, 1.154), 0)
+        r = r if up else float(np.interp(z, [1.118, 1.131, 1.156], [.0535, .0518, .0413]))
+        k = rs.uniform(.0040, .0085)
+        n = np.array([np.cos(a), np.sin(a), .5])
+        parts.append(dome([np.cos(a) * r * .86, np.sin(a) * r, z], n, k, k * rs.uniform(.7, 1.3), "salt", 5, 2))
+    return join(parts, "long_spear")
+
+
+ROYAL = dict(length=1.10, slit=(.165, .610))           # 握りから刃先まで (combat.md 8 章)、刃の中の透かしの下端と上端
+
+
+def royal_sword():
+    """王の剣。欠けも錆も無い塩の白の刃。中央に、裾の開いた細長い鐘の形の透かしが通り、音叉のようによく鳴る。鍔は手元へ垂れる鐘の口の縁、柄頭は輪。"""
+    z0, z1 = ROYAL["slit"]
+    hz = z0 + (z1 - z0) * np.array([0, .03, .08, .16, .30, .50, .72, .90, .97, 1])
+    hw = np.array([.0205, .0190, .0150, .0125, .0112, .0104, .0096, .0084, .0060, .0024])
+    zs = np.concatenate([[.088, .105, .135], hz, [.66, .74, .82, .90, .96, 1.01, 1.05, 1.08, 1.095, 1.10]])
+    W = pchip([.088, .135, .30, .60, .82, .93, 1.01, 1.06, 1.09, 1.10], [.0365, .0395, .0415, .0425, .0400, .0350, .0245, .0140, .0050, .0004], zs)
+    t = pchip([.088, .40, .85, 1.05, 1.10], [.0062, .0056, .0046, .0032, .0008], zs)
+    k = np.array([int(np.argmin(np.abs(hz - z))) if z0 - 1e-6 <= z <= z1 + 1e-6 else -1 for z in zs])
+    h = np.where(k >= 0, hw[np.maximum(k, 0)], np.minimum(.010, W * .30))
+    bev = np.maximum(W * .62, h + (W - h) * .30)
+    ys = np.stack([W, bev, h, 0 * W, -h, -bev, -W], 1)
+    X = t[:, None] * np.array([0, .80, 1, 1, 1, .80, 0])
+    rows = np.flatnonzero(k >= 0)
+    cells = np.ones((len(zs) - 1, 6), bool)
+    cells[rows[0]:rows[-1], 2:4] = False
+    e = np.array([0, .009, .02, .02, .02, .009, 0])[None] * np.ones((len(zs), 1))
+    parts, side = [], {}
+    for s in (1, -1):
+        P = side[s] = np.stack([X * s, ys, np.repeat(zs[:, None], 7, 1)], -1)
+        parts.append(sheet(P, "salt_white", ref=[0, 0, .6], cells=cells, edge=e).density(1.2))
+    a, b = rows[0], rows[-1]
+    loop = [(i, 2) for i in range(a, b + 1)] + [(b, 3)] + [(i, 4) for i in range(b, a - 1, -1)] + [(a, 3)]
+    Q = np.stack([[side[s][i, j] for i, j in loop] for s in (1, -1)])
+    n, mid = grid_normals(Q, True), Q.reshape(-1, 3).mean(0)
+    parts.append(sheet(Q, "salt_white", True, flip=bool(np.sum(n * (Q - mid)) > 0)))
+    # 柄
+    g = lin(-.118, .058, 11)
+    parts.append(tube(np.stack([0 * g, 0 * g, g], 1), np.interp(g, [-.118, -.03, .058], [.0130, .0158, .0142]), "grip", 12, .92, up=Y, caps=False))
+    for z in (-.120, -.056, .056):
+        parts.append(revolve([(z - .005, .012), (z - .005, .0182), (z + .005, .0182), (z + .005, .012)], [0, 0, 0], "royal_brass", UP, sides=14))
+    # 鍔: 中央の鐘の肩から、口の縁が手元へ向かって垂れて広がる
+    parts.append(revolve([(.056, .012), (.054, .0250), (.060, .0275), (.070, .0235), (.088, .0195), (.100, .0165), (.106, .0100), (.108, .0)], [0, 0, 0], "royal_brass", UP, sides=16, sx=.80))
+    a = lin(-1, 1, 21)
+    q = np.abs(a)
+    path = np.stack([0 * a, a * .132, .082 + .010 * np.sin(np.minimum(q / .5, 1) * np.pi) - .064 * q ** 2.4], 1)
+    parts.append(tube(path, np.interp(q, [0, .4, .8, 1], [.0120, .0095, .0100, .0135]), "royal_brass", 10, .72, up=UP))
+    for s in (1, -1):
+        parts.append(dome([0, s * .133, .016], [0, s * .55, -1], .0142, .010, "royal_brass", 10, 3))
+    # 柄頭: 指の通る輪と、中の小さな玉
+    c = np.linspace(0, 2 * np.pi, 21)
+    ring = np.stack([0 * c, np.sin(c) * .0300, -.158 - np.cos(c) * .0300], 1)
+    parts.append(tube(ring, .0066, "royal_brass", 8, 1.0, up=np.stack([0 * c, np.sin(c), -np.cos(c)], 1), caps=False))
+    parts.append(revolve([(-.176, 0), (-.174, .0070), (-.166, .0088), (-.156, .0068), (-.146, .0034), (-.128, .0030)], [0, 0, 0], "royal_brass", UP, sides=10))
+    return join(parts, "royal_sword")
 
 
 def keeper_shield(xs=1.0):

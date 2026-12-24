@@ -51,7 +51,8 @@ for clip in make(names) if names and make.__code__.co_argcount else make():
         continue
     s = pose.Solver(rig)
     if ID == "player":                          # 大鉈は幅が広く、刃の角が床に近い
-        anim.HELD[0] = ("WeaponR", "刃の角", [(0, 1.00, .178), (0, .95, -.06)]) if clip.name.startswith("cleaver") else SWORD
+        anim.HELD[0] = {"cleaver": ("WeaponR", "刃の角", [(0, 1.00, .178), (0, .95, -.06)]), "spear": ("WeaponR", "穂先と石突き", [(0, 1.75, 0), (0, -.38, 0)]),
+                        "royal": ("WeaponR", "剣先", [(0, 1.10, 0)])}.get(clip.name.split("_")[0], SWORD)
     Gs, rep = anim.build(rig, clip, s, sway)
     print(anim.summary(rig, clip, Gs, rep))
     if BOARD:

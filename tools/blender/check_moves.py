@@ -15,7 +15,7 @@ from kov.clips import times  # noqa: E402
 import player_clips  # noqa: E402
 import player_model  # noqa: E402
 
-TIP = {"cleaver": 1.00, "sword": .95}                    # 刃の先 (data/weapons.json の blade_length)。技の名前の頭で選ぶ
+TIP = {"cleaver": 1.00, "sword": .95, "spear": 1.75, "royal": 1.10}                    # 刃の先 (data/weapons.json の blade_length)。技の名前の頭で選ぶ
 ARM = next((a.split("=")[1] for a in sys.argv if a.startswith("--arm=")), "sword")      # 致命を何で行うか
 LOOK = [a for a in sys.argv[1:] if not a.startswith("--") and a != "player"]            # 見る技の名前の頭 (書かなければ全部)
 THICK, R, H = .04, .32, 1.7     # 刃の太さ、相手の半径と高さ
@@ -59,7 +59,7 @@ for name, mv in moves.items():
     share = np.mean([any(.8 < (p + (q - p) * s)[2] < 1.4 for s in np.linspace(.2, 1, 9)) for p, q in seg])
     roots = np.array([g["Root"][1][1] for g in G])
     ang = np.degrees(np.arctan2(tip[:, 0], -(tip[:, 1] - roots)))
-    ds = np.arange(.5, 4, .05)
+    ds = np.arange(.5, 5.5, .05)
     hit = [d for d in ds if any(gap(p, q, d) < R + THICK for p, q in seg)]
     side = [round(float(max([d for d in ds if any(gap(p, q, d, o) < R + THICK for p, q in seg)], default=0)), 2) for o in (.5, -.5)]
     edge = np.array([g["WeaponR"][0] @ rig["WeaponR"].R[:, 2] for g in G])            # 切る側と、刃先が動く向きの角度 (0 なら刃筋が通っている)
@@ -74,6 +74,7 @@ print("== つなぎ目 ==  骨ごとの向きの差 (度)。0 なら飛びなし
 MAIN = ["Hips", "UpperChest", "Head", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftHand", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"]
 pairs = [("sword_light_1", "sword_light_2", None), ("sword_light_2", "sword_light_3", None), ("sword_light_3", "sword_light_1", None), ("dodge_f", "sword_dodge", .5),
          ("cleaver_light_1", "cleaver_light_2", None), ("cleaver_light_2", "cleaver_light_1", None), ("cleaver_heavy", "cleaver_light_1", None), ("dodge_f", "cleaver_dodge", .5), ("dodge_b", "cleaver_dodge", .5), ("run_f", "cleaver_run", 0),
+         ("spear_light_1", "spear_light_2", None), ("spear_light_2", "spear_light_1", None), ("spear_heavy", "spear_light_1", None), ("dodge_f", "spear_dodge", .5), ("dodge_b", "spear_dodge", .5), ("run_f", "spear_run", 0), ("royal_heavy", "sword_light_1", None),
          ("dodge_b", "sword_dodge", .5), ("dodge_l", "sword_dodge", .5), ("dodge_r", "sword_dodge", .5), ("sword_heavy", "sword_light_1", None), ("guard_idle", "guard_hit", 0), ("guard_idle", "guard_break", 0)]
 for x, y, t in pairs:
     if x in clips and y in clips and not (LOOK and not y.startswith(tuple(LOOK))):

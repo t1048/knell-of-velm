@@ -11,18 +11,18 @@ import player_clips  # noqa: E402
 import player_model  # noqa: E402
 
 
-ARMS = ("keeper_sword", "cleaver")
+ARMS = {"sword": "keeper_sword", "cleaver": "cleaver", "spear": "long_spear", "royal": "royal_sword"}      # クリップの名前の頭 -> 右手の武器
 
 
 def show_vial(clip=None, t=0.0):
     """手に持つ瓶は、drink の瓶を持っている間だけ見せる。右手の武器は、クリップの名前で選ぶ (--arm cleaver なら、どのクリップでも大鉈)。"""
-    arm = build.opt("--arm", "cleaver" if clip and clip.name.startswith("cleaver") else "keeper_sword")
+    arm = build.opt("--arm", ARMS.get(clip.name.split("_")[0] if clip else "", "keeper_sword"))
     a, b = clip.events.get("vial", (9, 9)) if clip else (9, 9)
     for o in bpy.data.objects:
         if o.get("held") == "clear_vial":
             o.hide_render = not a <= t <= b
         elif "held" in o:                       # 大鐘の綱は両手で引く。剣も盾も持たない
-            o.hide_render = bool(clip) and clip.events.get("weapons") is False or o["held"] in ARMS and o["held"] != arm
+            o.hide_render = bool(clip) and clip.events.get("weapons") is False or o["held"] in ARMS.values() and o["held"] != arm
 
 
 def hands(job):
@@ -39,5 +39,5 @@ def hands(job):
 
 build.run(build.Character(
     "player", player_model, player_clips.build, bake=2048, stand=False,
-    held=[("weapons/keeper_sword", "WeaponR"), ("weapons/cleaver", "WeaponR"), ("weapons/keeper_shield", "WeaponL"), ("player/clear_vial", "WeaponR")],
+    held=[("weapons/keeper_sword", "WeaponR"), ("weapons/cleaver", "WeaponR"), ("weapons/long_spear", "WeaponR"), ("weapons/royal_sword", "WeaponR"), ("weapons/keeper_shield", "WeaponL"), ("player/clear_vial", "WeaponR")],
     show=show_vial, extra_sheets={"hands": hands}))

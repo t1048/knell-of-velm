@@ -4,6 +4,8 @@ import player_attacks
 import player_cleaver
 import player_reactions
 import player_rites
+import player_royal
+import player_spear
 from kov.anim import Clip
 from kov.clips import ground_dir, idle, keyed, locomotion, roll, roll_back, times, travelled, tuning
 
@@ -168,10 +170,12 @@ def build(only=None):
     want = lambda part: not only or set(only) & set(part.NAMES)       # 要らない組は作らない (手を留める計算が重い)
     out += player_attacks.build(tm, pt, STANCE, RUN, {k.name: k for k in out}) if want(player_attacks) else []
     out += player_cleaver.build(tm, pt, STANCE, RUN, {k.name: k for k in out}, only) if want(player_cleaver) else []
+    for part in (player_spear, player_royal):
+        out += part.build(tm, pt, STANCE, RUN, {k.name: k for k in out}, only) if want(part) else []
     out += player_reactions.build(tm, pt, STANCE) if want(player_reactions) else []
     out += player_rites.build(tm, STANCE, only) if want(player_rites) else []
     return [k for k in out if k.name in only] if only else out
 
 
 NAMES = ["idle", "walk_f", "run_f", "run_b", "run_l", "run_r", "sprint", "fall", "land", "dodge_f", "dodge_b", "dodge_l", "dodge_r", "backstep",
-         "sword_light_1", *player_attacks.NAMES, *player_cleaver.NAMES, *player_reactions.NAMES, *player_rites.NAMES]          # 並行に計算する (kov/build.py)
+         "sword_light_1", *player_attacks.NAMES, *player_cleaver.NAMES, *player_spear.NAMES, *player_royal.NAMES, *player_reactions.NAMES, *player_rites.NAMES]          # 並行に計算する (kov/build.py)
