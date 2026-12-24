@@ -185,6 +185,10 @@
     "swing_king": {"files": ["swing_king_a", "swing_king_b", "swing_king_c"], "reach": "far", "max": 2, "priority": 4, "pitch": 0.03},
     "oldren_toll": {"files": ["oldren_toll"], "reach": "wide", "max": 2, "priority": 5, "duck": [-5, 1.2, 1.0, -8]},
     "toll_slam": {"files": ["toll_slam"], "reach": "far", "max": 1, "priority": 5},
-    "tide_sweep": {"files": ["tide_sweep_a", "tide_sweep_b"], "reach": "far", "max": 1, "priority": 5, "pitch": 0.03}
+    "tide_sweep": {"files": ["tide_sweep_a", "tide_sweep_b"], "reach": "far", "max": 1, "priority": 5, "pitch": 0.03},
+    "orm_1": {"files": ["orm_1"], "reach": "flat", "max": 1, "priority": 5},
+    "orm_2": {"files": ["orm_2"], "reach": "flat", "max": 1, "priority": 5},
+    "orm_3": {"files": ["orm_3"], "reach": "flat", "max": 1, "priority": 5},
+    "orm_4": {"files": ["orm_4"], "reach": "flat", "max": 1, "priority": 5}
   }
 }

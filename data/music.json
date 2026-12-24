@@ -7,7 +7,8 @@
     "town": {"stems": ["town", "town_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]},
     "crypt": {"stems": ["crypt", "crypt_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]},
     "tower": {"stems": ["tower", "tower_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]},
-    "oldren": {"stems": ["oldren", "oldren_song", "oldren_toll"], "layers": [[0, 0, -80], [0, -12, 0]]}
+    "oldren": {"stems": ["oldren", "oldren_song", "oldren_toll"], "layers": [[0, 0, -80], [0, -12, 0]]},
+    "ending": {"stems": ["ending", "ending_knell", "ending_silence"], "layers": [[0, 0, -80], [0, -80, 0], [0, -80, -80]], "loop_from": 38.4}
   },
   "ambience": {
     "shore": {"wind": "shore_wind", "water": "shore_water", "far_bell": true, "shots": [["amb_creak_wood", 9, 20], ["amb_rope", 15, 30]]},
