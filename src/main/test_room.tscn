@@ -1,0 +1,610 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/main/test_room.gd" id="1_room"]
+[ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="2_director"]
+
+[sub_resource type="Shader" id="Shader_stone"]
+code = "shader_type spatial;
+// 検証用の石。世界の座標で 1 m の目地を引き、走った距離と段差の高さが目で分かるようにする。
+uniform vec3 tone : source_color = vec3(0.2, 0.26, 0.28);
+varying vec3 world_pos;
+varying vec3 world_normal;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = MODEL_NORMAL_MATRIX * NORMAL;
+}
+void fragment() {
+	vec3 a = abs(normalize(world_normal));
+	vec2 uv = a.y > 0.5 ? world_pos.xz : (a.x > a.z ? world_pos.zy : world_pos.xy);
+	vec2 cell = floor(uv);
+	vec2 edge = 0.5 - abs(fract(uv) - 0.5);
+	float width = fwidth(uv.x) + fwidth(uv.y);
+	float joint = smoothstep(0.012, 0.022 + width, min(edge.x, edge.y));
+	float grain = noise(uv * 2.3) * 0.6 + noise(uv * 11.0) * 0.4;
+	ALBEDO = tone * mix(0.42, 1.0, joint) * (0.72 + 0.28 * hash(cell)) * (0.7 + 0.5 * grain);
+	ROUGHNESS = 0.92 - 0.25 * grain;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+shader = SubResource("Shader_stone")
+shader_parameter/tone = Color(0.33, 0.41, 0.43, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+shader = SubResource("Shader_stone")
+shader_parameter/tone = Color(0.2, 0.28, 0.31, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_step"]
+shader = SubResource("Shader_stone")
+shader_parameter/tone = Color(0.56, 0.62, 0.61, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_steep"]
+shader = SubResource("Shader_stone")
+shader_parameter/tone = Color(0.13, 0.19, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28x1x22"]
+size = Vector3(28, 1, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_28x1x22"]
+size = Vector3(28, 1, 22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28x1x4"]
+size = Vector3(28, 1, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_28x1x4"]
+size = Vector3(28, 1, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9x1x6"]
+size = Vector3(9, 1, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9x1x6"]
+size = Vector3(9, 1, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_13x1x6"]
+size = Vector3(13, 1, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_13x1x6"]
+size = Vector3(13, 1, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1x23x6"]
+size = Vector3(1, 23, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1x23x6"]
+size = Vector3(1, 23, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8x23x1"]
+size = Vector3(8, 23, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8x23x1"]
+size = Vector3(8, 23, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8x1x8"]
+size = Vector3(8, 1, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8x1x8"]
+size = Vector3(8, 1, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1x10x34"]
+size = Vector3(1, 10, 34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1x10x34"]
+size = Vector3(1, 10, 34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28x10x1"]
+size = Vector3(28, 10, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_28x10x1"]
+size = Vector3(28, 10, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+top_radius = 0.45
+bottom_radius = 0.5
+height = 8.0
+radial_segments = 16
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pillar"]
+height = 8.0
+radius = 0.5
+
+[sub_resource type="PrismMesh" id="PrismMesh_Slope30"]
+left_to_right = 1.0
+size = Vector3(10.3923, 6, 3.5)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_Slope30"]
+points = PackedVector3Array(-5.1962, -3, -1.75, 5.1962, -3, -1.75, 5.1962, 3, -1.75, -5.1962, -3, 1.75, 5.1962, -3, 1.75, 5.1962, 3, 1.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5x6x5"]
+size = Vector3(5, 6, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5x6x5"]
+size = Vector3(5, 6, 5)
+
+[sub_resource type="PrismMesh" id="PrismMesh_Slope50"]
+left_to_right = 1.0
+size = Vector3(2.3495, 2.8, 4)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_Slope50"]
+points = PackedVector3Array(-1.1747, -1.4, -2, 1.1747, -1.4, -2, 1.1747, 1.4, -2, -1.1747, -1.4, 2, 1.1747, -1.4, 2, 1.1747, 1.4, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x2_8x3_5"]
+size = Vector3(4, 2.8, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x2_8x3_5"]
+size = Vector3(4, 2.8, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x2_45x0_45"]
+size = Vector3(4, 2.45, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x2_45x0_45"]
+size = Vector3(4, 2.45, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x2_1x0_45"]
+size = Vector3(4, 2.1, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x2_1x0_45"]
+size = Vector3(4, 2.1, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x1_75x0_45"]
+size = Vector3(4, 1.75, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x1_75x0_45"]
+size = Vector3(4, 1.75, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x1_4x0_45"]
+size = Vector3(4, 1.4, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x1_4x0_45"]
+size = Vector3(4, 1.4, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x1_05x0_45"]
+size = Vector3(4, 1.05, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x1_05x0_45"]
+size = Vector3(4, 1.05, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x0_7x0_45"]
+size = Vector3(4, 0.7, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x0_7x0_45"]
+size = Vector3(4, 0.7, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x0_35x0_45"]
+size = Vector3(4, 0.35, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x0_35x0_45"]
+size = Vector3(4, 0.35, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x0_35x3"]
+size = Vector3(4, 0.35, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x0_35x3"]
+size = Vector3(4, 0.35, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4x0_5x1_5"]
+size = Vector3(4, 0.5, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4x0_5x1_5"]
+size = Vector3(4, 0.5, 1.5)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.16, 0.27, 0.33, 1)
+sky_horizon_color = Color(0.36, 0.5, 0.54, 1)
+ground_bottom_color = Color(0.03, 0.05, 0.07, 1)
+ground_horizon_color = Color(0.16, 0.24, 0.27, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+radiance_size = 1
+
+[sub_resource type="Environment" id="Environment_room"]
+background_mode = 1
+background_color = Color(0.05, 0.1, 0.125, 1)
+sky = SubResource("Sky_sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.62, 0.7, 1)
+ambient_light_energy = 0.5
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.15
+fog_enabled = true
+fog_light_color = Color(0.1, 0.19, 0.225, 1)
+fog_density = 0.022
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pit"]
+size = Vector3(6, 3, 6)
+
+[node name="TestRoom" type="Node3D"]
+script = ExtResource("1_room")
+region_id = &"test_room"
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="FloorSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -3)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/FloorSouth"]
+mesh = SubResource("BoxMesh_28x1x22")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/FloorSouth"]
+shape = SubResource("BoxShape3D_28x1x22")
+
+[node name="FloorNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -22)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/FloorNorth"]
+mesh = SubResource("BoxMesh_28x1x4")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/FloorNorth"]
+shape = SubResource("BoxShape3D_28x1x4")
+
+[node name="FloorWest" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, -0.5, -17)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/FloorWest"]
+mesh = SubResource("BoxMesh_9x1x6")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/FloorWest"]
+shape = SubResource("BoxShape3D_9x1x6")
+
+[node name="FloorEast" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, -0.5, -17)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/FloorEast"]
+mesh = SubResource("BoxMesh_13x1x6")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/FloorEast"]
+shape = SubResource("BoxShape3D_13x1x6")
+
+[node name="PitWest" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, -12.5, -17)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PitWest"]
+mesh = SubResource("BoxMesh_1x23x6")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/PitWest"]
+shape = SubResource("BoxShape3D_1x23x6")
+
+[node name="PitEast" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -12.5, -17)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PitEast"]
+mesh = SubResource("BoxMesh_1x23x6")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/PitEast"]
+shape = SubResource("BoxShape3D_1x23x6")
+
+[node name="PitNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -12.5, -20.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PitNorth"]
+mesh = SubResource("BoxMesh_8x23x1")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/PitNorth"]
+shape = SubResource("BoxShape3D_8x23x1")
+
+[node name="PitSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -12.5, -13.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PitSouth"]
+mesh = SubResource("BoxMesh_8x23x1")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/PitSouth"]
+shape = SubResource("BoxShape3D_8x23x1")
+
+[node name="PitBottom" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -24.5, -17)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PitBottom"]
+mesh = SubResource("BoxMesh_8x1x8")
+material_override = SubResource("ShaderMaterial_steep")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/PitBottom"]
+shape = SubResource("BoxShape3D_8x1x8")
+
+[node name="WallWest" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 4, -8)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWest"]
+mesh = SubResource("BoxMesh_1x10x34")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallWest"]
+shape = SubResource("BoxShape3D_1x10x34")
+
+[node name="WallEast" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -8)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEast"]
+mesh = SubResource("BoxMesh_1x10x34")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallEast"]
+shape = SubResource("BoxShape3D_1x10x34")
+
+[node name="WallNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -24.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallNorth"]
+mesh = SubResource("BoxMesh_28x10x1")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallNorth"]
+shape = SubResource("BoxShape3D_28x10x1")
+
+[node name="WallSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 8.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallSouth"]
+mesh = SubResource("BoxMesh_28x10x1")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallSouth"]
+shape = SubResource("BoxShape3D_28x10x1")
+
+[node name="PillarWest" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 4, -3)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PillarWest"]
+mesh = SubResource("CylinderMesh_pillar")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/PillarWest"]
+shape = SubResource("CylinderShape3D_pillar")
+
+[node name="PillarEast" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4, -3)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/PillarEast"]
+mesh = SubResource("CylinderMesh_pillar")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/PillarEast"]
+shape = SubResource("CylinderShape3D_pillar")
+
+[node name="Slope30" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.25, 3, -3.1962)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Slope30"]
+mesh = SubResource("PrismMesh_Slope30")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Slope30"]
+shape = SubResource("ConvexPolygonShape3D_Slope30")
+
+[node name="Tower" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 3, -10.8923)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Tower"]
+mesh = SubResource("BoxMesh_5x6x5")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Tower"]
+shape = SubResource("BoxShape3D_5x6x5")
+
+[node name="Slope50" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 1.4, -1.1747)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Slope50"]
+mesh = SubResource("PrismMesh_Slope50")
+material_override = SubResource("ShaderMaterial_steep")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Slope50"]
+shape = SubResource("ConvexPolygonShape3D_Slope50")
+
+[node name="Terrace" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.4, -4.0995)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Terrace"]
+mesh = SubResource("BoxMesh_4x2_8x3_5")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Terrace"]
+shape = SubResource("BoxShape3D_4x2_8x3_5")
+
+[node name="Stair7" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.225, -6.0745)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Stair7"]
+mesh = SubResource("BoxMesh_4x2_45x0_45")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Stair7"]
+shape = SubResource("BoxShape3D_4x2_45x0_45")
+
+[node name="Stair6" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 1.05, -6.5245)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Stair6"]
+mesh = SubResource("BoxMesh_4x2_1x0_45")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Stair6"]
+shape = SubResource("BoxShape3D_4x2_1x0_45")
+
+[node name="Stair5" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.875, -6.9745)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Stair5"]
+mesh = SubResource("BoxMesh_4x1_75x0_45")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Stair5"]
+shape = SubResource("BoxShape3D_4x1_75x0_45")
+
+[node name="Stair4" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.7, -7.4245)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Stair4"]
+mesh = SubResource("BoxMesh_4x1_4x0_45")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Stair4"]
+shape = SubResource("BoxShape3D_4x1_4x0_45")
+
+[node name="Stair3" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.525, -7.8745)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Stair3"]
+mesh = SubResource("BoxMesh_4x1_05x0_45")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Stair3"]
+shape = SubResource("BoxShape3D_4x1_05x0_45")
+
+[node name="Stair2" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.35, -8.3245)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Stair2"]
+mesh = SubResource("BoxMesh_4x0_7x0_45")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Stair2"]
+shape = SubResource("BoxShape3D_4x0_7x0_45")
+
+[node name="Stair1" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.175, -8.7745)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Stair1"]
+mesh = SubResource("BoxMesh_4x0_35x0_45")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Stair1"]
+shape = SubResource("BoxShape3D_4x0_35x0_45")
+
+[node name="Step035" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.175, -11)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Step035"]
+mesh = SubResource("BoxMesh_4x0_35x3")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Step035"]
+shape = SubResource("BoxShape3D_4x0_35x3")
+
+[node name="Curb050" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.25, -16.75)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/Curb050"]
+mesh = SubResource("BoxMesh_4x0_5x1_5")
+material_override = SubResource("ShaderMaterial_steep")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/Curb050"]
+shape = SubResource("BoxShape3D_4x0_5x1_5")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lights"]
+environment = SubResource("Environment_room")
+
+[node name="Moon" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(0.848, 0.4494, -0.2808, 0, 0.5299, 0.848, 0.5299, -0.7192, 0.4494, 0, 10, 0)
+light_color = Color(0.78, 0.92, 1, 1)
+light_energy = 1.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 45.0
+
+[node name="Fill" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(-0.766, -0.3018, 0.5675, 0, 0.8829, 0.4695, -0.6428, 0.3596, -0.6764, 0, 10, 0)
+light_color = Color(0.4, 0.68, 0.78, 1)
+light_energy = 0.6
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Enemy1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -8)
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="Pit" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -17.5, -17)
+collision_layer = 128
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Pit"]
+shape = SubResource("BoxShape3D_pit")
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="start" type="Marker3D" parent="Markers"]
+
+[node name="EnemyDirector" type="Node" parent="."]
+script = ExtResource("2_director")
