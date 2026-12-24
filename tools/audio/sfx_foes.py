@@ -389,8 +389,8 @@ RECIPES: dict[str, Recipe] = {
     "soldier_hurt": Recipe(soldier_hurt), "soldier_die": Recipe(soldier_die, 0.1), "swing_shield": Recipe(swing_shield),
     # 真鍮と裾は、床の音より 15 dB ほど下。検査の下限（−24 dBFS）で書き出し、残りは volume で下げる
     "step_gear": Recipe(step_gear, extra={"volume": -10}, **STEP), "step_bare": Recipe(step_bare, loud=-36, **STEP),
-    "step_boot": Recipe(step_boot, loud=-36, **STEP), "step_wade": Recipe(step_wade, 0.15, loud=-31, **STEP),
-    "step_giant": Recipe(step_giant, 0.1, loud=-31, **STEP),  # 戦いの間ずっと鳴る。振り（約 −20）より 10 dB 下
+    "step_boot": Recipe(step_boot, loud=-36, **STEP), "step_wade": Recipe(step_wade, 0.15, loud=-28, **STEP),
+    "step_giant": Recipe(step_giant, 0.1, loud=-28, **STEP),  # 戦いの間ずっと鳴る。振り（約 −20）より 8 dB 下
 }
 TELLS = ["garum_sweep_voice", "garum_combo_voice", "garum_slam_voice", "garum_thrust_voice", "garum_scoop_voice", "garum_shove_voice", "garum_voice"]
 SAMPLE = [*TELLS, "swing_oar_sweep", "swing_oar_slam", "oar_splash", "swing_oar_thrust", "oar_scoop", "wave_fly", "garum_charge", "garum_intro", "garum_die",
