@@ -45,7 +45,7 @@
 | `src/camera/` | カメラとロックオン | カメラ（CAM） |
 | `src/ui/` | HUD・画面・部品・テーマ | UI（UI） |
 | `src/audio/` | 音の再生部品（プール、足音、環境音の領域） | 音（AUD） |
-| `src/save/` | セーブの変換・移行 | セーブ（SAV） |
+| `src/save/` | 進行の中身、セーブのファイルの読み書きと移行、安全な床 | セーブ（SAV） |
 | `src/world/` | レベルの読み込み、灯鐘、扉、拾い物、響き溜まり | ワールド（WLD） |
 | `src/world/levels/<区域>/` | 区域ごとのシーン | ワールド（区域ごとに 1 担当） |
 | `src/npc/` | NPC と会話 | NPC（NPC） |
@@ -592,8 +592,8 @@ func step(foot: StringName) -> void                    # 足元の Surface を�
 ### 5.8 セーブと進行（`src/autoload/`・`src/save/`、担当 SAV）
 
 ```gdscript
-# GameState … 進行の唯一の正本
-signal stats_changed
+# GameState … 進行の唯一の正本。いつ何を呼ぶかは save.md 2 章
+signal stats_changed                                   # 能力か、武器の強化が変わった
 signal inventory_changed
 func reset_new() -> void
 func to_dict() -> Dictionary
@@ -601,21 +601,36 @@ func from_dict(data: Dictionary) -> void
 func get_level() -> int
 func get_stat(stat: Defs.Stat) -> int
 func get_level_cost() -> int
-func level_up(stat: Defs.Stat) -> bool                 # 残響が足りなければ false
+func is_stat_full(stat: Defs.Stat) -> bool
+func level_up(stat: Defs.Stat) -> bool                 # 残響が足りないか、能力が上限なら false
+func get_max_health() -> float                         # 能力から決まる値。Player はここから読む
+func get_max_stamina() -> float
+func get_max_poise() -> float
+func get_attack_power(weapon_id: StringName, plus: int = 0) -> float   # plus = 1 で、もう 1 段階強化した値
+func get_art_power(art_id: StringName) -> float        # 共鳴の倍率を掛けた威力
+func get_resonance_gain() -> float                     # 得るゲージに掛ける倍率
+func get_derived(raise: int = -1) -> Dictionary[StringName, float]     # health・stamina・poise・attack・art・parry_gain。raise の能力を 1 上げた後の値も出せる
 func get_echoes() -> int
 func add_echoes(amount: int) -> void
 func spend_echoes(amount: int) -> bool
-func drop_echoes(region: StringName, position: Vector3) -> void    # 死亡。前の響き溜まりは消える
+func drop_echoes(region: StringName, position: Vector3) -> void    # 死亡。前の響き溜まりは消える。位置は SafeGround の値
 func get_echo_pool() -> Dictionary                     # {} か {"region","position","amount"}
 func collect_echo_pool() -> int
 func get_item_count(id: StringName) -> int
-func add_item(id: StringName, count: int = 1) -> void
-func remove_item(id: StringName, count: int = 1) -> bool
+func get_items() -> Dictionary[StringName, int]        # 武器と鐘技を除く
+func add_item(id: StringName, count: int = 1) -> void  # 武器・鐘技の ID なら、使えるようになる
+func remove_item(id: StringName, count: int = 1) -> bool               # 武器と鐘技は false
+func use_echo_item(id: StringName) -> bool             # 残響の欠片を 1 つ使う
+func get_shop_left(id: StringName) -> int
+func buy_item(id: StringName) -> bool
+func sell_item(id: StringName) -> bool
 func get_owned_weapons() -> Array[StringName]
 func get_current_weapon() -> StringName
 func set_current_weapon(id: StringName) -> void
 func get_weapon_level(id: StringName) -> int
+func get_upgrade_cost(id: StringName) -> Dictionary[StringName, int]   # {"shards","echoes"}。最大なら {}
 func upgrade_weapon(id: StringName) -> bool
+func get_owned_arts() -> Array[StringName]
 func get_current_art() -> StringName
 func set_current_art(id: StringName) -> void
 func get_heal_charges() -> int
@@ -624,20 +639,31 @@ func use_heal() -> bool
 func refill() -> void                                  # 休息。回復数を満タンにする
 func has_flag(id: StringName) -> bool
 func set_flag(id: StringName, value: bool = true) -> void
+func count_tolls() -> int                              # 打ち直した三つの鐘の数
+func is_bell_lit(id: StringName) -> bool
+func get_lit_bells() -> Array[StringName]              # 見つけた灯鐘
 func get_last_bell() -> StringName
-func set_last_bell(id: StringName) -> void
+func set_last_bell(id: StringName) -> void             # 初めての灯鐘なら Events.bell_lit を出す
+func get_resume_region() -> StringName                 # 再開・復帰する区域
 func get_play_seconds() -> float
 
 # SaveManager
 signal saved(slot: int)
 signal save_failed(slot: int, reason: String)
-func get_slot_info(slot: int) -> Dictionary            # {"state": "empty"|"ok"|"broken", "level", "region", "play_seconds", "saved_at"}
-func save_slot(slot: int) -> bool
-func load_slot(slot: int) -> bool                      # 成功すると GameState に入る
+func get_slot_info(slot: int) -> Dictionary            # {"state": "empty"|"ok"|"broken"|"newer", "level", "echoes", "tolls", "region", "place", "play_seconds", "saved_at", "recovered"}
+func get_latest_slot() -> int                          # 「続きから」の枠。無ければ 0
+func start_slot(slot: int) -> bool                     # 新しい旅。消して、初めに戻して、最初の記録を書く
+func save_slot(slot: int) -> bool                      # その場で書き終える
+func load_slot(slot: int) -> bool                      # 成功すると GameState に入り、使う枠になる
 func delete_slot(slot: int) -> void
 func get_active_slot() -> int                          # 1〜3。無ければ 0
-func set_active_slot(slot: int) -> void
-func request_autosave() -> void                        # 1 秒以内の重複はまとめる
+func set_active_slot(slot: int) -> void                # 頼まれた保存を書き終えてから替える。0 で枠を離れる
+func request_autosave(at_once: bool = false) -> void   # 1 秒以内の重複はまとめる。死亡は true（待たない）
+func flush() -> void                                   # 頼まれた保存を今すぐ書き終える
+
+class_name SafeGround extends Node                     # 主人公の子に置く。最後に立っていた安全な床
+func get_region() -> StringName
+func get_position() -> Vector3
 ```
 
 ### 5.9 ワールド（`src/world/`、担当 WLD）
@@ -829,11 +855,11 @@ signal ending_started(ending_id: StringName)
 
 **命中**: `Hitbox` が相手を見つける → `Hurtbox.take_hit` → `ActorBase.receive_hit` が結果を決める → 攻撃側と防御側が `freeze` → `Events.hit_landed` → `FeelDirector` が効果（`Fx`）・揺れ（`CameraRig`）・振動（`InputDevice`）を出し、音は `AudioManager` が聞いて鳴らす。
 
-**死亡**: `Player.died` → `Game` が `DEAD` にし、`GameState.drop_echoes` → `request_autosave` → 表示「鐘は、途絶えた」→ 暗転 → `LevelLoader.enter_region`（最後の灯鐘の区域）→ `LevelRoot.reset_actors` → `Player.spawn_at` → 明転 → `PLAYING`。死亡から操作できるまで 8 秒以内。
+**死亡**: `Player.died` → `Game` が `DEAD` にし、`GameState.drop_echoes`（位置は `SafeGround`）→ `request_autosave(true)` → 表示「鐘は、途絶えた」→ 暗転 → `LevelLoader.enter_region`（最後の灯鐘の区域）→ `LevelRoot.reset_actors` → `Player.spawn_at` → 明転 → `PLAYING`。死亡から操作できるまで 8 秒以内。
 
 **落下死**: `KillZone` → 体力を 0 にして上と同じ。響き溜まりは、最後に 0.5 秒以上立っていた安全な床に置く。
 
-**休息**: `RestBell.interact` → `Game.rest_at` → `strike_bell` を再生（`bell_lit` は初回だけ）→ `GameState.set_last_bell`・`refill` → 体力・ゲージ全快 → `reset_actors` → `request_autosave` → 画面 `rest` → 閉じたら `Game.finish_rest`。
+**休息**: `RestBell.interact` → `Game.rest_at` → `strike_bell` を再生 → `GameState.set_last_bell`（初回だけ `bell_lit` が出る）・`refill` → 体力・ゲージ全快 → `reset_actors` → `request_autosave` → 画面 `rest` → 閉じたら `Game.finish_rest`。
 
 **ボス**: 霧に入る → `BossArena` が壁を閉じる → `start_fight` → `boss_started`（曲・体力の棒）→ 撃破なら `set_flag(defeat_flag)`・残響・`boss_ended(true)`・壁を開く・保存。プレイヤーが死ねば `abort_fight`・`boss_ended(false)`。
 
@@ -925,6 +951,7 @@ func get_growth() -> GrowthData
 func get_shop() -> Array[Dictionary]
 func get_text(key: StringName) -> String                                   # 無ければキーをそのまま返す
 func get_dialogue(id: StringName) -> Dictionary
+func get_ids(kind: StringName) -> Array[StringName]                        # weapon・art・region・item の ID の全部
 ```
 
 起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
@@ -934,20 +961,22 @@ func get_enemy_tuning() -> EnemyTuning                                     # dat
 
 ## 10. セーブの形式と版
 
-`user://saves/slot_1.json`〜`slot_3.json`（UTF-8 の JSON）。
+`user://saves/slot_1.json`〜`slot_3.json`（英数字と記号だけの JSON。3 KB ほど）。壊れ方ごとの結果と抜け道の点検は [save.md](save.md)。
 
 ```json
-{ "version": 1, "saved_at": "2026-12-24T09:00:00", "checksum": "<body_text の SHA-256>", "body_text": "<下の内容を JSON 文字列にしたもの>" }
+{ "version": 1, "serial": 12, "saved_at": "2026-12-24T09:00:00", "checksum": "<'version|serial|saved_at|body_text' の SHA-256>", "body_text": "<下の内容を JSON 文字列にしたもの>" }
 ```
 
 ```json
 {
   "play_seconds": 1234.5,
   "last_bell": "bell_a1",
+  "bells": ["bell_a1"],
   "stats": { "vitality": 12, "endurance": 11, "strength": 13, "resonance": 10 },
   "echoes": 340,
   "echo_pool": { "region": "b_town", "position": [12.0, 3.5, -40.0], "amount": 210 },
   "items": { "bell_shard": 3, "clear_vessel": 1 },
+  "shop_bought": { "bell_shard": 1 },
   "weapons": { "keeper_sword": 1 },
   "current_weapon": "keeper_sword",
   "arts": ["art_shockwave"],
@@ -958,9 +987,9 @@ func get_enemy_tuning() -> EnemyTuning                                     # dat
 ```
 
 - **本文を文字列のまま持つ理由**: 検査値を、書いた文字列そのもの（`String.sha256_text()`）で比べるため。辞書に戻してから作り直すと、整数が小数になり、値が合わなくなる。`from_dict` は数を `int()` で受け直す。
-- **書く順**: `slot_N.tmp` に書く → 読み直して確かめる → 今のファイルを `slot_N.bak` にする → `tmp` を本番の名前にする。途中で落ちても、どちらかが残る。
-- **読む順**: 本番 → 壊れていれば `.bak` → それも駄目なら「壊れています」と表示し、消すか選べる。落ちない。ほかの枠に影響しない。
-- **版**: `version` が古ければ `src/save/save_migrations.gd` の `func migrate(data: Dictionary, from_version: int) -> Dictionary` で 1 つずつ上げる。新しすぎれば壊れた扱いにせず「新しい版のセーブ」と表示して読まない。
+- **書く順**: `slot_N.tmp` に書く → 読み直して確かめる → 今のファイルを `slot_N.bak` にする（書いて 15 秒を過ぎた物だけ。電源断で中身の消えた物を予備にしないため）→ `tmp` を本番の名前にする。どこで落ちても、無事な記録が残る。
+- **読む順**: 本番・`tmp`・`bak` のうち、検査値が合い、通し番号 `serial` のいちばん大きい物。どれも駄目なら「壊れています」と表示し、消すか選べる。落ちない。ほかの枠に影響しない。
+- **版**: `version` が古ければ `src/save/save_migrations.gd` の `func migrate(data: Dictionary, from_version: int) -> Dictionary` で 1 つずつ上げる。新しすぎれば壊れた扱いにせず（`newer`）「新しい版のセーブ」と表示して読まない。キーを足すだけなら版は上げない（無いキーは既定値になる）。
 - **値の点検**: 範囲外の能力・知らない ID は、既定値へ直して続ける。
 - **保存する時**: 休息、拾得、扉・近道、ボス撃破、死亡、レベルアップ・強化・売買、区域の移動、タイトルへ戻る・終了。
 - **再開の位置**: 最後に打った灯鐘。敵は戻り、残響・所持品・響き溜まりは保たれる。初めの灯鐘の前なら区域 A の開始点。

@@ -97,6 +97,7 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 - 体の `_physics_process` の途中で自分の `process_mode` を止めると、物理の空間から外れた体を動かして `Parameter "space" is null` になる。別のノードから止める（敵は `EnemyDirector`）。
 - ナビのメッシュの `cell_size` が地図の既定（0.25）と違うとエラーになる。`EnemyDirector` が合わせるので、区域には必ず置く。地形を変えたら `tools/world/bake_nav.gd` で焼き直す。
+- `class_name` のクラスに `static func get_path` を作ると、外からは `Script.get_path` が呼ばれて `Expected 0 argument(s)` になる。`Resource`・`Script` にある名前は static 関数に使わない。
 
 （新しく踏んだものは、原因と対策を 1 行で足す）
 

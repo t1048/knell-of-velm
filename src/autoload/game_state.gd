@@ -205,7 +205,7 @@ func remove_item(id: StringName, count: int = 1) -> bool:
 
 ## 残響の欠片を 1 つ使う。欠片でないか、持っていなければ false。
 func use_echo_item(id: StringName) -> bool:
-	if get_item_count(id) <= 0 or DataDB.get_item(id).echoes <= 0 or not remove_item(id):
+	if not _now.items.has(id) or DataDB.get_item(id).echoes <= 0 or not remove_item(id):
 		return false
 	add_echoes(DataDB.get_item(id).echoes)
 	return true
@@ -227,7 +227,7 @@ func buy_item(id: StringName) -> bool:
 
 ## 売れない物か、持っていなければ false。売った物は店に並ばない。
 func sell_item(id: StringName) -> bool:
-	if get_item_count(id) <= 0 or DataDB.get_item(id).sell_price <= 0 or not remove_item(id):
+	if not _now.items.has(id) or DataDB.get_item(id).sell_price <= 0 or not remove_item(id):
 		return false
 	add_echoes(DataDB.get_item(id).sell_price)
 	return true
