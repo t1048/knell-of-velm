@@ -126,6 +126,23 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 
 **戻り方**: 区域の物は、入るたびに作り直される。扉や拾い物は `_ready` で `GameState.has_flag` を読んで形を合わせる。敵は、歩いて行き来する間は倒れたまま、休息・死亡・灯鐘の移動で全区域が戻る。
 
+### 3.1 空・水・霧・画質
+
+手本は `a_shore/`。どれも `src/world/shaders/` のシェーダーで、画像は足さない（`kit_overlay.png` と `water_normal.png` を使い回す）。
+
+| 物 | 使い方 |
+|---|---|
+| 空 | `a_shore_sky.tres` を写し、`Environment` の `sky` に入れる。`top`・`middle`・`horizon`・`low`（水平線の下。霧の色に近づける）・`cover`（雲の量）・`moon_energy`（0 で月なし） |
+| 海・浅瀬 | `ground` の `sea_material`・`shallow_material` に `sea.gdshader`・`shallow.gdshader` の材質。水の深さは `level_ground.gd` が頂点の UV2.x に焼く。地面を使わない水面で使うなら、UV2.x に深さ m を入れる |
+| 霧の層 | `Lights/Mist` の下に `MistSheet`。立てた板は人の行けない所（海・谷）、`flat` の板は低い地面の 0.3〜0.4 m 上。`optional` は画質「低」で消える |
+| 床と砂 | 区域の材質の `floor_tone`・`sand_tone`・`puddle`・`cloud_shade`・`water_y`（砂がこの高さの近くだけ濡れて照る）。書かなければ、前と同じ見た目 |
+| 月だまり | `MoonPool`（影なしの `SpotLight3D`）。眠る灯鐘へ、月の向きから当てる |
+| 水の足あと | `WaterFeet`（`Fx` の子）が全員に付く。材質が `water` の床か、当たりの meta `water_y` より低い床で、輪としぶきが出る |
+
+**画質**（`LevelQuality`。設定 `video/quality` が変わると、その場で効く）: 区域のシーンには「中」の値を書く。低 = 月の影 1024 px・0.65 倍の距離、灯の影・グロー・寝かせた霧なし。高 = 月の影 4096 px・2 分割・1.6 倍の距離、くぼみの陰（SSAO）あり。描画の細かさ `video/render_scale` は、ここでは変えない。
+
+**明るさの測り方**: 遊びのカメラで主人公の後ろから撮り、外套・床・敵・壁の枠の平均の色を比べる（`docs/screenshots/wld7/scripts/` の `view.gd` と `tab.py`。合格の値は art.md 2 章）。
+
 ## 4. 境の通路
 
 `gates/g1.tscn`〜`g5.tscn`。形は world.md 7 章の寸法のとおりで、`<ID>_rooms.json` から組む。区域の側でするのは、`Zones` の原点に置くことと、壁に `gap` を空けることだけ。

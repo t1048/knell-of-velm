@@ -1,7 +1,7 @@
 {
   "format": 1,
   "kit": "res://src/world/levels/a_shore/a_shore_kit.tres",
-  "draw": [110, 45],
+  "draw": [88, 38],
   "open": ["a", "b", "c", "d_low", "d", "d_top", "e", "f", "f_up", "g", "g_up", "i", "i_e", "j", "k_up", "k", "l_top", "l_stair", "l", "m", "n_top", "n", "o", "p"],
   "cuts": [[-52.2, 0, 67, -51.8, 2.6, 69], [-44.2, 6, -1, -43.8, 8.6, 1], [-48.7, 2.9, 32, -48.3, 5.6, 36]],
   "ground": {

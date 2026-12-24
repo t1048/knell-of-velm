@@ -147,6 +147,11 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 部品のメッシュの名前を `_wheel`・`_col`・`_vehicle` などで終わらせると、Godot が取り込みで別の種類のノードに変え、名前も変わって探せなくなる。`.glb.import` の `nodes/use_name_suffixes` を false にする（手本 `tide_gate_4.glb.import`）。
 - 屋内の部屋は、隣でない屋外からは描かれない。離れた所から建物が消えて見えたら、部屋の表の `facades` に入れる（`src/world/levels/README.md`）。
 
+- 遊んでいる間に `Shape3D.get_debug_mesh()` を呼ばない。描画のメッシュを作るので 1 回 15〜26 ms 止まる（剣を振るたびに起きていた）。大きさは形の数から計算する。
+- 1 コマの測定は、ほかのワーカーの Blender や Python と重なると 1.5〜2 倍になる。GPU の時間・刻みの処理・描く準備を分けて記録し、2 回以上測って比べる（手本 `docs/screenshots/wld7/scripts/perf.gd`）。
+- シェーダーの varying は、`vertex()` から呼んだ関数の中では代入できない（`Varying may not be assigned`）。`vertex()` に直接書く。
+- `RENDER_VIDEO_MEM_USED` は、エンジンが確保したままの領域も数え、題を通ると約 90 MB 増える。区域の使用量は `RENDERING_INFO_TEXTURE_MEM_USED` と `BUFFER_MEM_USED` の合計で見る。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
