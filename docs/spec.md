@@ -387,13 +387,13 @@
 | ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 未 |
 | ENM-5 | 鐘割り | A | src/enemies/bell_breaker/ | ENM-1、PLY-6、CHR-18b | G | 済 |
 | FX-2 | 火・塩・鐘の波・残響の回収・水面の効果 | A | src/fx/ | FX-1 | G | 未 |
-| UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 未 |
+| UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 進行中 |
 | NPC-2 | トルクと巡礼（場所の移り変わり・分岐）。岸のトルクの小屋の移動（D-026）と、話す間に主人公の剣先が人を向かない直し | A | src/npc/、data/text/dialogue.json | NPC-1、UI-7 | G | 未 |
 | KIT-3 | 区域 B の背景部品（家・屋根・水路・橋・昇降機） | B | tools/blender/world/、assets/world/b_town/ | KIT-2 | B | 済 |
 | WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 済 |
 | WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 未 |
 | WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
-| AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 進行中 |
+| AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 済 |
 | AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 未 |
 | AUD-6 | 槍兵・灯持ち・鐘割り・王の剣の波の音（26 ID・52 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
 | AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 未 |
