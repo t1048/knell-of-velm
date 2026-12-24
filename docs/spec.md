@@ -286,7 +286,7 @@
 | DOC-2 | 物語の設計 `story.md`（会話・記録・碑文・道具の説明の全文、フラグごとの分岐、結末 2 種の流れ） | C | docs/design/story.md | DOC-1 | 文 | 済 |
 | DOC-3 | 美術と画面の設計 `art.md`・`ui.md`（色、材質、光、区域ごとの部品表、各画面の配置） | C | docs/design/art.md、ui.md | DOC-1、A0 | 文 | 済 |
 | DOC-4 | 音の設計 `audio.md`（4 音の動機、曲 8、効果音の全 ID、合成の方法と検査） | C | docs/design/audio.md | P1 | 文 | 済 |
-| DOC-5 | 設計の審査（全体設計・戦闘・マップ。書いたモデルと別のモデル） | C | docs/design/（所見だけ） | DOC-1 | 文 | 未 |
+| DOC-5 | 設計の審査（全体設計・戦闘・マップ。書いたモデルと別のモデル） | C | docs/design/（所見だけ） | DOC-1 | 文 | 済 |
 
 #### M1 1 部屋で敵 1 体と戦える（29 行）
 
@@ -364,7 +364,7 @@
 | AUD-4 | 曲「ボス汎用」（3 層）、環境音「岸」、遠い鐘 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 済 |
 | AUD-4b | 画面・灯鐘・三つの鐘・扉の音（41 ID・55 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
 | AUD-4c | 兵とガルムの音（14 ID・32 本。M3 から前倒し） | B | 同上 | AUD-2 | 音 | 済 |
-| REV-2 | M2 の審査 | 審 | （所見だけ） | WLD-7、PLY-6、UI-5、UI-6 | 文 | 進行中 |
+| REV-2 | M2 の審査 | 審 | （所見だけ） | WLD-7、PLY-6、UI-5、UI-6 | 文 | 済 |
 | GATE-1a | 区切り 1（区域 A）の確認だけ 前半: 操作・機器・カメラ・戦闘・画面の 29 基準 | 審 | docs/test-report.md（結果だけ） | UI-5、UI-6 | G | 進行中 |
 | GATE-1b | 同 後半: 死亡・成長・保存・世界・美術・音・重さ | 審 | 同上 | GATE-1a | G | 未 |
 | FIX-2 | GATE-1 と REV-2 の所見をまとめて直す | A | 所見の場所 | GATE-1a、GATE-1b、REV-2 | G | 未 |
@@ -375,11 +375,11 @@
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
 | CHR-13 | 大鉈のモデルと動き 5 | B | tools/blender/、assets/characters/weapons/、player/ | CHR-6 | B | 済 |
-| CHR-14 | 長槍・王の剣のモデルと動き 6 | B | 同上 | CHR-13 | B | 進行中 |
+| CHR-14 | 長槍・王の剣のモデルと動き 6 | B | 同上 | CHR-13 | B | 済 |
 | PLY-7 | 武器 3 種の技と切り替え（大鉈の踏ん張り・王の剣の波） | A | src/player/、data/ | PLY-6、CHR-14 | G | 未 |
 | CHR-15 | 灯持ちのモデル | B | tools/blender/、assets/characters/lantern_bearer/ | CHR-5 | B | 済 |
 | CHR-15b | 灯持ちのクリップ 13（rise を含む） | B | 同上 | CHR-15 | B | 済 |
-| CHR-16 | 塩の槍兵のモデル | B | tools/blender/、assets/characters/salt_lancer/ | CHR-5 | B | 未 |
+| CHR-16 | 塩の槍兵のモデル | B | tools/blender/、assets/characters/salt_lancer/ | CHR-5 | B | 進行中 |
 | CHR-17 | 槍兵のクリップ 15 | B | 同上 | CHR-16 | B | 未 |
 | CHR-18 | 鐘割りのモデル | B | tools/blender/、assets/characters/bell_breaker/ | CHR-5 | B | 済 |
 | CHR-18b | 鐘割りのクリップ 11 | B | 同上 | CHR-18 | B | 済 |
@@ -393,7 +393,7 @@
 | WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 済 |
 | WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 未 |
 | WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
-| AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 未 |
+| AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 進行中 |
 | AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 未 |
 | AUD-6 | 槍兵・灯持ち・鐘割り・王の剣の波の音（26 ID・52 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
 | AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 未 |
