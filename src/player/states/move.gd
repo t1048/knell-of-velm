@@ -1,5 +1,6 @@
 extends PlayerState
-## 待機・歩き・走り・ダッシュ（combat.md 4・5 章）。ロックオン中は相手を向いて前後左右へ動く。
+## 待機・歩き・走り・ダッシュ・ガード（combat.md 4・5・7 章）。ロックオン中は相手を向いて前後左右へ動く。
+## ガードは上半身だけの構えで、歩きながら使える。ダッシュの間は盾を下ろす。
 
 const GAIT_MARGIN := 0.05  ## 走りから歩きへ戻る傾きを少し低くして、境で行き来しないようにする
 const AXIS_MARGIN := 1.15  ## ロックオン中の前後と左右も同じ
@@ -7,6 +8,7 @@ const STALL_SPEED := 0.5  ## 壁に向かって進めないときは、足踏み
 const STALL_TIME := 0.2
 
 var _running: bool = false
+var _sprinting: bool = false
 var _sideways: bool = false
 var _spent: bool = false  ## ダッシュでスタミナが尽きた。ボタンを離すまで走りのまま
 var _stall: float = 0.0
@@ -14,6 +16,7 @@ var _stall: float = 0.0
 
 func enter(_from: StringName, _params: Dictionary) -> void:
 	_stall = 0.0
+	_sprinting = false
 
 
 func exit(_to: StringName) -> void:
@@ -21,7 +24,7 @@ func exit(_to: StringName) -> void:
 
 
 func decide() -> void:
-	if player.try_dodge() or player.try_attack():
+	if player.try_dodge() or player.try_parry() or player.try_attack():
 		return
 	if player.get_motor().get_air_time() >= tuning.fall_delay:
 		machine.request(Player.FALL)
@@ -31,29 +34,37 @@ func physics_update(delta: float) -> void:
 	var wish := player.get_wish()
 	var tilt := wish.length()
 	var target := player.get_lock_target()
-	var sprinting := _update_sprint(tilt, delta)
+	_sprinting = _update_sprint(tilt, delta)
 	_running = tilt >= tuning.run_threshold - (GAIT_MARGIN if _running else 0.0)
+	var guarding := is_guarding()
 	var clip := &"sprint"
 	var speed := tuning.sprint_speed
-	if not sprinting:
+	if guarding:
+		clip = &"walk_f"
+		speed = tuning.guard_speed if _running else tuning.walk_speed
+	elif not _sprinting:
 		clip = &"run_f" if _running else &"walk_f"
 		speed = tuning.run_speed if _running else tuning.walk_speed
 	var facing := wish
 	var twist := 0.0
-	if target != null and not sprinting:
+	if target != null and not _sprinting:
 		facing = target.global_position - player.global_position
 		facing.y = 0.0
 		if tilt > 0.0 and facing.length_squared() > 0.0001:
 			var strafe := _strafe(wish / tilt, facing.normalized())
-			if _running:
+			if _running and not guarding:
 				speed = strafe["speed"]
-			if _running or strafe["clip"] != &"run_f":
+			if _running and not guarding or strafe["clip"] != &"run_f":
 				clip = strafe["clip"]
 			twist = strafe["twist"]
 	player.turn_toward(facing, tuning.turn_speed, delta)
 	player.get_motor().drive(wish.normalized() * speed, delta)
 	player.get_looks().set_twist(twist)
 	_animate(clip, tilt > 0.0, delta)
+
+
+func is_guarding() -> bool:
+	return not _sprinting and player.get_input().is_guard_held()
 
 
 func _update_sprint(tilt: float, delta: float) -> bool:

@@ -16,3 +16,28 @@ func decide() -> void:
 
 func is_invulnerable() -> bool:
 	return false
+
+
+## 盾が効いているか。
+func is_guarding() -> bool:
+	return false
+
+
+## 上半身に盾の構えを重ねるか。盾が効いていても、全身のクリップの間は重ねない。
+func shows_guard() -> bool:
+	return is_guarding()
+
+
+## 今の動きを、kind のよろけで止めさせないか。ダメージは受ける。
+func resists(_kind: PlayerDefense.Stagger) -> bool:
+	return false
+
+
+## 受け流しの受付中なら、受け流せる角度（正面からの片側の度）。外なら負。
+func get_parry_angle() -> float:
+	return -1.0
+
+
+## 受け流しに成功した。
+func note_parried() -> void:
+	pass

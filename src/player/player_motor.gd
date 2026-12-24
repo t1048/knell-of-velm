@@ -1,7 +1,7 @@
 class_name PlayerMotor
 extends Node
 ## 主人公の移動・重力・段差・着地（combat.md 4 章）。Player の子。値は data/player.json。
-## 状態が physics_update の中で drive・push・drift のどれか 1 つを呼び、体が動いた後に Player が after_move を呼ぶ。
+## 状態が physics_update の中で drive・push・lunge・shove・drift のどれか 1 つを呼び、体が動いた後に Player が after_move を呼ぶ。
 
 signal landed(height: float)  ## 足が着いた。height は、床を離れてからのいちばん高い所との差 m
 
@@ -29,6 +29,9 @@ var _still_time: float = 0.0
 var _last_position: Vector3
 var _offset: float = 0.0  ## 見た目の高さのずれ
 var _carry: Vector3  ## 攻撃に入ったときの勢い
+var _shove: Vector3  ## 攻撃に押されて進む向きと距離
+var _shove_time: float = 0.0
+var _shove_length: float = 0.0
 
 
 func setup(body: Player) -> void:
@@ -55,6 +58,7 @@ func reset() -> void:
 	_still_time = 0.0
 	_last_position = _body.global_position
 	_offset = 0.0
+	_shove_length = 0.0
 	_show_offset()
 
 
@@ -98,6 +102,23 @@ func lunge(delta: float, toward: ActorBase, keep: float) -> void:
 		_body.velocity.x = _carry.normalized().x * speed
 		_body.velocity.z = _carry.normalized().z * speed
 	_finish(delta)
+
+
+## 攻撃に押される始まり。push は x = 距離 m、y = 進み切るまでの秒。今の勢いは消える。
+func start_shove(direction: Vector3, push_by: Vector2) -> void:
+	_shove = Vector3(direction.x, 0.0, direction.z).normalized() * push_by.x
+	_shove_time = 0.0
+	_shove_length = push_by.y
+
+
+## 押された分を、始めを速く、だんだん遅く進む。進み切ったら止まる。
+func shove(delta: float) -> void:
+	if _shove_time >= _shove_length:
+		drive(Vector3.ZERO, delta)
+		return
+	var before := ease(_shove_time / _shove_length, 0.4)
+	_shove_time = minf(_shove_time + delta, _shove_length)
+	push(_shove * (ease(_shove_time / _shove_length, 0.4) - before) / delta, delta)
 
 
 ## 落下。離れたときの勢いのまま進む。

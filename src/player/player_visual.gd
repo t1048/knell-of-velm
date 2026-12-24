@@ -1,6 +1,6 @@
 class_name PlayerVisual
 extends Node
-## 主人公の見た目: クリップの速さ合わせ、斜め移動のひねり、武器・盾の付け替え。Player の子。
+## 主人公の見た目: クリップの速さ合わせ、斜め移動のひねり、盾の構えの重ね、武器・盾の付け替え。Player の子。
 ## 再生そのものは AnimDriver。
 
 const WEAPON_PATH := "res://assets/characters/weapons/%s.glb"
@@ -64,6 +64,11 @@ func loop(clip: StringName, blend: float = 0.15) -> void:
 
 func play_once(clip: StringName, blend: float = 0.08) -> void:
 	_anim.play_clip(clip, blend)
+
+
+## 上半身だけの盾の構え。
+func show_guard(up: bool) -> void:
+	_anim.set_upper_body(&"guard_idle", 1.0 if up else 0.0)
 
 
 ## data の長さ。

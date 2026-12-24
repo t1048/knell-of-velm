@@ -14,6 +14,11 @@ signal charge_ready  ## 強攻撃が十分に溜まった瞬間
 const MOVE := &"move"
 const DODGE := &"dodge"
 const ATTACK := &"attack"
+const PARRY := &"parry"
+const GUARD_HIT := &"guard_hit"
+const GUARD_BREAK := &"guard_break"
+const HURT := &"hurt"
+const DEATH := &"death"
 const FALL := &"fall"
 const LAND := &"land"
 const SCRIPTED := &"scripted"
@@ -28,6 +33,7 @@ var _roll_rest: float = INF  ## 最後の転がりが終わってからの秒
 @onready var _motor := $Motor as PlayerMotor
 @onready var _looks := $Looks as PlayerVisual
 @onready var _combat := $Combat as PlayerCombat
+@onready var _defense := $Defense as PlayerDefense
 
 
 func _ready() -> void:
@@ -35,6 +41,7 @@ func _ready() -> void:
 	_looks.setup(get_anim(), actor_id)
 	_motor.setup(self)
 	_combat.setup(self)
+	_defense.setup(self)
 	_motor.landed.connect(_on_landed)
 	_machine.transitioned.connect(_on_transitioned)
 	died.connect(_on_died)
@@ -49,6 +56,7 @@ func _physics_process(delta: float) -> void:
 	if not stopped:
 		_motor.after_move(delta)
 		_looks.update(delta)
+		_defense.update(_state)
 
 
 func _think(delta: float) -> void:
@@ -64,6 +72,14 @@ func _is_untouchable() -> bool:
 
 func _is_invulnerable() -> bool:
 	return _state != null and _state.is_invulnerable()
+
+
+func _get_parry_angle() -> float:
+	return _state.get_parry_angle() if _state != null else -1.0
+
+
+func _get_guard() -> ShieldData:
+	return DataDB.get_shield() if _state != null and _state.is_guarding() else null
 
 
 ## 位置・体力・状態を初期化する。
@@ -106,6 +122,8 @@ func refresh_from_state() -> void:
 func set_control_enabled(enabled: bool) -> void:
 	_control_enabled = enabled
 	_input.clear_buffer()
+	if not is_alive():
+		return  # 倒れたまま残る。復帰は spawn_at
 	if not enabled:
 		_machine.force(SCRIPTED)
 	else:
@@ -114,6 +132,8 @@ func set_control_enabled(enabled: bool) -> void:
 
 ## 終わるまで await できる。ループのクリップは、始めたらすぐ戻る。
 func play_scripted(clip: StringName) -> void:
+	if not is_alive():
+		return
 	_machine.force(SCRIPTED, {"clip": clip})
 	if _looks.is_loop(clip):
 		return
@@ -176,8 +196,16 @@ func get_combat() -> PlayerCombat:
 	return _combat
 
 
+func get_defense() -> PlayerDefense:
+	return _defense
+
+
 func get_stamina() -> Stamina:
 	return _stamina
+
+
+func get_current_state() -> PlayerState:
+	return _state
 
 
 ## 移動の入力を、カメラから見たワールドの向きへ直したもの。長さは傾き（0〜1）。
@@ -197,12 +225,27 @@ func get_lock_target() -> ActorBase:
 	return target if is_instance_valid(target) and target.is_alive() else null
 
 
+## ロックオン中の相手がいれば、そちらへ向き直る。
+func turn_to_lock(degrees_per_sec: float, delta: float) -> void:
+	var target := get_lock_target()
+	if target != null:
+		turn_toward(target.global_position - global_position, degrees_per_sec, delta)
+
+
 ## 先行入力に回避があり、今の状態が許し、スタミナが 1 以上あれば回避へ移る。
 func try_dodge() -> bool:
 	if _input.peek_intent() != PlayerInput.Intent.DODGE or not _can_begin(DODGE):
 		return false
 	_input.consume_intent()
 	return _machine.request(DODGE, {"direction": get_wish().normalized()})
+
+
+## 同じ条件で受け流しへ移る。
+func try_parry() -> bool:
+	if _input.peek_intent() != PlayerInput.Intent.PARRY or not _can_begin(PARRY):
+		return false
+	_input.consume_intent()
+	return _machine.request(PARRY)
 
 
 ## 先行入力に軽・強攻撃があれば、同じ条件で攻撃へ移る。どの技になるかは PlayerCombat が決める。
@@ -264,12 +307,13 @@ func _on_landed(height: float) -> void:
 		return
 	var ratio := remap(height, limits.x, limits.y, _tuning.fall_damage.x, _tuning.fall_damage.y)
 	_health.damage(ceilf(_health.get_maximum() * ratio))
-	_machine.force(LAND)
+	if is_alive():
+		_machine.force(LAND)
 
 
-# STUB: PLY-3 … death の状態と動き。今は、操作を受けない scripted で止まる。
+## 体力切れと落下死の両方。復帰は Game が spawn_at で行う。
 func _on_died(_actor: ActorBase) -> void:
 	_input.clear_buffer()
 	end_hitboxes()
-	_machine.force(SCRIPTED)
+	_machine.force(DEATH)
 	Events.player_died.emit(global_position)

@@ -59,6 +59,13 @@
     "hurt_cancel_dodge": 0.3,
     "knockdown_poise": 60.0,
     "knockdown_invuln": 1.2,
+    "hurt_light_push": [0.15, 0.12],
+    "hurt_heavy_push": [0.8, 0.25],
+    "knockdown_push": [2.0, 0.42],
+
+    "guard_hit_cancel": 0.2,
+    "guard_push": [0.25, 0.15],
+    "guard_break_push": [0.7, 0.3],
 
     "heal_at": 0.7,
     "heal_cancel": 1.1

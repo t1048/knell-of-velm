@@ -23,7 +23,7 @@
     "hit_light": { "length": 0.45, "loop": false },
     "hit_heavy": { "length": 0.9, "loop": false },
     "knockdown": { "length": 1.8, "loop": false },
-    "death": { "length": 2.4, "loop": false },
+    "death": { "length": 2.4, "loop": false, "events": [[0.61, "sfx", "fall_knee"], [1.7, "sfx", "fall_helm"], [2.05, "sfx", "fall_bell"]] },
     "crit_front": { "length": 1.9, "loop": false },
     "crit_back": { "length": 1.8, "loop": false },
     "drink": { "length": 1.4, "loop": false },

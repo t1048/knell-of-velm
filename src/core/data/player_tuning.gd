@@ -68,7 +68,16 @@ var backstab_range: float = 1.4
 ## 被弾
 var hurt_cancel_dodge: float = 0.3  ## 軽いよろけから回避できる時刻
 var knockdown_poise: float = 60.0  ## 体幹が 0 になった技の体幹ダメージがこれ以上なら倒れる
-var knockdown_invuln: float = 1.2  ## 倒れてから無敵が続く秒
+var knockdown_invuln: float = 1.2  ## 倒れてから無敵が続く秒。切れると同時に回避できる
+## 攻撃に押される動き。x = 距離 m、y = 進み切るまでの秒
+var hurt_light_push: Vector2 = Vector2(0.15, 0.12)
+var hurt_heavy_push: Vector2 = Vector2(0.8, 0.25)
+var knockdown_push: Vector2 = Vector2(2.0, 0.42)
+
+## ガード
+var guard_hit_cancel: float = 0.2  ## 受けた反動から攻撃・回避・受け流しへ移れる時刻
+var guard_push: Vector2 = Vector2(0.25, 0.15)  ## 受けたとき。x と y は上と同じ
+var guard_break_push: Vector2 = Vector2(0.7, 0.3)
 
 ## 澄み水（量と回復にかかる秒は GrowthData）
 var heal_at: float = 0.7  ## 回復が始まり、回数が減る時刻。前に攻撃を受けると中断

@@ -28,7 +28,7 @@ func exit(_to: StringName) -> void:
 
 
 func decide() -> void:
-	if player.try_dodge() or player.try_attack():
+	if player.try_dodge() or player.try_parry() or player.try_attack():
 		return
 	if _reached(_length) or player.get_wish() != Vector3.ZERO or player.get_input().is_guard_held():
 		machine.request(Player.MOVE)
@@ -39,7 +39,7 @@ func allows(to: StringName) -> bool:
 		return _reached(_move.cancel_attack)
 	if to == Player.MOVE and not player.get_input().is_guard_held():
 		return _reached(_move.cancel_move)
-	return _reached(_move.cancel_dodge) or to != Player.MOVE and _is_stopped()
+	return _reached(_move.cancel_dodge) or to == Player.DODGE and _is_stopped()
 
 
 func physics_update(delta: float) -> void:
