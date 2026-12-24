@@ -126,5 +126,12 @@ script = ExtResource("14_land")
 [node name="scripted" type="Node" parent="StateMachine"]
 script = ExtResource("15_scripted")
 
+[node name="HeroLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0.35)
+light_color = Color(0.8509804, 0.8862745, 0.89411765, 1)
+light_energy = 0.5
+light_cull_mask = 2
+omni_range = 3.0
+
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("7_anim_driver")

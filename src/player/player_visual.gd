@@ -5,6 +5,7 @@ extends Node
 
 const WEAPON_PATH := "res://assets/characters/weapons/%s.glb"
 const SHIELD := &"keeper_shield"
+const LIGHT_LAYER := 0b10  ## 主人公だけを照らす光 HeroLight が当たる、見た目の層 2（art.md 2 章）
 const RATE_MIN := 0.35  ## 走り出しで足が止まって見えないようにする、再生の速さの下限
 const RATE_MAX := 1.3
 const TWIST_MAX := 45.0  ## 見た目だけを進む向きへひねる角度の上限 度
@@ -24,6 +25,7 @@ func setup(anim: AnimDriver, character: StringName) -> void:
 	_anim.setup(character)
 	_base_yaw = _anim.rotation.y
 	_anim.attach_weapon(&"WeaponL", load(WEAPON_PATH % SHIELD) as PackedScene)
+	_join_light()
 
 
 ## 瞬間移動の後。
@@ -50,6 +52,13 @@ func show_weapon(id: StringName) -> void:
 	_weapon = id
 	var path := WEAPON_PATH % id
 	_anim.attach_weapon(&"WeaponR", load(path) as PackedScene if ResourceLoader.exists(path) else null)
+	_join_light()
+
+
+## 体・武器・盾を、ふだんの層に加えて HeroLight の層にも載せる。付け替えるたびに呼ぶ。
+func _join_light() -> void:
+	for mesh: Node in _anim.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).layers |= LIGHT_LAYER
 
 
 ## 移動の動き。speed は体の速さ m/s で、足の運びをそれに合わせる。
