@@ -48,6 +48,7 @@ class Recipe:
     pitch: float | None = None  # None なら、数が 2 以上の物に 0.04
     extra: dict | None = None
     press: float = 3.0  # 山を抑えて本体を持ち上げる dB
+    loud: float | None = None  # 変化どうしの大きさをそろえる LUFS（足音）。山は表の値を超えない
 
 
 def rows(owner: str) -> dict[str, Row]:
@@ -66,7 +67,8 @@ def rows(owner: str) -> dict[str, Row]:
 
 def finish(stack: foley.Stack, row: Row, recipe: Recipe) -> np.ndarray:
     x = foley.press(core.band(stack.data, 32.0, None), recipe.press)
-    return export.level_peak(core.fade_edges(x, 0.001, recipe.tail), row.peak)
+    x = export.level_peak(core.fade_edges(x, 0.001, recipe.tail), max(row.peak, -23.9))  # 検査の下限が −24.0
+    return x if recipe.loud is None else x * min(1.0, core.gain(recipe.loud - export.loudness(x)))
 
 
 def _make(job: tuple[Recipe, Row, int]) -> tuple[str, np.ndarray, list[str], dict[str, float], np.ndarray]:
