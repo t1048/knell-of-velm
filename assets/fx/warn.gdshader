@@ -19,5 +19,5 @@ void fragment() {
 	float line = max(0.0, 1.0 - abs(at.x)) * smoothstep(0.035, 0.0, abs(at.y)) * (1.0 - smoothstep(0.0, 0.22, progress));
 	float level = smoothstep(0.0, 0.08, progress) * mix(0.55, 1.0, progress) * (1.0 - smoothstep(0.9, 1.0, progress));
 	ALBEDO = tint * energy;
-	ALPHA = clamp(glow * level + line, 0.0, 1.0);
+	ALPHA = clamp(glow * level * 0.8 + line, 0.0, 1.0);
 }

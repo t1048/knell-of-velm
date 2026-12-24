@@ -165,7 +165,8 @@ var hit_stop: float = 0.06
 class_name HitResult extends RefCounted
 var outcome: Defs.Outcome
 var damage_dealt: float
-var poise_broken: bool
+var poise_broken: bool            # 受けた後の体幹が 0
+var just_broken: bool             # この 1 回で 0 になった（崩れている間の追撃では false）
 var target: ActorBase
 
 class_name Hitbox extends Node3D          # 武器や手足に置く
@@ -523,7 +524,8 @@ func get_glyph(action: StringName) -> Texture2D
 func get_glyph_text(action: StringName) -> String      # 絵が無いときの文字
 func rebind(action: StringName, event: InputEvent) -> StringName   # ぶつかった相手の名前。無ければ &""
 func reset_bindings() -> void
-func vibrate(weak: float, strong: float, seconds: float) -> void   # 設定の強さを掛ける
+func vibrate(weak: float, strong: float, seconds: float) -> void   # 設定の強さを掛ける。強い振動の途中の弱い振動は出さない
+func stop_vibration() -> void                          # ポーズ・切断・窓から離れたとき・終了では自動
 
 # Settings
 signal changed(key: StringName)
@@ -682,9 +684,16 @@ func get_dialogue_id() -> StringName                   # フラグから今の�
 func spawn(id: StringName, position: Vector3, direction: Vector3 = Vector3.UP) -> void
 func attach(id: StringName, to: Node3D, seconds: float) -> void
 func warn_flash(actor: ActorBase, seconds: float) -> void   # 防げない攻撃の赤橙の光
+func spawn_sized(id: StringName, position: Vector3, direction: Vector3, size: float) -> void
+func detach(to: Node3D) -> void                             # to についている効果を消す
+func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（カプセル）に軌跡を付ける。敵は ENM が呼ぶ
 ```
 
-`id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shockwave`、`art_clear_aura`、`ember`、`fire_pool`、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
+`id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shield_mark`、`shockwave`、`art_clear_aura`、`ember`、`fire_pool`、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
+
+- 効果 1 種は `src/fx/effects/<ID>.tscn`（根は `FxEffect`）。`pool_size` の数だけ始めに作って使い回し、足りなければいちばん古い物を使い直す。足すときは `fx.gd` の `IDS` にも書く。
+- 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3（粒子は計 14。残り 10 が FX-2 の分）、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
+- 命中・着地・死亡の手応えは `FeelDirector`（`Fx` の子）が `Events` と主人公のシグナルを聞き、`data/feel.json` の 1 行を選んで、効果・揺れ・振動をまとめて 1 回出す。ほかの部品は、命中のために `shake` や `vibrate` を呼ばない。
 
 ## 6. 衝突レイヤー・グループ・ID・フラグの名前
 
@@ -787,7 +796,7 @@ signal ending_started(ending_id: StringName)
 
 ### 8.2 主な流れ
 
-**命中**: `Hitbox` が相手を見つける → `Hurtbox.take_hit` → `ActorBase.receive_hit` が結果を決める → 攻撃側と防御側が `freeze` → `Events.hit_landed` → 効果（`Fx`）・音（`AudioManager`）・揺れ（`CameraRig`）・振動（`InputDevice`）がそれぞれ聞いて反応する。
+**命中**: `Hitbox` が相手を見つける → `Hurtbox.take_hit` → `ActorBase.receive_hit` が結果を決める → 攻撃側と防御側が `freeze` → `Events.hit_landed` → `FeelDirector` が効果（`Fx`）・揺れ（`CameraRig`）・振動（`InputDevice`）を出し、音は `AudioManager` が聞いて鳴らす。
 
 **死亡**: `Player.died` → `Game` が `DEAD` にし、`GameState.drop_echoes` → `request_autosave` → 表示「鐘は、途絶えた」→ 暗転 → `LevelLoader.enter_region`（最後の灯鐘の区域）→ `LevelRoot.reset_actors` → `Player.spawn_at` → 明転 → `PLAYING`。死亡から操作できるまで 8 秒以内。
 
@@ -810,6 +819,7 @@ signal ending_started(ending_id: StringName)
 | `data/moves/<ID>.json` | クリップと技の時刻（9.2） | `player` と `risen_folk` は CORE-7。ほかはそのキャラクターのクリップを作る CHR の行が作り、行動の選び方の値は ENM・BOS の行が足す |
 | `data/player.json` | 主人公の移動・回避・消費・入力・受け流し・被弾・回復の値（型 `PlayerTuning`） | CORE-7 が作り PLY が更新 |
 | `data/camera.json` | カメラとロックオンの値（型 `CameraTuning`） | CAM |
+| `data/feel.json` | 手応え（停止・揺れ・振動・効果）の表（型 `FeelData`） | FX |
 | `data/weapons.json`、`data/bell_arts.json`、`data/growth.json` | 武器・盾、鐘技、能力とレベルの費用 | CORE-7 |
 | `data/enemies.json`、`data/bosses.json` | 敵・ボスの数値と行動 | CORE-7 が作り ENM・BOS が更新 |
 | `data/regions.json` | 区域の倍率・曲・シーンのパス | CORE-7 が作り WLD が更新 |
@@ -872,6 +882,7 @@ func get_clips(character: StringName) -> Dictionary                        # 名
 func get_sway(character: StringName) -> Array                             # 12.1 の sway。無ければ空
 func get_player() -> PlayerTuning                                          # data/player.json
 func get_camera() -> CameraTuning                                          # data/camera.json
+func get_feel(id: StringName) -> FeelData                                  # data/feel.json
 func get_weapon(id: StringName) -> WeaponData
 func get_shield() -> ShieldData
 func get_art(id: StringName) -> BellArtData
@@ -887,7 +898,7 @@ func get_dialogue(id: StringName) -> Dictionary
 
 起動時に全部のファイルを読む。誤りは、ファイル名とキー名つきの `push_error` で知らせ、既定値のまま続ける（落ちない）。まだ作られていないファイルは誤りにせず、debug のログに `DataDB: まだ無いファイル` として並べる。無い ID を求められたら `push_error` を 1 回だけ出し、`get_move` は null、ほかは既定値を返す。ファイルの形と行の足し方は [data/README.md](../../data/README.md)。
 
-`PlayerTuning`・`CameraTuning`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
+`PlayerTuning`・`CameraTuning`・`FeelData`・`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
 ## 10. セーブの形式と版
 

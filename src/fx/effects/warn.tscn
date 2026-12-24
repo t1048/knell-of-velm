@@ -6,12 +6,12 @@
 [sub_resource type="ShaderMaterial" id="m_warn"]
 render_priority = 0
 shader = ExtResource("warn")
-shader_parameter/tint = Color(1.0, 0.27, 0.05, 1)
-shader_parameter/energy = 1.7
+shader_parameter/tint = Color(1.0, 0.34, 0.03, 1)
+shader_parameter/energy = 1.5
 
 [sub_resource type="QuadMesh" id="q_warn"]
 material = SubResource("m_warn")
-size = Vector2(3.0, 3.0)
+size = Vector2(2.5, 2.5)
 
 [node name="Warn" type="Node3D"]
 script = ExtResource("effect")

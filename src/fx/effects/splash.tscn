@@ -7,26 +7,26 @@
 [sub_resource type="ShaderMaterial" id="move"]
 render_priority = 0
 shader = ExtResource("burst")
-shader_parameter/speed = Vector2(1.4, 4.6)
+shader_parameter/speed = Vector2(1.4, 5.2)
 shader_parameter/spread = 48.0
 shader_parameter/radius = 0.1
 shader_parameter/gravity = 11.0
 shader_parameter/drag = 1.2
 shader_parameter/life = Vector2(0.28, 0.58)
-shader_parameter/size = Vector2(0.018, 0.042)
+shader_parameter/size = Vector2(0.012, 0.028)
 shader_parameter/grow = 1.2
-shader_parameter/puff_share = 0.12
+shader_parameter/puff_share = 0.1
 shader_parameter/puff_size = Vector2(0.16, 0.3)
 
 [sub_resource type="ShaderMaterial" id="draw"]
 render_priority = 0
 shader = ExtResource("burst_draw")
-shader_parameter/tint = Color(0.62, 0.86, 0.9, 1)
-shader_parameter/tint_end = Color(0.3, 0.55, 0.62, 1)
-shader_parameter/energy = 1.0
+shader_parameter/tint = Color(0.45, 0.8, 0.9, 1)
+shader_parameter/tint_end = Color(0.2, 0.5, 0.62, 1)
+shader_parameter/energy = 1.15
 shader_parameter/opacity = 0.85
 shader_parameter/puff_opacity = 0.22
-shader_parameter/stretch = 0.028
+shader_parameter/stretch = 0.035
 shader_parameter/softness = 0.4
 
 [sub_resource type="QuadMesh" id="quad"]
@@ -40,7 +40,7 @@ seconds = 0.6
 [node name="Burst" type="GPUParticles3D" parent="."]
 cast_shadow = 0
 emitting = false
-amount = 30
+amount = 48
 lifetime = 0.6
 one_shot = true
 explosiveness = 1.0

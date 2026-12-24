@@ -1,5 +1,5 @@
 shader_type particles;
-// 一度に散る粒（火花・飛沫・塩の粉・砂ぼこり）の動き。ノードの +Y へ向けて散る。ノードの大きさで速さと粒の大きさも変わる。
+// 一度に散る粒（火花・飛沫・塩の粉・砂ぼこり）の動き。ノードの +Y へ向けて散る。ノードを大きくすると、速さと広がりが増え、粒は少しだけ大きくなる。
 // 一部の粒を、ゆっくり広がる大きな煙（puff）にできる。
 
 uniform vec2 speed = vec2(2.0, 5.0); // m/s 最小・最大
@@ -35,7 +35,7 @@ void start() {
 	TRANSFORM = mat4(1.0);
 	TRANSFORM[3].xyz = (EMISSION_TRANSFORM * vec4(from, 1.0)).xyz;
 	vec2 range = mix(size, puff_size, puff);
-	USERDATA1 = vec4(mix(life.x, life.y, rand(state)), 0.0, mix(range.x, range.y, rand(state)) * scale, puff);
+	USERDATA1 = vec4(mix(life.x, life.y, rand(state)), 0.0, mix(range.x, range.y, rand(state)) * sqrt(scale), puff);
 	CUSTOM = vec4(VELOCITY, rand(state));
 	COLOR = vec4(0.0, puff, 0.0, 1.0);
 }

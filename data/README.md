@@ -18,6 +18,7 @@
 |---|---|---|---|
 | `player.json` | `player` | 主人公 1 人の値 | `PlayerTuning` |
 | `camera.json` | `camera` | カメラとロックオンの値 | `CameraTuning` |
+| `feel.json` | `feel` | 手応えの種類 → 行 | `FeelData` |
 | `growth.json` | `growth` | 成長の係数 | `GrowthData` |
 | `weapons.json` | `weapons`、`shields` | ID → 行 | `WeaponData`、`ShieldData` |
 | `bell_arts.json` | `arts` | ID → 行 | `BellArtData` |
@@ -390,6 +391,20 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `weights` | {ID: 数} | 既定 空 | 技 ID → 抽選の重み。書かなければ技の weight_ai |
 | `wait` | [a, b] | 既定 [0.5, 1.2] | 技の間の秒。x = 最短、y = 最長 |
 | `camera_distance` | 数 | 既定 6.0 | ロックオン中のカメラの距離 m |
+
+## FeelData — `data/feel.json` の 1 種類
+
+種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical` `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。
+
+| キー | 形 | 必須／既定 | 意味 |
+|---|---|---|---|
+| `stop` | 数 | 既定 0 | 停止の秒。当たったときは技の `hit_stop` と比べて長いほう。`hit_*`・`hurt_*` には書かない（技の側で決める）。`dodge` などの足もとでは使わない |
+| `shake` | [a, b] | 既定 [0, 0] | カメラの揺れ [強さ 0〜1, 秒] |
+| `rumble` | [a, b] | 既定 [0, 0] | 振動 [弱いモーター, 強いモーター] 0〜1 |
+| `rumble_time` | 数 | 既定 0 | 振動の秒 |
+| `veil` | 数 | 既定 0 | 画面の縁が暗くなる強さ 0〜1 |
+| `effects` | [ID, …] | 必須 | 出す効果（`src/fx/effects/`） |
+| `size` | 数 | 既定 1 | 効果の大きさ。`parry_ring` には効かない |
 
 ## RegionData — `data/regions.json` の区域 1 つ
 

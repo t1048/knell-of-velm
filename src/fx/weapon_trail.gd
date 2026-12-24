@@ -53,9 +53,9 @@ func _physics_process(_delta: float) -> void:
 	if not _hitbox.is_active() or blade == null:
 		_swinging = false
 		return
-	if _is_frozen():
-		return
 	var now := _blade_transform()
+	if _swinging and _is_frozen() and now.is_equal_approx(_last):
+		return  # 命中した刻みの動きは入れ、その後の止まっている間だけ飛ばす
 	if not _swinging:
 		_swinging = true
 		_clear()

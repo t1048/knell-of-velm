@@ -7,6 +7,7 @@ instance uniform float progress = 0.0; // 0〜1
 uniform vec3 tint : source_color = vec3(0.72, 0.95, 1.0);
 uniform float energy = 1.6;
 uniform float opacity : hint_range(0.0, 1.0) = 0.9;
+uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
 uniform float thickness = 0.03; // 輪の太さ。半径に対する割合
 
 void vertex() {
@@ -28,6 +29,9 @@ void fragment() {
 	float turn = atan(at.y, at.x);
 	d += 0.008 * sin(turn * 8.0) * progress; // 打った鐘の縁のたわみ
 	float lines = ring(d, 0.0, thickness) + 0.6 * ring(d, 0.12, thickness * 0.6) + 0.35 * ring(d, 0.24, thickness * 0.4);
+	// 床や壁に埋もれる手前で薄くし、切り口を見せない。
+	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_texture, SCREEN_UV).r, 1.0);
+	float gap = smoothstep(0.0, 0.3, VERTEX.z - behind.z / behind.w);
 	ALBEDO = tint * energy;
-	ALPHA = clamp(lines, 0.0, 1.0) * opacity * smoothstep(0.4, 1.4, -VERTEX.z);
+	ALPHA = clamp(lines, 0.0, 1.0) * opacity * gap * smoothstep(0.4, 1.4, -VERTEX.z);
 }

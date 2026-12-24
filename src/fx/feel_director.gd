@@ -7,15 +7,18 @@ extends Node
 const SHIELD_BONE := &"WeaponL"
 const SHIELD_FACE := 0.14  ## 盾の握りから面の外まで m
 const RING := &"parry_ring"
+const MARK := &"shield_mark"
 const SPRINT_MARGIN := 0.5  ## 走りとダッシュの速さの、この割合より速ければ足もとに砂を出す
 const FOOT_LIFT := 0.06  ## 足もとの効果を床から浮かせる m
 const WORLD_MASK := 0b11  ## 床を調べる層: world と world_low
 
 var _player: Player
 var _was: StringName  ## 主人公の、1 つ前の状態
+var _veil := HurtVeil.new()
 
 
 func _ready() -> void:
+	add_child(_veil)
 	Events.player_spawned.connect(_on_player_spawned)
 	Events.player_died.connect(_on_player_died)
 	Events.hit_landed.connect(_on_hit_landed)
@@ -43,11 +46,11 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 		Defs.Outcome.PARRIED:
 			if attacker != null:
 				Fx.detach(attacker)
-			_play(&"parried", _shield_point(hit, result.target), -way, felt)
+			_play(&"parried", _shield_point(hit, result.target), _bounce(way), felt)
 		Defs.Outcome.BLOCKED:
-			_play(&"blocked", _shield_point(hit, result.target), -way, felt)
+			_play(&"blocked", _shield_point(hit, result.target), _bounce(way), felt)
 		Defs.Outcome.GUARD_BROKEN:
-			_play(&"guard_broken", _shield_point(hit, result.target), -way, felt)
+			_play(&"guard_broken", _shield_point(hit, result.target), _bounce(way), felt)
 		Defs.Outcome.KILLED when result.target is Player:
 			# 揺れと振動は、この後すぐの player_died が 1 回だけ出す。
 			_play(&"hurt_heavy", at, _spray(hit, attacker), false)
@@ -100,7 +103,8 @@ func _play(kind: StringName, at: Vector3, way: Vector3, felt: bool) -> void:
 	var feel := DataDB.get_feel(kind)
 	for effect: StringName in feel.effects:
 		# 波紋は大きさをそろえる。ほかは出来事の重さで変わる。
-		Fx.spawn_sized(effect, at, way, 1.0 if effect == RING else feel.size)
+		var face := Vector3(way.x, 0.0, way.z) if effect == MARK else way  # 打痕は盾の面（立っている）に出す
+		Fx.spawn_sized(effect, at, face, 1.0 if effect == RING else feel.size)
 	if felt:
 		_shake_and_rumble(feel)
 
@@ -128,6 +132,8 @@ func _shake_and_rumble(feel: FeelData) -> void:
 	var camera := Game.get_camera()
 	if camera != null and feel.shake.x > 0.0:
 		camera.shake(feel.shake.x, feel.shake.y)
+	if feel.veil > 0.0:
+		_veil.play(feel.veil)
 	if feel.rumble_time > 0.0:
 		InputDevice.vibrate(feel.rumble.x, feel.rumble.y, feel.rumble_time)
 
@@ -136,6 +142,11 @@ func _shake_and_rumble(feel: FeelData) -> void:
 func _spray(hit: HitData, attacker: ActorBase) -> Vector3:
 	var swing := WeaponTrail.get_swing(attacker) if attacker != null else Vector3.ZERO
 	return hit.direction * (0.5 if swing != Vector3.ZERO else 1.0) + swing * 0.8 + Vector3.UP * 0.35
+
+
+## 盾に弾かれて散る向き。上へ寄せて、カメラから主人公の肩ごしに見えるようにする。
+func _bounce(way: Vector3) -> Vector3:
+	return -way * 0.6 + Vector3.UP
 
 
 ## 盾で受けた点。盾の骨が無い体なら、当たった点。
