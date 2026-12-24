@@ -50,7 +50,7 @@ func advance(hidden_now: bool, delta: float) -> void:
 		_target = null
 	if shown:
 		_move = maxf(_move - delta, 0.0)
-		_at = at.lerp(_from, _move / MOVE_TIME)
+		_at = at.lerp(_from, _move / MOVE_TIME) if _move > 0.0 else at
 		_read(delta)
 	modulate.a = move_toward(modulate.a, 1.0 if shown else 0.0, delta / FADE)
 	visible = modulate.a > 0.0
@@ -60,11 +60,10 @@ func advance(hidden_now: bool, delta: float) -> void:
 	queue_redraw()
 
 
+## 相手が画面の外にいるとき（at が INF）は移る動きを付けない。画面に入った所で、印がそのまま現れる。
 func _begin(target: ActorBase, at: Vector2) -> void:
 	_from = _at if modulate.a > 0.0 else at
 	_move = MOVE_TIME if at.is_finite() else 0.0
-	if not _from.is_finite():
-		_from = at
 	_target = target
 	_ratio = _get_ratio(target.get_node_or_null(^"Health") as Health)
 	_lost = _ratio
