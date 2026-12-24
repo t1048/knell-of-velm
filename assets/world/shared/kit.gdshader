@@ -25,6 +25,9 @@ uniform float puddle : hint_range(0.0, 1.0) = 0.0;           // 石の床の、�
 uniform float cloud_shade : hint_range(0.0, 1.0) = 0.0;      // 流れる雲の影の濃さ（屋根のある区域は 0）
 uniform float water_y = -100.0;                              // 海面の高さ m。砂がこの近くだけ濡れて照る。使わない区域は -100
 
+uniform float iron_tone = 1.0;                               // 鉄だけに掛ける明るさ。歯車が黒くつぶれる区域で上げる
+uniform float iron_metal : hint_range(0.0, 1.0) = 0.8;       // 鉄の金属らしさ。下げると、空の映り込みが無い屋内でも光を受ける
+
 group_uniforms look;
 uniform vec3 salt_color : source_color = vec3(0.788, 0.820, 0.808);
 uniform vec3 moss_color : source_color = vec3(0.185, 0.225, 0.190);
@@ -119,6 +122,9 @@ void fragment() {
 	} else if (is_sand) {
 		color *= sand_tone;
 	}
+	if (v_layer > 6.5 && v_layer < 7.5) {
+		color *= iron_tone;
+	}
 	bool is_salt = fract(v_layer) > 0.4;                                     // 結晶・塩の像。区域の塩の量に関わらず、いつも白い
 	if (fract(v_layer) > 0.1 && !is_salt) {
 		color *= dye;
@@ -169,7 +175,7 @@ void fragment() {
 
 	ALBEDO = color;
 	ROUGHNESS = rough;
-	METALLIC = (v_layer > 6.5 && v_layer < 7.5 ? 0.8 : (v_layer > 7.5 && v_layer < 8.5 ? 0.9 : 0.0)) * (1.0 - white) * (1.0 - green);
+	METALLIC = (v_layer > 6.5 && v_layer < 7.5 ? iron_metal : (v_layer > 7.5 && v_layer < 8.5 ? 0.9 : 0.0)) * (1.0 - white) * (1.0 - green);
 	SPECULAR = is_sand && v_world.y < water_y - 0.04 ? 0.0 : 0.40;      // 水の底は照らない（照るのは水面）
 	NORMAL_MAP = vec3(surf.rg, 1.0);
 	NORMAL_MAP_DEPTH = normal_depth * (1.0 - 0.45 * white) * (1.0 - 0.92 * mirror);
