@@ -44,7 +44,7 @@
       "damage": 40.0, "poise": 45.0, "guard_stamina": 90.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.08,
       "guard": [[0.0, 0.6]],
-      "range": [0.0, 1.5], "angle": 40.0, "weight_ai": 0.5, "weight_guarded": 3.0, "cooldown": 4.0,
+      "range": [0.0, 1.5], "angle": 40.0, "weight_ai": 0.5, "weight_guarded": 3.0, "cooldown": 2.5,
       "events": [[0.0, "sfx", "soldier_windup"], [0.42, "sfx", "swing_shield"], [0.5, "foot", "L"]]
     }
   },

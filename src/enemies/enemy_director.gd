@@ -4,6 +4,7 @@ extends Node
 ## 同時に攻める数と間を絞り、囲む角度を散らし、気づきを仲間へ伝え、遠い敵を休ませる。値は data/enemies.json の common。
 
 const WALL_MASK := 1
+const FLANK_SCALE := 1.45  ## 正面に残る仲間（spread_share が 1 より小さい）とは、角度をこの倍だけ空けて横へ回る
 const ENGAGED_RANGE := 7.0  ## 囲む角度を分け合う、相手からの距離 m
 
 var _enemies: Array[EnemyBase] = []
@@ -83,11 +84,25 @@ func get_spread(enemy: EnemyBase) -> float:
 		if theirs.length() > ENGAGED_RANGE or theirs.length_squared() < 0.0001 or mine.length_squared() < 0.0001:
 			continue
 		var gap := rad_to_deg(theirs.signed_angle_to(mine, Vector3.UP))
-		if absf(gap) < _tuning.spread_angle:
+		var room := _tuning.spread_angle * (FLANK_SCALE if other.get_enemy_data().spread_share < 1.0 else 1.0)
+		if absf(gap) < room:
 			# ぴったり同じ向きなら、登録の順で左右に分かれる。
 			var side := signf(gap) if absf(gap) > 0.5 else signf(_enemies.find(enemy) - _enemies.find(other))
-			push += side * (_tuning.spread_angle - absf(gap))
-	return push * enemy.get_enemy_data().spread_share
+			push += side * (room - absf(gap))
+	return push
+
+
+## 正面に残る仲間（spread_share が 1 より小さい）と、同じ側に詰まっているか。
+func crowds_front(enemy: EnemyBase) -> bool:
+	var target := enemy.get_target()
+	if target == null or enemy.get_enemy_data().spread_share < 1.0:
+		return false
+	var mine := _flat(enemy.global_position - target.global_position)
+	return _enemies.any(func(other: EnemyBase) -> bool:
+		var theirs := _flat(other.global_position - target.global_position)
+		return other != enemy and other.is_aggro() and other.get_target() == target \
+				and other.get_enemy_data().spread_share < 1.0 and theirs.length() <= ENGAGED_RANGE \
+				and rad_to_deg(theirs.angle_to(mine)) < _tuning.spread_angle)
 
 
 ## 近い仲間から離れる向きと強さ（0〜1）。

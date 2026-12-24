@@ -7,6 +7,7 @@ const MAX_REPEAT := 2  ## 同じ技を続けてよい回数
 const REACH_SHARE := 0.92  ## 技の range の上限の、この割合まで近づいてから始める
 const LEVEL := 1.2  ## 技を出すのは、相手との高さの差がこれ以内のとき m
 const GUARDED_TIME := 0.5  ## 相手がこれだけ続けて盾を構えていたら、崩す技を選びやすくする 秒
+const PRESS_SHARE := 0.5  ## 盾を構え続ける相手には、次の技までの間をこの割合に縮める（崩す技を持つ敵）
 const SEIZE_MARGIN := 0.8  ## 攻めどきを突くのは、間合いの外側からこれだけ離れた所まで m
 const CALL_DELAY := Vector2(0.25, 0.7)  ## 仲間の知らせを聞いてから気づくまでの秒
 
@@ -207,6 +208,11 @@ func is_turn_stale() -> bool:
 	return _plan != null and _plan_time > _tuning.approach_time
 
 
+## 順番を取ってから、まだ技を出せずにいる秒。
+func get_plan_time() -> float:
+	return _plan_time if _plan != null else 0.0
+
+
 ## 今の間合いで技を出せるなら始める。近すぎて予定の技が使えなければ、使える技に替える。
 func try_attack() -> bool:
 	if _plan == null or _unseen > 0.0:
@@ -258,6 +264,8 @@ func note_move(move: MoveData) -> void:
 func rest() -> void:
 	var wait := _enemy.get_enemy_data().wait
 	_wait = randf_range(wait.x, wait.y) * (1.0 if _is_on_screen() else _tuning.offscreen_wait)
+	if _guarded >= GUARDED_TIME and _enemy.get_enemy_data().seize_chance > 0.0:
+		_wait *= PRESS_SHARE
 	drop_turn()
 
 

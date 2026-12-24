@@ -6,6 +6,8 @@ const WALK_TIME := Vector2(0.9, 1.8)
 const STAND_TIME := Vector2(0.5, 1.2)
 const CROWDED := 15.0  ## 隣と詰まっている角度がこれを超えたら、空いたほうへ動く 度
 const TURN_BACK := 0.35  ## 前と逆へ回り始める確率
+const SIDE_PUSH := 0.8  ## 間合いの真ん中へ戻る強さ。横へ歩く強さを 1 とする
+const BACK_PUSH := 2.0  ## 間合いの内側に入られたとき。まず離れる
 const FAR := 1.2  ## 間合いの外へこれだけ離れたら追う m
 
 var _side: float = 1.0 if randf() < 0.5 else -1.0  ## 1 = 上から見て左回り
@@ -34,7 +36,8 @@ func physics_update(delta: float) -> void:
 	var toward := brain.get_direction()
 	var strafes := looks.has_clip(&"strafe_l")
 	var director := enemy.get_director()
-	var push := director.get_spread(enemy) if director != null else 0.0
+	var gap := director.get_spread(enemy) if director != null else 0.0
+	var push := gap * data.spread_share
 	_time -= delta
 	if _time <= 0.0:
 		_walking = not _walking
@@ -44,6 +47,8 @@ func physics_update(delta: float) -> void:
 	if crowded:
 		_side = signf(push)
 		_walking = true
+	elif absf(gap) > CROWDED:
+		_side = signf(gap)  # 自分からは詰めない。民が横にいれば、その間に残る
 	if motor.is_stuck():
 		_side = -_side
 		_walking = false
@@ -54,7 +59,7 @@ func physics_update(delta: float) -> void:
 		return
 	var out := -toward
 	var radial := clampf((ring.x + ring.y) * 0.5 - distance, -1.0, 1.0)
-	var way := (out.rotated(Vector3.UP, _side * PI * 0.5) + out * radial * 0.8).normalized()
+	var way := (out.rotated(Vector3.UP, _side * PI * 0.5) + out * radial * (BACK_PUSH if strafes and distance < ring.x else SIDE_PUSH)).normalized()
 	if strafes:
 		motor.slide(way, get_walk_speed(), toward, delta)
 	else:

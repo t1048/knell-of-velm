@@ -29,7 +29,8 @@ func physics_update(delta: float) -> void:
 	var time := enemy.get_anim().get_time()
 	enemy.get_combat().update_armor(time)
 	if time < _move.track_until and enemy.get_target() != null:
-		enemy.turn_toward(brain.get_direction(), data.turn_speed, delta)
+		var speed := data.attack_turn_speed if data.attack_turn_speed >= 0.0 else data.turn_speed
+		enemy.turn_toward(brain.get_direction(), speed, delta)
 	motor.lunge(delta, enemy.get_target(), KEEP, _move.lunge.z >= tuning.charge_distance)
 
 

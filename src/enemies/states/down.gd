@@ -5,6 +5,7 @@ extends EnemyState
 const LOW := 0.45  ## ロックオンの印の高さ。身長に対する割合
 const TURN_FROM := 0.5  ## 起き上がるクリップの、この割合から向き直る
 const BLEND := 0.2
+const CALM := 0.5  ## 起き上がってから、次に攻めるまでの最短 秒
 
 var _time: float = 0.0
 var _rising: bool = false
@@ -31,6 +32,7 @@ func decide() -> void:
 		enemy.lock_height = _lock_height
 		enemy.get_anim().play_clip(_clip, BLEND)
 	elif _rising and _time >= looks.get_length(_clip) - TIME_EPSILON:
+		brain.delay_attack(CALM)
 		resume()
 
 

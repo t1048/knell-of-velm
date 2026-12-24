@@ -91,7 +91,9 @@ func _watch() -> void:
 		return
 	var gap := _enemy.global_position - player.global_position
 	gap.y = 0.0
-	if gap.length() <= WATCH_RANGE and rad_to_deg(player.get_facing().angle_to(gap)) <= WATCH_ANGLE:
+	# 横と背後からの振りは、盾では受けられない。開いて見せる必要もない。
+	if gap.length() <= WATCH_RANGE and rad_to_deg(player.get_facing().angle_to(gap)) <= WATCH_ANGLE \
+			and rad_to_deg(_enemy.get_facing().angle_to(-gap)) <= _shield.guard_angle:
 		_decide()
 
 

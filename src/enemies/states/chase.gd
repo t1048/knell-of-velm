@@ -6,6 +6,7 @@ const WEAVE_TIME := 2.1  ## よろめきの 1 周 秒
 const STOP_SHARE := 0.85  ## 技の range の上限の、この割合まで寄る
 const SPREAD_LIMIT := 50.0  ## 仲間と違う向きから寄るために、道を曲げる角度の上限 度
 const NEAR := 2.0  ## これより近ければ、まっすぐ寄る m
+const HURRY := 0.8  ## 間合いを保つ敵は、順番を取ってからこの秒で届かなければ、走って踏み込む（横へ逃げ続ける相手に追いつく）
 const REACHED := 0.8  ## 最後に見た場所に着いたとみなす距離 m
 
 var _running: bool = false
@@ -49,7 +50,8 @@ func physics_update(delta: float) -> void:
 			_hold(plan, distance, delta)
 			return
 		goal = _spread_goal(goal, distance, stop)
-	_running = distance > (data.run_beyond - HYSTERESIS if _running else data.run_beyond)
+	_running = distance > (data.run_beyond - HYSTERESIS if _running else data.run_beyond) \
+			or data.keep_distance.x > 0.0 and brain.get_plan_time() > HURRY
 	_weave += delta / WEAVE_TIME * TAU
 	if _running:
 		motor.go_to(goal, get_run_speed(), delta)
@@ -75,10 +77,10 @@ func _hold(plan: MoveData, distance: float, delta: float) -> void:
 ## 仲間と詰まっていれば、相手の周りの空いた角度から寄る。
 func _spread_goal(target: Vector3, distance: float, stop: float) -> Vector3:
 	var director := enemy.get_director()
-	if director == null or distance < NEAR:
+	if director == null or distance < NEAR and not director.crowds_front(enemy):
 		return target
 	var out := (-brain.get_direction()).rotated(Vector3.UP,
-			deg_to_rad(clampf(director.get_spread(enemy), -SPREAD_LIMIT, SPREAD_LIMIT)))
+			deg_to_rad(clampf(director.get_spread(enemy) * data.spread_share, -SPREAD_LIMIT, SPREAD_LIMIT)))
 	return target + out * stop
 
 
