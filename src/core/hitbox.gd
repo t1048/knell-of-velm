@@ -10,11 +10,15 @@ const STEP_LENGTH := 0.15  ## 刃のどの点も、1 刻みでこれより長く
 const MAX_STEPS := 64  ## 瞬間移動などで刻みが増えすぎるのを止める。9.6 m／フレームまでは上の約束を守る
 const PLAYER_HURT_MASK := 1 << 4  ## 物理レイヤー 5
 const ENEMY_HURT_MASK := 1 << 5  ## 物理レイヤー 6
+const WALL_MASK := 1  ## 物理レイヤー 1（world）。手すり（world_low）越しには当たる
 
 @export var actor: ActorBase
 @export var bone_name: StringName  ## 追従する骨。空なら親に従う
 @export var shape: Shape3D  ## 刃に沿ったカプセルなど
 @export var local_offset: Transform3D  ## 骨（または自分）から見た形の位置
+## 壁の確認の起点。true = 攻撃側の胸（近接）。false = 判定の形の中心（弾・火だまり・床を伝う波。床に埋めない）
+@export var sees_from_body: bool = true
+@export var ignores_walls: bool = false  ## 壁の向こうにも当たる（大鐘の衝撃波など）
 
 var _hit: HitData
 var _struck: Array[Hurtbox] = []
@@ -86,17 +90,41 @@ func _check_at(blade: Transform3D) -> void:
 		var target := entry["collider"] as Hurtbox
 		if target == null or _struck.has(target) or target.receiver == _attacker():
 			continue
-		_struck.append(target)
 		var others: Array[RID] = []
 		for other: Dictionary in found:
 			if other["rid"] != entry["rid"]:
 				others.append(other["rid"])
 		query.exclude = others
 		var point := _contact_point(space.collide_shape(query, 4), blade.origin)
+		if _is_behind_wall(target, point, blade.origin):
+			continue  # 記録しない。同じ振りの後の刻みで壁から出れば当たる
+		_struck.append(target)
 		target.take_hit(_make_hit(target, point))
 		touched.emit(target, point)
 		if _hit != current:
 			return
+
+
+## 当たった点と相手の体の中心の、どちらへも壁に遮られるか。
+func _is_behind_wall(target: Hurtbox, point: Vector3, center: Vector3) -> bool:
+	if ignores_walls:
+		return false
+	var attacker := _attacker()
+	var from := attacker.get_lock_point() if sees_from_body and attacker != null else center
+	if not _is_blocked(from, point, target):
+		return false
+	var body := target.receiver as ActorBase
+	return _is_blocked(from, body.get_lock_point() if body != null else target.global_position, target)
+
+
+func _is_blocked(from: Vector3, to: Vector3, target: Hurtbox) -> bool:
+	var seen := get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, to, WALL_MASK))
+	if seen.is_empty():
+		return false
+	# 壊れる壁は、それ自身が壁でもある。
+	var wall := seen["collider"] as Node
+	return wall != target.receiver and not wall.is_ancestor_of(target)
 
 
 func _make_hit(target: Hurtbox, point: Vector3) -> HitData:
