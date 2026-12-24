@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "character": "risen_folk",
+  "clips": {
+    "idle": { "length": 2.8, "loop": true },
+    "walk_f": { "length": 1.1, "loop": true, "speed": 1.2 },
+    "run_f": { "length": 0.75, "loop": true, "speed": 3.4 },
+    "hit_light": { "length": 0.5, "loop": false },
+    "stagger": { "length": 2.6, "loop": false },
+    "crit_victim_front": { "length": 2.4, "loop": false },
+    "crit_victim_back": { "length": 2.4, "loop": false },
+    "death": { "length": 2.2, "loop": false },
+    "dormant": { "length": 3.0, "loop": true },
+    "wake": { "length": 1.4, "loop": false },
+    "atk_claw": { "length": 1.35, "loop": false },
+    "atk_lunge": { "length": 1.7, "loop": false },
+    "atk_flail": { "length": 1.95, "loop": false }
+  },
+  "moves": {
+    "atk_claw": {
+      "clip": "atk_claw", "active": [[0.55, 0.7]], "hitbox": "hand_r",
+      "track_until": 0.43, "lunge": [0.45, 0.7, 0.4],
+      "damage": 60.0, "poise": 20.0, "guard_stamina": 20.0,
+      "guardable": true, "parryable": true, "weight": "light", "hit_stop": 0.05,
+      "range": [0.0, 1.6], "angle": 45.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.52, "sfx", "swing_claw"]]
+    },
+    "atk_lunge": {
+      "clip": "atk_lunge", "active": [[0.75, 0.95]], "hitbox": "hands",
+      "track_until": 0.63, "lunge": [0.65, 0.95, 1.3],
+      "damage": 80.0, "poise": 28.0, "guard_stamina": 30.0,
+      "guardable": true, "parryable": true, "weight": "light", "hit_stop": 0.05,
+      "range": [1.2, 2.6], "angle": 30.0, "weight_ai": 0.7, "cooldown": 4.0,
+      "events": [[0.72, "sfx", "swing_claw"]]
+    },
+    "atk_flail": {
+      "clip": "atk_flail", "active": [[0.6, 0.72], [1.05, 1.18]], "hitbox": "hands",
+      "track_until": 0.48, "lunge": [0.5, 1.18, 0.6],
+      "damage": 45.0, "poise": 18.0, "guard_stamina": 16.0,
+      "guardable": true, "parryable": [false, true], "weight": "light", "hit_stop": 0.05,
+      "range": [0.0, 1.8], "angle": 50.0, "weight_ai": 0.8, "cooldown": 3.0,
+      "events": [[0.57, "sfx", "swing_claw"], [1.02, "sfx", "swing_claw"]]
+    }
+  }
+}

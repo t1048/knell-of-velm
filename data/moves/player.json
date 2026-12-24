@@ -1,0 +1,211 @@
+{
+  "format": 1,
+  "character": "player",
+  "clips": {
+    "idle": { "length": 3.0, "loop": true },
+    "walk_f": { "length": 1.05, "loop": true, "speed": 1.8 },
+    "run_f": { "length": 0.7, "loop": true, "speed": 4.6 },
+    "run_b": { "length": 0.75, "loop": true, "speed": 3.4 },
+    "run_l": { "length": 0.72, "loop": true, "speed": 4.0 },
+    "run_r": { "length": 0.72, "loop": true, "speed": 4.0 },
+    "sprint": { "length": 0.58, "loop": true, "speed": 6.4 },
+    "fall": { "length": 0.8, "loop": true },
+    "land": { "length": 0.55, "loop": false },
+    "dodge_f": { "length": 0.7, "loop": false },
+    "dodge_b": { "length": 0.7, "loop": false },
+    "dodge_l": { "length": 0.7, "loop": false },
+    "dodge_r": { "length": 0.7, "loop": false },
+    "backstep": { "length": 0.55, "loop": false },
+    "guard_idle": { "length": 2.0, "loop": true },
+    "guard_hit": { "length": 0.4, "loop": false },
+    "guard_break": { "length": 1.5, "loop": false },
+    "parry": { "length": 0.75, "loop": false },
+    "hit_light": { "length": 0.45, "loop": false },
+    "hit_heavy": { "length": 0.9, "loop": false },
+    "knockdown": { "length": 1.8, "loop": false },
+    "death": { "length": 2.4, "loop": false },
+    "crit_front": { "length": 1.9, "loop": false },
+    "crit_back": { "length": 1.8, "loop": false },
+    "drink": { "length": 1.4, "loop": false },
+    "art_shockwave": { "length": 1.1, "loop": false },
+    "art_clear": { "length": 1.4, "loop": false },
+    "pickup": { "length": 0.7, "loop": false },
+    "push": { "length": 1.6, "loop": false },
+    "strike_bell": { "length": 1.8, "loop": false },
+    "kneel_loop": { "length": 3.0, "loop": true },
+    "kneel_up": { "length": 1.0, "loop": false },
+    "weapon_swap": { "length": 0.45, "loop": false },
+    "ring_great_bell": { "length": 5.0, "loop": false },
+    "sword_light_1": { "length": 0.95, "loop": false },
+    "sword_light_2": { "length": 0.95, "loop": false },
+    "sword_light_3": { "length": 1.15, "loop": false },
+    "sword_heavy": { "length": 1.35, "loop": false },
+    "sword_run": { "length": 1.05, "loop": false },
+    "sword_dodge": { "length": 0.85, "loop": false },
+    "cleaver_light_1": { "length": 1.3, "loop": false },
+    "cleaver_light_2": { "length": 1.35, "loop": false },
+    "cleaver_heavy": { "length": 1.75, "loop": false },
+    "cleaver_run": { "length": 1.4, "loop": false },
+    "cleaver_dodge": { "length": 1.15, "loop": false },
+    "spear_light_1": { "length": 0.9, "loop": false },
+    "spear_light_2": { "length": 0.95, "loop": false },
+    "spear_heavy": { "length": 1.4, "loop": false },
+    "spear_run": { "length": 1.1, "loop": false },
+    "spear_dodge": { "length": 0.85, "loop": false },
+    "royal_heavy": { "length": 1.55, "loop": false }
+  },
+  "moves": {
+    "sword_light_1": {
+      "clip": "sword_light_1", "active": [[0.3, 0.42]], "hitbox": "weapon",
+      "cancel_attack": 0.52, "cancel_dodge": 0.55, "cancel_move": 0.75, "next": "sword_light_2",
+      "track_until": 0.22, "lunge": [0.2, 0.42, 0.7],
+      "mult": 1.0, "stamina": 18.0, "poise": 20.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.27, "sfx", "swing_sword"], [0.36, "foot", "L"]]
+    },
+    "sword_light_2": {
+      "clip": "sword_light_2", "active": [[0.28, 0.4]], "hitbox": "weapon",
+      "cancel_attack": 0.52, "cancel_dodge": 0.54, "cancel_move": 0.75, "next": "sword_light_3",
+      "track_until": 0.2, "lunge": [0.18, 0.4, 0.7],
+      "mult": 1.0, "stamina": 18.0, "poise": 20.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.25, "sfx", "swing_sword"]]
+    },
+    "sword_light_3": {
+      "clip": "sword_light_3", "active": [[0.38, 0.52]], "hitbox": "weapon",
+      "cancel_attack": 0.74, "cancel_dodge": 0.72, "cancel_move": 0.95, "next": "sword_light_1",
+      "track_until": 0.3, "lunge": [0.28, 0.52, 0.9],
+      "mult": 1.25, "stamina": 22.0, "poise": 30.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.35, "sfx", "swing_sword"]]
+    },
+    "sword_heavy": {
+      "clip": "sword_heavy", "active": [[0.58, 0.74]], "hitbox": "weapon",
+      "cancel_attack": 0.98, "cancel_dodge": 0.95, "cancel_move": 1.15, "next": "sword_light_1",
+      "track_until": 0.5, "lunge": [0.48, 0.74, 1.1],
+      "mult": 1.6, "stamina": 32.0, "poise": 45.0,
+      "weight": "heavy", "hit_stop": 0.1,
+      "hold_at": 0.435, "hold_max": 1.0, "charged_mult": 1.45, "charged_poise": 1.5,
+      "events": [[0.55, "sfx", "swing_sword"]]
+    },
+    "sword_run": {
+      "clip": "sword_run", "active": [[0.34, 0.5]], "hitbox": "weapon",
+      "cancel_attack": 0.8, "cancel_dodge": 0.75, "cancel_move": 0.9, "next": "sword_light_1",
+      "track_until": 0.26, "lunge": [0.24, 0.5, 1.8],
+      "mult": 1.25, "stamina": 24.0, "poise": 30.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.31, "sfx", "swing_sword"]]
+    },
+    "sword_dodge": {
+      "clip": "sword_dodge", "active": [[0.22, 0.34]], "hitbox": "weapon",
+      "cancel_attack": 0.52, "cancel_dodge": 0.52, "cancel_move": 0.68, "next": "sword_light_1",
+      "track_until": 0.14, "lunge": [0.12, 0.34, 1.0],
+      "mult": 0.95, "stamina": 18.0, "poise": 18.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.19, "sfx", "swing_sword"]]
+    },
+    "cleaver_light_1": {
+      "clip": "cleaver_light_1", "active": [[0.5, 0.66]], "hitbox": "weapon",
+      "cancel_attack": 0.86, "cancel_dodge": 0.88, "cancel_move": 1.08, "next": "cleaver_light_2",
+      "track_until": 0.42, "lunge": [0.4, 0.66, 0.7],
+      "mult": 1.0, "stamina": 28.0, "poise": 38.0,
+      "weight": "light", "hit_stop": 0.06, "armor": [[0.25, 0.66, 30.0]],
+      "events": [[0.47, "sfx", "swing_cleaver"]]
+    },
+    "cleaver_light_2": {
+      "clip": "cleaver_light_2", "active": [[0.48, 0.64]], "hitbox": "weapon",
+      "cancel_attack": 0.9, "cancel_dodge": 0.9, "cancel_move": 1.12, "next": "cleaver_light_1",
+      "track_until": 0.4, "lunge": [0.38, 0.64, 0.8],
+      "mult": 1.05, "stamina": 28.0, "poise": 38.0,
+      "weight": "light", "hit_stop": 0.06, "armor": [[0.24, 0.64, 30.0]],
+      "events": [[0.45, "sfx", "swing_cleaver"]]
+    },
+    "cleaver_heavy": {
+      "clip": "cleaver_heavy", "active": [[0.85, 1.03]], "hitbox": "weapon",
+      "cancel_attack": 1.36, "cancel_dodge": 1.34, "cancel_move": 1.55, "next": "cleaver_light_1",
+      "track_until": 0.77, "lunge": [0.75, 1.03, 1.0],
+      "mult": 1.6, "stamina": 44.0, "poise": 75.0,
+      "weight": "heavy", "hit_stop": 0.1, "armor": [[0.425, 1.03, 30.0]],
+      "hold_at": 0.638, "hold_max": 1.0, "charged_mult": 1.45, "charged_poise": 1.5,
+      "events": [[0.82, "sfx", "swing_cleaver"]]
+    },
+    "cleaver_run": {
+      "clip": "cleaver_run", "active": [[0.52, 0.7]], "hitbox": "weapon",
+      "cancel_attack": 1.06, "cancel_dodge": 1.02, "cancel_move": 1.22, "next": "cleaver_light_1",
+      "track_until": 0.44, "lunge": [0.42, 0.7, 1.8],
+      "mult": 1.2, "stamina": 34.0, "poise": 48.0,
+      "weight": "light", "hit_stop": 0.06, "armor": [[0.26, 0.7, 30.0]],
+      "events": [[0.49, "sfx", "swing_cleaver"]]
+    },
+    "cleaver_dodge": {
+      "clip": "cleaver_dodge", "active": [[0.38, 0.52]], "hitbox": "weapon",
+      "cancel_attack": 0.78, "cancel_dodge": 0.78, "cancel_move": 0.98, "next": "cleaver_light_1",
+      "track_until": 0.3, "lunge": [0.28, 0.52, 1.0],
+      "mult": 0.9, "stamina": 26.0, "poise": 32.0,
+      "weight": "light", "hit_stop": 0.06, "armor": [[0.19, 0.52, 30.0]],
+      "events": [[0.35, "sfx", "swing_cleaver"]]
+    },
+    "spear_light_1": {
+      "clip": "spear_light_1", "active": [[0.28, 0.38]], "hitbox": "weapon",
+      "cancel_attack": 0.52, "cancel_dodge": 0.54, "cancel_move": 0.72, "next": "spear_light_2",
+      "track_until": 0.2, "lunge": [0.18, 0.38, 0.8],
+      "mult": 1.0, "stamina": 17.0, "poise": 16.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.25, "sfx", "swing_spear"]]
+    },
+    "spear_light_2": {
+      "clip": "spear_light_2", "active": [[0.3, 0.4]], "hitbox": "weapon",
+      "cancel_attack": 0.56, "cancel_dodge": 0.58, "cancel_move": 0.76, "next": "spear_light_1",
+      "track_until": 0.22, "lunge": [0.2, 0.4, 0.8],
+      "mult": 1.05, "stamina": 17.0, "poise": 16.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.27, "sfx", "swing_spear"]]
+    },
+    "spear_heavy": {
+      "clip": "spear_heavy", "active": [[0.62, 0.78]], "hitbox": "weapon",
+      "cancel_attack": 1.02, "cancel_dodge": 1.0, "cancel_move": 1.2, "next": "spear_light_1",
+      "track_until": 0.54, "lunge": [0.52, 0.78, 1.6],
+      "mult": 1.55, "stamina": 32.0, "poise": 40.0,
+      "weight": "heavy", "hit_stop": 0.1,
+      "hold_at": 0.465, "hold_max": 1.0, "charged_mult": 1.45, "charged_poise": 1.5,
+      "events": [[0.59, "sfx", "swing_spear"]]
+    },
+    "spear_run": {
+      "clip": "spear_run", "active": [[0.38, 0.52]], "hitbox": "weapon",
+      "cancel_attack": 0.84, "cancel_dodge": 0.8, "cancel_move": 0.95, "next": "spear_light_1",
+      "track_until": 0.3, "lunge": [0.28, 0.52, 2.4],
+      "mult": 1.3, "stamina": 24.0, "poise": 28.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.35, "sfx", "swing_spear"]]
+    },
+    "spear_dodge": {
+      "clip": "spear_dodge", "active": [[0.24, 0.35]], "hitbox": "weapon",
+      "cancel_attack": 0.54, "cancel_dodge": 0.54, "cancel_move": 0.7, "next": "spear_light_1",
+      "track_until": 0.16, "lunge": [0.14, 0.35, 1.2],
+      "mult": 0.95, "stamina": 18.0, "poise": 16.0,
+      "weight": "light", "hit_stop": 0.06,
+      "events": [[0.21, "sfx", "swing_spear"]]
+    },
+    "royal_heavy": {
+      "clip": "royal_heavy", "active": [[0.7, 0.88]], "hitbox": "weapon",
+      "cancel_attack": 1.16, "cancel_dodge": 1.12, "cancel_move": 1.34, "next": "sword_light_1",
+      "track_until": 0.62, "lunge": [0.6, 0.88, 0.9],
+      "mult": 1.5, "stamina": 36.0, "poise": 50.0,
+      "weight": "heavy", "hit_stop": 0.1,
+      "hold_at": 0.525, "hold_max": 1.0, "charged_mult": 1.45, "charged_poise": 1.5,
+      "events": [[0.67, "sfx", "swing_sword"]]
+    },
+    "art_shockwave": {
+      "clip": "art_shockwave", "active": [[0.45, 0.45]],
+      "cancel_attack": 0.8, "cancel_dodge": 0.8, "cancel_move": 0.8,
+      "poise": 60.0, "damage_type": "resonance",
+      "guardable": false, "weight": "heavy", "hit_stop": 0.1,
+      "events": [[0.45, "sfx", "art_shockwave"]]
+    },
+    "art_clear": {
+      "clip": "art_clear", "active": [[0.7, 0.7]],
+      "cancel_attack": 1.1, "cancel_dodge": 1.1, "cancel_move": 1.1,
+      "events": [[0.7, "sfx", "art_clear"]]
+    }
+  }
+}

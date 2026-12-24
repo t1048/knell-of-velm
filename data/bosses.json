@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "bosses": {
+    "garum": {
+      "name": "渡し守ガルム",
+      "height": 2.5, "echoes": 800, "cut_physical": 0.1,
+      "walk_speed": 1.5, "run_speed": 3.6,
+      "keep_distance": [2.5, 4.4],
+      "sight_range": 40, "sight_angle": 180, "leash_range": 60,
+      "special": { "wave_speed": 11, "shove_after": 4, "combo_slam_below": 0.5, "combo_slam_chance": 0.5 },
+      "phases": [
+        {
+          "health": 2000, "poise": 180, "wait": [0.5, 1.2],
+          "moves": ["oar_sweep", "oar_slam", "oar_combo", "oar_thrust", "row_charge", "splash_wave", "oar_shove"]
+        }
+      ]
+    },
+    "izel": {
+      "name": "塩の聖女イゼル",
+      "height": 2.1, "echoes": 2600, "cut_physical": 0.1, "cut_resonance": -0.1,
+      "walk_speed": 1.7, "run_speed": 4.4,
+      "keep_distance": [2.4, 6.0], "hit_fx": "salt_burst",
+      "sight_range": 40, "sight_angle": 180, "leash_range": 60,
+      "special": { "spike_rows": 3, "shard_count": 5, "shard_interval": 0.18 },
+      "phases": [
+        {
+          "health": 4000, "poise": 220, "wait": [0.5, 1.2],
+          "moves": ["salt_dash", "blade_triple", "salt_spikes", "salt_ring", "salt_shards", "retreat_cut", "dash_chain"],
+          "unlock_below": { "dash_chain": 0.6 }
+        }
+      ]
+    },
+    "oldren": {
+      "name": "沈王オルドレン",
+      "height": 2.8, "echoes": 0, "cut_physical": 0.1, "cut_resonance": 0.1,
+      "walk_speed": 1.6, "run_speed": 4.0,
+      "keep_distance": [2.0, 4.0], "music": "oldren",
+      "sight_range": 40, "sight_angle": 180, "leash_range": 60,
+      "special": {
+        "toll_speed": 9, "toll_thickness": 0.8, "toll_beat": 2.4, "toll_double_below": 0.5, "toll_double_interval": 1.0,
+        "slam_ring_radius": 5, "slam_ring_delay": 0.35
+      },
+      "phases": [
+        {
+          "health": 3200, "poise": 260, "wait": [0.5, 1.2],
+          "moves": ["king_double", "king_overhead", "king_thrust", "king_leap", "king_backcut"]
+        },
+        {
+          "health": 3800, "poise": 300, "wait": [0.35, 0.9], "camera_distance": 6.6,
+          "moves": ["king_double", "king_overhead", "king_thrust", "king_leap", "bell_toll", "toll_slam", "tide_sweep", "king_frenzy"]
+        }
+      ]
+    }
+  }
+}

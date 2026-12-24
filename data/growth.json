@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "growth": {
+    "stat_start": 10, "stat_soft": 20, "stat_max": 30,
+
+    "health_base": 400, "health_per": 22, "health_per_soft": 14,
+    "stamina_base": 100, "stamina_per": 2.5, "stamina_per_soft": 1,
+    "stamina_regen": 42, "stamina_regen_delay": 0.45, "stamina_empty_delay": 0.9, "stamina_guard_scale": 0.35,
+    "poise_base": 40, "poise_per": 1, "poise_regen_delay": 3.0, "poise_regen": 1000,
+
+    "weapon_stat_per": 0.02, "weapon_level_per": 0.12, "art_power_per": 0.04,
+    "resonance_max": 100, "resonance_gain_per": 0.01,
+    "resonance_light": 6, "resonance_heavy": 10, "resonance_parry": 30, "resonance_critical": 20,
+    "backstab_mult": 0.85,
+
+    "level_cost_base": 120, "level_cost_rate": 1.13, "level_cost_round": 10,
+    "upgrade_shards": [1, 2, 3, 4, 5],
+    "upgrade_echoes": [150, 300, 500, 800, 1200],
+
+    "heal_start": 3, "heal_max": 7, "heal_ratio": 0.45, "heal_time": 0.5
+  }
+}

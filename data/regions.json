@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "regions": {
+    "a_shore": {
+      "name": "弔いの岸", "scene": "res://src/world/levels/a_shore/a_shore.tscn",
+      "music": "shore", "ambience": "shore",
+      "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
+      "start_marker": "start",
+      "bells": { "bell_a1": "弔いの岸" }
+    },
+    "b_town": {
+      "name": "沈み街", "scene": "res://src/world/levels/b_town/b_town.tscn",
+      "music": "town", "ambience": "town",
+      "health_mult": 1.25, "attack_mult": 1.2, "echo_mult": 1.5,
+      "bells": { "bell_b1": "沈み街・水路", "bell_b2": "沈み街・屋根" }
+    },
+    "c_crypt": {
+      "name": "塩の墓所", "scene": "res://src/world/levels/c_crypt/c_crypt.tscn",
+      "music": "crypt", "ambience": "crypt",
+      "health_mult": 1.55, "attack_mult": 1.4, "echo_mult": 2.2,
+      "bells": { "bell_c1": "塩の墓所" }
+    },
+    "d_tower": {
+      "name": "大鐘楼", "scene": "res://src/world/levels/d_tower/d_tower.tscn",
+      "music": "tower", "ambience": "tower",
+      "health_mult": 1.9, "attack_mult": 1.6, "echo_mult": 3.0,
+      "bells": { "bell_d1": "大鐘楼" }
+    }
+  }
+}
