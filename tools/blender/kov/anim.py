@@ -78,6 +78,7 @@ class Sway:
 
     def __init__(self, rig, sub=6):
         self.rig, self.sub = rig, sub
+        self.vmax, self.vup = 4.0, .8                # cling のときの、布の速さの上限と、上向きの上限 (m/s)
         self.names = list(rig.chains)
         self.n = max((len(c["bones"]) for c in rig.chains.values()), default=0)
         C = len(self.names)
@@ -165,6 +166,10 @@ class Sway:
                 sh = (roots[f] - roots[f - 1]) / self.sub * (1 - drag * self.inertia[..., None])
                 x, prev = x + sh, prev + sh
                 v = (x - prev) / dt
+                if cling > 0:                                       # 体が急に回ったとき、布が跳ね上がる速さを抑える
+                    slow = v * np.minimum(1, self.vmax / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6))
+                    slow[..., 2] = np.minimum(slow[..., 2], self.vup)
+                    v = np.where(self.behind[:, None, None], slow, v)       # 腰布まで抑えると、立ち上がりで遅れて体を突き抜ける
                 g = -UP - np.einsum("cij,j->ci", D, -UP)
                 acc = self.stiff[..., None] * (q - x) * 2.2 + self.grav[..., None] * weight * g[:, None] + self.damp[..., None] * (W - v)
                 if flap > 0:                                  # 布のはためき

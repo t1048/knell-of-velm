@@ -243,6 +243,46 @@
         0.08,
         0.28
       ]
+    },
+    "hit_light": {
+      "length": 0.45,
+      "loop": false
+    },
+    "hit_heavy": {
+      "length": 0.9,
+      "loop": false
+    },
+    "knockdown": {
+      "length": 1.8,
+      "loop": false
+    },
+    "death": {
+      "length": 2.4,
+      "loop": false,
+      "bell": 2.05
+    },
+    "crit_front": {
+      "length": 1.9,
+      "loop": false,
+      "stab": 0.55,
+      "pull": 1.25,
+      "distance": 1.1
+    },
+    "crit_back": {
+      "length": 1.8,
+      "loop": false,
+      "stab": 0.55,
+      "pull": 1.25,
+      "distance": 0.9
+    },
+    "drink": {
+      "length": 1.4,
+      "loop": false,
+      "heal": 0.7,
+      "vial": [
+        0.24,
+        1.08
+      ]
     }
   },
   "sway": [
