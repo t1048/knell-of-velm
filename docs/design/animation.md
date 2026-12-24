@@ -262,7 +262,7 @@ shared_hits.crit_victim(M, 長さ);  shared_hits.crit_victim(M, 長さ, back=Tru
 
 二段は、右手の剣が盾の右の縁から出るので、相手の右（兵の左）へ避けると 2 撃とも外れる。
 
-兵の足の滑り（`check_glb.py`。接地の中ほど／全体 mm、左右の大きいほう）: `walk_f` 0.3／8、`run_f` 3.0／16、`walk_b` 0.2／6、`strafe_l`・`strafe_r` 0.3／3。
+兵の足の滑り（`check_glb.py`。接地の中ほど／全体 mm、左右の大きいほう）: `walk_f` 0.3／8、`run_f` 3.0／16、`walk_b` 0.3／7、`strafe_l`・`strafe_r` 0.3／3。
 
 ## 10. 致命を 2 体で合わせる手順
 

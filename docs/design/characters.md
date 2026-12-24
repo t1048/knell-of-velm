@@ -393,5 +393,5 @@ ENM-2 の人へ:
 
 - 判定は `sword`（骨 `WeaponR` の +Y に沿って 0〜0.84 m、半径 0.07）と `shield`（骨 `WeaponL` の −0.40〜+0.35 m、半径 0.17）。同じ値が `risen_soldier_clips.json` の `hitbox` にある。
 - `weight_ai`・`cooldown`・`angle`・`lunge` は CHR-8 が置いた初めの値。行動を見て直してよい。`lunge` を変えたら Blender で作り直す（足が床に合わなくなる）。
-- `strafe_*` は 1.4 m/s、`walk_b` は 1.2 m/s のクリップ。1.6 m/s で動かすと、`AnimDriver` が再生を速めるので滑らない。
+- `strafe_*` は 1.4 m/s、`walk_b` は 1.35 m/s のクリップ。再生の速さの上限（`EnemyLook` の 1.35 倍）があるので、それぞれ 1.89・1.82 m/s より速く動かすと足が滑る（今の最大は 1.76 m/s）。
 - 音 `soldier_*` と `swing_shield` は AUD-4c が作る。それまで鳴らない。

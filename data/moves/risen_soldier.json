@@ -5,7 +5,7 @@
     "idle": { "length": 2.8, "loop": true },
     "walk_f": { "length": 1.1, "loop": true, "speed": 1.6, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
     "run_f": { "length": 0.75, "loop": true, "speed": 3.8, "events": [[0.0, "foot", "L"], [0.375, "foot", "R"]] },
-    "walk_b": { "length": 1.1, "loop": true, "speed": 1.2, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "walk_b": { "length": 1.1, "loop": true, "speed": 1.35, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
     "strafe_l": { "length": 1.1, "loop": true, "speed": 1.4, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
     "strafe_r": { "length": 1.1, "loop": true, "speed": 1.4, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
     "guard_idle": { "length": 2.0, "loop": true },
