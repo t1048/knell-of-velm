@@ -12,6 +12,7 @@ signal active_ended(index: int)  ## 終わった。途中で別の動きに変�
 const MODEL_PATH := "res://assets/characters/%s/%s.glb"
 const FALLBACK := &"idle"  ## 無いクリップの代わりに見せる動き
 const TIME_EPSILON := 0.0001
+const FILLED := &"tracks_filled"  ## 足りないトラックを足し終えたクリップの印
 const END_MARGIN := 0.001  ## 終わりまで進めると AnimationPlayer が止まるので、その手前で保つ
 
 enum Phase { WAITING, OPEN, DONE }
@@ -63,11 +64,13 @@ func setup(character_id: StringName) -> void:
 		return
 	_skeleton = skeletons[0]
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	_player.deterministic = true  # 動かない骨のトラックは取り込みで消える。基準の姿勢へ戻させる
+	# true にすると、つなぎの重みの合計が 1 に足りない分だけ基準の姿勢へ引き戻され、剣先が跳ぶ。
+	_player.deterministic = false
 	for clip: StringName in _clips:
 		if _player.has_animation(clip):
 			_player.get_animation(clip).loop_mode = \
 					Animation.LOOP_LINEAR if _clips[clip]["loop"] else Animation.LOOP_NONE
+	_fill_tracks()
 	_sway = AnimSwayLayer.new(_skeleton, DataDB.get_sway(character_id))
 	_upper = AnimUpperLayer.new(_skeleton, _player, _sway.get_bones())
 
@@ -300,6 +303,38 @@ func _check_clip(clip: StringName) -> bool:
 		_reported[clip] = true
 		push_error("AnimDriver: %s にクリップ %s が無い。%s を続ける" % [_character, clip, FALLBACK])
 	return false
+
+
+## 動かない骨のトラックは取り込みで消える。そのままだと、前の動きや揺れの足し算の姿勢が残り続けるので、
+## 全部のクリップに、基準の姿勢を保つトラックを足す。クリップは同じモデルの体どうしで共有なので、1 回だけ。
+func _fill_tracks() -> void:
+	var clips: Array[Animation] = []
+	for id: StringName in _player.get_animation_list():
+		var clip := _player.get_animation(id)
+		if not clip.has_meta(FILLED):
+			clips.append(clip)
+	if clips.is_empty():
+		return
+	var prefix := "%s:" % _player.get_node(_player.root_node).get_path_to(_skeleton)
+	var moving: Dictionary[NodePath, bool] = {}  # どれかのクリップが位置を動かす骨
+	for clip: Animation in clips:
+		for track: int in clip.get_track_count():
+			if clip.track_get_type(track) == Animation.TYPE_POSITION_3D:
+				moving[clip.track_get_path(track)] = true
+	for bone: int in _skeleton.get_bone_count():
+		var path := NodePath(prefix + _skeleton.get_bone_name(bone))
+		var rest := _skeleton.get_bone_rest(bone)
+		for clip: Animation in clips:
+			if clip.find_track(path, Animation.TYPE_ROTATION_3D) < 0:
+				var turn := clip.add_track(Animation.TYPE_ROTATION_3D)
+				clip.track_set_path(turn, path)
+				clip.rotation_track_insert_key(turn, 0.0, rest.basis.get_rotation_quaternion())
+			if moving.has(path) and clip.find_track(path, Animation.TYPE_POSITION_3D) < 0:
+				var place := clip.add_track(Animation.TYPE_POSITION_3D)
+				clip.track_set_path(place, path)
+				clip.position_track_insert_key(place, 0.0, rest.origin)
+	for clip: Animation in clips:
+		clip.set_meta(FILLED, true)
 
 
 func _find_player() -> AnimationPlayer:
