@@ -4,6 +4,7 @@
 """
 import numpy as np
 
+from .polearm import strike
 from .shared import act
 
 STAB, PULL = 0.55, 1.25                 # player_reactions.py と同じ
@@ -42,7 +43,9 @@ SAG = dict(hips=(0, .030, -.205), hips_rot=(13, 0, 2), spine=(19, 5, 5), head=(4
 
 def stagger(m, L, name="stagger"):
     """崩れ。腕を跳ね上げられてのけぞり、1 歩下がって踏みとどまり、力が抜けて垂れ下がる。最後に構え直す。
-    0.75〜2.0 秒は、致命を入れられる「止まった」姿勢。"""
+    0.75〜2.0 秒は、致命を入れられる「止まった」姿勢。Manner.butt のある相手は、武器を杖にして片膝で耐える (_stagger_braced)。"""
+    if m.butt:
+        return _stagger_braced(m, L, name)
     d, raw = _tools(m, L, 2.6)
     k, s = m.k, m.stance
     fl, fr = np.asarray(s["footL"]), np.asarray(s["footR"])
@@ -76,7 +79,10 @@ def heap(m):
 
 def crit_victim(m, L, back=False, name=None):
     """致命を受ける。0.48 秒までは崩れた姿勢 (背後からなら無防備な立ち姿)、0.55 秒に刺さり切り、1.08 秒まで刃に支えられ、
-    1.25 秒に抜けて、膝から崩れ、うずくまって終わる。主人公の側の値は player_reactions.py と characters.md 5.2e。"""
+    1.25 秒に抜けて、膝から崩れ、うずくまって終わる。主人公の側の値は player_reactions.py と characters.md 5.2e。
+    Manner.butt のある相手 (正面だけ) は倒れず、武器にすがって立ち直る (_crit_braced)。"""
+    if m.butt:
+        return _crit_braced(m, L, name or "crit_victim_front")
     s, k = m.stance, m.k
     H = heap(m)
     fl, fr = np.asarray(s["footL"]), np.asarray(s["footR"])
@@ -128,6 +134,74 @@ def crit_victim(m, L, back=False, name=None):
         reach["R"] = down["R"]
     return act(m, name or ("crit_victim_back" if back else "crit_victim_front"), L, body, grab, hang=hang, reach=reach,
                loose=[(0, .3), (.45, .3), (.56, .7), (.72, .3), (1.10, .2), (1.30, .8), (1.7, .6), (1.95, 0), (L, 0)], relax=False, weight=1.5, events={"stab": STAB, "pull": PULL})
+
+
+# ---------------------------------------------------------------- 倒れない相手 (鐘割り・ボス)
+def braced(m):
+    """右膝をつき、立てた武器に右手ですがり、左手を左の膝に置いた姿勢。崩れと致命で共用する。
+    腰の高さは右の腿を立てた長さから決める。返り値 (体の指示, 右手の位置, 左手の位置。どちらも体の中心から見た世界の値)。"""
+    b, k = m.rig.build, m.k
+    z = b.thigh + .075 * k - m.rig["RightUpperLeg"].head[2]
+    fl, fr = np.asarray(m.stance["footL"]), np.asarray(m.stance["footR"])
+    body = dict(hips=(.0, .03 * k, z), hips_rot=(10, -6, 0), spine=(34, 4, 3), head=(52, 4, 8), footL=fl + [.02 * k, -.10 * k, 0], footR=(fr[0], .40 * k, 0),
+                footL_rot=(0, m.toes[0], 0), footR_rot=(62, -10, 0), kneeL=(.30, -1, 0), kneeR=(-.25, -1, 0))
+    return body, np.array([-.47 * k, -.50 * k, m.butt * .985]), np.array([.21 * k, -.30 * k, .52 * k])
+
+
+def _stagger_braced(m, L, name):
+    """突き飛ばされて武器ごとのけぞり、右足を引き、支えきれずに右膝が落ちる。石突きを底に突いて止まる。最後に武器を頼りに立つ。"""
+    d, raw = _tools(m, L, 2.6)
+    k, s, q = m.k, m.stance, L / 2.6
+    B, R, H = braced(m)
+    fl, fr = np.asarray(s["footL"]), np.asarray(s["footR"])
+    mv = lambda n, *v: tuple(np.asarray(B[n], float) + v)
+    clip = strike(m, name, L, dict(
+        hips=[*d("hips", (.07, (-.01 * k, .05 * k, .008 * k)), (.18, (-.01 * k, .11 * k, -.01 * k)), (.34, (0, .12 * k, -.10 * k))), *raw((.56, mv("hips", 0, .02 * k, .03 * k)), (.66, mv("hips", 0, 0, -.004)), (.80, B["hips"]), (1.25, mv("hips", .012 * k, -.01 * k, .004)), (1.75, mv("hips", -.008 * k, 0, 0)), (2.02, B["hips"])), *d("hips", (2.34, (0, .02 * k, -.12 * k)), (2.6, (0, 0, 0)))],
+        hips_rot=[*d("hips_rot", (.07, (-10, -8, -3)), (.18, (-15, -12, -4)), (.34, (-6, -10, -3))), *raw((.60, (8, -8, 0)), (.82, B["hips_rot"]), (1.25, mv("hips_rot", 2, 0, 2)), (1.75, mv("hips_rot", -1, 0, -1)), (2.02, B["hips_rot"])), *d("hips_rot", (2.34, (8, -4, 0)), (2.6, (0, 0, 0)))],
+        spine=[*d("spine", (.075, (-24, -12, -7)), (.20, (-28, -14, -9)), (.36, (-14, -10, -6))), *raw((.64, mv("spine", -6, 0, 0)), (.90, mv("spine", 6, 0, 0)), (1.06, B["spine"]), (1.30, mv("spine", 5, 1, 2)), (1.80, mv("spine", -2, 0, 0)), (2.05, B["spine"])), *d("spine", (2.38, (8, 0, 0)), (2.6, (0, 0, 0)))],
+        head=[*d("head", (.04, (10, 0, 0)), (.12, (-36, -12, -8)), (.26, (-28, -10, -8))), *raw((.70, mv("head", 12, 0, 0)), (.92, B["head"]), (1.38, mv("head", 5, 3, 4)), (1.88, mv("head", -3, -2, -2)), (2.08, B["head"])), *d("head", (2.42, (6, 0, 2)), (2.6, (0, 0, 0)))],
+        footL=raw((.36, fl), (.48, (fl + B["footL"]) / 2 + [0, 0, .03 * k]), (.60, B["footL"]), (2.36, B["footL"]), (2.46, (fl + B["footL"]) / 2 + [0, 0, .02 * k]), (2.56, fl), (2.6, fl)),
+        footR=raw((.10, fr), (.22, (fr + B["footR"]) / 2 + [0, 0, .06 * k]), (.36, B["footR"]), (2.10, B["footR"]), (2.26, (fr + B["footR"]) / 2 + [0, 0, .05 * k]), (2.42, fr), (2.6, fr)),
+        footL_rot=raw((.05, (-5, m.toes[0], 0)), (.20, (-12, m.toes[0], 0)), (.34, None), (2.6, None)),
+        footR_rot=raw((.10, None), (.22, (14, m.toes[1], 0)), (.36, (12, m.toes[1] - 4, 0)), (.60, B["footR_rot"]), (2.10, B["footR_rot"]), (2.26, (34, -18, 0)), (2.42, None), (2.6, None)),
+        kneeL=raw((.3, None), (.62, B["kneeL"]), (2.1, B["kneeL"]), (2.5, None), (2.6, None)), kneeR=raw((.3, None), (.60, B["kneeR"]), (2.1, B["kneeR"]), (2.4, None), (2.6, None)),
+        poleL=raw((0, (1, m.pole)), (.06, (1, m.pole)), (.16, (0, m.pole)), (2.06, (0, m.pole)), (2.40, (1, m.pole)), (2.6, (1, m.pole))),
+        openL=raw((0, (0,)), (.08, (.0,)), (.16, (.7,)), (.55, (.5,)), (.80, (.35,)), (2.05, (.35,)), (2.28, (.45,)), (2.42, (0,)), (2.6, (0,))),
+    ), [[(.10 * q, -96, 54), (.26 * q, -108, 64), (.46 * q, -100, 76), (.62 * q, -88, 86), (.80 * q, -84, 84), (1.30 * q, -84, 82.5), (2.05 * q, -84, 84), (2.34 * q, -84, 66)]],
+        hands=dict(handL=raw((0, None), (.05, None), (.16, np.array([.46, -.16, .12]) * m.arm / .71), (.30, np.array([.48, -.10, .02]) * m.arm / .71), (.56, (.34, -.52, -.40)), (2.10, (.34, -.52, -.40)), (2.40, None), (2.6, None)),
+                   shield=raw((0, None), (.16, (.7, .3, .5)), (.55, (.2, -.5, .9)), (2.1, (.2, -.5, .9)), (2.4, None), (2.6, None)),
+                   elbowL=raw((0, None), (.16, (.8, .6, -.4)), (.60, (1, .3, .1)), (2.1, (1, .3, .1)), (2.4, None), (2.6, None))),
+        reach=dict(R=(raw((0, 0), (.30, 0), (.70, 1), (2.08, 1), (2.36, 0), (2.6, 0)), [(0, R)]), L=(raw((0, 0), (.50, 0), (.76, 1), (2.04, 1), (2.26, 0), (2.6, 0)), [(0, H)])))
+    clip.events["brace"] = round(.62 * q, 3)
+    return clip
+
+
+def _crit_braced(m, L, name):
+    """片膝の姿勢のまま胸を突かれ、武器にすがって耐える。左手が刃をつかむ。抜かれて前へのめり、武器を引き寄せるように体を起こして構え直す。倒れない。
+    1.25 秒までは主人公と同じ時刻。その後だけ長さに合わせて伸び縮みする。"""
+    k, s = m.k, m.stance
+    B, R, H = braced(m)
+    fl, fr = np.asarray(s["footL"]), np.asarray(s["footR"])
+    g = lambda ks: [(t if t <= PULL else PULL + (t - PULL) * (L - PULL) / (2.4 - PULL), *v) for t, *v in ks]
+    mv = lambda n, *v: tuple(np.asarray(B[n], float) + v)
+    chest = np.array([.30, -.34, -.16]) * m.arm / .71
+    clip = strike(m, name, L, dict(
+        hips=g([(0, B["hips"]), (.30, mv("hips", 0, .0, .02 * k)), (.47, mv("hips", 0, -.01 * k, .02 * k)), (STAB, mv("hips", 0, .055 * k, .0)), (.66, mv("hips", 0, .060 * k, -.004)), (1.08, mv("hips", 0, .055 * k, -.004)), (PULL, mv("hips", 0, -.05 * k, .0)), (1.42, mv("hips", 0, -.03 * k, 0)), (1.62, mv("hips", 0, .0, .05 * k)), (1.92, (0, .05 * k, -.20 * k)), (2.16, m.off("hips", 0, .02 * k, -.05 * k)), (2.4, s["hips"])]),
+        hips_rot=g([(0, B["hips_rot"]), (.30, mv("hips_rot", -8, 0, 0)), (.47, mv("hips_rot", -10, 0, 0)), (STAB, mv("hips_rot", 0, 0, 0)), (.66, mv("hips_rot", 2, 0, 0)), (1.08, mv("hips_rot", 2, 0, 0)), (PULL, mv("hips_rot", 5, 2, 0)), (1.42, mv("hips_rot", 6, 0, 0)), (1.66, mv("hips_rot", 10, 0, 0)), (1.94, mv("hips_rot", 6, 0, 0)), (2.4, s["hips_rot"])]),
+        spine=g([(0, B["spine"]), (.32, mv("spine", -18, 0, 0)), (.47, mv("spine", -22, 0, 0)), (STAB + .01, mv("spine", 2, -2, 0)), (.68, mv("spine", 8, -4, -4)), (.90, mv("spine", 3, -4, -5)), (1.08, mv("spine", 7, -4, -5)), (PULL, mv("spine", 0, 2, 0)), (1.40, mv("spine", 9, 0, 0)), (1.66, mv("spine", 6, 0, 0)), (1.96, mv("spine", 2, -3, 0)), (2.4, s["spine"])]),
+        head=g([(0, B["head"]), (.32, (10, 2, 4)), (.48, (4, 2, 4)), (.54, (-6, 2, 2)), (.64, (46, -6, -6)), (.86, (24, -4, -8)), (1.08, (30, -2, -8)), (1.18, (4, 0, -2)), (PULL + .04, (0, 2, 2)), (1.46, (62, 2, 6)), (1.72, (54, 0, 8)), (2.02, (30, -2, 5)), (2.4, s["head"])]),
+        footL=g([(0, B["footL"]), (2.10, B["footL"]), (2.22, (fl + B["footL"]) / 2 + [0, 0, .02 * k]), (2.34, fl), (2.4, fl)]), footR=g([(0, B["footR"]), (1.68, B["footR"]), (1.86, (fr + B["footR"]) / 2 + [0, 0, .05 * k]), (2.04, fr), (2.4, fr)]),
+        footL_rot=g([(0, B["footL_rot"]), (2.4, s["footL_rot"])]), footR_rot=g([(0, B["footR_rot"]), (STAB, mv("footR_rot", 8, 0, 0)), (1.68, B["footR_rot"]), (1.86, (34, -18, 0)), (2.06, s["footR_rot"]), (2.4, s["footR_rot"])]),
+        kneeL=g([(0, B["kneeL"]), (1.7, B["kneeL"]), (2.3, s["kneeL"]), (2.4, s["kneeL"])]), kneeR=g([(0, B["kneeR"]), (1.7, B["kneeR"]), (2.1, s["kneeR"]), (2.4, s["kneeR"])]),
+        poleL=g([(0, (0, m.pole)), (1.70, (0, m.pole)), (2.12, (1, m.pole)), (2.4, (1, m.pole))]),
+        openL=g([(0, (.35,)), (.50, (.4,)), (.62, (.8,)), (.84, (.12,)), (1.10, (.12,)), (1.24, (.6,)), (1.66, (.5,)), (2.04, (0,)), (2.4, (0,))]),
+    ), [g([(0, -84, 84), (.48, -84, 82), (STAB, -72, 78), (.90, -76, 80), (1.10, -74, 79), (PULL + .05, -92, 85), (1.50, -86, 84), (1.70, -84, 82), (2.08, -84, 58)])],
+        hands=dict(handL=g([(0, chest), (2.0, chest), (2.12, None), (2.4, None)]), shield=g([(0, (.2, -.5, .9)), (.55, (.2, -.5, .9)), (.80, (.7, -.7, .1)), (1.12, (.7, -.7, .1)), (1.50, (.3, -.3, .9)), (1.9, (.5, -.6, .3)), (2.12, None), (2.4, None)]),
+                   elbowL=g([(0, (1, .3, .1)), (.6, (1, .3, -.4)), (1.5, (1, .3, .1)), (2.1, None), (2.4, None)])),
+        reach=dict(R=(g([(0, 1), (1.62, 1), (2.06, 0), (2.4, 0)]), [(0, R)]),
+                   L=(g([(0, 1), (1.70, 1), (1.98, 0), (2.4, 0)]), g([(0, H), (.50, H), (.62, (.24, -.62, 1.02)), (.80, (.12, -.60, 1.04)), (1.10, (.12, -.58, 1.04)), (1.20, (.14, -.82, 1.02)), (1.46, H), (2.4, H)]))),
+        ends=(False, True), events={"stab": STAB, "pull": PULL})
+    return clip
 
 
 def rest_hands(m, t0, t1, L, right=(-.40, -.30, .095), left=(.26, -.52, .095)):

@@ -1,0 +1,176 @@
+extends RefCounted
+## character_preview.gd の --mode=moves。大きい相手の技を、data/moves/<ID>.json の時刻と前進のとおりに進めて撮る。
+##   godot_<ID>_tells.png   予備動作の見分け。主人公の背中越しに、全部の技の「止まる」瞬間。上 = 岸の光、下 = 白黒の輪郭
+##   godot_<ID>_move_<技>.png  8 つの瞬間 (始め・振りかぶり・止まる・判定の始め・中・終わり・余韻・戻り) を正面と横から。判定の形を赤い線で重ねる
+##   godot_<ID>_<クリップ>.png  移動・崩れ・登場・撃破のコマ並び
+## --clips=tells,oar_sweep,intro で選ぶ。
+
+const Preview = preload("res://tools/preview/character_preview.gd")
+const DANGER := Color("#FF4B1F")
+const STILLS: Dictionary[String, Array] = {
+	"intro": [0.0, 1.1, 1.4, 2.6, 2.9, 3.2, 3.6, 4.0, 4.3, 5.0],
+	"death": [0.0, 0.4, 1.0, 1.4, 1.9, 2.16, 2.5, 2.7, 3.0, 3.4],
+}
+
+var _p: Preview
+var _hero: Node3D
+var _moves: Dictionary = {}
+var _lines := ImmediateMesh.new()
+var _shapes: Dictionary = {}
+
+
+func run(preview: Preview) -> void:
+	_p = preview
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/moves/%s.json" % _p.character))
+	_moves = table["moves"]
+	_shapes = _p.info.get("hitbox", {})
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _lines
+	var red := StandardMaterial3D.new()
+	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	red.albedo_color = Color(1, 0.15, 0.1)
+	red.no_depth_test = true
+	mesh.material_override = red
+	_p.add_child(mesh)
+	for clip: String in _p.info["clips"]:
+		if clip == "idle" or not (_p.only.is_empty() or _p.only.has(clip)):
+			continue
+		if _moves.has(clip):
+			await _strip_move(clip, _moves[clip])
+		else:
+			await _strip_clip(clip)
+	_lines.clear_surfaces()
+	if _p.only.is_empty() or _p.only.has("tells"):
+		await _tells()
+
+
+func _strip_move(id: String, move: Dictionary) -> void:
+	var active: Array = move["active"]
+	var from: float = active[0][0]
+	var to: float = active[-1][1]
+	var length: float = _p.info["clips"][id]["length"]
+	var times: Array[float] = [0.0, from * 0.45, from - 0.06, from, (from + to) * 0.5, to, minf(to + 0.30, length), (to + length) * 0.5]
+	if active.size() > 1:
+		times = [0.0, from - 0.06, (from + active[0][1]) * 0.5, active[0][1], active[1][0] - 0.06, (active[1][0] + to) * 0.5, to, to + 0.35]
+	var shots: Array[Image] = []
+	for azimuth: float in [12.0, 90.0]:
+		for time: float in times:
+			_at(id, move, time)
+			_draw_shape(move, time)
+			_glow(_is_lit(move, time))
+			var middle := _p.get_body().position * 0.5 + Vector3(0, 1.6, -0.9 if azimuth > 45.0 else 0.0)
+			_p.look(azimuth, 0.6, 12.0 if move["lunge"][2] < 3.0 else 17.0, middle)
+			shots.append(await _p.shot(Vector2i(440, 380)))
+	_p.save(shots, 4, "godot_%s_move_%s.png" % [_p.character, id])
+	_glow(false)
+	_p.get_body().position = Vector3.ZERO
+
+
+func _strip_clip(clip: String) -> void:
+	_lines.clear_surfaces()
+	var info: Dictionary = _p.info["clips"][clip]
+	var times: Array = STILLS.get(clip, [])
+	if times.is_empty():
+		var count := 8 if info["loop"] else 10
+		for i: int in count:
+			times.append(float(info["length"]) * i / (count if info["loop"] else count - 1))
+	var shots: Array[Image] = []
+	for azimuth: float in [15.0, 80.0]:
+		for time: float in times:
+			_p.pose(clip, time)
+			_p.look(azimuth, 0.4, 9.5, Vector3(0, 1.75, 0))
+			shots.append(await _p.shot(Vector2i(400, 400)))
+	_p.save(shots, times.size() / 2, "godot_%s_%s.png" % [_p.character, clip])
+
+
+## 主人公の背中越し (ゲームのカメラに近い画角) で、全部の技の、止まって見える瞬間。
+func _tells() -> void:
+	_hero = (load("res://assets/characters/player/player.glb") as PackedScene).instantiate()
+	_p.add_child(_hero)
+	var player := _hero.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	player.play("idle")
+	player.seek(0.0, true)
+	player.pause()
+	_p.set_fov(60.0)
+	var shots: Array[Image] = []
+	for dark: bool in [false, true]:
+		if dark:
+			_blacken()
+		for id: String in ["idle"] + _moves.keys():
+			var move: Dictionary = _moves.get(id, {})
+			var gap: float = 4.0 if move.is_empty() else clampf((float(move["range"][0]) + float(move["range"][1])) * 0.5, 1.5, 7.0)
+			var time: float = 0.0 if move.is_empty() else float(move["active"][0][0]) - 0.05
+			if move.is_empty():
+				_p.pose("idle", 0.0)
+			else:
+				_at(id, move, time)
+				if not dark:
+					_glow(_is_lit(move, time))
+			_hero.position = Vector3(0.45, 0, -gap)
+			_p.look(0.0, 0.7, gap + 4.2, Vector3(0, 1.7, 0))
+			shots.append(await _p.shot(Vector2i(560, 400)))
+			if not dark:
+				_glow(false)
+	_p.save(shots, 4, "godot_%s_tells.png" % _p.character)
+
+
+func _at(id: String, move: Dictionary, time: float) -> void:
+	_p.pose(id, time)
+	var lunge: Array = move.get("lunge", [0.0, 1.0, 0.0])
+	_p.get_body().position.z = -float(lunge[2]) * clampf((time - float(lunge[0])) / (float(lunge[1]) - float(lunge[0])), 0.0, 1.0)
+
+
+func _is_lit(move: Dictionary, time: float) -> bool:
+	var lit := false
+	for event: Array in move.get("events", []):
+		if event[1] == "glow" and float(event[0]) <= time + 0.001:
+			lit = event[2] == "on"
+	return lit
+
+
+## 判定の形の軸と太さを、判定の間だけ線で描く。
+func _draw_shape(move: Dictionary, time: float) -> void:
+	_lines.clear_surfaces()
+	var on: bool = (move["active"] as Array).any(func(span: Array) -> bool: return time >= float(span[0]) - 0.001 and time <= float(span[1]) + 0.001)
+	if not on or not _shapes.has(move.get("hitbox", "")):
+		return
+	var shape: Array = _shapes[move["hitbox"]]
+	var skeleton := _p.get_skeleton()
+	var bone := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(shape[0]))
+	_lines.surface_begin(Mesh.PRIMITIVE_LINES)
+	for i: int in 12:
+		var a := TAU * i / 12.0
+		var side := Vector3(cos(a), 0, sin(a)) * float(shape[3])
+		_lines.surface_add_vertex(bone * (side + Vector3(0, float(shape[1]), 0)))
+		_lines.surface_add_vertex(bone * (side + Vector3(0, float(shape[2]), 0)))
+	_lines.surface_end()
+
+
+func _blacken() -> void:
+	var flat := StandardMaterial3D.new()
+	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flat.albedo_color = Color.BLACK
+	flat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for node: Node in _p.get_model().find_children("*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).material_override = flat
+	_hero.visible = false
+	_p.floor_mesh.visible = false
+	_p.environment.background_color = Color(0.7, 0.7, 0.7)
+	_p.environment.fog_enabled = false
+
+
+func _glow(lit: bool) -> void:
+	for node: Node in _p.get_model().find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		for i: int in mesh.mesh.get_surface_count():
+			var base := mesh.mesh.surface_get_material(i) as BaseMaterial3D
+			if not (_p.info.get("glow", []) as Array).has(base.resource_name):
+				continue
+			var hot: BaseMaterial3D = null
+			if lit:
+				hot = base.duplicate() as BaseMaterial3D
+				hot.emission_enabled = true
+				hot.emission = DANGER
+				hot.emission_energy_multiplier = 0.9
+				hot.albedo_color = Color(0.25, 0.25, 0.25)
+			mesh.set_surface_override_material(i, hot)

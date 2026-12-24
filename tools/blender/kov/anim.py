@@ -94,6 +94,7 @@ class Sway:
         # 前の腰布は、同じ側の太ももと膝当てより前に保つ (布の節が裾にしか無く、当たりの形だけでは膝が突き抜けるため)
         self.front = [(i, side) for i, c in enumerate(self.names) for side, tag in (("Left", "FL"), ("Right", "FR")) if c.startswith("Skirt" + tag)]
         self.lap = any(rig.chains[self.names[i]].get("lap") for i, _ in self.front)      # うずくまる体: 腿が腹に付くほど曲がっても、裾を腿の上に寝かせ、後ろへ押し出さない
+        self.drape = [bool(rig.chains[c].get("drape")) for c in self.names]       # 腿より長い裾: 腿を上げたとき、膝の先で折れて垂れる (付けないと、腿の面のまま板のように突き出す)
         self.par = [rig.chains[c]["parent"] for c in self.names]
         for i, c in enumerate(self.names):
             bs = [rig[b] for b in rig.chains[c]["bones"]]
@@ -142,6 +143,11 @@ class Sway:
         for i, side in self.front if self.lap else ():      # 腿を上げた分だけ、裾の基準の形も腿に付いていく (付け根は腰のまま)
             D[i] = blend_rot(D[i], G[side + "UpperLeg"][0], .9 * self._flex(G, side))
             q[i, 1:] = q[i, 0] + (self.rest[i, 1:] - self.rest[i, 0]) @ D[i].T
+            if self.drape[i]:
+                k = self._flex(G, side)
+                for j in range(1, self.n):
+                    d = norm(q[i, j + 1] - q[i, j])
+                    q[i, j + 1] = q[i, j] + norm(d * (1 - k) - UP * k + 1e-6) * self.len[i, j]
         return q, D
 
     def _flex(self, G, side):
@@ -162,6 +168,7 @@ class Sway:
         roots = [g["Root"][1] for g in seq]
         H = np.stack([self.rig[p].head for p in self.par])
         plane = [[self._over_thigh(g, s, np.zeros(3)) for _, s in self.front] for g in seq]     # (−面の位置, 面の向き)
+        thigh = [[(g[s + "UpperLeg"][1], norm(g[s + "LowerLeg"][1] - g[s + "UpperLeg"][1]), np.linalg.norm(g[s + "LowerLeg"][1] - g[s + "UpperLeg"][1])) for _, s in self.front] for g in seq] if any(self.drape) else None
         hips = [(g["Hips"][1], g["Hips"][0]) for g in seq]
         # 腿を前へ上げている度合い (lap の列だけ)。このとき、裾は腿に載って前へ倒れる
         flex = [[self._flex(g, s) for _, s in self.front] for g in seq]
@@ -254,9 +261,12 @@ class Sway:
                         new -= mv
                         prev -= mv
                     stand = float(smoothstep(.2, .7, hb[2, 2]))         # 転がりの間は、前の腰布も後ろと同じ扱いにする
-                    for (i, _), r0, (d0, n0), (d1, n1) in zip(self.front, self.thigh_r, plane[f - 1], plane[f]):
+                    for m, ((i, _), r0, (d0, n0), (d1, n1)) in enumerate(zip(self.front, self.thigh_r, plane[f - 1], plane[f])):
                         nn = norm(n0 * (1 - k) + n1 * k)
                         mv = np.maximum(r0 - (new[i, 1:] @ nn + d0 * (1 - k) + d1 * k), 0)[:, None] * nn * stand
+                        if self.drape[i]:                   # 膝より先では、腿の面で押さない (すねとの当たりは CAPSULES が見る)
+                            a, u, ln = thigh[f][m]
+                            mv = mv * smoothstep(ln + .16, ln + .02, (new[i, 1:] - a) @ u)[:, None]
                         new[i, 1:] += mv
                         prev[i, 1:] += mv                      # 押した分は勢いにしない (裾が跳ね上がるため)
                         lat = norm(hips[f - 1][1][:, 0] * (1 - k) + hips[f][1][:, 0] * k)       # 横へは大きく流れない
@@ -265,7 +275,7 @@ class Sway:
                     for m, (i, _) in enumerate(self.front if self.lap else ()):
                         fx = flex[f - 1][m] * (1 - k) + flex[f][m] * k
                         if fx > 0:
-                            mv = np.maximum((new[i, 1:] - new[i, 0]) @ hb[:, 1] + .02, 0)[:, None] * hb[:, 1] * fx
+                            mv = np.maximum((new[i, 1:] - new[i, 0]) @ hb[:, 1] + .02, 0)[:, None] * hb[:, 1] * fx * (np.arange(self.n) < 1 if self.drape[i] else np.ones(self.n))[:, None]
                             new[i, 1:] -= mv
                             prev[i, 1:] -= mv
                     tight = 1 - stand                                   # .309 = cos 72 度、.766 = cos 40 度

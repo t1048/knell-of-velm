@@ -1,6 +1,6 @@
 """敵の攻撃が届く距離と、致命を受ける位置の数値確認。Blender を起動せず数秒で終わる (check_clips.py と同じ Python)。
   python tools/blender/check_actor.py reach [--character=risen_folk]   判定の間の手の高さと届く距離を、data の range と比べる (武器の技は、<ID>_clips の HITBOX の形で測る)
-  python tools/blender/check_actor.py crit  [--character=risen_folk]   主人公の刃が、相手の体のどこを通るか
+  python tools/blender/check_actor.py crit  [--character=risen_folk] [--distance=1.6]   主人公の刃が、相手の体のどこを通るか (鐘割りとボスは 1.6 m)
 2 つは分けて同時に走らせてよい。距離は、技の始まりの体の中心から前へ測る。
 """
 import os
@@ -103,7 +103,7 @@ def crit():
         if not made:
             continue
         clip, back = made[0], name == "crit_back"
-        dist = pc[name].events["distance"]
+        dist = float(next((a.split("=")[1] for a in sys.argv if a.startswith("--distance=")), pc[name].events["distance"]))
         print(f"== {mine} == 腰まで {dist} m。通る所 = 刃が背骨にいちばん近い点 (相手の体の中心から見て、左 +・前 +・高さ)。へだたり = 刃と背骨の距離")
         for t in (.40, .46, .48, .50, .52, .55, .64, .85, 1.08, 1.16, 1.20, 1.24, 1.30, 1.45):
             g, p = solve(solver, clip, t), solve(ps, pc[name], t)

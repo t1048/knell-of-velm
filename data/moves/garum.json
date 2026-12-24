@@ -7,10 +7,10 @@
     "run_f": { "length": 0.75, "loop": true, "speed": 3.6, "events": [[0.0, "foot", "L"], [0.375, "foot", "R"]] },
     "strafe_l": { "length": 1.1, "loop": true, "speed": 1.5, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
     "strafe_r": { "length": 1.1, "loop": true, "speed": 1.5, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
-    "stagger": { "length": 2.6, "loop": false },
-    "crit_victim_front": { "length": 2.4, "loop": false },
-    "death": { "length": 3.4, "loop": false },
-    "intro": { "length": 5.0, "loop": false },
+    "stagger": { "length": 2.6, "loop": false, "events": [[0.33, "foot", "R"], [0.56, "foot", "L"], [0.62, "brace", "butt"], [2.38, "foot", "R"], [2.52, "foot", "L"]] },
+    "crit_victim_front": { "length": 2.4, "loop": false, "events": [[2.0, "foot", "R"], [2.29, "foot", "L"]] },
+    "death": { "length": 3.4, "loop": false, "events": [[0.0, "sfx", "garum_die"], [0.4, "brace", "butt"], [1.48, "foot", "R"], [1.9, "lay", "oar"], [2.62, "sit", "body"]] },
+    "intro": { "length": 5.0, "loop": false, "events": [[0.0, "sfx", "garum_intro"], [1.4, "strike", "blade"], [2.55, "turn", "body"], [2.78, "foot", "R"], [3.12, "foot", "L"], [3.36, "offer", "open"], [3.38, "foot", "R"], [4.0, "offer", "close"], [4.62, "grip", "both"]] },
     "oar_sweep": { "length": 2.05, "loop": false },
     "oar_slam": { "length": 2.4, "loop": false },
     "oar_combo": { "length": 2.75, "loop": false },
@@ -25,49 +25,69 @@
       "track_until": 0.68, "lunge": [0.7, 1.02, 0.4],
       "damage": 120.0, "poise": 45.0, "guard_stamina": 42.0,
       "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
-      "range": [0.0, 4.6], "angle": 60.0, "weight_ai": 1.0, "cooldown": 0.0
+      "range": [0.0, 4.6], "angle": 60.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "garum_voice"], [0.3, "foot", "R"], [0.77, "sfx", "swing_oar"], [0.9, "foot", "L"], [1.18, "foot", "R"], [1.72, "foot", "L"], [1.9, "foot", "R"]]
     },
     "oar_slam": {
       "clip": "oar_slam", "active": [[1.0, 1.16]], "hitbox": "oar",
       "track_until": 0.88, "lunge": [0.9, 1.14, 0.5],
       "damage": 170.0, "poise": 60.0, "guard_stamina": 55.0,
       "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
-      "range": [2.4, 5.0], "angle": 35.0, "weight_ai": 0.8, "cooldown": 4.0
+      "range": [2.4, 5.0], "angle": 35.0, "weight_ai": 0.8, "cooldown": 4.0,
+      "events": [[0.0, "sfx", "garum_voice"], [0.98, "sfx", "swing_oar"], [1.13, "foot", "L"], [1.15, "strike", "blade"], [1.15, "sfx", "oar_splash"], [2.18, "foot", "L"], [2.27, "foot", "R"]]
     },
     "oar_combo": {
       "clip": "oar_combo", "active": [[0.7, 0.88], [1.38, 1.58]], "hitbox": "oar",
       "track_until": 0.58, "lunge": [0.6, 1.58, 0.5],
       "damage": 95.0, "poise": 38.0, "guard_stamina": 34.0,
       "guardable": true, "parryable": [false, true], "weight": "heavy", "hit_stop": 0.07,
-      "range": [1.8, 4.4], "angle": 60.0, "weight_ai": 0.9, "cooldown": 3.0
+      "range": [1.8, 4.4], "angle": 60.0, "weight_ai": 0.9, "cooldown": 3.0,
+      "events": [[0.0, "sfx", "garum_voice"], [0.67, "sfx", "swing_oar"], [0.81, "foot", "L"], [1.35, "sfx", "swing_oar"], [1.45, "foot", "R"], [2.38, "foot", "L"], [2.57, "foot", "R"]]
     },
     "oar_thrust": {
       "clip": "oar_thrust", "active": [[0.65, 0.79]], "hitbox": "oar",
       "track_until": 0.53, "lunge": [0.55, 0.77, 0.6],
       "damage": 110.0, "poise": 36.0, "guard_stamina": 32.0,
       "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.07,
-      "range": [3.4, 5.6], "angle": 25.0, "weight_ai": 0.9, "cooldown": 2.0
+      "range": [3.4, 5.6], "angle": 25.0, "weight_ai": 0.9, "cooldown": 2.0,
+      "events": [[0.0, "sfx", "garum_voice"], [0.62, "sfx", "swing_oar"], [0.75, "foot", "R"], [0.92, "foot", "L"], [1.35, "foot", "R"], [1.58, "foot", "L"]]
     },
     "row_charge": {
       "clip": "row_charge", "active": [[0.9, 1.6]], "hitbox": "hull",
       "track_until": 0.78, "lunge": [0.88, 1.6, 7.5],
       "damage": 150.0, "poise": 70.0, "guard_stamina": 0.0,
       "guardable": false, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
-      "range": [6.0, 9.0], "angle": 25.0, "weight_ai": 1.2, "cooldown": 6.0
+      "range": [6.0, 9.0], "angle": 25.0, "weight_ai": 1.2, "cooldown": 6.0,
+      "events": [[0.0, "sfx", "garum_voice"], [0.05, "glow", "on"], [0.38, "foot", "R"], [0.88, "sfx", "garum_charge"], [1.05, "foot", "R"], [1.19, "foot", "L"], [1.35, "foot", "R"], [1.48, "foot", "L"], [1.6, "glow", "off"], [1.64, "foot", "R"], [2.52, "foot", "L"], [2.72, "foot", "R"]]
     },
     "splash_wave": {
       "clip": "splash_wave", "active": [[0.95, 0.95]],
       "track_until": 0.83, "lunge": [0.8, 1.0, 0.3],
       "damage": 85.0, "poise": 30.0, "guard_stamina": 30.0,
       "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.05,
-      "range": [5.0, 12.0], "angle": 25.0, "weight_ai": 0.7, "cooldown": 5.0
+      "range": [5.0, 12.0], "angle": 25.0, "weight_ai": 0.7, "cooldown": 5.0,
+      "events": [[0.0, "sfx", "garum_voice"], [0.62, "strike", "dip"], [0.95, "sfx", "oar_splash"], [0.98, "foot", "R"], [1.13, "foot", "L"], [1.88, "foot", "R"]]
     },
     "oar_shove": {
       "clip": "oar_shove", "active": [[0.45, 0.57]], "hitbox": "butt",
       "track_until": 0.33, "lunge": [0.37, 0.57, 0.2],
       "damage": 55.0, "poise": 50.0, "guard_stamina": 30.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.05,
-      "range": [0.0, 1.8], "angle": 60.0, "weight_ai": 0.6, "cooldown": 4.0
+      "range": [0.0, 1.8], "angle": 60.0, "weight_ai": 0.6, "cooldown": 4.0,
+      "events": [[0.0, "sfx", "garum_voice"], [0.42, "sfx", "swing_oar"], [0.53, "foot", "L"], [0.78, "foot", "R"], [1.09, "foot", "L"]]
     }
-  }
+  },
+  "sway": [
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtL_1", "end": "SkirtL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBL_1", "end": "SkirtBL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBR_1", "end": "SkirtBR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtR_1", "end": "SkirtR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "Moor_1", "end": "Moor_3", "stiffness": 0.6, "drag": 0.2, "gravity": 1.0 },
+    { "root": "Rag_1", "end": "Rag_2", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0 },
+    { "root": "Fare_1", "end": "Fare_2", "stiffness": 1.0, "drag": 0.35, "gravity": 1.0 },
+    { "root": "Veil_1", "end": "Veil_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 },
+    { "root": "Tail_1", "end": "Tail_2", "stiffness": 0.6, "drag": 0.25, "gravity": 1.0 }
+  ]
 }

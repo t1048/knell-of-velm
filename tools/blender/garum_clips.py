@@ -1,22 +1,24 @@
-"""渡し守ガルムの動き。今は確認用の待機 1 つ (CHR-9)。技と移動は CHR-10 がここへ足す。
+"""渡し守ガルムのクリップ 16。待機と、共通の動きの癖 (MANNER) をここに書く。技 7 つは garum_attacks.py、登場と撃破は garum_rites.py。
+時刻は data/moves/garum.json から読む。
 
 大櫂は両手で持つ。左手は Manner.pole が、右手の握りから柄に沿った所へ自動で付ける (kov/pose.py の poleL)。
 左手を離すときは poleL の割合を 0 へ、手のひらを開くときは openL を 1 へ動かす。
 """
 import numpy as np
-from kov import shared
+from kov import shared, shared_hits
 from kov.clips import times
 from kov.mathx import norm, pchip
 from kov.rig import Rig
-from garum_attacks import HITBOX, Moves, NAMES as ATTACKS
-from garum_model import BUILD, OAR_TIP
+from garum_attacks import HITBOX, Moves, NAMES as ATTACKS  # noqa: F401  (HITBOX は check_actor.py が読む)
+from garum_model import BUILD, OAR_BUTT, OAR_TIP
 
 # 舳先の重さで背が丸い。大櫂は、水かきを右上へ斜めに構える
 GRIP2 = -.64
 MANNER = shared.Manner(Rig(BUILD), hunch=31, crouch=.045, skew=.25, head=(17, -2, 3), step=(-.170, .135), width=.200, toes=(14, -26), hang=(0, 0), loose=.12,
                        hold=dict(handR=(-.40, -.52, -.22), blade=norm([-.74, -.08, .66]), elbowR=(-.7, .4, -.9), handL=(.08, -.58, -.62), shield=(.3, -.5, -.8), elbowL=(.8, .5, -.5)),
-                       pole=GRIP2, tip=OAR_TIP, sway=1.5, breath=2.0, weight=1.7)
-NAMES = ["idle", *ATTACKS]
+                       pole=GRIP2, tip=OAR_TIP, butt=-OAR_BUTT, sway=1.5, breath=2.0, weight=1.7)
+MOVES = ["walk_f", "run_f", "strafe_l", "strafe_r"]
+NAMES = ["idle", *MOVES, "stagger", "crit_victim_front", "death", "intro", *ATTACKS]
 
 
 def idle(L):
@@ -54,8 +56,21 @@ def idle(L):
 
 
 def build(only=None):
-    tm = times("garum")
-    n = lambda name: tm["clips"][name]["length"]
-    moves = Moves(MANNER, tm)
-    make = dict(idle=lambda: idle(n("idle")), **{k: getattr(moves, k) for k in ATTACKS})
+    import garum_rites as rites
+    m, tm = MANNER, times("garum")
+    n, v = (lambda name: tm["clips"][name]["length"]), (lambda name: tm["clips"][name]["speed"])
+    moves = Moves(m, tm)
+    make = {
+        "idle": lambda: idle(n("idle")),
+        # 1 歩ごとに舳先の重さが乗り、腰が落ちる。櫂は体に付いて揺れる
+        "walk_f": lambda: shared.gait(m, n("walk_f"), v("walk_f"), swing=(.03, 0)),
+        # 走ると櫂を右の腰の後ろへ引きずるように下げ、前へのめる
+        "run_f": lambda: shared.gait(m, n("run_f"), v("run_f"), "run_f", run=True, lean=16, swing=(.05, 0), arms=dict(handR=(-.42, -.35, -.35), blade=norm([-.42, .90, -.06]), elbowR=(-1, .2, .4))),
+        "strafe_l": lambda: shared.gait(m, n("strafe_l"), v("strafe_l"), "strafe_l", heading=90, hip_yaw=34, swing=(.02, 0)),
+        "strafe_r": lambda: shared.gait(m, n("strafe_r"), v("strafe_r"), "strafe_r", heading=-90, hip_yaw=-34, swing=(.02, 0)),
+        "stagger": lambda: shared_hits.stagger(m, n("stagger")),
+        "crit_victim_front": lambda: shared_hits.crit_victim(m, n("crit_victim_front")),
+        "death": lambda: rites.death(m, n("death")),
+        "intro": lambda: rites.intro(m, n("intro")),
+        **{k: getattr(moves, k) for k in ATTACKS}}
     return [make[k]() for k in NAMES if only is None or k in only]

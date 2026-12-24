@@ -116,7 +116,7 @@ def skirts(rig):
     for n, th in zip(COLS, COL_TH):
         d = np.array([np.sin(np.radians(th)), -np.cos(np.radians(th)), 0])
         p0 = TORSO.at(th, top, .035)
-        rig.add_chain(n, "Hips", [p0 + d * .21 * f**.8 + UP * ((low - top) * f) for f in (0, .5, 1)], z=d, stiff=6.0, damp=4.6, grav=12.5, r=.04, inertia=.18, limit=80 if n[5] == "F" else 66, fold=40, lap=1)
+        rig.add_chain(n, "Hips", [p0 + d * .21 * f**.8 + UP * ((low - top) * f) for f in (0, .5, 1)], z=d, stiff=6.0, damp=4.6, grav=12.5, r=.04, inertia=.18, limit=80 if n[5] == "F" else 66, fold=88 if n[5] == "F" else 44, lap=1, drape=n[5] == "F")      # 前は、膝をついたとき膝の先で折れて垂れる
     coat = B.panel(rig, "coat", 15, 345, TORSO, 1.42, .52, COLS, COL_TH, [0, .5, 1], .210, 11, 57, 14, amp=.036, off=.030, seed=5, th=.010, inner_mat="coat_in", wet=False, ragged=.36, inner="strip", name="coat_skirt", strip=.3)
     ap = B.panel(rig, "apron", -40, 40, TORSO, 1.41, .80, ["SkirtFR_", "SkirtFL_"], [-30, 30], [0, .5, 1], .055, 2, 11, 9, amp=.010, off=.020, seed=9, th=.010, wet=False, ragged=.07, inner="strip", name="apron", strip=.3)
     return [coat.tint(wet=soak(1.45, .55, .15)), ap.tint(wet=soak(1.4, .6, .2))]

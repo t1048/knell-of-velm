@@ -14,6 +14,7 @@ extends Node3D
 ##   --mode=herd          6 体を、始まりと速さ (±10%) をずらして並べ、群れで同じ動きに見えないかを撮る (looks のあるキャラクターだけ)
 ##   --mode=props         主人公の道具と演出のクリップを、実物の鐘・扉・梃子・綱と並べて撮る。--clips=rest,rope などで場面を選ぶ (player_props.gd)
 ##   --mode=boss          大きい相手 (ボス) を、主人公と並べた大きさ、霧の浅瀬の 10 m と 25 m、握りの拡大で撮る (boss_stage.gd)
+##   --mode=moves         大きい相手の技を、data の時刻と前進のとおりに撮る: 構えの見分け、技ごとのコマ並び、移動・崩れ・登場・撃破 (boss_moves.gd)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
@@ -89,6 +90,8 @@ func _ready() -> void:
 		await (load("res://tools/preview/crit_duel.gd") as GDScript).new().run(self)
 	elif _mode == "boss":
 		await (load("res://tools/preview/boss_stage.gd") as GDScript).new().run(self)
+	elif _mode == "moves":
+		await (load("res://tools/preview/boss_moves.gd") as GDScript).new().run(self)
 	elif _mode == "props":
 		await (load("res://tools/preview/player_props.gd") as GDScript).new().run(self)
 	elif _mode == "herd":
@@ -268,16 +271,18 @@ func _measure_slip(clip: String) -> void:
 	var speed: float = float(_clips[clip]["speed"])
 	var length: float = _player.get_animation(clip).length
 	var steps: int = 84
+	var heading: float = deg_to_rad(float(_clips[clip].get("heading", 0.0)))      # 進む向き。+ = 体の左
+	var way := Vector3(-sin(heading), 0.0, -cos(heading))
 	for bone: StringName in [&"LeftToes", &"RightToes"]:
 		var rest: float = _skeleton.get_bone_global_rest(_skeleton.find_bone(bone)).origin.y
 		var track: Array[float] = []
 		for i: int in steps + 1:
 			pose(clip, length * i / steps)
 			var now: Vector3 = _bone_position(bone)
-			now.z -= speed * length * i / steps
+			var along: float = now.dot(way) + speed * length * i / steps
 			if now.y - rest < 0.004:
 				# 周の終わりの着地は次の周のものなので、1 周ぶん戻してそろえる
-				track.append(now.z)
+				track.append(along)
 		var runs: Array[PackedFloat32Array] = [PackedFloat32Array()]
 		for i: int in track.size():
 			if i > 0 and absf(track[i] - track[i - 1]) > 0.10:

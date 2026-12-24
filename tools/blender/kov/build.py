@@ -45,6 +45,7 @@ class Character:
       MATERIALS   使う素材の名前
       EXTRA       (任意) このキャラクターだけの素材 {名前: (関数, 引数)}
       COLORS      (任意) 色違い {"b": {素材名: (関数, 引数)}, ...}。元の色は "a"。色の画像だけが増える
+      (clips のモジュールに HITBOX があれば、技の判定の形として <ID>_clips.json へ写す)
       GLOW        (任意) 光らせる所 {新しい素材の名前: [素材名, ...]}。画像は体と同じ物を使い、glb の中で別の面 (surface) になる
       LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
     clips は Clip の並びを返す関数 (引数 only に名前の並びを受け、モジュールに全部の名前 NAMES があると、クリップごとに並行に計算して速くなる)。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
@@ -190,6 +191,9 @@ class Job:
             doc["colors"] = self.colors
         if getattr(self.ch.model, "GLOW", None):
             doc["glow"] = list(self.ch.model.GLOW)
+        shapes = getattr(sys.modules[self.ch.clips.__module__], "HITBOX", None)
+        if shapes:                                  # 技の判定の形 {hitbox の名前: [骨, 骨の +Y に沿った始め, 終わり, 半径]}
+            doc["hitbox"] = {k: list(v) for k, v in shapes.items()}
         if self.looks:
             doc["looks"] = {n: dict(color=c, parts=on) for n, (c, on) in self.looks.items()}
         with open(os.path.join(self.out, self.ch.id + "_clips.json"), "w", encoding="utf8") as f:
