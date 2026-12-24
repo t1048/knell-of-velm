@@ -917,6 +917,9 @@ func spawn(id: StringName, position: Vector3, direction: Vector3 = Vector3.UP) -
 func attach(id: StringName, to: Node3D, seconds: float) -> void
 func warn_flash(actor: ActorBase, seconds: float) -> void   # 防げない攻撃の赤橙の光
 func spawn_sized(id: StringName, position: Vector3, direction: Vector3, size: float) -> void
+func attach_sized(id: StringName, to: Node3D, lift: Vector3, size: float) -> void   # 1 度だけ。to についていく
+var feel: FeelDirector                                      # play_on_player(種類, 倍率)・play_refill・play_level_up・play_forged
+var echoes: EchoMotes                                       # 残響の粒。gather(点の並び, 主人公, 残響の数, 着いた時の手応え)・rise（足もとから）
 func detach(to: Node3D) -> void                             # to についている効果を消す。敵の技の終わりには EnemyCombat.finish が呼ぶ
 func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（カプセル）に軌跡を付ける。敵は ENM が呼ぶ
 
@@ -929,6 +932,7 @@ var hit_span: Vector2                                       # 当たる区間。
 var ignores_walls: bool = false
 var tint: Color                                             # 透明なら自動: 敵の防げない輪は赤橙、ほかは響きの青
 var glow: float = 1.0
+var linger: float = 0.18                                    # 広がり切った輪が、その場に残って消える秒（当たらない）。響撃は 0.4 で、届く端を読ませる
 var flash: float = 2.5                                      # 出た瞬間の中心の光
 func start(hit: HitData, max_radius: float, speed: float, height: float, thickness: float) -> void   # hit が null なら見た目だけ
 func fade_out() -> void
@@ -948,10 +952,13 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 - 床の輪は 0.5 m までの段と坂に沿い、壁（レイヤー 1）に着いた区切りはそこで止まる。見えている輪と当たる所は同じ。
 - `hit` の `position`・`direction`・`stops_attacker` は、相手ごとに輪が入れる。
 
-`id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shield_mark`、`shockwave`、`art_clear_aura`、`ember`（火が砕ける）、`douse`（火が消える）、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
+`id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shield_mark`、`ember`（火が砕ける）、`douse`（火が消える）、`heal`（澄み水が効いた）、`refill`（灯鐘で満たされた）、`dust`、`bell_glow`（胸の小鐘が光る）。粒子は `GPUParticles3D`、同時 24 個まで。
 
 - 効果 1 種は `src/fx/effects/<ID>.tscn`（根は `FxEffect`）。`pool_size` の数だけ始めに作って使い回し、足りなければいちばん古い物を使い直す。足すときは `fx.gd` の `IDS` にも書く。
-- 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2、砕けた石の粉 `rubble` 2、壁を突いた塩 `salt_spray` 2、崩れ落ちる塩 `salt_fall` 4（FX-2 の残りは 3）、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
+- 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2、砕けた石の粉 `rubble` 2、壁を突いた塩 `salt_spray` 2、崩れ落ちる塩 `salt_fall` 4、`heal` 2、`refill` 2、`bell_glow` 3、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
+- **残響の粒 `EchoMotes`** は 1 枚の MultiMesh で、同時に 200 粒まで。倒した敵の骨の位置から胸の小鐘へ流れ込み（民 20 で 17 粒、鐘割り 160 で 38 粒、ガルム 800 で 72 粒）、倒れたときは胸から響き溜まりへ落ちる。1 回は 1.5 秒以内。敵とボスは `Events.enemy_died` を出すだけでよい。
+- 胸の小鐘の光 `bell_glow` の輪は、ごく薄くしておく。はっきりした輪は `parry_ring`（致命を入れられる印）だけ。
+- 描き方の用意: 初めて区域に立つ暗転の間に、`Fx` が全部の効果・残響の粒・`RingWave` を見えない大きさで 1 度描く。`IDS` に足した効果は、自動でここに入る。
 - 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。床と屋根（`SHELL_LAYER`）は、灯の影に描かない。`OmniLight3D` を直に置かない。鐘割りの割れ目の赤橙も、色を変えた `FireLight`。
 - 命中・着地・死亡の手応えは `FeelDirector`（`Fx` の子）が `Events` と主人公のシグナルを聞き、`data/feel.json` の 1 行を選んで、効果・揺れ・振動をまとめて 1 回出す。ほかの部品は、命中のために `shake` や `vibrate` を呼ばない。
 

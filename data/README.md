@@ -562,7 +562,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## FeelData — `data/feel.json` の 1 種類
 
-種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `hit_shaft`（長槍の柄） `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `burn`（火だまり） `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`breaker_step`（足・槌をつく） `breaker_slam`（叩きつけ・倒れる） `breaker_stomp`（踏む・膝） `breaker_toll`（背の鐘）は、`src/enemies/bell_breaker/` が主人公との近さを掛けて出す。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
+種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `hit_shaft`（長槍の柄） `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `burn`（火だまり） `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`breaker_step`（足・槌をつく） `breaker_slam`（叩きつけ・倒れる） `breaker_stomp`（踏む・膝） `breaker_toll`（背の鐘）は、`src/enemies/bell_breaker/` が主人公との近さを掛けて出す。`heal`（澄み水が効いた） `rest`（灯鐘で満たされた） `echo_in`（残響が届いた） `echo_back`（取り戻した） `level_up` `forged` `gain` `gain_great`（武器・鐘技・器を拾った）は、`FeelDirector.play_on_player` が主人公の体に出す。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|
