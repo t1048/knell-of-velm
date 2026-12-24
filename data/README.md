@@ -17,6 +17,7 @@
 | ファイル | 表の名前 | 中身 | 型 |
 |---|---|---|---|
 | `player.json` | `player` | 主人公 1 人の値 | `PlayerTuning` |
+| `camera.json` | `camera` | カメラとロックオンの値 | `CameraTuning` |
 | `growth.json` | `growth` | 成長の係数 | `GrowthData` |
 | `weapons.json` | `weapons`、`shields` | ID → 行 | `WeaponData`、`ShieldData` |
 | `bell_arts.json` | `arts` | ID → 行 | `BellArtData` |
@@ -175,6 +176,66 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `knockdown_invuln` | 数 | 倒れてから無敵が続く秒 |
 | `heal_at` | 数 | 回復が始まり、回数が減る時刻。前に攻撃を受けると中断 |
 | `heal_cancel` | 数 | 回避・移動へ移れる時刻 |
+
+## CameraTuning — `data/camera.json` の全体
+
+行の ID を持たない 1 つの表。**全部のキーが必須。** 上下の角度は見上げるほうが正。`[a, b]` の a は x、b は y。ボス戦の距離だけは `bosses.json` の `camera_distance`。
+
+| キー | 形 | 意味 |
+|---|---|---|
+| `distance` | 数 | 注視点からの距離 m |
+| `height` | 数 | 注視点の、足元からの高さ m |
+| `fov` | 数 | 縦の視野角 |
+| `home_pitch` | 数 | 背後へ戻したときの上下の角度 |
+| `pitch_limit` | [a, b] | x = 見下ろす限度、y = 見上げる限度 |
+| `follow_time` | 数 | 水平 秒 |
+| `follow_max` | 数 | 水平の遅れの上限 m |
+| `rise_time` | 数 | 高さ 秒。階段の揺れをならす |
+| `rise_max` | 数 | 高さの遅れの上限 m |
+| `range_time` | 数 | 通常とロックオンの間の、距離・注視点の高さ・視野角の移り変わり 秒 |
+| `stick_speed` | [a, b] | 倒し切ったときの 横・縦 度/秒 |
+| `stick_curve` | 数 | 傾きの何乗で効かせるか |
+| `stick_ramp` | [a, b] | x = 全速になるまで、y = 全速から止まるまでの秒 |
+| `mouse_speed` | 数 | 度/px |
+| `auto_delay` | 数 | 視点の入力がこれだけなければ、走っている間に背後へ回る |
+| `auto_speed` | 数 | その速さの上限 度/秒 |
+| `auto_min_speed` | 数 | これより遅い移動では回らない m/s |
+| `recenter_time` | 数 | 相手のいないロックオンで背後へ戻す |
+| `recenter_speed` | 数 | その上限 度/秒 |
+| `probe_radius` | 数 | 後ろを探る球の半径 m |
+| `min_distance` | 数 | これより近づくときは、下がる代わりに頭の上へ逃がす m |
+| `return_delay` | 数 | 壁が離れてから戻り始めるまで。階段や柱の並びで前後に揺れないため |
+| `return_time` | 数 | 戻り終わるまで |
+| `foresee_time` | 数 | これだけ先の壁を見て、前もって近づき始める |
+| `near_rise` | 数 | 頭の上へ逃がす高さの上限 m |
+| `near_tilt` | 数 | そのとき見下ろす角度 |
+| `fade_distance` | [a, b] | 主人公が、x でいちばん薄く、y で元の濃さ |
+| `fade_alpha` | 数 | いちばん薄いときの濃さ |
+| `shake_angle` | 数 | 揺れの角度。強さ 1 のとき |
+| `shake_offset` | 数 | m |
+| `shake_rate` | 数 | 1 秒に揺れる回数 |
+| `lock_distance` | 数 | ロックオン中の距離 m |
+| `lock_boss_fov` | 数 | 相手がボスのときの縦の視野角 |
+| `lock_height_ratio` | 数 | 注視点の高さを相手へ寄せる割合。0.35 = 主人公寄り 65% |
+| `lock_height_shift` | 数 | 寄せる量の上限 m |
+| `lock_pitch` | 数 | 相手が同じ高さのとき |
+| `lock_pitch_ratio` | 数 | 相手を見上げる・見下ろす角度の、どれだけカメラを傾けるか |
+| `lock_pitch_limit` | [a, b] | ロックオン中の上下の限度 [見下ろす, 見上げる] |
+| `lock_turn_time` | 数 | 相手へ向き直るときのならす強さ 秒 |
+| `lock_turn_speed` | 数 | 相手へ向き直る速さの上限 度/秒 |
+| `lock_near` | [a, b] | 相手が x まで近いと `lock_near_speed`、y から先は `lock_turn_speed` まで m |
+| `lock_near_speed` | 数 | 近い相手へ向き直る速さの上限 度/秒 |
+| `lock_range` | 数 | ロックオンできる距離 m |
+| `lock_angle` | 数 | 画面の中央からの角度 |
+| `lock_center_weight` | 数 | 選ぶ点数のうち、画面の中央に近いことの割合。残りは距離の近さ |
+| `lock_lose_range` | 数 | これより離れると外れる m |
+| `lock_lose_time` | 数 | 続けて遮られると外れる秒 |
+| `lock_next_range` | 数 | 相手が倒れたとき、この距離の中の別の相手へ移る |
+| `lock_switch_angle` | 数 | 左右の切替で選べる、画面の中央からの横の角度 |
+| `lock_switch_interval` | 数 | 切り替えてから、次を受けるまでの秒 |
+| `lock_stick` | [a, b] | 右スティック。x 未満へ戻すまで次を受けず、y 以上で切り替える |
+| `lock_mouse` | [a, b] | マウスの lock_mouse_time の間の移動 px。x と y の意味は同じ |
+| `lock_mouse_time` | 数 | マウスの移動を足し合わせる秒 |
 
 ## WeaponData — `data/weapons.json` の武器 1 本
 

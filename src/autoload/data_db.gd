@@ -15,6 +15,7 @@ const SWAY_NUMBERS: Array[String] = ["stiffness", "drag", "gravity", "radius"]
 const SHOP_KEYS: Array[String] = ["item", "price", "stock"]
 
 var _player := PlayerTuning.new()
+var _camera := CameraTuning.new()
 var _growth := GrowthData.new()
 var _weapons: Dictionary[StringName, WeaponData] = {}
 var _shields: Dictionary[StringName, ShieldData] = {}
@@ -76,6 +77,10 @@ func get_sway(character: StringName) -> Array:
 
 func get_player() -> PlayerTuning:
 	return _player
+
+
+func get_camera() -> CameraTuning:
+	return _camera
 
 
 func get_weapon(id: StringName) -> WeaponData:
@@ -165,6 +170,10 @@ func _load_all() -> void:
 	if not player.is_empty():
 		_player = PlayerTuning.from_dict(_label("player", "data/player.json"), player)
 		_player.id = PLAYER
+	var camera := _read_table("data/camera.json", "camera")
+	if not camera.is_empty():
+		_camera = CameraTuning.from_dict(_label("camera", "data/camera.json"), camera)
+		_camera.id = &"camera"
 	var growth := _read_table("data/growth.json", "growth")
 	if not growth.is_empty():
 		_growth = GrowthData.from_dict(_label("growth", "data/growth.json"), growth)
