@@ -143,6 +143,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`、死亡の `fall_knee`（膝）・`fall_helm`（兜）・`fall_bell`（胸の小鐘）。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
 - `sway` に書けるのは `root`・`end`・`stiffness`・`drag`・`gravity`・`radius`。数は省略できる（既定 1.0・0.4・1.0。`radius` は今は使わない）。ここが足すのは、体の向き直りと走り出し・止まりの分だけで、布の揺れの本体はクリップに焼いてある。Blender が出す `<ID>_clips.json` の `limit` は写さない。
 - 灯持ちの `events`: `lamp`（値 `"強さ,かける秒"`。その時刻から、その秒をかけて提灯の灯を移す。ふだん 1.0、消えると 0）、`shell`（`show` で右手の玉を見せる）、`throw`（`WeaponR`。玉を放す時刻）、`pour`（`Jar`。油が出る時刻）。`throw` と `pour` は動きを作る側の目印で、火の玉と火だまりが実際に出るのは同じ時刻の `active`。技が止められれば、玉は自分で隠れる。
+- 槍兵の `events`: `seam`（値 `"強さ,かける秒"`。`lamp` と同じ書き方で、関節の目地の青い光を移す。ふだん 1.0、突進の構えで 4.0、死亡で 0）。死亡の `seam` が 0 に着くのは 1.70 秒。塩になって崩れる効果は、体が動かなくなる 1.8 秒より後に重ねる。
 - 鐘割りの `events`: `glow`（`on`・`off`。背の鐘の割れ目の赤橙）、`strike`（`maul` 床を打つ・`foot` 踏む・`bell` 鐘に当たる）、`pull`（槌が抜ける）、`brace`（槌にすがる）、`knee`（`L`・`R`。膝が着く）、`toll`（倒れた背の鐘が鳴る）。粉と揺れは、この時刻に出る。輪が出るのは、同じ時刻の `active`。
 - `events` の `use` は、主人公の手が物に効く時刻。値は `interactions` の `use` と同じ（`take`・`door`・`lever`・`rest`・`toll`・`knell`）。`weapon_swap` の `swap` は武器が替わる時刻。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。

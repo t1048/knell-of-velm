@@ -42,7 +42,7 @@
 | `eda_model.py`・`tolk_model.py`・`pilgrim_model.py`、`<ID>_clips.py`、`build_<ID>.py` | 話せる 3 人の形・動き・実行 | **戦わない人・座る人・子どもの手本**（7.4） |
 | `lantern_bearer_model.py`、`lantern_bearer_clips.py`、`lantern_bearer_attacks.py`、`lantern_bearer_lamp.py`、`build_lantern_bearer.py`、`build_fire_shell.py` | 灯持ちの形・動き 10・技 3 つ・提灯の振り子・実行と、投げて飛ぶ玉だけの glb | **光る持ち物・一続きの長い衣・手に提げて揺れる物の手本**（7.5、animation.md 16 章） |
 | `bell_breaker_model.py`、`bell_breaker_clips.py`、`build_bell_breaker.py` | 鐘割りの形・待機・実行 | **背負う大きな物・割れ目・粉をかぶった素材・床に立てた武器の手本**（7.6） |
-| `salt_lancer_model.py`、`salt_lancer_clips.py`、`build_salt_lancer.py` | 塩の槍兵の形・待機・実行 | **関節だけが光る体・両手で斜めに構える長い槍・育った結晶の手本**（7.7） |
+| `salt_lancer_model.py`、`salt_lancer_clips.py`、`salt_lancer_attacks.py`、`salt_lancer_hits.py`、`build_salt_lancer.py` | 塩の槍兵の形・移動・技・槍にすがる動き・実行 | **関節だけが光る体・両手で斜めに構える長い槍・育った結晶の手本**（7.7） |
 | `kov/posed.py` | 座るなど、いつも同じ姿勢の人の布を、その姿勢のまま形にする（`stand`・`Rings`・`near`・`unpose`）。菱形の網 `lattice` | そのまま（7.4） |
 | `kov/polearm.py` | 長い武器の太刀筋を世界の方位と仰角で書く `strike`。手首の逃がし・面の向き・止まる間 | そのまま（animation.md 12 章） |
 | `player_attacks.py` | 主人公の直剣の 2 段目以降・強・走り・回避後と、盾の動き | 技を書くときの手本 |
@@ -204,6 +204,7 @@ Godot での確認は 6 章。
 | `--mode=cast` | 主人公・兵・民・ガルムを 1 列に並べて、種類の見分けを撮る（前と後ろ、暗い所、12 m と 20 m、白黒の輪郭） |
 | `--mode=lantern` | 光る持ち物の敵を、灯を入れて撮る: 強さ 3 段、頭巾の奥と握り、待機、真っ暗な所の 8・14・25・40 m（灯鐘も同じ距離で）、灯鐘との並び、主人公・兵・民との並びと輪郭。`far` は 14 m と 25 m で技の灯の動きを並べ、明るい所の重心と量を `REPORT 灯` に出す。`acts` は灯を入れた技と死亡。`--clips=lit,hood,wait,dark,cast,far,acts` で選ぶ。`--resolution 1920x1080` で動かす |
 | `--mode=lancer` | 塩の槍兵を撮る: 2 通りの姿、目地を消した・点けた、握り・頭・穂・旗の拡大、待機、墓所の暗さの 8・14・25 m（番・近衛・塩の像の代わり・兵）、長槍を持つ主人公・兵・灯持ち・鐘割りとの並びと輪郭。`--clips=looks,lit,close,wait,dark,cast` で選ぶ。`--resolution 1920x1080` で動かす |
+| `--mode=lancer_moves` | 槍兵の動きを、`data/moves` の時刻・前進・目地の強さのとおりに撮る: 構えの見分け（墓所の暗さの 8・14 m、明るい所、正面と斜め 40 度の輪郭）、技ごとの 8 つの瞬間（判定の形を赤い線で重ねる）、ほかのクリップ、暗い所の死亡。`--clips=tells,atk_thrust,dark` で選ぶ。`--resolution 1920x1080` で動かす |
 | `--mode=npc` | 話せる 3 人を 1 回の起動で全部撮る: 巡礼の荷 4 段階、拡大、全クリップのコマ並び、眠る所、主人公と民との並び。`--character=eda`、`--clips=pack,close,cast,living,acts,hands,rest,loads` で選ぶ。`film` は続けて再生する（動画用。`--write-movie` と一緒に） |
 | `--mode=duel` | 致命を主人公の実物と 2 体並べて撮る（animation.md 10 章）。`--distance=正面,背後` |
 | `--mode=arms` | 主人公の武器を直剣と並べて撮る: 待機の並びと握り、溜めの見分け（後ろのカメラから。白黒の輪郭も）、致命と背後攻撃。`--character=risen_folk --arm=cleaver`（受ける相手と武器。`,` 区切りで続けて撮る）。`--clips=rack` で武器 4 つの並びと後ろ姿の輪郭、`pair`・`tells`・`crit` で場面を選ぶ |
