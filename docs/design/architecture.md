@@ -343,6 +343,7 @@ signal interacted(player: Player)         # 使われた
 @export var action: StringName = &"look"  # 使い方。data/player.json の interactions の ID（型 InteractData）
 @export var prompt_key: StringName        # data/text/ui.json のキー。いつ変えてもよい
 @export var focus_priority: int = 0         # 重なったときに大きいほうを選ぶ
+@export var underfoot: float = 0.0         # 原点からこの距離の中では、向きを問わず使える（床の碑文 0.9）
 @export var needs_calm: bool = false       # 敵が近いと使えない。休息と会話だけ true（D-020）
 func can_interact(player: Player) -> bool # false の間は案内も出ない
 func interact(player: Player) -> void     # 使われた時に 1 回。上書きしたら super を呼ぶ
@@ -379,7 +380,7 @@ func sample(time: float) -> float
 - 種類を足すときは `interactions` に行を足し、クリップの `events` に `[秒, "use", 値]` を書く。
 - **物を動かすのは物の側。** `advance_use` の秒で表を引き、式は animation.md 8 章のとおり。`end_use` の後と、扉のように手より先へ進む所からは、自分の `_physics_process` で動く。`end_use(false)` なら元へ戻す。
 - 動くメッシュは `physics_interpolation_mode` を OFF にする。主人公の手は補間されないので、そのままでは物だけ 1 刻み遅れて見える。`PropTrack.find` は `_ready` で呼ぶ（区域は裏のスレッドで組むため）。
-- 読む・話す画面を開くときは、`interact` の中で `Game.set_scripted(true)`、閉じたら `false`。
+- 読む物は `UiRoot.show_reading`（操作を止めない）。話す画面を開くときは、`interact` の中で `Game.set_scripted(true)`、閉じたら `false`。
 - `interact` の中で自分を消してよい。
 
 **選び方**（`PlayerReach`）: 範囲の中・正面 75 度まで・`can_interact`・立つ位置まで壁や段や穴なしで歩ける物のうち、`focus_priority` の大きい物。同じなら近くて正面の物。拾い物は、立つ所が無ければその場で拾う。**`needs_calm` の物（灯鐘と、話す相手）だけは、気づいた敵が水平 8 m・上下 3 m より近くにいる間と、ボス戦の間は選ばない**（案内も出ない）。扉・梃子・拾い物・碑文・霧の壁・三つの鐘・響き溜まりは、追われていても使える。変わると `Events.interact_target_changed`。値は `data/player.json` の `interact_*`。
@@ -558,6 +559,8 @@ func fade_out(seconds: float) -> void                  # await できる
 func fade_in(seconds: float) -> void                   # await できる
 func show_toast(text: String, icon: Texture2D = null) -> void
 func show_banner(kind: StringName, text: String) -> void   # &"region" &"boss_down" &"bell"。死亡は画面 death
+func show_reading(text: String, source: Node3D) -> void    # 碑文と短い文。操作は止まらず、source から離れると閉じる
+func is_reading() -> bool
 
 class_name UiScreen extends Control                    # すべての画面の親
 @export var pauses_game: bool = true
@@ -568,6 +571,9 @@ func on_cancel() -> bool                               # true なら閉じる
 
 class_name GlyphLabel extends RichTextLabel            # 「{dodge} で回避」をボタンの絵に置き換える
 func set_glyph_text(text: String) -> void
+
+class_name DialogueScreen extends UiScreen             # 画面 dialogue。params は name・lines・choices
+signal finished(result: StringName)                    # DONE・SKIPPED・選んだ物の ID。閉じてから 1 回だけ
 ```
 
 | 画面 ID | 内容 | 開く側 |
@@ -582,7 +588,8 @@ func set_glyph_text(text: String) -> void
 | `shop` | 売買 | トルク |
 | `forge` | 武器の強化 | トルク |
 | `dialogue` | 会話 | `Npc` |
-| `message` | 碑文・記録・確認の問い | 各所 |
+| `message` | 確認の問いと知らせ | 各所（`UiRoot.ask`） |
+| `note` | 拾った記録。遊びは止まる | `Notices`（`Events.item_gained`） |
 | `death` | 「鐘は、途絶えた」。`finished` を待って暗転する | `Game` |
 | `disconnected` | コントローラーが外れた | `InputDevice` |
 | `ending` | 結末と制作の表示 | `Game.play_ending` |
