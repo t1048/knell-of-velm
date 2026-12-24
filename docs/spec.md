@@ -358,11 +358,11 @@
 | NPC-1 | 会話の仕組みとエダ（レベルアップ） | A | src/npc/、data/text/dialogue.json | UI-3、UI-4、CHR-12 | G | 済 |
 | KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 済 |
 | WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 済 |
-| WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 進行中 |
-| WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 未 |
+| WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 済 |
+| WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 進行中 |
 | AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 済 |
-| AUD-4 | 曲「ボス汎用」（3 層）、環境音「岸」、遠い鐘 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 進行中 |
-| AUD-4b | 画面・灯鐘・三つの鐘・扉の音（41 ID・55 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 未 |
+| AUD-4 | 曲「ボス汎用」（3 層）、環境音「岸」、遠い鐘 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 済 |
+| AUD-4b | 画面・灯鐘・三つの鐘・扉の音（41 ID・55 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
 | AUD-4c | 兵とガルムの音（14 ID・32 本。M3 から前倒し） | B | 同上 | AUD-2 | 音 | 済 |
 | REV-2 | M2 の審査 | 審 | （所見だけ） | WLD-7、PLY-6、UI-5、UI-6 | 文 | 未 |
 | PLAY-2 | **ディレクターのプレイ 2**: タイトルからガルム撃破まで | 遊 | — | REV-2、AUD-4、AUD-4b、AUD-4c | 人 | 未 |
@@ -374,11 +374,11 @@
 | CHR-13 | 大鉈のモデルと動き 5 | B | tools/blender/、assets/characters/weapons/、player/ | CHR-6 | B | 未 |
 | CHR-14 | 長槍・王の剣のモデルと動き 6 | B | 同上 | CHR-13 | B | 未 |
 | PLY-7 | 武器 3 種の技と切り替え（大鉈の踏ん張り・王の剣の波） | A | src/player/、data/ | PLY-6、CHR-14 | G | 未 |
-| CHR-15 | 灯持ちのモデル | B | tools/blender/、assets/characters/lantern_bearer/ | CHR-5 | B | 進行中 |
-| CHR-15b | 灯持ちのクリップ 13（rise を含む） | B | 同上 | CHR-15 | B | 未 |
+| CHR-15 | 灯持ちのモデル | B | tools/blender/、assets/characters/lantern_bearer/ | CHR-5 | B | 済 |
+| CHR-15b | 灯持ちのクリップ 13（rise を含む） | B | 同上 | CHR-15 | B | 済 |
 | CHR-16 | 塩の槍兵のモデル | B | tools/blender/、assets/characters/salt_lancer/ | CHR-5 | B | 未 |
 | CHR-17 | 槍兵のクリップ 15 | B | 同上 | CHR-16 | B | 未 |
-| CHR-18 | 鐘割りのモデル | B | tools/blender/、assets/characters/bell_breaker/ | CHR-5 | B | 未 |
+| CHR-18 | 鐘割りのモデル | B | tools/blender/、assets/characters/bell_breaker/ | CHR-5 | B | 進行中 |
 | CHR-18b | 鐘割りのクリップ 11 | B | 同上 | CHR-18 | B | 未 |
 | ENM-3 | 灯持ち（火の玉・火だまり） | A | src/enemies/lantern_bearer/、projectile* | ENM-1、CHR-15b | G | 未 |
 | ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 未 |
@@ -387,7 +387,7 @@
 | UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 未 |
 | NPC-2 | トルクと巡礼（場所の移り変わり・分岐） | A | src/npc/、data/text/dialogue.json | NPC-1、UI-7 | G | 未 |
 | KIT-3 | 区域 B の背景部品（家・屋根・水路・橋・昇降機） | B | tools/blender/world/、assets/world/b_town/ | KIT-2 | B | 済 |
-| WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 未 |
+| WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 進行中 |
 | WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 未 |
 | WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
 | AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 未 |
@@ -443,7 +443,7 @@
 | [design/architecture.md](design/architecture.md) | フォルダ、部品どうしの約束、レイヤー、入力、データ、セーブ、読み込み、骨とクリップ | 全員（自分の部品の節） |
 | [design/save.md](design/save.md) | 進行とセーブを呼ぶ側の約束、書く順、壊れた記録、抜け道の点検 | SAV・GAM・WLD・UI・BOS |
 | [design/combat.md](design/combat.md) | 戦闘の規則と数値、敵とボスの技、収支 | PLY・ENM・BOS・CAM・CHR・CORE-7 |
-| [design/characters.md](design/characters.md)・[design/animation.md](design/animation.md) | キャラクター制作の工程（形・骨格・敵を足す手順）・動きの作り方 | CHR |
+| [design/characters.md](design/characters.md)・[design/animation.md](design/animation.md) | キャラクター制作の工程（形・骨格・敵を足す手順）・動きの作り方。体ごとの記録は [characters-notes.md](design/characters-notes.md) | CHR |
 | `design/world.md`（DOC-1） | マップと配置 | WLD・KIT |
 | `design/story.md`（DOC-2） | 会話・文言・結末 | NPC・UI・END |
 | `design/art.md`・`design/ui.md`（DOC-3） | 美術・画面 | KIT・UI・FX |
