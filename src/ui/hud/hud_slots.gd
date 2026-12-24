@@ -51,7 +51,7 @@ func set_charges(current: int, maximum: int, snap: bool = false) -> void:
 
 
 func set_weapon(id: StringName, level: int, snap: bool = false) -> void:
-	_weapon_level = level
+	set_weapon_level(level)
 	if id == _weapon:
 		return
 	_weapon = id
@@ -61,6 +61,13 @@ func set_weapon(id: StringName, level: int, snap: bool = false) -> void:
 	else:
 		_weapon_flip = FLIP_TIME
 		show_hints()
+
+
+## 強化で段階だけが変わったとき。能力の上昇など、同じ段階なら何も起きない。
+func set_weapon_level(level: int) -> void:
+	if level != _weapon_level:
+		_weapon_level = level
+		bump()
 
 
 func set_art(id: StringName, snap: bool = false) -> void:

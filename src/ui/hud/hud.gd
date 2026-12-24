@@ -46,6 +46,8 @@ func _ready() -> void:
 	Events.echoes_changed.connect(_on_echoes_changed)
 	Events.heal_charges_changed.connect(func(now: int, most: int) -> void: _slots.set_charges(now, most))
 	Events.weapon_changed.connect(func(id: StringName) -> void: _slots.set_weapon(id, GameState.get_weapon_level(id)))
+	GameState.stats_changed.connect(
+			func() -> void: _slots.set_weapon_level(GameState.get_weapon_level(GameState.get_current_weapon())))
 	Events.art_changed.connect(_set_art)
 	InputDevice.kind_changed.connect(func(_kind: InputDevice.Kind) -> void: _slots.show_hints())
 
