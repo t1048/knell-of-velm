@@ -453,6 +453,8 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | `tower`（D 大鐘楼） | 高い所の風 60〜400 Hz。上の階ほど強い | 下から来る海鳴り | `amb_gear`（14〜30 秒）、`amb_creak_iron`（10〜22 秒）、`amb_moan`（60〜100 秒） | 頭上の大鐘が、風でかすかに鳴る（D2 だけ） | −34／−40 |
 | `passage`（境の通路 G1〜G5） | 管の中の風 90〜350 Hz | 壁のしたたり | `amb_drip`（3〜7 秒） | 直前に打った鐘の余韻だけ | −37／−38 |
 
+**出来ている形（AUD-5b）**: 鐘楼の D2 は、風の輪の中に入れた（突風から 1.4 秒遅れてふくらむ。D2 とそのオクターブ上だけ）。次の 3 つは、環境音の行に条件を書く欄が無いので、まだ鳴らない: 墓所で鐘 C を打った後の低い倍音、通路で直前に打った鐘の余韻、鐘楼の上の階ほど風が強くなること（12 章）。
+
 **遠い鐘は、進みで変わる。** はじめは鳴らない（「沈黙した鐘」を音で見せる）。鐘を打つたびに、外の環境音に 1 音ずつ加わる。
 
 | 打った鐘 | 遠い鐘 `amb_far_bell` | 間隔 |
@@ -477,6 +479,8 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | `amb_moan` | 3.50 | 遠い声 2 人「u」。言葉も旋律もない | 3 | −22 | 1 | 広 | 1 | AUD-5b |
 | `amb_gear` | 2.20 | 大きな歯車が 1 つ噛む。低い打と長いきしみ | 3 | −18 | 1 | 広 | 1 | AUD-5b |
 | `amb_creak_iron` | 1.80 | 太い鎖の揺れ | 3 | −20 | 1 | 中 | 1 | AUD-5b |
+
+時々鳴る音は `Ambience` で鳴り、`Room` の響きを通らない。響きはファイルの中に入れる（雨戸は `town`、水滴・塩は `crypt`、声・歯車・鎖は `tower` の部屋）。同じ ID は、どの場所でも同じ響きになる。`amb_moan` の 2 人は、半音ほどずらした高さで重ね、少しだけ下がる（3 度離すと、4 音の始まりに聞こえる）。`amb_salt` はきしませない（塩のきしみは槍兵の気配）。
 
 ### 5.3 切り替え
 
@@ -675,13 +679,14 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 
 - 層のある曲は、**全部の層を足した物**で LUFS を測り、同じ倍率を各層に掛ける。層ごとに `level_loud` を掛けると、釣り合いが崩れる。
 - 鐘は、同じ `Bell` なら何度打っても同じ鐘になる。打ち方の違いは `take` と `force` で作る。
-- 曲の作り方の行は `tools/audio/music_<曲>.py`、効果音は `tools/audio/sfx_<組>.py`、環境音は `tools/audio/ambience.py` に置く。パートごとに `Canvas` を分け、音量の表を 1 か所に置く。
+- 曲の作り方の行は `tools/audio/music_<曲>.py`、効果音は `tools/audio/sfx_<組>.py`、環境音は `tools/audio/ambience.py`（岸と遠い鐘）と `ambience_places.py`（街・墓所・鐘楼・通路）に置く。パートごとに `Canvas` を分け、音量の表を 1 か所に置く。
 - **合図が曲に埋もれないか**は `tools/audio/cue_room.py` で測る。曲のあらゆる時刻に合図を重ね、合図がいちばん抜ける 3 帯の差を出す。`cue_room.py foes`（岸）・`town`・`crypt` が通常敵の分。環境音がまだ無い区域は、岸の環境音で代わりに測る。
-- 書き出しは `ProcessPoolExecutor(8)` で同時に行う。
+- 書き出しと検査は 8 本同時に行う。横で重さを測る人がいる時は、環境変数 `KOV_AUDIO_WORKERS=3` で減らす（`ambience_places.py` は初めから 3）。
+- 風の強弱の揺れの数（`tide` の `turns`）は、4・7・11 のように等間隔に近い 3 つにすると、約 13 秒ごとに同じ強弱が来る（似方 0.73）。2・3・5・9・13 のように、ばらけた 5 つにする（0.37）。`ambience_places.py` が毎回測る。
 
 ### 9.3 足す部品
 
-`kos/foley.py`（AUD-2 が作った）: `whoosh`（動く帯域の雑音）、`thump`（低い打）、`clank`（短い金属）、`drops`（高さの上がる泡）、`cloth`、`crumble`（塩と石の粒）、`fire`、`creak`（引っ掛かる擦れ）。4 章の大半はこの 8 つと `kos.bell`、声は `kos/throat.py` の組み合わせでできる。効果音の行は `sfx_combat.py`（戦い）、`sfx_body.py`（床・体・鐘技・民）、`sfx_foes.py`（兵・ガルム・足）、`sfx_deep.py`（槍兵・王の剣の波と書き出し。灯持ちと火 `sfx_bearer.py`・鐘割りと大型 `sfx_breaker.py`）、`sfx_world.py`（鐘と残響 `sfx_bells.py`・扉と仕掛け `sfx_doors.py`・画面 `sfx_screen.py`）。輪の音は `Stack.lay` で端を消さずに重ね、高さは 1 周で整数回にする。
+`kos/foley.py`（AUD-2 が作った）: `whoosh`（動く帯域の雑音）、`thump`（低い打）、`clank`（短い金属）、`drops`（高さの上がる泡）、`cloth`、`crumble`（塩と石の粒）、`fire`、`creak`（引っ掛かる擦れ）。4 章の大半はこの 8 つと `kos.bell`、声は `kos/throat.py` の組み合わせでできる。効果音の行は `sfx_combat.py`（戦い）、`sfx_body.py`（床・体・鐘技・民）、`sfx_foes.py`（兵・ガルム・足）、`sfx_deep.py`（槍兵・王の剣の波と書き出し。灯持ちと火 `sfx_bearer.py`・鐘割りと大型 `sfx_breaker.py`）、`sfx_world.py`（鐘と残響 `sfx_bells.py`・扉と仕掛け `sfx_doors.py`・画面 `sfx_screen.py`）、`sfx_town.py`（雨戸・水滴・塩・声・歯車・鎖、槌・時計・軒の小鐘。書き出しは `ambience_places.py`）。輪の音は `Stack.lay` で端を消さずに重ね、高さは 1 周で整数回にする。
 
 技の予備動作の音は、層の多さでなく**時間の形**（1 本・2 回・止まる・締まる）で分ける。高さや音色だけの違いは、曲と水音の中で消える。
 
@@ -776,7 +781,9 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | 火だまりなど輪の音 | `AudioManager.start_loop(ID, 付ける物)`。物が消えれば止まる |
 | INP・UI | 設定の「音」の札で値を変えた時に鳴らす物: 全体と効果音は `ui_accept`、曲は今の曲、環境音は今の環境音 |
 | 済（AUD-5） | `cue_room.py town crypt` で測った。悪い 1 割の時刻でも、いちばん埋もれやすい `breaker_toll`・`breaker_windup` が街 +5 dB、墓所 +5 dB（岸も +5 dB） |
-| AUD-5b | 街と墓所の環境音ができたら、`cue_room.py town crypt` を測り直す（今は岸の環境音で代わりにした値） |
+| 済（AUD-5b） | 本物の環境音で `cue_room.py town crypt` を測り直した。いちばん悪い値は街 +6.7 dB（`soldier_windup`）、墓所 +7.0 dB（`breaker_windup`・`breaker_toll`）。どちらも戦いの層 |
+| PL（src の変更が要る） | 環境音の行に、鐘の印で変わる遠い鐘（墓所は鐘 C の後の低い倍音、通路は直前の鐘の余韻）と、高さか部屋で変わる風の大きさ（鐘楼）の欄を足すか。足さなくても、風と水と時々の音は鳴る |
+| WLD-9・NPC | B の印 `amb_clock`・`amb_shrine_bells` は場所だけで、鳴らす物がまだ無い。`clock_tick` は 1 歩ずつ呼び、間を 0.8 → 1.6 → 0.8 秒のように伸び縮みさせる。`shrine_bells` は 2.5〜6 秒おき。`forge_hammer` は 1 本に大小 2 打（0.30 秒おき）が入っていて、動き `work` の 0.60・0.90 秒に合う。2 打目を別に鳴らさない |
 | AUD-6b | 人の大きさの敵の足は、何もしなければ `step_boot`。槍兵の塩の足などを分けるなら、`FootstepPlayer` の `FEET` に `voice` と ID を 1 行足す。ボスは、技ごとに声の ID を分ける（ガルムが手本） |
 | ENM・BOS・CHR | `moves` の `events` は 3.2 の表で書く。合図の `cue_*` は `EnemyBase` が鳴らす。CHR の `*_intro`・`*_die`・`oldren_phase` は 0.0 秒に ID を 1 つ置けば足りる |
 | BOS（沈王） | `bell_toll` の始まりを、曲の小節（2.4 秒）の頭に合わせると、鐘と曲がそろう。発動が 1.60 秒なので、小節の頭の 0.80 秒後に技を始める。待ちは最大 2.4 秒なので、合わなければ諦めてすぐ始める |

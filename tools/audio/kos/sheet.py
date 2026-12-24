@@ -174,7 +174,7 @@ def run(owner: str, recipes: dict[str, Recipe], out: Path, sample: list[str], pi
     if only:
         table = {k: r for k, r in table.items() if k in only}
     jobs = [(recipes[r.id], r, i) for r in table.values() for i in range(r.takes)]
-    with ProcessPoolExecutor(8) as pool:
+    with ProcessPoolExecutor(export.WORKERS) as pool:
         results = list(pool.map(_make, jobs))
         made = {r[0]: r[1] for r in results}
         longest = max(r.seconds for r in table.values())  # 登場や撃破の音は、検査の既定 2.5 秒より長いのが設計どおり

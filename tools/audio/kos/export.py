@@ -20,6 +20,7 @@ from . import core
 
 CHECKER = Path(os.environ.get("KOV_CHECK_AUDIO", str(
     Path.home() / ".claude/skills/godot-game-dev/scripts/check_audio.py")))
+WORKERS = int(os.environ.get("KOV_AUDIO_WORKERS", "8"))  # 同時に走らせる数。ほかの人が Godot で重さを測っている間は 3 にする
 BLOCK = 32768  # 長い OGG を 1 回で書くと libsndfile が落ちることがあるので、分けて書く
 
 
@@ -104,7 +105,7 @@ def write_ogg(path: Path, x: np.ndarray, squeeze: float = 0.45) -> Path:
 
 
 def check(paths: list[Path], mode: str, *extra: str) -> tuple[bool, str]:
-    """check_audio.py にかける。mode は bgm・ambient・sfx。8 組に分けて同時に走らせる。"""
+    """check_audio.py にかける。mode は bgm・ambient・sfx。WORKERS 組に分けて同時に走らせる。"""
     with tempfile.TemporaryDirectory(prefix="kov_audio_") as folder:
         targets = []
         for path in paths:
@@ -114,9 +115,9 @@ def check(paths: list[Path], mode: str, *extra: str) -> tuple[bool, str]:
                 target = Path(folder) / (path.stem + "_ogg.wav")
                 sf.write(target, x, rate, subtype="PCM_16")
             targets.append(str(target))
-        jobs = [(paths[i::8], subprocess.Popen([sys.executable, str(CHECKER), *targets[i::8], "--mode", mode, *extra],
+        jobs = [(paths[i::WORKERS], subprocess.Popen([sys.executable, str(CHECKER), *targets[i::WORKERS], "--mode", mode, *extra],
                                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8"))
-                for i in range(min(8, len(paths)))]
+                for i in range(min(WORKERS, len(paths)))]
         good, found = True, {}
         for group, job in jobs:
             text = [x for x in job.communicate(timeout=120)[0].splitlines() if x.startswith("[")]
