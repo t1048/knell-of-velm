@@ -81,7 +81,7 @@ func _check_at(blade: Transform3D) -> void:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.transform = blade
-	query.collision_mask = _target_mask()
+	query.collision_mask = get_target_mask(_attacker())
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
 	var found := space.intersect_shape(query)
@@ -111,15 +111,16 @@ func _is_behind_wall(target: Hurtbox, point: Vector3, center: Vector3) -> bool:
 		return false
 	var attacker := _attacker()
 	var from := attacker.get_lock_point() if sees_from_body and attacker != null else center
-	if not _is_blocked(from, point, target):
+	var space := get_world_3d().direct_space_state
+	if not is_blocked(space, from, point, target):
 		return false
 	var body := target.receiver as ActorBase
-	return _is_blocked(from, body.get_lock_point() if body != null else target.global_position, target)
+	return is_blocked(space, from, body.get_lock_point() if body != null else target.global_position, target)
 
 
-func _is_blocked(from: Vector3, to: Vector3, target: Hurtbox) -> bool:
-	var seen := get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(from, to, WALL_MASK))
+## from から to までの間に、target 自身でない壁があるか。輪（RingWave）も使う。
+static func is_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Hurtbox) -> bool:
+	var seen := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, WALL_MASK))
 	if seen.is_empty():
 		return false
 	# 壊れる壁は、それ自身が壁でもある。
@@ -146,8 +147,8 @@ func _attacker() -> ActorBase:
 	return actor if actor != null else _hit.attacker
 
 
-func _target_mask() -> int:
-	var attacker := _attacker()
+## attacker の攻撃が調べる層。いなければ、どちらの側にも当たる。
+static func get_target_mask(attacker: ActorBase) -> int:
 	if attacker == null or attacker.faction == Defs.Faction.NEUTRAL:
 		return PLAYER_HURT_MASK | ENEMY_HURT_MASK
 	return ENEMY_HURT_MASK if attacker.faction == Defs.Faction.PLAYER else PLAYER_HURT_MASK

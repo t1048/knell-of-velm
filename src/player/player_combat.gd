@@ -113,14 +113,18 @@ func update_armor(time: float) -> void:
 ## 攻撃を向ける相手。ロックオン中はその相手。していなければ、届く距離にいて、振る前に向き直れる角度の、
 ## いちばん正面に近い相手。wish は移動の入力の向き（無ければ ZERO）。いなければ null。
 func find_target(wish: Vector3) -> ActorBase:
+	return find_ahead(wish, _weapon.blade_length + _move.lunge.z + _tuning.lock_stop_distance, _move.track_until)
+
+
+## 同じ選び方で、reach m 以内・seconds 秒で向き直れる相手。鐘技も使う。
+func find_ahead(wish: Vector3, reach: float, seconds: float) -> ActorBase:
 	var locked := _player.get_lock_target()
 	if locked != null:
 		return locked
 	var ahead := wish if wish != Vector3.ZERO else _player.get_facing()
-	var best_angle := deg_to_rad(_tuning.attack_turn_speed * _move.track_until)
+	var best_angle := deg_to_rad(_tuning.attack_turn_speed * seconds)
 	if wish != Vector3.ZERO:
 		best_angle *= STICK_SHARE
-	var reach := _weapon.blade_length + _move.lunge.z + _tuning.lock_stop_distance
 	var best: ActorBase = null
 	for node: Node in get_tree().get_nodes_in_group(LOCKABLE):
 		var other := node as ActorBase
@@ -161,9 +165,9 @@ func get_critical_damage(kind: Defs.CriticalKind) -> float:
 	return get_power() * _weapon.critical * share
 
 
-## 武器の攻撃力（combat.md 1 章）。
+## 武器の攻撃力（combat.md 1 章）。清鐘の間は上がる。
 func get_power() -> float:
-	return GameState.get_attack_power(_weapon.id)
+	return GameState.get_attack_power(_weapon.id) * _player.get_arts().get_attack_mult()
 
 
 func _make_hit(index: int) -> HitData:

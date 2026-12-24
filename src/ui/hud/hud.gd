@@ -2,13 +2,14 @@ class_name Hud
 extends Control
 ## 戦闘中の表示の根（docs/design/ui.md 5 章）。部品を並べ、値を渡し、濃さを決める。UiRoot の子 Hud に付ける。
 ## 値は Player・GameState・Events から受け取るだけで、ここには持たない。
-# STUB: UI-3 … 知らせ・区域名。PLY-6 … 清鐘の残り時間（読む関数がまだ無い）。
+# STUB: UI-3 … 知らせ・区域名。
 
 const VEIL := preload("res://assets/fx/hurt_veil.gdshader")
 const VEIL_LEVEL := 0.45  ## 体力が少ない間の、画面の縁の暗さ
 const FIGHT_HOLD := 5.0  ## 最後に当てた・受けてから、戦いとみなす秒
 const QUIET_WAIT := 3.0  ## 全部満ちてから消えるまでの秒
 const HINT_SECONDS := 300.0  ## 遊び始めからこの間は、戦いのたびにボタンの絵を出す
+const CLEAR := &"art_clear"
 const ECHO_SCREENS: Array[StringName] = [&"rest", &"level_up", &"shop", &"forge"]
 
 var _player: Player
@@ -77,6 +78,7 @@ func _process(delta: float) -> void:
 		level = 0.45 if _quiet < QUIET_WAIT else 0.0
 		card_level = 0.35 if _quiet < QUIET_WAIT else 0.0
 	_bell.cracked = _bars.is_low()
+	_show_clear()
 	_slots.art_ready = _bell.is_art_ready()
 	for part: HudPart in [_bars, _bell, _slots, _echoes]:
 		part.call(&"advance", delta)
@@ -152,12 +154,21 @@ func _set_art(id: StringName, snap: bool = false) -> void:
 	_bell.set_cost(DataDB.get_art(id).cost if id != &"" else 0.0)
 
 
+## 清鐘の残り。
+func _show_clear() -> void:
+	var art := DataDB.get_art(CLEAR)
+	var left := _player.get_clear_left()
+	_bell.set_clear(left, art.duration, left <= art.warn_time)
+
+
 func _on_action_denied(reason: StringName) -> void:
 	if reason == &"stamina":
 		_bars.deny()
 		AudioManager.play_ui(&"ui_no_stamina")
 	elif reason == &"heal":
 		_slots.deny_heal()
+	elif reason == &"art":
+		_slots.deny_art()
 	else:
 		_bell.deny()
 

@@ -198,7 +198,7 @@
     "art_shockwave": {
       "clip": "art_shockwave", "active": [[0.45, 0.45]],
       "cancel_attack": 0.8, "cancel_dodge": 0.8, "cancel_move": 0.8,
-      "poise": 60.0, "damage_type": "resonance",
+      "track_until": 0.37, "poise": 60.0, "damage_type": "resonance",
       "guardable": false, "weight": "heavy", "hit_stop": 0.1,
       "events": [[0.45, "sfx", "art_shockwave"]]
     },

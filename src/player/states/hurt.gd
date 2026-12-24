@@ -49,7 +49,7 @@ func exit(to: StringName) -> void:
 
 
 func decide() -> void:
-	if player.try_dodge() or player.try_parry() or player.try_attack():
+	if player.try_dodge() or player.try_parry() or player.try_attack() or player.try_art():
 		return
 	machine.request(Player.MOVE)
 

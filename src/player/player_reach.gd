@@ -11,7 +11,7 @@ const POINT := 0.05
 const UNDERFOOT := 0.35  ## これより近い物は、向きを問わない m
 const TURN_COST := 0.8  ## いちばん横にある物を、これだけ遠いとみなす m
 const KEEP := 0.25  ## 今選んでいる物を、これだけ近いとみなす m（2 つの間で行き来しない）
-const LOOKING: Array[StringName] = [&"move", &"dodge", &"attack", &"parry", &"guard_hit", &"land", &"use_item"]
+const LOOKING: Array[StringName] = [&"move", &"dodge", &"attack", &"parry", &"guard_hit", &"land", &"use_item", &"bell_art"]
 
 var _player: Player
 var _target: Interactable

@@ -29,7 +29,7 @@ func exit(to: StringName) -> void:
 
 
 func decide() -> void:
-	if player.try_dodge() or player.try_heal():
+	if player.try_dodge() or player.try_heal() or player.try_art():
 		return
 	if _reached(_length) or player.get_wish() != Vector3.ZERO or player.get_input().is_guard_held():
 		machine.request(Player.MOVE)

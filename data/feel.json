@@ -21,6 +21,9 @@
     "dodge": { "effects": ["dust"], "size": 0.7 },
     "step": { "effects": ["dust"], "size": 0.4 },
 
+    "art_shockwave": { "shake": [0.34, 0.28], "rumble": [0.6, 1.0], "rumble_time": 0.28, "effects": ["dust"], "size": 1.6 },
+    "art_clear": { "shake": [0.06, 0.25], "rumble": [0.45, 0.1], "rumble_time": 0.40, "effects": [] },
+
     "rest_bell": { "shake": [0.10, 0.25], "rumble": [0.35, 0.15], "rumble_time": 0.30, "effects": [] },
     "toll_bell": { "shake": [0.32, 0.55], "rumble": [0.6, 1.0], "rumble_time": 0.50, "effects": [] },
     "wall_break": { "shake": [0.45, 0.40], "rumble": [0.8, 1.0], "rumble_time": 0.35, "effects": [] },

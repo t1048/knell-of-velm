@@ -2,14 +2,14 @@ class_name Player
 extends ActorBase
 ## 主人公（architecture.md 5.1）。シーンは src/player/player.tscn。
 ## 1 刻みの順番: 入力 → 状態の判断（decide）→ 状態の動き → move_and_slide → 床と着地の判定。
-# STUB: PLY-6 … 共鳴ゲージ。
 
 @warning_ignore_start("unused_parameter", "unused_signal")
 
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
-signal action_denied(reason: StringName)  ## 押した行動が今は出せない。1 回の押しに 1 回。&"stamina" … スタミナが無い、&"heal" … 澄み水が無い
+signal action_denied(reason: StringName)  ## 押した行動が今は出せない。1 回の押しに 1 回。&"stamina" … スタミナが無い、&"heal" … 澄み水が無い、&"resonance" … 共鳴が足りない、&"art" … 替える鐘技が無い
 signal charge_ready  ## 強攻撃が十分に溜まった瞬間
+signal art_rung(art: StringName)  ## 鐘技が効いた瞬間（波が出る・剣が響く）
 
 const MOVE := &"move"
 const DODGE := &"dodge"
@@ -21,6 +21,7 @@ const GUARD_BREAK := &"guard_break"
 const HURT := &"hurt"
 const DEATH := &"death"
 const USE_ITEM := &"use_item"
+const BELL_ART := &"bell_art"
 const INTERACT := &"interact"
 const FALL := &"fall"
 const LAND := &"land"
@@ -38,6 +39,7 @@ var _roll_rest: float = INF  ## 最後の転がりが終わってからの秒
 @onready var _combat := $Combat as PlayerCombat
 @onready var _defense := $Defense as PlayerDefense
 @onready var _items := $Items as PlayerItems
+@onready var _arts := $Arts as PlayerArts
 @onready var _reach := $Reach as PlayerReach
 @onready var _ground := $SafeGround as SafeGround
 
@@ -49,6 +51,7 @@ func _ready() -> void:
 	_combat.setup(self)
 	_defense.setup(self)
 	_items.setup(self)
+	_arts.setup(self)
 	_reach.setup(self)
 	_motor.landed.connect(_on_landed)
 	_machine.transitioned.connect(_on_transitioned)
@@ -73,6 +76,7 @@ func _think(delta: float) -> void:
 	_roll_rest += delta
 	_combat.tick(delta)
 	_items.tick(delta)
+	_arts.tick(delta)
 	if _state != null and not _try_fall():
 		_state.decide()
 
@@ -104,6 +108,7 @@ func spawn_at(at: Transform3D) -> void:
 	_looks.reset()
 	_combat.reset()
 	_items.reset()
+	_arts.renew()
 	_input.clear_buffer()
 	refresh_from_state()
 	_health.setup(_health.get_maximum())
@@ -126,10 +131,11 @@ func refresh_from_state() -> void:
 	_equip(GameState.get_current_weapon())
 
 
-## 体力・スタミナ・体幹を満たす（灯鐘の休息）。
+## 体力・スタミナ・体幹・共鳴を満たす（灯鐘の休息）。
 func restore() -> void:
 	refresh_from_state()
 	_health.setup(_health.get_maximum())
+	_arts.renew()
 
 
 ## false の間は scripted。会話・休息・演出で使う。
@@ -191,11 +197,16 @@ func get_weapon() -> WeaponData:
 
 ## 鐘技に使うゲージ 0〜100。
 func get_resonance() -> float:
-	return 0.0
+	return _arts.get_gauge()
 
 
 func add_resonance(amount: float) -> void:
-	pass
+	_arts.add(amount)
+
+
+## 清鐘の残り 秒。効いていなければ 0。全体の長さは BellArtData の duration。
+func get_clear_left() -> float:
+	return _arts.get_clear_left()
 
 
 ## 今、調べるボタンで使える物。無ければ null。
@@ -241,6 +252,10 @@ func get_defense() -> PlayerDefense:
 
 func get_items() -> PlayerItems:
 	return _items
+
+
+func get_arts() -> PlayerArts:
+	return _arts
 
 
 func get_stamina() -> Stamina:
@@ -294,6 +309,17 @@ func try_parry() -> bool:
 ## 澄み水を飲み始める。残りが 0 でも始まり、空だと分かってやめる。
 func try_heal() -> bool:
 	return _input.peek_intent() == PlayerInput.Intent.HEAL and _try_free(USE_ITEM)
+
+
+## 今の鐘技を出す。共鳴が足りなければ知らせ、先行入力は残す（スタミナと同じ）。
+func try_art() -> bool:
+	if _input.peek_intent() != PlayerInput.Intent.ART or _motor.is_airborne() or not _state.allows(BELL_ART):
+		return false
+	if _arts.can_ring():
+		return _try_free(BELL_ART)
+	if _input.mark_denied():
+		action_denied.emit(&"resonance")
+	return false
 
 
 ## 手の届く物を使い始める。無ければ何も起きない。
@@ -413,5 +439,6 @@ func _on_landed(height: float) -> void:
 func _on_died(_actor: ActorBase) -> void:
 	_input.clear_buffer()
 	end_hitboxes()
+	_arts.end_clear()
 	_machine.force(DEATH)
 	Events.player_died.emit(global_position)

@@ -30,6 +30,8 @@
 [ext_resource type="Script" path="res://src/player/states/use_item.gd" id="28_use_item"]
 [ext_resource type="Script" path="res://src/player/states/interact.gd" id="29_interact"]
 [ext_resource type="Script" path="res://src/save/safe_ground.gd" id="30_ground"]
+[ext_resource type="Script" path="res://src/player/player_arts.gd" id="31_arts"]
+[ext_resource type="Script" path="res://src/player/states/bell_art.gd" id="32_bell_art"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
@@ -94,6 +96,9 @@ script = ExtResource("19_defense")
 [node name="Items" type="Node" parent="."]
 script = ExtResource("26_items")
 
+[node name="Arts" type="Node" parent="."]
+script = ExtResource("31_arts")
+
 [node name="Reach" type="Node" parent="."]
 script = ExtResource("27_reach")
 
@@ -127,6 +132,9 @@ script = ExtResource("22_guard_break")
 
 [node name="use_item" type="Node" parent="StateMachine"]
 script = ExtResource("28_use_item")
+
+[node name="bell_art" type="Node" parent="StateMachine"]
+script = ExtResource("32_bell_art")
 
 [node name="interact" type="Node" parent="StateMachine"]
 script = ExtResource("29_interact")

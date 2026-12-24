@@ -7,6 +7,7 @@ const WEAPON_PATH := "res://assets/characters/weapons/%s.glb"
 const SHIELD := &"keeper_shield"
 const HANDS: Array[StringName] = [&"WeaponR", &"WeaponL"]
 const VIAL := preload("res://assets/characters/player/clear_vial.glb")
+const AURA := "res://assets/fx/clear_aura.gdshader"
 const LIGHT_LAYER := 0b10  ## 主人公だけを照らす光 HeroLight が当たる、見た目の層 2（art.md 2 章）
 const RATE_MIN := 0.35  ## 走り出しで足が止まって見えないようにする、再生の速さの下限
 const RATE_MAX := 1.3
@@ -21,6 +22,9 @@ var _twist: float = 0.0
 var _wanted_twist: float = 0.0
 var _parts: Array[GeometryInstance3D] = []  ## 体・武器・盾の、今ある全部
 var _clear: float = 0.0
+var _aura: float = 0.0  ## 清鐘の光 0〜1
+var _aura_body := ShaderMaterial.new()
+var _aura_blade := ShaderMaterial.new()
 var _overlay: StringName  ## 上半身に 1 回だけ重ねている動き
 
 
@@ -30,6 +34,9 @@ func setup(anim: AnimDriver, character: StringName) -> void:
 	_anim.setup(character)
 	_base_yaw = _anim.rotation.y
 	_anim.attach_weapon(&"WeaponL", load(WEAPON_PATH % SHIELD) as PackedScene)
+	_aura_body.shader = load(AURA)
+	_aura_blade.shader = _aura_body.shader
+	_aura_blade.set_shader_parameter(&"blade", 1.0)
 	_add_vial()
 	_collect_parts()
 
@@ -109,6 +116,25 @@ func set_transparency(clear: float) -> void:
 		part.transparency = clear
 
 
+## 清鐘の光。0 = 無し、1 = いっぱい。体と盾は輪郭だけ、手の剣は刃も光る。
+func set_aura(level: float) -> void:
+	if level == _aura:
+		return
+	var toggled := (level > 0.0) != (_aura > 0.0)
+	_aura = level
+	for material: ShaderMaterial in [_aura_body, _aura_blade]:
+		material.set_shader_parameter(&"level", level)
+	if toggled:
+		_show_aura()
+
+
+func _show_aura() -> void:
+	var sword := _anim.get_skeleton().get_node_or_null(NodePath(HANDS[0]))
+	for part: GeometryInstance3D in _parts:
+		var material := _aura_blade if sword != null and sword.is_ancestor_of(part) else _aura_body
+		part.material_overlay = material if _aura > 0.0 else null
+
+
 ## 見た目の部品を集め直す。付け替えるたびに呼ぶ。ふだんの層に加えて HeroLight の層にも載せ、透け具合をそろえる。
 func _collect_parts() -> void:
 	_parts.assign(_anim.find_children("*", "GeometryInstance3D", true, false))
@@ -116,6 +142,7 @@ func _collect_parts() -> void:
 		if part is MeshInstance3D:
 			part.layers |= LIGHT_LAYER
 		part.transparency = _clear
+	_show_aura()
 
 
 ## 移動の動き。speed は体の速さ m/s で、足の運びをそれに合わせる。

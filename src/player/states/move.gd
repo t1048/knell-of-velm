@@ -26,7 +26,9 @@ func exit(_to: StringName) -> void:
 
 
 func decide() -> void:
-	if player.try_dodge() or player.try_parry() or player.try_attack() or player.try_heal() or player.try_interact():
+	if player.try_dodge() or player.try_parry() or player.try_attack():
+		return
+	if player.try_art() or player.try_heal() or player.try_interact():
 		return
 	player.try_swap()
 

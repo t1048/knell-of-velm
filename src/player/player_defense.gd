@@ -23,7 +23,8 @@ func setup(player: Player) -> void:
 
 ## 物理の刻みごとに、状態が決まった後に 1 回。
 func update(state: PlayerState) -> void:
-	_stamina.set_regen_scale(DataDB.get_growth().stamina_guard_scale if state.is_guarding() else 1.0)
+	var guard_scale := DataDB.get_growth().stamina_guard_scale if state.is_guarding() else 1.0
+	_stamina.set_regen_scale(guard_scale * _player.get_arts().get_regen_mult())
 	_player.get_looks().show_guard(state.shows_guard())
 
 

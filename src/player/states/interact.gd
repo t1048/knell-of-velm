@@ -162,7 +162,7 @@ func _is_free() -> bool:
 
 ## 手が離れた後は、最後まで見ずに動ける。
 func _leave_early() -> void:
-	if player.try_dodge() or player.try_parry() or player.try_attack():
+	if player.try_dodge() or player.try_parry() or player.try_attack() or player.try_art():
 		return
 	if player.get_wish() != Vector3.ZERO or player.get_input().is_guard_held():
 		machine.request(Player.MOVE)

@@ -14,6 +14,10 @@ const SMOOTH := 0.2
 const RING_TIME := 0.5
 const SWING_TIME := 0.45
 const SWING := 9.0  ## 度
+const CLEAR_CENTER := Vector2(36, 47)  ## 清鐘の残りの輪。鐘の角と、左右の波の始まりの間を通る
+const CLEAR_RADIUS := 45.5
+const CLEAR_WIDTH := 3.0
+const CLEAR_DOTS := 30  ## 点線の、1 周の区切りの数
 
 var cracked: bool = false  ## 体力が少ない
 
@@ -24,6 +28,8 @@ var _speed: float = 0.0
 var _cost: float = 0.0
 var _ring: float = 0.0
 var _swing: float = 0.0
+var _clear: float = 0.0  ## 清鐘の残り 0〜1
+var _clear_ending: bool = false
 
 
 func set_resonance(current: float, maximum: float, snap: bool = false) -> void:
@@ -42,6 +48,16 @@ func set_resonance(current: float, maximum: float, snap: bool = false) -> void:
 ## 今の鐘技の費用。その高さに刻みを出す。
 func set_cost(cost: float) -> void:
 	_cost = cost
+
+
+## 清鐘の残り 秒。効いている間は、濃いままにする。ending なら点線になり、鐘がほのかに震える。
+func set_clear(left: float, total: float, ending: bool) -> void:
+	_clear = clampf(left / total, 0.0, 1.0) if total > 0.0 else 0.0
+	if _clear > 0.0:
+		bump()
+		if ending and not _clear_ending:
+			_swing = SWING_TIME
+	_clear_ending = ending and _clear > 0.0
 
 
 ## 共鳴が足りずに、鐘技が出なかった。
@@ -66,13 +82,14 @@ func advance(delta: float) -> void:
 
 
 func _get_look() -> Array:
-	return [_shown, _maximum, _cost, _ring, _swing, cracked, is_art_ready()]
+	return [_shown, _maximum, _cost, _ring, _swing, cracked, is_art_ready(), snappedf(_clear, 0.002), _clear_ending]
 
 
 func _draw() -> void:
 	if _ring > 0.0:
 		var spread := 1.0 - _ring / RING_TIME
 		draw_arc(Vector2(36, 44), lerpf(34.0, 78.0, spread), 0.0, TAU, 64, Color(UiStyle.RESONANCE, 1.0 - spread), 3.0, true)
+	_draw_clear()
 	var angle := deg_to_rad(SWING) * sin((1.0 - _swing / SWING_TIME) * TAU) * (_swing / SWING_TIME)
 	draw_set_transform_matrix(Transform2D(angle, PIVOT) * Transform2D(0.0, -PIVOT))
 	draw_colored_polygon(BELL, Color(UiStyle.PANEL, 0.85))
@@ -93,6 +110,23 @@ func _draw() -> void:
 		draw_polyline(CRACK, UiStyle.PANEL, 6.0)
 		draw_polyline(CRACK, UiStyle.TEXT, 2.0, true)
 	draw_circle(Vector2(36, 81.0 if is_art_ready() else 77.0), 5.0, UiStyle.TEXT)
+
+
+## 真上から時計回りに縮む。後ろの暗い帯は、明るい床の前でも読めるように。
+func _draw_clear() -> void:
+	if _clear <= 0.0:
+		return
+	var from := -PI * 0.5 + TAU * (1.0 - _clear)
+	var to := TAU - PI * 0.5
+	draw_arc(CLEAR_CENTER, CLEAR_RADIUS, from, to, 64, Color(UiStyle.PANEL, 0.6), CLEAR_WIDTH + 4.0, true)
+	if not _clear_ending:
+		draw_arc(CLEAR_CENTER, CLEAR_RADIUS, from, to, 64, UiStyle.RESONANCE, CLEAR_WIDTH, true)
+		return
+	var step := TAU / CLEAR_DOTS
+	for index: int in CLEAR_DOTS:
+		var end := to - step * index
+		if end > from:
+			draw_arc(CLEAR_CENTER, CLEAR_RADIUS, maxf(end - step * 0.45, from), end, 4, UiStyle.RESONANCE, CLEAR_WIDTH, true)
 
 
 ## その高さでの、鐘の幅の半分。

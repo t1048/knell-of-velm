@@ -18,10 +18,12 @@ const PRESSES: Dictionary[StringName, Intent] = {
 	&"interact": Intent.INTERACT,
 }
 const DODGE := &"dodge"
+const ART_NEXT := &"art_next"
 
 var _move: Vector2
 var _intent := Intent.NONE  ## 先行入力。最後の 1 つだけ
 var _intent_age: float = 0.0
+var _art_next: bool = false  ## 鐘技の切替を押した。動きが無いので、先行入力とは別に覚える
 var _denied: bool = false  ## 覚えている行動が出せないことを知らせ終えた
 var _dodge_down: bool = false
 var _dodge_held: float = 0.0
@@ -40,6 +42,7 @@ func sample(delta: float, keep_buffer: bool = false) -> void:
 	if Game.get_mode() != Game.Mode.PLAYING:
 		_move = Vector2.ZERO
 		_dodge_down = false
+		_art_next = false
 		clear_buffer()
 		return
 	if _intent != Intent.NONE and not keep_buffer:
@@ -54,6 +57,7 @@ func sample(delta: float, keep_buffer: bool = false) -> void:
 			pressed = PRESSES[action]
 	if pressed != Intent.NONE:
 		_remember(pressed)
+	_art_next = _art_next or _is_new_press(ART_NEXT)
 	_sample_dodge(delta)
 
 
@@ -71,6 +75,13 @@ func consume_intent() -> Intent:
 	var intent := _intent
 	clear_buffer()
 	return intent
+
+
+## 鐘技の切替が押されていたら、1 回だけ true。
+func take_art_next() -> bool:
+	var pressed := _art_next
+	_art_next = false
+	return pressed
 
 
 func clear_buffer() -> void:
@@ -140,3 +151,4 @@ func _on_mode_changed(_mode: Game.Mode) -> void:
 		for action: StringName in PRESSES:
 			_ignored[action] = true
 		_ignored[DODGE] = true
+		_ignored[ART_NEXT] = true

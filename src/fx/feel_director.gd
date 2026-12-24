@@ -32,6 +32,7 @@ func _on_player_spawned(player: Player) -> void:
 		return
 	_player = player
 	player.state_changed.connect(_on_player_state)
+	player.art_rung.connect(_play_at_feet)  # 行の名前は鐘技の ID
 	player.get_anim().action_event.connect(_on_player_anim_event)
 	Fx.add_trails(player)
 

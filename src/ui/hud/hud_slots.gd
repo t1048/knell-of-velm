@@ -29,6 +29,7 @@ var _weapon_flip: float = 0.0
 var _art: StringName
 var _art_shown: StringName
 var _art_flip: float = 0.0
+var _art_shake: float = 0.0
 var _hint: float = 0.0
 var _icons: Array[GlyphIcon] = []
 
@@ -91,6 +92,12 @@ func deny_heal() -> void:
 	bump()
 
 
+## 替える鐘技を、まだ持っていない。
+func deny_art() -> void:
+	_art_shake = SHAKE_TIME
+	bump()
+
+
 ## 札の上に、しばらくボタンの絵を出す。
 func show_hints() -> void:
 	_hint = HINT_TIME
@@ -100,6 +107,7 @@ func show_hints() -> void:
 func advance(delta: float) -> void:
 	_water = move_toward(_water, _get_water(), delta / DRINK_TIME)
 	_shake = maxf(_shake - delta, 0.0)
+	_art_shake = maxf(_art_shake - delta, 0.0)
 	_weapon_flip = maxf(_weapon_flip - delta, 0.0)
 	_art_flip = maxf(_art_flip - delta, 0.0)
 	if _weapon_flip <= FLIP_TIME * 0.5 and _weapon_shown != _weapon:
@@ -113,18 +121,22 @@ func advance(delta: float) -> void:
 
 
 func _get_look() -> Array:
-	return [_charges, _water, _shake, _weapon_picture, _weapon_level, _weapon_flip, _art_shown, _art_flip, art_ready]
+	return [_charges, _water, _shake, _weapon_picture, _weapon_level, _weapon_flip, _art_shown, _art_flip, _art_shake, art_ready]
 
 
 func _draw() -> void:
 	draw_line(Vector2(0, 1), Vector2(RECT.size.x, 1), UiStyle.ROPE, 4.0)
-	_begin_card(0, 0.0, sin((1.0 - _shake / SHAKE_TIME) * TAU * 2.0) * SHAKE)
+	_begin_card(0, 0.0, _get_shake(_shake))
 	_draw_vial()
 	_begin_card(1, _weapon_flip)
 	_draw_weapon()
-	_begin_card(2, _art_flip)
+	_begin_card(2, _art_flip, _get_shake(_art_shake))
 	_draw_art()
 	draw_set_transform(Vector2.ZERO)
+
+
+func _get_shake(left: float) -> float:
+	return sin((1.0 - left / SHAKE_TIME) * TAU * 2.0) * SHAKE
 
 
 ## 札の板を描き、以後の座標を札の左上からにする。flip の間は、裏返るように幅が縮む。

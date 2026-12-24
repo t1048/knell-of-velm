@@ -101,7 +101,8 @@ func receive_hit(hit: HitData) -> HitResult:
 	if is_instance_valid(hit.attacker):
 		if result.outcome == Defs.Outcome.PARRIED:
 			hit.attacker.on_parried(self)
-		hit.attacker.freeze(stop)
+		if hit.stops_attacker:
+			hit.attacker.freeze(stop)
 	freeze(stop)
 	hit_received.emit(hit, result)
 	Events.hit_landed.emit(hit, result)
