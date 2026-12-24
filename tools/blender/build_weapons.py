@@ -30,13 +30,12 @@ for name in names:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials.GRAPHS.clear()
     part = ITEMS[name]()
-    part.W = {}
-    mats = materials.make(sorted(set(part.mat)), W._extra())
+    mats = materials.make(sorted(set(part.mat)), W.extra_materials(shield_side()))
     ob = mesh.assemble([part], name, mats)
     mesh.pack_uv(ob, .006)
     print("TRIS", name, part.tris(), "dims", tuple(round(x, 3) for x in ob.dimensions))
     if "--look" not in ARGS:
-        materials.bake(ob, SIZE, 12, os.path.join(ROOT, "_tmp_bake"), name)
+        materials.bake(ob, SIZE, 12, os.path.join(HERE, "_tmp", "bake"), name)
         export.glb(os.path.join(OUT, name + ".glb"), [ob])
     st = render.stage(floor=False)
     c = (0, 0, .40) if "sword" in name else (0, -.05, 0)

@@ -213,7 +213,7 @@ def metal(g, base, bright, dark, verdigris=None, rust=None, rough=0.36, metalnes
     g.finish(c, r, m, h)
 
 
-def cloth(g, dark, light, trim=None, wet_dark=0.5, salt=0.0, quilt=0.0, weave=0.008, rough=0.86, emblem=None):
+def cloth(g, dark, light, trim=None, wet_dark=0.5, salt=0.0, quilt=0.0, weave=0.008, rough=0.86, emblem=None, emblem_at=((0.0, 0.80), 0.40)):
     n1, n2 = g.noise(5, 5), g.noise(60, 3)
     fiber = g.noise(1.0, 3, coord=g.uv, stretch=(260, 26, 1)) * 0.5 + g.noise(1.0, 3, coord=g.uv, stretch=(26, 260, 1)) * 0.5
     c = g.mix(dark, light, (n1 * 0.9 + (fiber - 0.5) * 1.1 + g.ao * 0.25).step(0.35, 0.95))
@@ -235,7 +235,7 @@ def cloth(g, dark, light, trim=None, wet_dark=0.5, salt=0.0, quilt=0.0, weave=0.
         c = g.mix(c, (0.27, 0.32, 0.32), (band * (n2 * 0.6 + g.noise(16, 4) * 0.6).step(0.45, 0.80) * salt).clamp())
         r = (r + band * 0.25).clamp()
     if emblem:                                              # 背に縫い取った、割れた鐘の紋
-        k = g.picture(emblem_image(), center=(0.0, 0.80), size=0.40) * n2.step(0.30, 0.52) * (n1 * 0.7 + 0.35)
+        k = g.picture(emblem_image(), center=emblem_at[0], size=emblem_at[1]) * n2.step(0.30, 0.52) * (n1 * 0.7 + 0.35)
         c = g.mix(c, emblem, k.clamp())
         h = h + k * 0.0012
     if trim:
@@ -282,7 +282,7 @@ LIBRARY = {
     "indigo": (cloth, dict(dark=(0.011, 0.019, 0.058), light=(0.034, 0.054, 0.138))),
     "indigo_trim": (cloth, dict(dark=(0.012, 0.021, 0.064), light=(0.037, 0.059, 0.150), trim=(0.27, 0.215, 0.12), salt=0.3)),
     "padded": (cloth, dict(dark=(0.040, 0.050, 0.080), light=(0.105, 0.125, 0.170), quilt=0.036)),
-    "trousers": (cloth, dict(dark=(0.028, 0.032, 0.042), light=(0.070, 0.078, 0.092))),
+    "trousers": (cloth, dict(dark=(0.018, 0.021, 0.030), light=(0.046, 0.052, 0.066))),
     "leather": (leather, dict(dark=(0.045, 0.026, 0.015), light=(0.135, 0.078, 0.042))),
     "glove": (leather, dict(dark=(0.026, 0.021, 0.018), light=(0.080, 0.062, 0.048), stitch=False)),
     "grip": (leather, dict(dark=(0.020, 0.026, 0.055), light=(0.060, 0.075, 0.140), stitch=False, wrap=0.012)),

@@ -9,13 +9,12 @@ from kov.mesh import join, sheet, thick, tube, revolve, dome, box, lin, Part
 from kov.body import _grid_flip
 
 Y = np.array([0, 1.0, 0])
-EXTRA = {}
 
 
-def _extra():
+def extra_materials(xs=1.0):
     from kov.materials import cloth, leather
     return {
-        "shield_face": (cloth, dict(dark=(0.012, 0.021, 0.064), light=(0.037, 0.059, 0.150), salt=0.0, rough=0.62, emblem=(0.36, 0.33, 0.25))),
+        "shield_face": (cloth, dict(dark=(0.012, 0.021, 0.064), light=(0.037, 0.059, 0.150), salt=0.0, rough=0.62, emblem=(0.36, 0.33, 0.25), emblem_at=((-.055 * xs, .035), .40), weave=.005)),
         "wood": (leather, dict(dark=(0.035, 0.022, 0.014), light=(0.115, 0.072, 0.040), stitch=False)),
     }
 
@@ -23,12 +22,12 @@ def _extra():
 def keeper_sword():
     """鐘守の直剣。鍔は鐘の口、柄頭は小さな鐘。"""
     zs = np.array([.070, .10, .20, .32, .44, .56, .64, .74, .82, .865, .895, .915, .926])
-    half = np.interp(zs, [.07, .82, .865, .895, .915, .926], [.0265, .0205, .0180, .0125, .0055, .0004])
+    half = np.interp(zs, [.07, .82, .865, .895, .915, .926], [.0300, .0232, .0205, .0140, .0062, .0004])
     tk = np.interp(zs, [.07, .82, .926], [.0052, .0036, .0012])
     full = smoothstep(.68, .58, zs)
     rows = []
     for z, w, t, f in zip(zs, half, tk, full):
-        q = [(0, w), (t * .72, w * .62), (t, w * .30), (t * (1 - .55 * f), 0), (t, -w * .30), (t * .72, -w * .62)]
+        q = [(0, w), (t * .72, w * .62), (t, w * .30), (t * (1 - .75 * f), 0), (t, -w * .30), (t * .72, -w * .62)]
         rows.append([(x, y, z) for x, y in q] + [(-x, -y, z) for x, y in q])
     P = np.array(rows)
     e = np.tile([0, .009, .02, .02, .02, .009], 2)[None] * np.ones((len(zs), 1))
@@ -45,12 +44,12 @@ def keeper_sword():
     path = np.stack([0 * a, a * .098, .066 + .020 * np.abs(a) ** 2.6], 1)
     parts.append(tube(path, np.interp(np.abs(a), [0, .5, .88, 1], [.0085, .0072, .0082, .0100]), "brass_plain", 8, .9, up=UP))
     for s in (1, -1):
-        parts.append(dome([0, s * .101, .086], [0, s * .5, 1], .0105, .012, "brass_plain", 8, 3))
+        parts.append(dome([0, s * .099, .083], [0, s * .6, 1], .0105, .012, "brass_plain", 8, 3))
     # 柄頭の小鐘 (口が下)
     parts.append(revolve([(-.086, .009), (-.090, .0140), (-.098, .0170), (-.108, .0185), (-.110, .0200), (-.113, .0198), (-.122, .0235), (-.127, .0260), (-.130, .0255), (-.128, .020), (-.118, .013), (-.112, 0)],
                          [0, 0, 0], "brass_plain", UP, sides=16))
     parts.append(revolve([(-.140, 0), (-.138, .0055), (-.132, .0070), (-.126, .0050), (-.116, .002)], [0, 0, 0], "iron", UP, sides=8))
-    return join(parts, "keeper_sword").weight(None or {"_": 1.0})
+    return join(parts, "keeper_sword")
 
 
 def keeper_shield(xs=1.0):
@@ -92,9 +91,9 @@ def keeper_shield(xs=1.0):
     a = lin(-.15, 1.15, 11) * np.pi
     ax = -.175 * xs
     ring = np.stack([0 * a + ax, -.036 + .072 * np.sin(a), .064 * np.cos(a)], 1)
-    ring[[0, -1], 1] = -.112
+    ring[[0, -1], 1] = -.130
     parts.append(tube(ring, .0045, "leather", 6, 5.0, up=np.array([norm([0, np.sin(x), np.cos(x)]) for x in a])))
-    return join(parts, "keeper_shield").weight({"_": 1.0})
+    return join(parts, "keeper_shield")
 
 
 def ortho_out(p, c):

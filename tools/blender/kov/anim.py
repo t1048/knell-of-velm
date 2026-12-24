@@ -67,6 +67,10 @@ class Sway:
         self.mask = np.zeros((C, self.n), bool)
         get = lambda k, d: np.array([rig.chains[c].get(k, d) for c in self.names], float)[:, None]
         self.stiff, self.damp, self.grav, self.r = get("stiff", 6), get("damp", 3), get("grav", 9), get("r", .03)
+        self.inertia = get("inertia", .25)          # root の移動 (ゲームのコードが進める分) を布がどれだけ受けるか
+        self.cone0 = np.cos(np.radians(get("limit", 70)))[..., 0]       # 付け根の節が基準から振れてよい角度
+        self.cone1 = np.cos(np.radians(get("fold", 42)))[..., 0]        # 節どうしの折れてよい角度
+        self.behind = get("behind", 0)[..., 0] > 0                      # 親の骨から見て背中側に保つ
         self.par = [rig.chains[c]["parent"] for c in self.names]
         for i, c in enumerate(self.names):
             bs = [rig[b] for b in rig.chains[c]["bones"]]
@@ -76,7 +80,7 @@ class Sway:
                 self.mask[i, j] = j < len(bs)
         self.len = np.linalg.norm(np.diff(self.rest, axis=1), axis=-1)
         # 隣の列 (同じ布) とは離れすぎない・近づきすぎない
-        self.pairs = [(i, i + 1) for i in range(C - 1) if self.names[i].startswith("Sway_Cloak_") and self.names[i + 1].startswith("Sway_Cloak_")]
+        self.pairs = [(i, i + 1) for i in range(C - 1) if self.names[i].startswith("Cloak") and self.names[i + 1].startswith("Cloak")]
         self.pd = [np.linalg.norm(self.rest[i] - self.rest[j], axis=-1) for i, j in self.pairs]
         rest_G = {n: (np.eye(3), b.head) for n, b in rig.bones.items()}
         A, B, R = self._caps(rest_G)
@@ -95,7 +99,7 @@ class Sway:
         v = x[..., None, :] - (A + t[..., None] * ab)
         return np.linalg.norm(v, axis=-1), v
 
-    def targets(self, G):
+    def targets(self, G):  # 基準の形のまま親に付いていったときの位置
         D = np.stack([G[p][0] for p in self.par])
         P = np.stack([G[p][1] for p in self.par])
         H = np.stack([self.rig[p].head for p in self.par])
@@ -110,6 +114,9 @@ class Sway:
             seq = [frames[0]] * warm + list(frames)
         tg = [self.targets(g) for g in seq]
         caps = [self._caps(g)[:2] for g in seq]
+        roots = [g["Root"][1] for g in seq]
+        H = np.stack([self.rig[p].head for p in self.par])
+        ymin = (self.rest[..., 1] - H[:, None, 1]) * .45
         x = tg[0][0].copy()
         prev = x.copy()
         dt = 1 / FPS / self.sub
@@ -120,6 +127,8 @@ class Sway:
                 k = (s + 1) / self.sub
                 q = tg[f - 1][0] * (1 - k) + tg[f][0] * k
                 D = tg[f - 1][1] * (1 - k) + tg[f][1] * k
+                sh = (roots[f] - roots[f - 1]) / self.sub * (1 - self.inertia[..., None])
+                x, prev = x + sh, prev + sh
                 v = (x - prev) / dt
                 g = -UP - np.einsum("cij,j->ci", D, -UP)
                 acc = self.stiff[..., None] * (q - x) * 2.2 + self.grav[..., None] * g[:, None] + self.damp[..., None] * (W - v)
@@ -145,8 +154,22 @@ class Sway:
                     pen = np.maximum(self.capr - d, 0)
                     new[:, 1:] += (vec / np.maximum(d, 1e-6)[..., None] * pen[..., None]).sum(-2)
                     new[..., 2] = np.maximum(new[..., 2], .02)
+                    head = q[:, 0] - np.einsum("cij,cj->ci", D, self.rest[:, 0] - H)
+                    loc = np.einsum("cji,ckj->cki", D, new - head[:, None])
+                    push = np.maximum(ymin - loc[..., 1], 0) * self.behind[:, None]
+                    new += push[..., None] * D[:, None, :, 1]
+                    ref = norm(np.einsum("cij,cj->ci", D, self.rest[:, 1] - self.rest[:, 0]))
                     for j in range(self.n):
-                        new[:, j + 1] = new[:, j] + norm(new[:, j + 1] - new[:, j]) * self.len[:, j:j + 1]
+                        d = clamp_cone(norm(new[:, j + 1] - new[:, j]), ref, self.cone0 if j == 0 else self.cone1)
+                        new[:, j + 1] = new[:, j] + d * self.len[:, j:j + 1]
+                        ref = d
+                        # 裾は付け根より上へ行かない (体が逆さのときは、体に付いた形の高さまで許す)
+                        top = np.maximum(new[:, 0, 2], q[:, j + 1, 2])
+                        over = new[:, j + 1, 2] > top
+                        if over.any():
+                            new[over, j + 1, 2] = top[over]
+                            new[over, j + 1] = new[over, j] + norm(new[over, j + 1] - new[over, j]) * self.len[over, j:j + 1]
+                            ref = norm(new[:, j + 1] - new[:, j])
                 x = new
             out.append(x.copy())
         X = np.array(out)
@@ -158,7 +181,10 @@ class Sway:
             r = last * (1 - w) + before * w
             r[-1] = r[0]
             return r
-        return X[warm:]
+        X = X[warm:]
+        # 終わりは待機へつながるので、最後の 1/4 で垂れた形へ落ち着かせる
+        w = smoothstep(.72, 1.0, np.arange(n) / (n - 1))[:, None, None, None]
+        return X * (1 - w) + np.stack([t[0] for t in tg[warm:]]) * w
 
     def apply(self, G, X):
         """節点の位置 X を骨の向きに直して G へ足す。"""
@@ -170,6 +196,15 @@ class Sway:
                 D = rot_between(D @ bone.dir, X[i, j + 1] - X[i, j]) @ D
                 G[b] = (D, p)
                 p = p + D @ (bone.tail - bone.head)
+
+
+def clamp_cone(d, ref, cosmax):
+    """向き d を、ref から決めた角度より離れないようにする。"""
+    c = np.sum(d * ref, -1)
+    o = d - ref * c[:, None]
+    o = o / np.maximum(np.linalg.norm(o, axis=-1, keepdims=True), 1e-9)
+    lim = ref * cosmax[:, None] + o * np.sqrt(np.maximum(1 - cosmax**2, 0))[:, None]
+    return np.where((c < cosmax)[:, None], lim, d)
 
 
 # ---------------------------------------------------------------- Blender の Action へ
@@ -184,7 +219,7 @@ def build(rig, clip, solver=None, sway=None):
     c = clip.sample(t)
     Gs = [solver.solve({k: v[i] for k, v in c.items()}) for i in range(n)]
     if sway is not None and sway.names:
-        X = sway.run(Gs, wind=clip.speed * .55, loop=clip.loop)
+        X = sway.run(Gs, wind=clip.speed * .36, loop=clip.loop)
         for g, x in zip(Gs, X):
             sway.apply(g, x)
     return Gs, dict(solver.report)
@@ -226,6 +261,22 @@ def write_action(arm, rig, clip, Gs):
     act.frame_start, act.frame_end = 0, len(Gs) - 1
     act.use_cyclic = clip.loop
     return act
+
+
+def summary(rig, clip, Gs, rep):
+    """1 クリップの数値の要約 (目安: 手首の曲げ 62 度以下・ひねり 100 度以下、滑り 0.05 m/s 以下、伸び切り 0)。"""
+    y = [float(g["Hips"][1][1] - g["Root"][1][1]) for g in Gs]
+    out = [f"{clip.name}: {clip.frames} コマ, 滑り L/R {slip(rig, clip, Gs)}, 腰の前後 {min(y):.3f}..{max(y):.3f}"]
+    up = {}
+    for name, ch in rig.chains.items():     # 揺れ骨の先が付け根より上に出た最大 (直立のコマだけ)
+        a, b = ch["bones"][0], ch["bones"][-1]
+        d = [float((g[b][1] + g[b][0] @ (rig[b].tail - rig[b].head))[2] - g[a][1][2]) for g in Gs if b in g and g[ch["parent"]][0][2, 2] > .5]
+        if d and max(d) > .01:
+            up[name] = round(max(d), 3)
+    if up:
+        out.append(f"  付け根より上に出た揺れ骨 {up}")
+    out.append("  " + ", ".join(f"{k} {v:.0f}" for k, v in rep.items() if v > .5))
+    return "\n".join(out)
 
 
 def slip(rig, clip, Gs):

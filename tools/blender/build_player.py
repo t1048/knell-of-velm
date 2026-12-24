@@ -4,8 +4,9 @@ blender --background --python tools/blender/build_player.py -- [--look] [--bake 
   (引数なし)  形 -> 焼き込み -> 動き -> glb をすべて行う
   --look     形だけ作り、確認画像を出して終わる (約 30 秒)
   --bake N   焼く画像の大きさ (既定 2048)
-  --reuse    前回の形と焼き込み (_tmp_player.blend) を使い、動きと書き出しだけやり直す
-  --sheets   動きのコマ並びの画像も出す
+  --reuse    前回の形と焼き込み (tools/blender/_tmp/player.blend) を使い、動きと書き出しだけやり直す
+  --sheets [名前,...]  動きのコマ並びの画像も出す (名前を省くと全部)
+  --no-glb   glb を書き出さない (動きの下見)
 """
 import os
 import sys
@@ -15,11 +16,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import bpy  # noqa: E402
-from kov import materials, mesh, render  # noqa: E402
+import json  # noqa: E402
+from mathutils import Matrix  # noqa: E402
+from kov import anim, export, materials, mesh, pose, render  # noqa: E402
+import player_clips  # noqa: E402
 import player_model  # noqa: E402
 
 SHOTS = os.path.join(ROOT, "docs", "screenshots", "a0")
 OUT = os.path.join(ROOT, "assets", "characters", "player")
+CACHE = os.path.join(HERE, "_tmp", "player.blend")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
@@ -35,8 +40,66 @@ def look(tag, only=None):
                    os.path.join(SHOTS, f"look_{tag}_close.png"))
 
 
-def main():
-    t0 = time.time()
+def hold_weapons(arm):
+    """確認画像用に、書き出し済みの武器の glb を骨に付ける (glb には入れない)。"""
+    fix = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))   # 武器の座標 -> 骨の座標
+    out = []
+    g = bpy.data.node_groups.get("glTF Material Output")
+    if g:                                   # 読み込み側が同じ名前の別の形のグループを探して落ちるため、名前をずらす
+        g.name = "occlusion_out"
+    for name, bone in (("keeper_sword", "WeaponR"), ("keeper_shield", "WeaponL")):
+        path = os.path.join(ROOT, "assets", "characters", "weapons", name + ".glb")
+        if not os.path.exists(path):
+            print("武器がまだ無い:", path)
+            continue
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=path)
+        e = bpy.data.objects.new("at_" + bone, None)
+        bpy.context.scene.collection.objects.link(e)
+        c = e.constraints.new("COPY_TRANSFORMS")
+        c.target, c.subtarget = arm, bone
+        for o in set(bpy.data.objects) - before - {e}:
+            if o.type == "MESH":
+                o.parent = e
+                o.matrix_parent_inverse = Matrix()
+                o.matrix_basis = fix
+                out.append(o)
+    return out
+
+
+def sheets(arm, clips, only):
+    """各クリップを 12 コマずつ、斜め前と横から並べる。"""
+    sc = bpy.context.scene
+    st = render.stage()
+    for clip in clips:
+        if only and clip.name not in only:
+            continue
+        arm.animation_data.action = bpy.data.actions[clip.name]
+        n = 12
+        last = clip.frames - 1
+        shots = []
+        for az, tgt in ((35, (0, 0, .92)), (90, (0, 0, .92))):
+            for i in range(n):
+                sc.frame_set(int(round(last * i / (n if clip.loop else n - 1))))
+                shots.append(render.shot(st, az, 7, tgt, 4.4, (300, 330), lens=62))
+        render.contact(shots, 6, os.path.join(SHOTS, f"clip_{clip.name}.png"))
+
+
+def hands(arm):
+    """握りの拡大: 待機の右手・左手と、斬る瞬間の右手。"""
+    sc = bpy.context.scene
+    st = render.stage(floor=False)
+    shots = []
+    for clip, fr, bone, az, el in (("idle", 0, "WeaponR", -60, 10), ("idle", 0, "WeaponR", 30, 5), ("idle", 0, "WeaponR", -120, 20), ("idle", 0, "WeaponL", 200, 25), ("idle", 0, "WeaponL", 130, 5),
+                                   ("sword_light_1", 7, "WeaponR", -60, 10), ("sword_light_1", 11, "WeaponR", -60, 25), ("sword_light_1", 14, "WeaponR", 0, 20), ("run_f", 0, "WeaponR", -80, 10), ("dodge_f", 9, "WeaponR", 0, 20)):
+        arm.animation_data.action = bpy.data.actions[clip]
+        sc.frame_set(fr)
+        t = tuple(arm.pose.bones[bone].matrix.translation)
+        shots.append(render.shot(st, az, el, t, 1.0, (420, 420), lens=60))
+    render.contact(shots, 5, os.path.join(SHOTS, "grip.png"))
+
+
+def model():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     rig, parts = player_model.build_parts()
     tris = {}
@@ -45,15 +108,56 @@ def main():
     print("TRIS", sum(tris.values()), tris)
     mats = materials.make(player_model.MATERIALS)
     ob = mesh.assemble(parts, "Player", mats)
-    mesh.pack_uv(ob)
+    mesh.pack_uv(ob, .003)
     arm = rig.to_armature("PlayerRig")
     ob.parent = arm
     ob.modifiers.new("Armature", "ARMATURE").object = arm
-    print("MESH", round(time.time() - t0, 1), "s", "bones", len(rig.bones), "dims", tuple(round(x, 3) for x in ob.dimensions))
-    if "--look" in ARGS:
-        look(opt("--tag", "geo"))
-        return
-    raise SystemExit("not yet")
+    print("bones", len(rig.bones), "dims", tuple(round(x, 3) for x in ob.dimensions))
+    return rig, ob, arm
+
+
+def main():
+    t0 = time.time()
+
+    def lap(s):
+        print("LAP", s, round(time.time() - t0, 1), "s")
+    if "--reuse" in ARGS and os.path.exists(CACHE):
+        bpy.ops.wm.open_mainfile(filepath=CACHE)
+        rig, _ = player_model.build_parts()
+        ob, arm = bpy.data.objects["Player"], bpy.data.objects["PlayerRig"]
+    else:
+        rig, ob, arm = model()
+        lap("形")
+        if "--look" in ARGS:
+            look(opt("--tag", "geo"))
+            return
+        materials.bake(ob, opt("--bake", 2048), 12, os.path.join(HERE, "_tmp", "bake"), "player")
+        bpy.ops.wm.save_as_mainfile(filepath=CACHE)
+        lap("焼き込み")
+    # 動き
+    bpy.context.scene.render.fps = anim.FPS
+    clips = player_clips.build()
+    solver, sway = pose.Solver(rig), anim.Sway(rig)
+    info = {}
+    for clip in clips:
+        Gs, rep = anim.build(rig, clip, solver, sway)
+        anim.write_action(arm, rig, clip, Gs)
+        print("CLIP", anim.summary(rig, clip, Gs, rep))
+        info[clip.name] = dict(length=clip.length, key_length=round((clip.frames - 1) / anim.FPS, 4), loop=clip.loop, **({"speed": clip.speed} if clip.speed else {}), **clip.events)
+    arm.animation_data.action = bpy.data.actions[clips[0].name]
+    lap("動き")
+    if "--no-glb" not in ARGS:
+        export.glb(os.path.join(OUT, "player.glb"), [arm, ob], animations=True)
+        json.dump(info, open(os.path.join(OUT, "player_clips.json"), "w", encoding="utf8"), ensure_ascii=False, indent=2)
+        lap("書き出し")
+    if "--sheets" in ARGS:
+        k = ARGS.index("--sheets")
+        only = ARGS[k + 1].split(",") if k + 1 < len(ARGS) and not ARGS[k + 1].startswith("--") else None
+        hold_weapons(arm)
+        if only != ["hands"]:
+            sheets(arm, clips, only)
+        hands(arm)
+        lap("コマ並び")
 
 
 main()

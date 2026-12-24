@@ -180,7 +180,7 @@ def cowl():
 def chest_bell(rig):
     """胸の割れた小鐘。前から左へ稲妻形に裂け、裏が見える。"""
     top = np.array([0, -.196, 1.325])
-    rig.add_chain("Sway_Bell_0", "UpperChest", [top, top - UP * .10], stiff=10.0, damp=2.2, grav=9.0, r=.02)
+    rig.add_chain("ChestBell", "UpperChest", [top, top - UP * .10], stiff=14.0, damp=3.0, grav=9.0, r=.02, inertia=.15, limit=50)
     prof = [(0, .008), (-.004, .020), (-.014, .0295), (-.030, .0335), (-.050, .0360), (-.054, .0380), (-.059, .0380), (-.063, .0375), (-.078, .0440), (-.088, .0520), (-.092, .0525)]
     nu = 20
     L = Loft([(i, h, r, r, r) for i, (h, r) in enumerate(prof)], top + [0, 0, -.014])
@@ -200,7 +200,7 @@ def chest_bell(rig):
     ring = np.array([top + [np.cos(a) * .011, 0, np.sin(a) * .011 - .004] for a in np.linspace(0, 2 * np.pi, 11)])
     parts.append(tube(ring, .0035, "brass_plain", 6, caps=False, up=FRONT))
     parts.append(revolve([(-.105, 0), (-.103, .008), (-.096, .011), (-.088, .008), (-.080, .003), (-.03, .003)], top, "iron", UP, sides=8))
-    b = join(parts, "chest_bell").weight("Sway_Bell_0_0").density(1.8)
+    b = join(parts, "chest_bell").weight("ChestBell1").density(1.8)
     out = [b]
     for s in (1, -1):
         path = pchip([0, .35, .7, 1], [[.135 * s, -.075, 1.425], [.100 * s, -.150, 1.375], [.045 * s, -.188, 1.338], [.004 * s, -.198, 1.326]], lin(0, 1, 10))
@@ -210,8 +210,8 @@ def chest_bell(rig):
 
 def cloths(rig):
     out = list(B.cloak(rig, "cloak_back", "cloak", capelet=("cowl", .235, .012, 21)))
-    ph = dict(stiff=7.0, damp=3.0, grav=9.0, r=.03)
-    cols = [("Sway_Skirt_0", 20, "a"), ("Sway_Skirt_1", 78, "b"), ("Sway_Skirt_2", 142, "b"), ("Sway_Skirt_3", -142, "b"), ("Sway_Skirt_4", -78, "b"), ("Sway_Skirt_5", -20, "a")]
+    ph = dict(stiff=10.0, damp=5.0, grav=9.0, r=.03, inertia=.18, limit=72, fold=40)
+    cols = [("SkirtFL_", 20, "a"), ("SkirtL_", 78, "b"), ("SkirtBL_", 142, "b"), ("SkirtBR_", -142, "b"), ("SkirtR_", -78, "b"), ("SkirtFR_", -20, "a")]
     hem = {"a": .43, "b": .53}
     for n, th, k in cols:
         d = np.array([np.sin(th * B.DEG), -np.cos(th * B.DEG), 0])
@@ -220,10 +220,10 @@ def cloths(rig):
         pts = [p0 + d * fl * f**.8 + UP * ((hem[k] - .955) * f) for f in (0, .5, 1)]
         rig.add_chain(n, "Hips", pts, z=d, **ph)
     sv = [0, .5, 1]
-    out.append(B.panel(rig, "indigo_trim", -33, 33, TORSO, .965, .43, ["Sway_Skirt_5", "Sway_Skirt_0"], [-20, 20], sv, .055, 2.5, 17, 11, .010, off=.030, point=.05).density(1.25))
-    for s, side, back in ((1, 1, 2), (-1, 4, 3)):
-        a = B.panel(rig, "indigo", *sorted((44 * s, 112 * s)), TORSO, .965, .55, [f"Sway_Skirt_{side}"], [78 * s], sv, .07, 3.5, 13, 8, .014, off=.026, seed=6 + s, point=.0)
-        b = B.panel(rig, "indigo", *sorted((104 * s, 186 * s)), TORSO, .965, .52, [f"Sway_Skirt_{back}"], [142 * s], sv, .035, 3, 9, 6, .008, off=.012, seed=9 + s).density(.6)
+    out.append(B.panel(rig, "indigo_trim", -33, 33, TORSO, .965, .43, ["SkirtFR_", "SkirtFL_"], [-20, 20], sv, .055, 2.5, 17, 11, .010, off=.030, point=.05).density(1.25))
+    for s, n in ((1, "L"), (-1, "R")):
+        a = B.panel(rig, "indigo", *sorted((44 * s, 112 * s)), TORSO, .965, .55, [f"Skirt{n}_"], [78 * s], sv, .07, 3.5, 13, 8, .014, off=.026, seed=6 + s, point=.0)
+        b = B.panel(rig, "indigo", *sorted((104 * s, 186 * s)), TORSO, .965, .52, [f"SkirtB{n}_"], [142 * s], sv, .035, 3, 9, 6, .008, off=.012, seed=9 + s).density(.6)
         out += [a, b]
     return out
 
@@ -236,7 +236,7 @@ def limbs(rig):
         B.sleeve(rig, "indigo"),
         B.hand(rig, "glove").density(1.2),
         B.gauntlet(rig, "brass"),
-        B.cop(la.head - (ax.dir - la.dir) * 0, norm(ax.dir + la.dir), ortho([.25, 1, .25], norm(ax.dir + la.dir)), FRONT, .056, .120, "brass", 84, .026, .012).weight(
+        B.cop(la.head - ortho([.25, 1, .25], norm(ax.dir + la.dir)) * .015, norm(ax.dir + la.dir), ortho([.25, 1, .25], norm(ax.dir + la.dir)), FRONT, .056, .120, "brass", 84, .026, .012).weight(
             {"LeftUpperArm": .5, "LeftLowerArm": .5}),
         B.trousers(rig, "trousers"),
         B.boot(rig, "leather", "void", "iron", width=1.12),

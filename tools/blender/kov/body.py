@@ -295,7 +295,7 @@ def cloth_weights(col_pos, x, v, chains, rig, seg_v, top, top_until=0.06):
 
 def cloak(rig, mat, inner_mat, top_z=1.425, hem_z=0.27, width=0.40, depth=0.25, pleats=6.5, cols=5, segs=3, nu=49, nv=19,
           th=0.006, ragged=0.08, seed=11, parent="UpperChest", name="Cloak", phys=None, capelet=None):
-    """背中の外套。骨の列 Sway_Cloak_0.. を足し、重みまで付けて返す。"""
+    """背中の外套。骨の列 CloakA_, CloakB_.. を足し、重みまで付けて返す。"""
     def surf(s, v, fold=1.0):
         ph = s * 98 * DEG
         w = np.interp(v, [0, .08, .2, .45, 1], [0, .30, .46, .68, 1.0])
@@ -320,8 +320,8 @@ def cloak(rig, mat, inner_mat, top_z=1.425, hem_z=0.27, width=0.40, depth=0.25, 
     chains = []
     for i, c in enumerate(cs):
         pts = [surf(np.array(c), np.array(v), 0) for v in sv]
-        ch = f"Sway_{name}_{i}"
-        rig.add_chain(ch, parent, pts, z=np.array([np.sin(c * 1.7), np.cos(c * 1.7), 0]), **(phys or dict(stiff=5.0, damp=3.2, grav=9.0, r=.035)))
+        ch = f"{name}{'ABCDEFG'[i]}_"
+        rig.add_chain(ch, parent, pts, z=np.array([np.sin(c * 1.7), np.cos(c * 1.7), 0]), **(phys or dict(stiff=8.0, damp=5.0, grav=9.0, r=.035, inertia=.22, limit=68, fold=36, behind=1)))
         chains.append(ch)
     S, V = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(0, 1, nv) ** .92, indexing="xy")
     P = surf(S, V)

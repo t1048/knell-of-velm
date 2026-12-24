@@ -6,6 +6,9 @@
 import numpy as np
 from .mathx import norm, ortho, rot, body_rot, rot_between, frame, mat_to_quat, UP, FRONT, LEFT
 
+REST_GRIP = np.radians(72)      # 手首が真っすぐのときの、前腕と柄の角度
+WRIST = np.radians(58)          # 手首を曲げてよい角度
+
 # 指示の一覧と既定値。clips.py はこの名前だけを使う
 DEFAULTS = dict(
     root=(0, 0, 0),            # 体全体の移動 (世界)。前へ進むときは y を負に
@@ -104,10 +107,19 @@ class Solver:
         pole = Dc @ norm(np.asarray(c["elbow" + S], float))
         grip0 = w.head - ha.head
         fore = norm(C - ps)
-        blade = Dc @ norm(np.asarray(c["blade"], float))
+        blade0 = Dc @ norm(np.asarray(c["blade"], float))
+        fix = 0.0
         edge = np.asarray(c["edge"], float)
-        for _ in range(4):
+        for it in range(16):                # 剣の向き -> 手首 -> 前腕 -> 剣の向き… を落ち着くまで
             if side == "Right":
+                # 手首が曲がりすぎる剣の向きは、前腕から離す (柄と前腕の角度を 72 度 ± WRIST に収める)
+                a = np.arccos(np.clip(np.dot(blade0, fore), -1, 1))
+                lim = np.clip(a, REST_GRIP - WRIST, REST_GRIP + WRIST)
+                if abs(lim - a) > 1e-3:
+                    blade = norm(fore * np.cos(lim) + ortho(blade0, fore) * np.sin(lim))
+                    fix = abs(lim - a)
+                else:
+                    blade, fix = blade0, 0.0
                 z = fore if np.linalg.norm(edge) < .05 else norm(norm(Dc @ edge) * min(1, np.linalg.norm(edge)) + fore * max(0, 1 - np.linalg.norm(edge)))
                 Rw = frame(blade, z)
             else:                       # 盾: 面の向きを守り、前腕は面に沿わせる
@@ -118,7 +130,13 @@ class Solver:
             Dw = Rw @ w.R.T
             wrist = C - Dw @ grip0
             el, wr, dist = two_bone(ps, wrist, ua.length, la.length, pole)
-            fore = norm(wr - el)
+            new = norm(wr - el)
+            done = np.dot(new, fore) > .99995
+            fore = new if done else norm(new + fore)
+            if done:
+                break
+        fore = norm(wr - el)
+        self.note(f"剣の向きの補正(度)", np.degrees(fix))
         self.note(f"arm{S}_伸び切り(mm)", max(0, dist - (ua.length + la.length)) * 1000)
         hinge0, hinge = norm(np.cross(ua.dir, la.dir)), np.cross(norm(el - ps), fore)
         hinge = norm(hinge) if np.linalg.norm(hinge) > .02 else ortho(np.cross(norm(el - ps), -pole), fore)

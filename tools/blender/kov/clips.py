@@ -67,7 +67,7 @@ def idle(stance, length, breath=1.0, sway=1.0, name="idle"):
     return Clip(name, length, ch, loop=True)
 
 
-def locomotion(stance, length, speed, name="run_f", stance_ratio=.29, reach=.42, width=.085, drop=.060, bob=.034, lean=9.0, twist=9.0,
+def locomotion(stance, length, speed, name="run_f", stance_ratio=.25, reach=.36, width=.085, drop=.078, bob=.030, lean=9.0, twist=9.0,
                lift=.16, kick=.36, toe_off=52, land=-12, arms=None, head=(3, 0, 0)):
     """前へ走る・歩く (その場)。接地中の足は、体から見て speed で真っすぐ後ろへ流れるので滑らない。
     stance_ratio: 1 周期のうち片足が着いている割合。reach: 着地する位置 (腰から前へ m)。kick: 後ろへ蹴り上げる高さ。"""
@@ -77,8 +77,9 @@ def locomotion(stance, length, speed, name="run_f", stance_ratio=.29, reach=.42,
     n = 9
     pos = [(S * i / (n - 1), (-(reach) + speed * S * i / (n - 1), 0.0)) for i in range(n)]
     sw = T - S
-    pos += [(S + sw * .10, (back + .035 + .05 * speed / 4.6, .075)), (S + sw * .30, (back * .62, kick * .82)), (S + sw * .46, (back * .10, kick * .72)), (S + sw * .66, (-reach * .62, lift)),
-            (S + sw * .84, (-reach * 1.06, lift * .55)), (S + sw * .95, (-reach * 1.03, .018))]
+    pos += [(S + .012, (back + speed * .012, .004)), (T - .012, (-reach - speed * .012, .004))]   # 着地と離地の速さを地面に合わせる
+    pos += [(S + sw * .14, (back + .035 + .05 * speed / 4.6, .075)), (S + sw * .30, (back * .62, kick * .82)), (S + sw * .46, (back * .10, kick * .72)), (S + sw * .66, (-reach * .62, lift)),
+            (S + sw * .84, (-reach * 1.16, lift * .50))]
     path = cyclic(T, pos)
     pit = cyclic(T, [(0, land), (S * .22, 0), (S * .50, 2), (S * .78, toe_off * .45), (S, toe_off), (S + sw * .16, toe_off * 1.35), (S + sw * .42, toe_off * .75), (S + sw * .70, 6), (S + sw * .92, land * 1.1)])
 

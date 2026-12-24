@@ -75,11 +75,11 @@ class Rig:
         return self.bones[name]
 
     def add_chain(self, name, parent, points, z=FRONT, **phys):
-        """points (n+1 点) をつなぐ n 本の揺れ骨を足す。name は Sway_<部位>_<列>、骨は <name>_<段>。"""
+        """points (n+1 点) をつなぐ n 本の揺れ骨を足す。骨の名前は <name><番号> (根元から 1, 2…)。"""
         names = []
         p = parent
         for i in range(len(points) - 1):
-            n = f"{name}_{i}"
+            n = f"{name}{i + 1}"
             self.add(n, p, points[i], points[i + 1], z)
             names.append(n)
             p = n
