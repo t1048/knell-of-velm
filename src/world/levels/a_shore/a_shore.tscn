@@ -656,6 +656,10 @@ spawn_id = &"a.spawn.soldier_03"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, 28)
 bell_id = &"bell_a1"
 
+[node name="Lamp" parent="Interactables/RestBell"]
+editor_description = "影は半球 2 枚で描く。6 面では、灯した後のそばが上限の 60 万三角形を超えた"
+omni_shadow_mode = 0
+
 [node name="TollBell" parent="Interactables" instance=ExtResource("11_toll_bell")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42, 0, 73)
 flag_id = &"a.bell.rung"
@@ -1100,3 +1104,5 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 6, -6)
 
 [node name="EnemyDirector" type="Node" parent="."]
 script = ExtResource("20_enemy_director")
+
+[editable path="Interactables/RestBell"]

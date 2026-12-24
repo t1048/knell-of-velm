@@ -948,6 +948,10 @@ spawn_id = &"b.spawn.breaker_01"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 44)
 bell_id = &"bell_b1"
 
+[node name="Lamp" parent="Interactables/RestBellB1"]
+editor_description = "影は半球 2 枚で描く。6 面では、灯した後のそばが上限の 60 万三角形を超えた"
+omni_shadow_mode = 0
+
 [node name="RestBellB2" parent="Interactables" instance=ExtResource("11_rest_bell")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 78, 9, -40)
 bell_id = &"bell_b2"
@@ -1427,3 +1431,5 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, 12, -48)
 
 [node name="EnemyDirector" type="Node" parent="."]
 script = ExtResource("21_enemy_director")
+
+[editable path="Interactables/RestBellB1"]
