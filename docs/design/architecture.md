@@ -310,7 +310,7 @@ signal active_ended(index: int)                              # 判定の終了�
 func setup(character_id: StringName) -> void
 func play_loop(clip: StringName, speed_scale: float = 1.0, blend: float = 0.15) -> void
 func play_action(move: MoveData, blend: float = 0.08) -> void
-func play_clip(clip: StringName, blend: float = 0.10) -> void     # 技でない 1 回再生
+func play_clip(clip: StringName, blend: float = 0.10, from: float = 0.0) -> void   # 技でない 1 回再生。from 秒から始められる
 func set_loop_phase(share: float) -> void                          # ループの位置を 0〜1 で決める（群れの動きをずらす）
 func set_upper_body(clip: StringName, weight: float) -> void      # ガードなどを上半身へ重ねる
 func play_upper_body(clip: StringName) -> void                     # 上半身へ 1 回だけ重ねる（飲む・持ち替え）。events も出る

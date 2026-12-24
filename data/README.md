@@ -507,6 +507,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `poise` | 数 | 同上 | 体幹。無ければ前の段階のまま |
 | `start_below` | 数 | 既定 0 | 前の段階の体力の割合がこれ以下になったら、その続きの体力で始まる |
 | `clip` | 名前 | 既定 空 | 変わり目の動き。その間は攻撃を受けない |
+| `clip_from` | 数 | 既定 0 | `clip` を途中から始める秒。それより前の `events` は出ない |
 | `scene` | 演出 | 既定 なし | 変わり目の演出 |
 | `walk_speed`・`run_speed`・`turn_speed`・`keep_distance` | 数・[a, b] | 既定 前の段階のまま | 移動と間合い |
 | `moves` | [ID, …] | 必須 | この段階で使う技 ID |
@@ -561,7 +562,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | 敵・ボス | 名前と意味 |
 |---|---|
 | `lantern_bearer` | `fire_speed` 火の玉の速さ m/s、`fire_homing` 追尾 度/秒、`pool_radius` 火だまりの半径 m、`pool_time` 残る秒、`pool_interval` ダメージの間隔 秒 |
-| `garum` | `wave_speed` 掬い波の速さ m/s |
+| `garum` | `wave_speed` 掬い波の速さ m/s、`wave_width` 幅 m |
 | `izel` | `spike_rows` 塩柱の列、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒 |
 | `oldren` | `toll_speed` 輪の速さ m/s、`toll_thickness` 輪の厚み m、`toll_beat` 鐘の拍 秒、`toll_double_below` 2 段階目の体力の割合がこれ以下で輪 2 本、`toll_double_interval` 2 本の間隔 秒、`slam_ring_radius` `toll_slam` の輪の半径 m、`slam_ring_delay` 輪が出るまでの遅れ 秒 |
 

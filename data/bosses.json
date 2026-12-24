@@ -11,6 +11,7 @@
       "rules": [
         { "on": "close", "distance": 2.4, "hold": 4.0, "moves": ["oar_shove"], "rest": 3.0 },
         { "on": "far", "distance": 6.0, "hold": 2.0, "moves": ["row_charge", "oar_thrust", "splash_wave"], "rest": 4.0 },
+        { "on": "drink", "hold": 0.35, "moves": ["oar_shove"], "chance": 0.7 },
         { "on": "chain", "after_move": "oar_shove", "moves": ["row_away"], "chance": 0.75 },
         { "on": "chain", "after_move": "oar_shove", "moves": ["oar_sweep", "oar_combo"], "chance": 0.9 },
         { "on": "chain", "after_move": "oar_combo", "moves": ["oar_slam"], "chance": 0.5, "phase": 2 }

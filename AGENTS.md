@@ -130,6 +130,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 操作を奪わない板（`ReadBoard`）を閉じたボタンは、`PlayerInput` にも届く。`ignore_until_released` で、離すまで捨てる。
 - 窓を出す撮影は `--disable-vsync` を付けると、`--fixed-fps` のまま早く終わる。
 
+- 区域の `WorldEnvironment` は、読み込みのときに `LevelSky` が引き取る。区域の木を探しても無い。今の霧や空は `get_world_3d().environment` で取り、一時的に変えたら、途中で抜ける道（飛ばす・やり直す・区域を離れる）の全部で戻す（手本 `src/bosses/garum/garum_moves.gd`）。
+- 1 行のラムダの後に `;` で文を続けると、その文もラムダの中になる。後ろの文は行を分ける。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

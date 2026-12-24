@@ -2,7 +2,7 @@
 
 ボス 1 体は「データ + シーン 1 つ + そのボスだけの技のコード」でできる。戦いの始まりと終わり・段階・技の選び方・合図・体力の棒は、ここの部品が受け持つ。約束（署名）は [architecture.md](../../docs/design/architecture.md) 5.3、数値と規則は [combat.md](../../docs/design/combat.md) 14 章。
 
-動いている見本は `--level=sample_boss`（`sample_boss/`。**ガルムができたら消してよい**: フォルダと、`data/regions.json` の `sample_boss` の行）。
+手本はガルム（`garum/`）。石の床で試す場は `--level=sample_boss`（`sample_boss/sample_arena.tscn` の `BossArena` の `boss_id` を替えて使う。今はガルム。最後のボスができたら、フォルダと `data/regions.json` の行を消す）。
 
 | ファイル | 受け持ち |
 |---|---|
@@ -17,7 +17,7 @@
 
 1. **技とクリップ**: `data/moves/garum.json`。CHR の行が作る。`idle`・`walk_f`・`run_f`・`stagger`・`crit_victim_front`・`death` は必ず要る。`strafe_l`・`strafe_r` があれば、間合いを保つ間に横へ歩く。`hit_light` は要らない（ひるまない）。
 2. **`data/bosses.json`** の行。キーは [data/README.md](../../data/README.md) の `BossData`。`rules`（相手の動きへの答え）と `intro`・`defeat`（演出）は下の章。
-3. **シーン** `src/bosses/garum/garum.tscn`。`boss.tscn` を継いだシーンにする。手本は `sample_boss/sample_boss.tscn`（ガルムの体と判定の形がそのまま入っている）。足すのは:
+3. **シーン** `src/bosses/garum/garum.tscn`。`boss.tscn` を継いだシーンにする。手本は `garum/garum.tscn`。足すのは:
    - 根の `actor_id` と `lock_height`。
    - `Collision` と `Hurtbox/Shape` の形。`Collision` のカプセルの半径が、場の縁で止まる位置にもなる。
    - `Hitboxes` の下に、技の `hitbox` と同じ名前の `Hitbox`。
@@ -25,6 +25,8 @@
 4. **固有の技** `garum_moves.gd`。`BossBase` を継いで、シーンの根に付ける。
    - 弾・輪・波は、判定の開始と終わりが同じ技にして、`get_combat().fired(move, index, hit)` で出す。輪は `RingWave`（`src/fx/ring_wave.gd`）。
    - 出した物は必ず `add_to_group(BossBase.SHOT_GROUP)`。段階の変わり目と撃破で消える。
+   - まっすぐ飛ぶ物の手本は `garum/water_arc.gd`（柱で防げる・無敵で抜けられる）。水しぶきと水の輪は `garum/garum_water.gd`。
+   - 体が消えるときに足す物は `begin_vanish(秒)`。
    - 演出の合図のうち、下の表に無い名前は `play_cue(名前, 値)` に来る。使うなら上書きする。
 5. **撃破の知らせ**: `data/text/ui.json` に `banner_boss_garum`。
 6. **置く**: 区域の `Zones` に下の「闘技場」。
@@ -76,7 +78,7 @@
 | `health` と `poise` | 前の段階の体力が尽きた時。1 発でどれだけ減らしても、飛び越えない | 割れて、中央から満ち直す。使い切った数だけ小さな鐘が下に出る |
 | `start_below` 0.5 | 前の段階の体力が半分以下になった時。体力は続き | その位置に、始めから刻みが出る |
 
-`clip` を書くと、その動きの間は攻撃を受けない。速さ・向き直り・間合い・カメラの距離は、書いた物だけが変わる。技を 1 つ足すだけなら、段階でなく `unlock_below` を使う。
+`clip` を書くと、その動きの間は攻撃を受けない（`clip_from` で途中から始められる）。速さ・向き直り・間合い・カメラの距離は、書いた物だけが変わる。技を 1 つ足すだけなら、段階でなく `unlock_below` を使う。
 
 ## 技の選び方
 
@@ -125,6 +127,7 @@
 | `fx` | `効果の ID,大きさ`。ボスの足元 |
 | `banner` | 撃破の知らせ |
 | `open` | 霧が消える |
+| `vanish` | 体が消え始める（`keeps_corpse` が false のとき）。書かなければ、演出の終わりから |
 
 ## 防げない技・受け流せる技の合図
 

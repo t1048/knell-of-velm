@@ -88,8 +88,8 @@ func strike(full: bool, far: bool) -> void:
 		_play(&"ring", tip, 1.2)
 		return
 	_play(&"column", tip, 1.0)
-	_play(&"ring", tip, 9.0 if far else 3.2, 3.2 if far else 1.2)
-	_play(&"ring", tip, 5.0 if far else 1.8, 2.4 if far else 0.9)
+	_play(&"ring", tip, 17.0 if far else 3.2, 3.6 if far else 1.2)
+	_play(&"ring", tip, 9.0 if far else 1.8, 3.0 if far else 0.9)
 
 
 func step(foot: String) -> void:

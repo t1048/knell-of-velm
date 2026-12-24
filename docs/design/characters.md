@@ -359,7 +359,7 @@ func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
 - 足の滑り（`check_glb.py`。接地の中ほど／全体 mm、左右の大きいほう）: `walk_f` 0.2／2、`run_f` 3.7／14、`strafe_l` 0.4／3、`strafe_r` 0.3／2。
 - 致命（`check_actor.py crit --distance=1.6`）: 刃は 0.55〜1.16 秒に背骨から 0.02〜0.03 m、高さ 1.12〜1.13 m を通り、刃先は背骨の 0.06〜0.13 m 先で止まる。左手は 0.85〜1.20 秒に刃から 0.09 m。
 - 床へのめり込み（`check_floor.py`）: 体は 9 mm 以下。撃破の最後に、前の裾だけ 67 mm 沈む（水の中）。
-- `events` の名前のうち、`sfx`・`foot` のほかはガルムのコード（BOS-2）が読む: `glow`（`on`・`off`。水かきの面 `oar_glow` を赤橙に）、`strike`（`blade` = 水かきが水を打つ、`dip` = 沈める。水しぶきと輪）、`brace`（石突きを突く）、`offer`（`open`・`close`。舟賃の手）、`turn`・`grip`・`lay`・`sit`（演出の合図。使わなくてよい）。読まなくても害はない。
+- `events` の名前のうち、`sfx`・`foot` のほかはガルムのコード（BOS-2）が読む: `glow`（`on`・`off`。水かきの面 `oar_glow` を赤橙に）、`strike`（`blade` = 水かきが水を打つ、`dip` = 沈める。水しぶきと輪）、`brace`（石突きを突く）、`offer`（`open`・`close`。舟賃の手）、`turn`・`grip`・`lay`・`sit`（演出の合図）。BOS-2 が使うのは `strike`・`brace`・`foot`・`sit`（水しぶきと輪）と `grip`（体力が半分になった時の声）。光は `events` でなく `guardable` から決まる。体力が半分になった時は `intro` の 3.30 秒から先を使う。
 
 次に大きい相手を作る人へ:
 
