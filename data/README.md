@@ -146,6 +146,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - 灯持ちの `events`: `lamp`（値 `"強さ,かける秒"`。その時刻から、その秒をかけて提灯の灯を移す。ふだん 1.0、消えると 0）、`shell`（`show` で右手の玉を見せる）、`throw`（`WeaponR`。玉を放す時刻）、`pour`（`Jar`。油が出る時刻）。`throw` と `pour` は動きを作る側の目印で、火の玉と火だまりが実際に出るのは同じ時刻の `active`。技が止められれば、玉は自分で隠れる。
 - 槍兵の `events`: `seam`（値 `"強さ,かける秒"`。`lamp` と同じ書き方で、関節の目地の青い光を移す。ふだん 1.0、突進の構えで 4.0、死亡で 0）。死亡の `seam` が 0 に着くのは 1.70 秒。塩になって崩れる効果は、体が動かなくなる 1.8 秒より後に重ねる。
 - 鐘割りの `events`: `glow`（`on`・`off`。背の鐘の割れ目の赤橙）、`strike`（`maul` 床を打つ・`foot` 踏む・`bell` 鐘に当たる）、`pull`（槌が抜ける）、`brace`（槌にすがる）、`knee`（`L`・`R`。膝が着く）、`toll`（倒れた背の鐘が鳴る）。粉と揺れは、この時刻に出る。輪が出るのは、同じ時刻の `active`。
+- イゼルの `events`: `blade`（値 `"割合,かける秒"`。両手の塩の刃の出ている割合。ふだん 1、登場の始めと撃破で 0。出し入れの手本は `tools/preview/izel_stage.gd` の `grow` と `share_at`）、`floor_glow`（`on`・`off`。`salt_ring` の床の塩が危険の色になる。体の `glow` とは別）、`dash`（値 `"距離 m,秒"`。`dash_chain` の 2・3 回目の前進。1 回目は `lunge`）、`aim`（`on`・`off`。技の途中で向き直ってよい間）、`plant`・`pull`（刃が床に入る・抜ける）、`knee`（膝が着く）、`listen`（登場で、主人公の胸の鐘を聞いて止まる）、`clasp`（両手が組み合わさる）、`harden`（値 `"割合,かける秒"`。撃破で体が白く固まる）。どれも、読むコードは BOS-3 が作る。
 - `events` の `use` は、主人公の手が物に効く時刻。値は `interactions` の `use` と同じ（`take`・`door`・`lever`・`rest`・`toll`・`knell`）。`weapon_swap` の `swap` は武器が替わる時刻。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
 
