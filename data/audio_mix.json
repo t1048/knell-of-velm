@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "mix": {
+    "reach": { "near": [4, 20], "mid": [7, 32], "far": [12, 50], "wide": [40, 200] },
+    "holds": { "pause": [-8, -8], "rest": [-6, -4], "talk": [-5, -2], "boss": [0, -6], "dead": [0, -6] },
+    "releases": { "pause": 0.3, "rest": 1.5, "talk": 0.8, "boss": 2.5, "dead": 2.0 },
+    "pause_cutoff": 700, "indoor_cutoff": 900, "indoor_db": -3,
+    "wall_db": -6, "wall_cutoff": 1500, "cue_offscreen_db": 3,
+    "under_hurt_db": -4, "under_break_db": -6, "crowd_db": -4,
+    "enemy_step_db": -6, "enemy_step_pitch": 0.9, "giant_height": 2.0,
+    "parry_chain_time": 12, "echo_delay": 0.25, "pull_delay": 0.7,
+    "shot_distance": [8, 20],
+    "far_bells": [[60, 110], [70, 120], [80, 140]], "far_bell_step": 2.4, "far_bell_hush": 6
+  },
+  "rooms": {
+    "shore": { "size": 0.35, "damping": 0.75, "predelay": 45, "amount": 0.10 },
+    "town": { "size": 0.50, "damping": 0.55, "predelay": 22, "amount": 0.18 },
+    "crypt": { "size": 0.80, "damping": 0.45, "predelay": 30, "amount": 0.32 },
+    "tower": { "size": 0.92, "damping": 0.35, "predelay": 55, "amount": 0.35 },
+    "small": { "size": 0.20, "damping": 0.60, "predelay": 6, "amount": 0.12 }
+  }
+}

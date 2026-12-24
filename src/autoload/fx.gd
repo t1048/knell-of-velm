@@ -48,8 +48,10 @@ func attach(id: StringName, to: Node3D, seconds: float) -> void:
 		effect.play(to.global_position, Vector3.UP, 1.0, to, seconds)
 
 
-## 防げない攻撃の赤橙の光。seconds は予備動作の長さ。
+## 防げない攻撃の赤橙の光と、合図の音。seconds は予備動作の長さ。
+## 音も必ず一緒に出す。敵の側でも鳴らしていれば、同じ瞬間なので 1 回にまとまる（audio.md 6.5）。
 func warn_flash(actor: ActorBase, seconds: float) -> void:
+	AudioManager.play_sfx_at(&"cue_unguardable", actor.get_lock_point())
 	var effect := _take(WARN)
 	if effect != null:
 		effect.play(actor.get_lock_point(), Vector3.UP, 1.0, actor, maxf(seconds - effect.seconds, 0.0))

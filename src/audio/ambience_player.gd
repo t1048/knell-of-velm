@@ -1,0 +1,165 @@
+class_name AmbiencePlayer
+extends Node
+## 環境音: 風と水の 2 層、時々鳴る音、遠い鐘（audio.md 5 章）。
+
+const FAR_BELL := &"amb_far_bell"  ## 変化の a・b・c が D・F・E♭
+const TOLLS: Array[StringName] = [&"a.bell.rung", &"b.bell.rung", &"c.bell.rung"]  ## 打つ順は A → B → C
+const HEIGHT := Vector2(1.0, 4.0)  ## 時々鳴る音を置く、主人公からの高さ m
+
+var _library: SoundLibrary
+var _sfx: SfxPlayer
+var _beds: Array[Bed] = []
+var _current: Bed  ## 無ければ null
+var _id: StringName
+var _quiet: bool = false  ## 戦いの間は、時々鳴る音と遠い鐘を出さない
+var _waits: Array[float] = []  ## shots ごとの、次に鳴るまでの秒
+var _far_wait: float = 0.0
+var _far_next: int = -1  ## 続けて鳴らす遠い鐘の番号。鳴らしていなければ -1
+var _hush: float = 0.0
+
+
+## 風と水 1 組。
+class Bed:
+	var players: Array[AudioStreamPlayer] = []
+	var gain: float = 0.0
+	var goal: float = 0.0
+	var rate: float = 0.0
+
+	func _init(parent: Node) -> void:
+		for index: int in 2:
+			var player := AudioStreamPlayer.new()
+			player.bus = AudioMixer.AMBIENCE
+			parent.add_child(player)
+			players.append(player)
+
+	func step(delta: float) -> void:
+		gain = move_toward(gain, goal, rate * delta)
+		if gain <= 0.0 and goal <= 0.0:
+			stop()
+		for player: AudioStreamPlayer in players:
+			player.volume_db = maxf(linear_to_db(gain), AudioMixer.SILENT)
+
+	func fade_to(wanted: float, seconds: float) -> void:
+		goal = wanted
+		rate = 1.0 / maxf(seconds, 0.001)
+
+	func stop() -> void:
+		gain = 0.0
+		for player: AudioStreamPlayer in players:
+			player.stop()
+			player.stream = null
+
+
+func setup(library: SoundLibrary, sfx: SfxPlayer) -> void:
+	_library = library
+	_sfx = sfx
+	for index: int in 2:
+		_beds.append(Bed.new(self))
+
+
+func _process(delta: float) -> void:
+	for bed: Bed in _beds:
+		bed.step(delta)
+	if _current == null or get_tree().paused:
+		return
+	_hush = maxf(_hush - delta, 0.0)
+	_step_shots(delta)
+	_step_far_bell(delta)
+
+
+## 無い ID なら false。そのときも前の環境音は消える。
+func play(id: StringName, fade: float) -> bool:
+	if id == _id:
+		return true
+	_id = id
+	if _current != null:
+		_current.fade_to(0.0, fade)
+	_current = null
+	_waits.clear()
+	_far_next = -1
+	var data := _library.get_ambience(id)
+	if data == null:
+		return false
+	var bed := _beds[0] if _beds[0].gain <= _beds[1].gain else _beds[1]
+	bed.stop()
+	bed.players[0].stream = _library.load_ambience(data.wind)
+	bed.players[1].stream = _library.load_ambience(data.water)
+	for player: AudioStreamPlayer in bed.players:
+		if player.stream != null:
+			player.volume_db = AudioMixer.SILENT
+			player.play()
+	bed.fade_to(1.0, fade)
+	_current = bed
+	for shot: Dictionary in data.shots:
+		_waits.append(_between(shot["wait"]))
+	_far_wait = _next_far_wait()
+	return bed.players[0].stream != null or bed.players[1].stream != null
+
+
+func stop_now() -> void:
+	_id = &""
+	_current = null
+	for bed: Bed in _beds:
+		bed.goal = 0.0
+		bed.stop()
+
+
+func set_quiet(quiet: bool) -> void:
+	_quiet = quiet
+
+
+func _step_shots(delta: float) -> void:
+	var shots := _library.get_ambience(_id).shots
+	for index: int in shots.size():
+		_waits[index] -= delta
+		if _waits[index] <= 0.0:
+			_waits[index] = _between(shots[index]["wait"])
+			if not _quiet and _hush <= 0.0:
+				_place(shots[index]["id"], -1)
+
+
+func _step_far_bell(delta: float) -> void:
+	var rung := _count_tolls()
+	if rung == 0 or not _library.get_ambience(_id).far_bell:
+		return
+	_far_wait -= delta
+	if _far_wait > 0.0:
+		return
+	if _far_next < 0 and _quiet:
+		_far_wait = _next_far_wait()
+		return
+	_far_next = maxi(_far_next, 0)
+	_place(FAR_BELL, _far_next)
+	_far_next += 1
+	_far_wait = _library.mix.far_bell_step
+	if _far_next >= rung:
+		_far_next = -1
+		_far_wait = _next_far_wait()
+		if rung == TOLLS.size():
+			_hush = _library.mix.far_bell_hush
+
+
+## 主人公から少し離れた、適当な向きに置く。
+func _place(id: StringName, pick: int) -> void:
+	var player := Game.get_player()
+	if player == null:
+		return
+	var away := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * _between(_library.mix.shot_distance)
+	_sfx.play_at(id, player.global_position + away + Vector3.UP * _between(HEIGHT), 0.0, 1.0, pick)
+
+
+func _count_tolls() -> int:
+	var count := 0
+	for flag: StringName in TOLLS:
+		if GameState.has_flag(flag):
+			count += 1
+	return count
+
+
+func _next_far_wait() -> float:
+	var waits := _library.mix.far_bells
+	return _between(waits[clampi(_count_tolls(), 1, waits.size()) - 1]) if not waits.is_empty() else INF
+
+
+func _between(span: Vector2) -> float:
+	return randf_range(span.x, span.y)
