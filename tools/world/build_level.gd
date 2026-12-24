@@ -141,6 +141,8 @@ func _make_batch(plan: Plan, room: Plan.Room, mesh_name: String) -> PartBatch:
 	# 限度は束の真ん中からの距離なので、部屋の大きさの半分を足す。
 	var small := part in SMALL or not part.begins_with("floor") and mesh.get_aabb().size.y < SMALL_HEIGHT
 	batch.visibility_range_end = (plan.draw.y if small else plan.draw.x) + room.box.size.length() / 2.0
+	if plan.parts[batch.get_meta(&"id")].get("flat", false):  # 床に薄く乗る物。影は見えない
+		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return batch
 
 

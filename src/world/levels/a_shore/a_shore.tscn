@@ -342,7 +342,7 @@ spawn_id = &"a.spawn.folk_06"
 start_dormant = true
 
 [node name="Folk07" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -43, 6, 17)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -43, 6, 15.5)
 script = ExtResource("40_spawn")
 enemy_id = &"risen_folk"
 spawn_id = &"a.spawn.folk_07"
@@ -462,7 +462,7 @@ look_offset = Vector3(-1, 0.8, 0.75)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -49.75, 6, 2)
 item_id = &"note_a2"
 flag_id = &"a.pickup.note_02"
-look_offset = Vector3(0.25, 0.45, 0)
+look_offset = Vector3(0.7, 0.35, 0.2)
 
 [node name="PickupEcho02" parent="Interactables" instance=ExtResource("33_pickup")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 6, -6)
@@ -767,7 +767,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 3.056, 30)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -47, 2.906, 26)
 
 [node name="spawn_folk_07" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -43, 6, 17)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -43, 6, 15.5)
 
 [node name="spawn_soldier_02" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 6, -4)

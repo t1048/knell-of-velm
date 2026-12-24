@@ -1,4 +1,4 @@
-"""区域 A「弔いの岸」の部品 10 の一覧 (KIT-2)。parts.py が読み込む。書き方は parts_more.py と同じ。"""
+"""区域 A「弔いの岸」の部品 17 の一覧 (KIT-2。暮らしの跡 7 つは WLD-6)。parts.py が読み込む。書き方は parts_more.py と同じ。"""
 import numpy as np
 
 import parts_boats as B
@@ -6,6 +6,7 @@ import parts_coast as C
 import parts_gate as T
 import parts_graves as G
 import parts_hut as H
+import parts_life as L
 
 O = (0, 0, 0)
 ABC = "abc"
@@ -57,6 +58,9 @@ NODES = {
     "grave_b": lambda: kinds("grave_b", G.grave_b, 2),
     "post_3": lambda: kinds("post_3", G.post_3, 2, G.post_3_marks),
     "net_rack": lambda: kinds("net_rack", G.net_rack, 2, G.net_rack_marks),
+    "tub_a": lambda: kinds("tub_a", L.tub_a, 2), "firewood": lambda: kinds("firewood", L.firewood, 2), "gear": lambda: kinds("gear", L.gear, 3) + [("gear_c_marks", L.gear_marks(2), "kit_marks", O, "gear_c")],
+    "sand_drift": lambda: kinds("sand_drift", L.sand_drift, 2), "paving_gap": lambda: kinds("paving_gap", L.paving_gap, 2),
+    "small_coffin": lambda: kinds("small_coffin", L.small_coffin, 1),
 }
 # 難破船の当たり。中へは入れない。低い所はレイヤー 2 (カメラを遮らない)、板の残る左の舷と舳先だけ 1
 _a, _b = (np.array(B.wreck_12(v).P) for v in (0, 1))
@@ -88,11 +92,17 @@ PARTS = {
     "grave_b": (None, 2, 320, [dict(shape="cylinder", radius=.45, height=1.5, at=[0, .75, .05])], 3, {}),
     "post_3": (None, 2, 160, [dict(shape="cylinder", radius=.2, height=3, at=[0, 1.5, 0])], 3, {}),
     "net_rack": (None, 2, 500, [box([3, 1.2, .4], [0, .6, 0], layers=[2])], 2, {}),
+    "tub_a": (None, 2, 520, [box([1.0, .4, .55], [.08, .2, -.05], layers=[2], **only("tub_a", "a")), dict(shape="cylinder", radius=.52, height=.4, at=[0, .2, 0], layers=[2], **only("tub_a", "b"))], 2, {}),
+    "firewood": (None, 2, 820, [box([.55, .75, 1.5], [0, .375, 0], layers=[2], **only("firewood", "a")), dict(shape="cylinder", radius=.27, height=.4, at=[0, .2, 0], layers=[2], **only("firewood", "b"))], 2, {}),
+    "gear": (None, 3, 760, [dict(shape="cylinder", radius=.36, height=.25, at=[0, .125, 0], layers=[2], **only("gear", "a"))], 2, {}),
+    "sand_drift": (None, 2, 160, [], 1, {}), "paving_gap": (None, 2, 480, [], 2, {}),
+    "small_coffin": (None, 1, 120, [box([.5, .35, 1.26], [0, .175, 0], layers=[2])], 1, {}),
 }
-SURFACE = {"boat_a": "wood", "wreck_12": "wood", "post_3": "wood", "net_rack": "wood"}
+SURFACE = {"boat_a": "wood", "wreck_12": "wood", "post_3": "wood", "net_rack": "wood", "tub_a": "wood", "firewood": "wood", "gear": "wood", "sand_drift": "sand", "small_coffin": "wood"}
 lamp = lambda x, y: {"at": [x, y, 1.0], "color": "#A9E4F0", "energy": 0.9, "range": 5, "shadow": False}
 _g = "great_gate_6_"
 NOTES = {
+    "sand_drift": {"flat": True}, "paving_gap": {"flat": True},                # 影を落とさない
     "hut_8": {"doors": [{"node": "hut_8_door", "axis": [round(H.DOOR_X + H.HINGE, 3), 0, round(H.DOOR_Z, 3)], "open_degrees": 100}]},
     "great_gate_6": {
         "doors": [{"node": _g + "door_l", "axis": [-T.HINGE, 0, 0], "open_degrees": 90}, {"node": _g + "door_r", "axis": [T.HINGE, 0, 0], "open_degrees": -90}],

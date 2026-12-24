@@ -34,7 +34,8 @@
         ["post_3", -37.5, -1.25, 82.5, 20, { "tilt": 8, "repeat": [-3.5, 0.75, 2] }],
         ["post_3", -22.5, -1, 77.75, 200, { "tilt": 9 }],
         ["net_rack", -30.25, 0, 63.25, 12, { "variant": 0, "ground": true }],
-        ["grave_b", -50.5, 0, 63, 30, { "variant": 0, "ground": true }]
+        ["grave_b", -50.5, 0, 63, 30, { "variant": 0, "ground": true }],
+        ["gear", -45.25, 0, 80, 60, { "variant": 1, "ground": true }]
       ],
       "lines": [
         ["rock_4", [[-53, 58.5], [-20, 57.75]], { "step": 3.25, "scale": [1.15, 1.6], "y": [-0.9, -0.3], "variants": [0, 1], "turn": 180, "jitter": 0.6, "wall": 6 }],
@@ -117,7 +118,24 @@
         ["pillar_6", -6, 0, 13.5, 0, { "tall": 0.835 }], ["pillar_6", 6, 0, 13.5, 0, { "tall": 0.835 }],
         ["pillar_6", 6, 0, 30, 0, { "tall": 0.3 }], ["pillar_6", 6, 0, 38, 0, { "tall": 0.45 }], ["pillar_6", -10, 0, 32, 0, { "tall": 0.35 }],
         ["rubble_2", 7.75, 0, 31, 30], ["rubble_2", 7.5, 0, 37, 200, { "scale": 0.8 }], ["rubble_2", -18.5, 0, 34.5, 70], ["rubble_2", 14.5, 0, 42.5, 10],
-        ["rubble_2", -11.5, 0, 33, 120, { "scale": 0.7 }], ["rubble_2", 14.75, 0, 15, 120]
+        ["rubble_2", -11.5, 0, 33, 120, { "scale": 0.7 }], ["rubble_2", 14.75, 0, 15, 120],
+        ["firewood", -16.75, 0, 22.25, 90, { "variant": 0 }], ["firewood", -18, 0, 24, 40, { "variant": 1 }], ["tub_a", -10, 0, 22.25, 10, { "variant": 0 }], ["gear", -6, 0, 23, 25, { "variant": 2 }],
+        ["tub_a", -7.25, 0, 18.75, 200, { "variant": 1 }],
+        ["net_rack", 5, 0, 41, 8, { "variant": 0 }], ["gear", 8, 0, 39.25, 150, { "variant": 2 }], ["gear", 12.75, 0, 39.25, 200, { "variant": 0 }], ["gear", 6.75, 0, 43, 4, { "variant": 1 }],
+        ["net_rack", -18.75, 0, 42, 84, { "variant": 0 }], ["gear", -15.25, 0, 38, 65, { "variant": 1 }], ["tub_a", -18.75, 0, 36.75, 30, { "variant": 1 }], ["gear", -8, 0, 42.75, 20, { "variant": 0 }],
+        ["tub_a", 12.75, 0, 21, 250, { "variant": 0 }], ["firewood", 14.75, 0, 18.5, 0, { "variant": 0 }], ["gear", 13.5, 0, 23.25, 100, { "variant": 0 }],
+        ["grave_a", -18.75, 0, 29, 84, { "variant": 2 }], ["grave_b", -18.75, 0, 30.75, 95, { "variant": 0 }], ["grave_a", -18.75, 0, 32.25, 92, { "variant": 0 }],
+        ["grave_a", -17.5, 0, 14, 4, { "variant": 0 }], ["grave_b", -15.75, 0, 13.75, -6, { "variant": 1 }], ["grave_a", -14, 0, 14.25, 8, { "variant": 2 }], ["grave_a", -12.25, 0, 13.75, -3, { "variant": 1 }],
+        ["parapet_2", 3.5, 0, 25, 90, { "variant": 0 }], ["parapet_2", 3.5, 0, 27, 90, { "variant": 1 }], ["rubble_2", 3.5, 0, 22.75, 60, { "scale": 0.75 }],
+        ["parapet_2", -1, 0, 38, 0, { "variant": 1 }], ["parapet_2", 1, 0, 38, 0, { "variant": 0 }], ["pillar_6", 2.5, 0, 38, 0, { "tall": 0.25 }], ["rubble_2", -3, 0, 38.25, 15, { "scale": 0.8 }],
+        ["pillar_6", -4.5, 0, 18, 0, { "tall": 0.5 }], ["pillar_6", 2.25, 0, 18, 0, { "tall": 0.22 }],
+        ["paving_gap", -6, 0, 33.5, 20, { "variant": 1, "scale": 1.3 }], ["paving_gap", 1.25, 0, 20.5, 80, { "variant": 0, "scale": 1.2 }], ["paving_gap", 9.5, 0, 28.5, 130, { "variant": 1, "scale": 1.4 }],
+        ["paving_gap", -10.75, 0, 38.75, 200, { "variant": 0, "scale": 1.3 }], ["paving_gap", 11.25, 0, 34.25, 40, { "variant": 0, "scale": 1.2 }], ["paving_gap", -16, 0, 27.5, 110, { "variant": 1 }],
+        ["sand_drift", -13.25, 0, 41, 30, { "variant": 0, "scale": 1.2 }], ["sand_drift", 4.5, 0, 36.25, 170, { "variant": 0, "scale": 1.3 }], ["sand_drift", -2.5, 0, 15.5, 80, { "variant": 0, "scale": 1.3 }],
+        ["sand_drift", 11.5, 0, 25.5, 40, { "variant": 0, "scale": 1.2 }], ["sand_drift", -9.5, 0, 29.25, 15, { "variant": 0 }], 
+        ["sand_drift", -1, 0, 38.25, 0, { "variant": 1 }], ["sand_drift", 3.75, 0, 26, 90, { "variant": 1 }], ["sand_drift", -19.75, 0, 38.75, 90, { "variant": 1, "scale": 1.2 }], ["sand_drift", 15.75, 0, 40.5, -90, { "variant": 1, "scale": 1.2 }],
+        ["sand_drift", 15.75, 0, 31.5, -90, { "variant": 1, "scale": 1.3 }], ["sand_drift", -4, 0, 43.75, 180, { "variant": 1, "scale": 1.3 }], ["sand_drift", 2, 0, 43.75, 180, { "variant": 1 }], ["sand_drift", 12, 0, 43.75, 180, { "variant": 1 }],
+        ["sand_drift", -13, 0, 22, 0, { "variant": 1 }], ["sand_drift", 7, 0, 20.25, 0, { "variant": 1, "scale": 1.1 }], ["sand_drift", -14, 0, 12.25, 0, { "variant": 1, "scale": 1.4 }]
       ],
       "lines": [
         ["rock_4", [[18, 11.5], [18, 28.5]], { "step": 3, "scale": [1.2, 1.7], "y": [-0.6, -0.1], "variants": [0, 1], "turn": 180, "jitter": 0.4 }],
@@ -185,7 +203,7 @@
       "walls": { "e": "none" },
       "parts": [
         ["rubble_2", -51, 0, -3, 30], ["rubble_2", -50.75, 0, 3.25, 80, { "scale": 0.7 }], ["rubble_2", -46.25, 0, -3, 200, { "scale": 0.8 }],
-        ["grave_a", -51.25, 0, 0.75, 90, { "variant": 2 }], ["grave_a", -51.25, 0, -0.75, 90, { "variant": 0 }]
+        ["small_coffin", -50.75, 0, 0.75, 0], ["sand_drift", -51.75, 0, 0.75, 90, { "variant": 1, "salt": 1 }]
       ]
     },
     "i": {
@@ -261,7 +279,13 @@
       "parts": [
         ["boat_a", 31.75, 0, 43.25, 12, { "variant": 1 }], ["boat_a", 18.5, 0, 43, 88, { "variant": 1 }],
         ["post_3", 33.25, -1.25, 31.5, 0, { "repeat": [0, 5, 3] }], ["post_3", 24.75, -1.25, 45.25, 60], ["post_3", 19.25, -1.25, 45.25, 100],
-        ["net_rack", 18.25, 0, 31.5, 80, { "variant": 0 }], ["rubble_2", 24, 0, 30.25, 30],
+        ["net_rack", 18.25, 0, 31.5, 80, { "variant": 0 }], ["rubble_2", 26.25, 0, 29.25, 30],
+        ["boat_a", 22, 0, 31.75, 78, { "variant": 0 }], ["tub_a", 24.75, 0, 30.75, 20, { "variant": 1 }], ["gear", 19.25, 0, 33.75, 200, { "variant": 0 }], ["firewood", 19.75, 0, 29, 90, { "variant": 0 }],
+        ["gear", 32.25, 0, 34.75, 82, { "variant": 1 }], ["tub_a", 33, 0, 29.75, 0, { "variant": 0 }], ["net_rack", 28, 0, 44.75, 176, { "variant": 0 }], ["gear", 26.75, 0, 42.75, 10, { "variant": 2 }], ["gear", 33, 0, 40.75, 120, { "variant": 0 }],
+        ["pillar_6", 17.5, 0, 39.5, 0, { "tall": 0.3 }], ["rubble_2", 17.75, 0, 40.75, 80, { "scale": 0.7 }],
+        ["paving_gap", 25.25, 0, 38.25, 60, { "variant": 1, "scale": 1.4 }], ["paving_gap", 29.25, 0, 32.75, 10, { "variant": 0, "scale": 1.3 }], ["paving_gap", 20.75, 0, 36, 250, { "variant": 0, "scale": 1.2 }], ["paving_gap", 22, 0, 43.25, 140, { "variant": 1 }],
+        ["sand_drift", 27.25, 0, 35, 40, { "variant": 0, "scale": 1.4 }], ["sand_drift", 21, 0, 39.75, 150, { "variant": 0, "scale": 1.2 }], ["sand_drift", 30.5, 0, 37.25, 100, { "variant": 0 }],
+        ["sand_drift", 33.75, 0, 37.5, -90, { "variant": 1, "scale": 1.3 }], ["sand_drift", 33.75, 0, 33, -90, { "variant": 1 }], ["sand_drift", 29.5, 0, 45.75, 180, { "variant": 1, "scale": 1.3 }], ["sand_drift", 16.25, 0, 31, 90, { "variant": 1, "scale": 1.3 }], ["sand_drift", 22, 0, 28.25, 0, { "variant": 1, "scale": 1.4 }],
         ["boat_a", 37.5, -3.4, 38, 8, { "variant": 0, "solid": false }], ["boat_a", 38.25, -3.4, 32, -20, { "variant": 0, "solid": false }]
       ],
       "lines": [["rock_4", [[16.5, 26.25], [27, 26.25]], { "step": 3, "scale": [1.2, 1.7], "y": [-0.6, -0.1], "variants": [0, 1], "turn": 180, "jitter": 0.3, "wall": 6 }]]
