@@ -188,18 +188,38 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | ガルム | `oar_shove` | `garum_shove_voice` | `swing_oar_thrust` | — |
 | ガルム | `row_charge` `row_away` | `garum_voice` | `garum_charge` | — |
 | ガルム | `splash_wave` | `garum_scoop_voice` | `oar_scoop` | 水の弧 `wave_fly` |
-| イゼル | `salt_dash` `dash_chain` | `izel_voice` | `salt_dash` | 柱に当たると `pillar_break` |
-| イゼル | `blade_triple` `retreat_cut` | `izel_voice` | `swing_salt` | — |
-| イゼル | `salt_spikes` | `izel_voice` | — | `salt_spikes` |
-| イゼル | `salt_ring` | `izel_voice` | — | `salt_ring` |
-| イゼル | `salt_shards` | `izel_voice` | `salt_shard` | 当たり `shard_hit` |
-| 沈王 | `king_double` `king_overhead` `king_thrust` `king_backcut` `king_frenzy` | `oldren_voice` | `swing_king` | — |
-| 沈王 | `king_leap` | `oldren_voice` | `swing_king` | `slam_ground` |
-| 沈王 | `bell_toll` | `oldren_voice` | — | `oldren_toll` |
-| 沈王 | `toll_slam` | `oldren_voice` | `swing_king` | `toll_slam` |
-| 沈王 | `tide_sweep` | `oldren_voice` | `tide_sweep` | — |
+| イゼル | `salt_dash` `dash_chain` | `izel_dash_voice` | `salt_dash` | 柱に当たると `pillar_break` |
+| イゼル | `blade_triple` `retreat_cut` | `izel_blade_voice` | `swing_salt` | — |
+| イゼル | `salt_spikes` | `izel_ground_voice` | — | `salt_spikes` |
+| イゼル | `salt_ring` | `izel_ground_voice` | — | `salt_ring` |
+| イゼル | `salt_shards` | `izel_shard_voice` | `salt_shard`（5 回、0.18 秒おき） | 当たり `shard_hit` |
+| 沈王 | `king_double` `king_backcut` `king_frenzy` | `oldren_quick_voice` | `swing_king` | — |
+| 沈王 | `king_thrust` | `oldren_thrust_voice` | `swing_king` | — |
+| 沈王 | `king_overhead` | `oldren_heavy_voice` | `swing_king` | — |
+| 沈王 | `king_leap` | `oldren_heavy_voice` | `swing_king` | `slam_ground` |
+| 沈王 | `bell_toll` | `oldren_wide_voice` | — | `oldren_toll` |
+| 沈王 | `toll_slam` | `oldren_heavy_voice` | `swing_king` | `toll_slam` |
+| 沈王 | `tide_sweep` | `oldren_wide_voice` | `tide_sweep` | — |
 
 **ガルムは、技ごとに声と振りの ID を分ける**（目を離していても、次の技が音で分かるように）。どの技も同じ ID だと、変化が乱数で選ばれ、音が手がかりにならない。きしみの形は 4.5。声の高さの揺らぎは ±1〜1.5% に抑える。突進の 2 つは防げないので、`cue_unguardable` が重なる。だから声にきしみを入れない。
+
+**イゼルと沈王は、技の種類ごとに声の ID を分ける**（D-033。1 つの ID に 4 本を入れて乱数で選ぶと、声から技が分からない）。声は、高さだけでなく、始まり方と長さの形で分ける。`events` には 0.0 秒に書く。
+
+| 声の ID | 形 | 止む秒 | 使う技（判定の始まり 秒） |
+|---|---|---|---|
+| `izel_dash_voice` | 静かに始まり、切れ目なくせり上がって断ち切れる | 0.60 | `salt_dash`（0.70）、`dash_chain`（0.70。2・3 回目の突進の前には鳴らさない） |
+| `izel_blade_voice` | 短く切った 2 声 | 0.37 | `retreat_cut`（0.45）、`blade_triple`（0.55） |
+| `izel_ground_voice` | 始めから高く強く、長く沈む。塩のきしみが詰まる | 0.76 | `salt_spikes`（0.90）、`salt_ring`（1.10。防げない合図が重なる） |
+| `izel_shard_voice` | 5 つに震えて、だんだん強くなる | 0.64 | `salt_shards`（0.80） |
+| `oldren_quick_voice` | 鎧の打と、短く詰めた 1 声 | 0.38 | `king_backcut`（0.50）、`king_frenzy`（0.60）、`king_double`（0.65） |
+| `oldren_thrust_voice` | 刃を引く擦れと一緒に、締まりながら上がる | 0.58 | `king_thrust`（0.70） |
+| `oldren_heavy_voice` | 低く沈み、鎧のきしみが遅くなって止まる | 0.88 | `toll_slam`（1.10）、`king_overhead`（1.15）、`king_leap`（1.20） |
+| `oldren_wide_voice` | 動かない 1 つの高さが、ゆっくりふくらむ | 0.88 | `tide_sweep`（1.00）、`bell_toll`（1.60。防げない合図が重なる） |
+
+- `salt_ring` と `salt_spikes`、`bell_toll` と `tide_sweep` は声が同じで、防げない合図があるかないかで分かれる。この 2 つの声は、合図の場所（300〜700 Hz）を空けてある。
+- 同じ技が続いても機械的に聞こえないよう、`pitch` 0.02（±0.35 半音）で揺らす。形は変わらないので、隣の声と取り違えない。
+- `oldren_phase` の動きは、0.0 秒に `oldren_phase`、**5.0 秒に `oldren_toll`** の 2 つを書く（大鐘はファイルに入っていない。曲を引く値と 8 秒の余韻をそのまま使うため）。
+- 登場の途中で主人公の胸の鐘が揺れる音（イゼル 2.0 秒、沈王 4.6 秒。story.md 9.1）は、主人公の位置で鳴る `chest_bell` なので、ボスのファイルには入れていない。
 
 技は 41（通常敵 17、ボス 24）。`dash_chain` と `salt_dash` のように、音の ID と技の ID が同じ物があるが、別の表なのでぶつからない。
 
@@ -395,7 +415,10 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | `oar_scoop` | 水を掬って放つ | 1.20 | 下から上へ開く水。低い打なし | 1 | −5 | 1 | 遠 | 5 | AUD-4c |
 | `wave_fly` | 飛ぶ水の弧（0.95 秒で届き切る） | 1.40 | 走る水が高まり、0.95 秒で崩れる。1 回だけ鳴らす | 1 | −9 | 2 | 遠 | 4 | AUD-4c |
 | `izel_intro` | イゼルの登場 | 5.0 | 声 1 人（高い D5、口を閉じて）が割れて塩になる | 1 | −7 | 1 | 遠 | 5 | AUD-6b |
-| `izel_voice` | イゼルの構え | 0.80 | 声 1 人「a」+ こすった鐘。短く切れる | 4 | −11 | 1 | 遠 | 4 | AUD-6b |
+| `izel_dash_voice` | 突進の予備動作 | 0.80 | 声 1 人 + こすった鐘が、1 本でせり上がって断ち切れる | 1 | −11 | 1 | 遠 | 4 | AUD-6b |
+| `izel_blade_voice` | 塩刃・引き斬りの予備動作 | 0.80 | 声「a」を短く 2 回。0.37 秒で止む | 1 | −11 | 1 | 遠 | 4 | AUD-6b |
+| `izel_ground_voice` | 塩柱・塩の輪の予備動作 | 0.80 | 声が高く立って長く沈む + 塩のきしみが詰まる。300〜700 Hz を空ける | 1 | −11 | 1 | 遠 | 4 | AUD-6b |
+| `izel_shard_voice` | 塩片の予備動作 | 0.80 | 閉じかけた口の声が 5 つに震える（飛ぶ数） | 1 | −11 | 1 | 遠 | 4 | AUD-6b |
 | `izel_die` | イゼルの死亡 | 4.0 | 声が長く伸び、塩が降って静まる | 1 | −6 | 1 | 遠 | 5 | AUD-6b |
 | `swing_salt` | 塩刃の振り | 0.40 | 細い風切り + ガラスの擦れ 3 kHz | 3 | −11 | 2 | 遠 | 4 | AUD-6b |
 | `salt_dash` | 突進 | 0.80 | 塩を滑る音が近づく | 2 | −7 | 1 | 遠 | 5 | AUD-6b |
@@ -405,8 +428,11 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | `shard_hit` | 塩片が当たる | 0.40 | 小さな割れ | 3 | −11 | 4 | 中 | 3 | AUD-6b |
 | `pillar_break` | 塩の柱が壊れる | 2.60 | 太い割れ + 落ちる塊 5 つ | 1 | −4 | 2 | 遠 | 4 | AUD-6b |
 | `oldren_intro` | 沈王の登場 | 6.0 | 玉座から立つ石と鎧 → 声 1 人が子守歌の 3 音 | 1 | −5 | 1 | 遠 | 5 | AUD-6b |
-| `oldren_voice` | 沈王の振りかぶり | 0.90 | 声「o」1 人、80〜160 Hz、兜の中 | 4 | −10 | 1 | 遠 | 4 | AUD-6b |
-| `oldren_phase` | 2 段階目へ | 6.0 | 楔が抜ける 4 打 → 大鐘の胴が動く → 5.0 秒で `oldren_toll` | 1 | −4 | 1 | 広 | 5 | AUD-6b |
+| `oldren_quick_voice` | 二連斬り・乱れ・退き斬りの予備動作 | 0.90 | 兜の中の声「o」（どの声も 80〜160 Hz）を短く 1 回 + 鎧の打。0.38 秒で止む | 1 | −10 | 1 | 遠 | 4 | AUD-6b |
+| `oldren_thrust_voice` | 突きの予備動作 | 0.90 | 声が 88 → 160 Hz へ締まる + 刃を引く擦れ | 1 | −10 | 1 | 遠 | 4 | AUD-6b |
+| `oldren_heavy_voice` | 振り下ろし・跳び込み・響き割りの予備動作 | 0.90 | 声が 132 → 80 Hz へ沈む + 遅くなる鎧のきしみ | 1 | −10 | 1 | 遠 | 4 | AUD-6b |
+| `oldren_wide_voice` | 大薙ぎ・大鐘の予備動作 | 0.90 | 歌の 1 音目（D3）を伸ばす + 息と水。300〜700 Hz を空ける | 1 | −10 | 1 | 遠 | 4 | AUD-6b |
+| `oldren_phase` | 2 段階目へ | 6.0 | 楔が抜ける 4 打 → 大鐘の胴が動く → 5.0 秒に塩が落ちる（`oldren_toll` は動きの側が重ねて呼ぶ） | 1 | −4 | 1 | 広 | 5 | AUD-6b |
 | `oldren_die` | 沈王の死亡 | 4.0 | 剣が落ちる。声が、歌の 3 音目で止まる | 1 | −5 | 1 | 遠 | 5 | AUD-6b |
 | `swing_king` | 王の剣の振り | 0.50 | 厚い風切り 250→1100 Hz + 低い鐘の鳴り | 3 | −9 | 2 | 遠 | 4 | AUD-6b |
 | `oldren_toll` | 大鐘の衝撃波 | 8.0 | 鐘（`great("D3")`）。試作あり | 1 | −2 | 2 | 広 | 5 | AUD-6b |
@@ -592,6 +618,7 @@ Master（HardLimiter、天井 −1.0 dB）
 | 敵の合図 | −4 dB | −4 dB | 0.6 → 0.3 |
 | ボスの予備動作の声（`garum_*_voice`） | −4 dB | −4 dB | 0.7 → 0.4 |
 | 致命・体幹の崩れ | −6 dB | −6 dB | 0.8 → 0.6 |
+| イゼルと沈王の予備動作の声（`izel_*_voice`・`oldren_*_voice`） | −4 dB | −4 dB | 0.7 → 0.4 |
 | 沈王の `oldren_toll` | −5 dB | −8 dB | 1.2 → 1.0 |
 | 三つの鐘 | 消す（−60 dB） | −12 dB | 10 → 4（`toll_c` は 13 → 4） |
 | 会話・記録 | −5 dB | −2 dB | 開いている間 → 0.8 |
@@ -652,7 +679,7 @@ assets/audio/sfx/<ID>.wav・<ID>_a.wav…  4 章と 5.2 の全部
 | ファイル | 中身 |
 |---|---|
 | `foley.py` | 物の音: 風切り・打・金属・水・布・きしみ・粒・火（9.3）と、層を重ねる `Stack` |
-| `throat.py` | 水の詰まった喉: `moan` 声、`sigh` 息、`gurgle` 泡、`melody` 高さの動きの実測 |
+| `throat.py` | 水の詰まった喉: `moan` 声、`sing` 高さの決まった 1 人の歌（割れ方を時刻で動かせる）、`sigh` 息、`gurgle` 泡、`melody` 高さの動きの実測 |
 | `sheet.py` | 効果音の行 1 つ分の仕上げ。4 章の表を読み、書き出し・`sounds.json`・検査・実測・図・試聴用の 1 本まで行う |
 | `tune.py`・`score.py`・`players.py` | 曲の作り（音符、奏者、仕上げ）。奏者: 弦 `bowed_line`・`stroke`、笛 `flute_line`、琴 `harp`、閉じた口の声 `hum_line`（終わりを息だけにできる）、吐く息 `exhale`、縁をこすった鐘 `rubbed`、手で止めた小鐘 `stopped` |
 | `field.py` | 探索の曲（静かな層 + 戦いの層）の共通の作り。`Song` を 1 つ作って `finish` を呼ぶと、2 層の OGG・`music.json`・検査・譜の記録・図まで行う。手本は `music_town.py`・`music_crypt.py`。AUD-7 の `tower` もこれで作れる |
@@ -686,7 +713,7 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 
 ### 9.3 足す部品
 
-`kos/foley.py`（AUD-2 が作った）: `whoosh`（動く帯域の雑音）、`thump`（低い打）、`clank`（短い金属）、`drops`（高さの上がる泡）、`cloth`、`crumble`（塩と石の粒）、`fire`、`creak`（引っ掛かる擦れ）。4 章の大半はこの 8 つと `kos.bell`、声は `kos/throat.py` の組み合わせでできる。効果音の行は `sfx_combat.py`（戦い）、`sfx_body.py`（床・体・鐘技・民）、`sfx_foes.py`（兵・ガルム・足）、`sfx_deep.py`（槍兵・王の剣の波と書き出し。灯持ちと火 `sfx_bearer.py`・鐘割りと大型 `sfx_breaker.py`）、`sfx_world.py`（鐘と残響 `sfx_bells.py`・扉と仕掛け `sfx_doors.py`・画面 `sfx_screen.py`）、`sfx_town.py`（雨戸・水滴・塩・声・歯車・鎖、槌・時計・軒の小鐘。書き出しは `ambience_places.py`）。輪の音は `Stack.lay` で端を消さずに重ね、高さは 1 周で整数回にする。
+`kos/foley.py`（AUD-2 が作った）: `whoosh`（動く帯域の雑音）、`thump`（低い打）、`clank`（短い金属）、`drops`（高さの上がる泡）、`cloth`、`crumble`（塩と石の粒）、`fire`、`creak`（引っ掛かる擦れ）。4 章の大半はこの 8 つと `kos.bell`、声は `kos/throat.py` の組み合わせでできる。効果音の行は `sfx_combat.py`（戦い）、`sfx_body.py`（床・体・鐘技・民）、`sfx_foes.py`（兵・ガルム・足）、`sfx_deep.py`（槍兵・王の剣の波と書き出し。灯持ちと火 `sfx_bearer.py`・鐘割りと大型 `sfx_breaker.py`）、`sfx_saint_king.py`（書き出しと実測。イゼル `sfx_izel.py`・沈王 `sfx_oldren.py`）、`sfx_world.py`（鐘と残響 `sfx_bells.py`・扉と仕掛け `sfx_doors.py`・画面 `sfx_screen.py`）、`sfx_town.py`（雨戸・水滴・塩・声・歯車・鎖、槌・時計・軒の小鐘。書き出しは `ambience_places.py`）。輪の音は `Stack.lay` で端を消さずに重ね、高さは 1 周で整数回にする。
 
 技の予備動作の音は、層の多さでなく**時間の形**（1 本・2 回・止まる・締まる）で分ける。高さや音色だけの違いは、曲と水音の中で消える。
 
@@ -702,6 +729,8 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | 鐘割り 踏み鳴らし | 声だけ | 0.70 秒: 風切りなしで床の打 |
 | 鐘割り 背の鐘 | 声 + 防げない合図 | 1.20 秒: 割れ鐘 |
 
+**大鐘の衝撃波** `oldren_toll` は、全効果音でいちばん大きい（−12.7 LUFS、次は `rest_bell_first` −13.7。戦いの音の中では、次の `salt_spikes` より 2.5 dB 上）。曲の拍とは合わせず、輪が出る瞬間に効果音として鳴らす（REV2-08）。山を抑えるだけで大きくすると、打った瞬間が 1 秒ほど平らにつぶれるので、わずかな歪みと分け合う。**ほかの音を足すときは、これを超えない**（`sfx_saint_king.py --measure` が全部の音と比べる）。
+
 **割れ鐘**は E3（164.5 Hz）と、F3 から 53 セント高い 180.0 Hz の 2 つ。強い倍音（−15 dB まで）は、大鐘の 4 音のどれからも 50 セント以上離れる。鋳型の名前を変えると、うなりの相方の高さが変わり、D に乗ることがあるので、`sfx_deep.py --measure` で確かめる。
 
 ### 9.4 落とし穴
@@ -711,6 +740,7 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 - 長い OGG は分けて書く（`write_ogg` が行う）。1 回で書くと落ちる不具合が libsndfile にあると知られているための用心で、この PC では試していない。
 - 画面なしの録音は、音の時計が実時間より約 1% 速い（48 秒で 0.5 秒）。記録の時刻で切り出して大きさを測ると、後ろほど違う所を測る。元の波形との照合で時刻を合わせてから測る。
 - `check_audio.py` は 2 分の曲 1 本で 700 MB ほど使う。3 本までにし、ほかの配列を手放してから呼ぶ（6 本同時では、メモリ不足で落ちた）。
+- 声を 1 回おきに弱めて割ると、半分の高さの倍音が出る。E♭3 の歌では B♭3 が立ち、鳴らしてはいけない 4 音目に触れる。歌の 3 音では `sing` の `split` を 0 にする。
 - うなりの 2 本を同じ強さにすると、鐘が周期的に消える。弱い方を 3〜5 割にする。
 
 ## 10. 試作の結果
@@ -755,11 +785,11 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | 7 | AUD-5 | 曲 `town`（2 層）、`crypt`（2 層） | 4 本 | M3 | AUD-3 |
 | 8 | AUD-5b | 環境音 `town`・`crypt`・`tower`・`passage`、B の物の音 | 8 本 + 31 本 | M3 | AUD-4 |
 | 9 | AUD-6 | 槍兵・灯持ち・鐘割り、王の剣の波、灯持ちの足 | 27 ID・55 本 | M3 | AUD-2 |
-| 10 | AUD-6b | イゼルと沈王 | 18 ID・34 本 | M3 | AUD-6 |
+| 10 | AUD-6b | イゼルと沈王（予備動作の声は技の種類ごと） | 24 ID・34 本 | M3 | AUD-6 |
 | 11 | AUD-7 | 曲 `tower`（2 層）、`oldren`（3 層） | 5 本 | M4 | AUD-5 |
 | 12 | AUD-8 | 曲 `ending`（3 層）。4 音が完全な形で鳴る | 3 本 | M4 | AUD-7 |
 
-- 曲と環境音の合計 28 本、効果音 **179 ID・355 本**（書き出すと約 46 MB）。
+- 曲と環境音の合計 28 本、効果音 **185 ID・355 本**（書き出すと約 46 MB）。
 - **M2 に兵とガルムの音（AUD-4c）を前倒しする。** 今のボードでは敵とボスの音が M3 の AUD-6 にあり、プレイ 2 のガルムが無音になる。
 - 5・6 は 3・4 と依存がないので、線が空けば先にしてもよい。
 - 音は AUD-1（再生の仕組み）と並行して作れる。無い ID は無音で続くので、どの順でも起動は壊れない。
@@ -773,7 +803,10 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | PL | 作業ボードの AUD を 11 章の 12 行に分ける（spec.md 5 章は PL だけが直す）。4 音目を結末まで鳴らさない規則（1.2）を、物語の設計にも伝える |
 | 済（AUD-1） | `AudioStreamSynchronized` の OGG 2 本は、繰り返しても標本 1 つもずれない（3 秒の輪、ずれ 0、1 周の長さ 132,300 標本ちょうど）。`Room` は 6.4 の形に変えた |
 | 済（AUD-4b） | `toll_a`〜`c` は遠い鐘と同じ鋳型（`sfx_bells.py` の `cast`）。4 音目が無いことは `sfx_world.py --measure` で調べる（わざと足した 4 音目を見つけられることも毎回見る） |
-| AUD-6b | イゼルの予備動作の声にも `duck` [−4, 0.7, 0.4] を付け、`cue_room.py` の `CUES` に足して測る |
+| 済（AUD-6b） | `cue_room.py izel oldren` で測った。悪い 1 割の時刻で、いちばん悪いのはイゼル +1.2 dB（`izel_dash_voice`）、沈王 +0.4 dB（`oldren_wide_voice`）。同じ測り方でガルムは −1.3 dB。どれも、鳴ると曲が 4 dB 下がる分は足していない |
+| AUD-7 | 沈王は、曲 `oldren` がまだ無いので、`boss` の 3 層で代わりに測った。曲ができたら、`cue_room.py` の `BEDS`・`WORST` の `oldren` を替えて測り直す。`oldren_wide_voice` は D3 の声と 1〜3 kHz の息なので、曲はこの 2 か所を空ける。曲の層 `oldren_toll` は、拍を示す低いうなりか刻みにし、大きな打音を入れない（衝撃波の合図と取り違える。REV2-08） |
+| CHR-20・CHR-22・CHR-23 | `events` の声は 3.2 の「声の ID」の表のとおりに書く。`oldren_phase` は 5.0 秒に `oldren_toll` を重ねる |
+| BOS（イゼル・沈王） | 登場の 2.0 秒（イゼル）と 4.6 秒（沈王）に、主人公の位置で `chest_bell` を鳴らす。小さな音（−24 dBFS）なので、聞こえなければ `volume` を上げるか、別の音を頼む |
 | 済（AUD-1） | 戦いの層は、0.25 秒ごとに `enemy` グループの `is_aggro()` を見て決める。新しいシグナルは要らない。受け流しの 3 音（3.1）、曲の休み（2.4）、遠い鐘（5.1）も `AudioManager` の中だけで持つ |
 | PLY（清鐘） | 効果の始まりに `AudioManager.set_hit_chime(true)`、終わりに `false`。命中に `hit_clear` が重なる。`art_shockwave`・`art_clear` は AUD-2b の音に替わった |
 | AUD-3〜 | `data/music.json` を作れば、`title`・区域・ボスの曲と環境音はコードを変えずに鳴る。無い間は、1 回だけ警告して無音 |
@@ -784,9 +817,9 @@ export.write_ogg(path, export.level_loud(mix, -28.0))  # LUFS をそろえて書
 | 済（AUD-5b） | 本物の環境音で `cue_room.py town crypt` を測り直した。いちばん悪い値は街 +6.7 dB（`soldier_windup` と `breaker_toll` がほぼ並ぶ）、墓所 +7.0 dB（`breaker_windup`・`breaker_toll`）。どちらも戦いの層 |
 | PL（src の変更が要る） | 環境音の行に、鐘の印で変わる遠い鐘（墓所は鐘 C の後の低い倍音、通路は直前の鐘の余韻）と、高さか部屋で変わる風の大きさ（鐘楼）の欄を足すか。足さなくても、風と水と時々の音は鳴る |
 | WLD-9・NPC | B の印 `amb_clock`・`amb_shrine_bells` は場所だけで、鳴らす物がまだ無い。`clock_tick` は 1 歩ずつ呼び、間を 0.8 → 1.6 → 0.8 秒のように伸び縮みさせる。`shrine_bells` は 2.5〜6 秒おき。`forge_hammer` は 1 本に大小 2 打（0.30 秒おき）が入っていて、動き `work` の 0.60・0.90 秒に合う。2 打目を別に鳴らさない |
-| AUD-6b | 人の大きさの敵の足は、何もしなければ `step_boot`。槍兵の塩の足などを分けるなら、`FootstepPlayer` の `FEET` に `voice` と ID を 1 行足す。ボスは、技ごとに声の ID を分ける（ガルムが手本） |
-| ENM・BOS・CHR | `moves` の `events` は 3.2 の表で書く。合図の `cue_*` は `EnemyBase` が鳴らす。CHR の `*_intro`・`*_die`・`oldren_phase` は 0.0 秒に ID を 1 つ置けば足りる |
-| BOS（沈王） | `bell_toll` の始まりを、曲の小節（2.4 秒）の頭に合わせると、鐘と曲がそろう。発動が 1.60 秒なので、小節の頭の 0.80 秒後に技を始める。待ちは最大 2.4 秒なので、合わなければ諦めてすぐ始める |
+| AUD-6b | 人の大きさの敵の足は、何もしなければ `step_boot`。槍兵の塩の足などを分けるなら、`FootstepPlayer` の `FEET` に `voice` と ID を 1 行足す |
+| ENM・BOS・CHR | `moves` の `events` は 3.2 の表で書く。合図の `cue_*` は `EnemyBase` が鳴らす。CHR の `*_intro`・`*_die` は 0.0 秒に ID を 1 つ置けば足りる（`oldren_phase` だけは 2 つ。上の行） |
+| BOS（沈王） | `bell_toll` は曲の小節に合わせない。輪が出る瞬間（1.60 秒、体力 50% 以下は続けて 2.60 秒）に `oldren_toll` を鳴らす。同時に 2 つまで重なる |
 | WLD | `AmbienceZone`（`src/audio/ambience_zone.gd`、出来ている）を部屋ごとに置き、`room`（6.4 の名前）と `indoor` を選ぶ。境の通路は `changes_place` を true、`ambience` を `passage`、`music` を空にする。区域の曲と環境音は `Events.region_entered` で自動で替わる。床の `surface` は、塩の床を `stone`、浅瀬を `water`、桟道と橋を `wood`、鎖と昇降機を `metal` にする |
 | END-1 | 弔鐘は、`ring_great_bell` の撞く時刻に `play_music(&"ending", 0.0)`。沈黙は、始める前に `set_music_layer(1, 0.0)`。4 音目は、始めてから 16.8 秒 |
 | DOC-2 | 王が娘に歌った子守歌は「3 音で止まる歌」。沈王は最後の音を忘れている。沈黙の結末では、潮起きの民が最後の音を歌う。台詞や記録で触れるなら、この形に合わせる |

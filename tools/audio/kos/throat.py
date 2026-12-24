@@ -96,6 +96,33 @@ def gurgle(name: str, force: Points, rate: float = 28.0, low: float = 170.0, hig
     return unit(core.band(out[:n], low * 0.6, high * 3.5, 1))
 
 
+def sing(name: str, pitch: Points, force: Points, mouth: Points, mouths: tuple[list, list], rough: Points | None = None,
+         air: float = 0.12, vibrato: float = 16.0, tilt: float = 1100.0, split: float = 0.55) -> np.ndarray:
+    """1 人の歌う声。moan と違い、高さが揺れずに決まる。mouths は（閉じた口, 開いた口）の共鳴。
+
+    rough（秒, 0〜1）は声の割れ: 1 回おきに弱まり、不ぞろいに途切れて、息のざらつきに変わる。
+    split は 1 回おきに弱まる量。半分の高さの倍音が出るので、歌の 3 音では 0 にする（E♭ の下に B♭ が立ってしまう）。
+    """
+    gen = core.rng("sing:" + name)
+    n = core.samples(max(pitch[-1][0], force[-1][0]))
+    t = np.arange(n) / core.SR
+    crack = _curve(rough, n) if rough else np.zeros(n)
+    f = 2.0 ** _curve([(at, np.log2(v)) for at, v in pitch], n)
+    shake = vibrato * np.clip((t - 0.30) / 0.6, 0.0, 1.0) * np.sin(2 * np.pi * np.cumsum(5.1 + 0.4 * core.drift(gen, n, 1.5)) / core.SR)
+    f = f * 2.0 ** ((shake + 12.0 * core.drift(gen, n, 1.8) + (5.0 + 70.0 * crack) * core.drift(gen, n, 45.0)) / 1200.0)
+    turn = np.cumsum(f) / core.SR
+    press = np.clip(core.band(_curve(force, n), None, 40.0, 1), 0.0, None)
+    voice = core.band(core.saw(f, gen.random()), None, tilt, 1) * (1.0 + 0.10 * core.drift(gen, n, 6.0) + 0.06 * core.drift(gen, n, 70.0))
+    voice *= 1.0 - split * crack * (0.5 + 0.5 * np.sin(np.pi * turn))
+    voice *= np.clip(1.0 - crack * (0.25 + 1.1 * core.drift(gen, n, 85.0)), 0.08, 1.5)
+    wind = core.band(gen.standard_normal(n), 300, 6000, 1) * (0.75 + 0.25 * np.sin(2 * np.pi * turn))
+    source = voice + wind * (air + 0.5 * crack)
+    open_, out = _curve(mouth, n), np.zeros(n)
+    for weight, parts in ((1.0 - open_, mouths[0]), (open_, mouths[1])):
+        out += sum(core.resonate(source, f0, w) * core.gain(g) for f0, w, g in parts) * weight
+    return unit(core.band(out * press ** 1.3, 70, 7000, 1))
+
+
 def melody(x: np.ndarray, low: float = 95.0, high: float = 330.0) -> dict[str, float]:
     """声の高さの動きを実測する: 始めと終わり、最低と最高、向きが変わった回数（2 半音以上の動きだけ数える）。
 

@@ -75,7 +75,14 @@ def main() -> int:
     need("床の材質 5 の足音", {f"step_{s}" for s in SURFACES})
 
     link = section(audio, "### 3.2", "## 4.")
-    table = [cells(x) for x in link.splitlines() if x.startswith("| ") and TICK.search(x)]
+    rows_of = [cells(x) for x in link.splitlines() if x.startswith("| ") and TICK.search(x)]
+    table = [r for r in rows_of if not r[0].startswith("`")]  # 1 列目が声の ID の表は、下で別に見る
+    voices = {r[0].strip("`"): TICK.findall(r[3]) for r in rows_of if r[0].endswith("_voice`")}
+    listed = collections.Counter(m for v in voices.values() for m in v)
+    owned = {m: r[2].strip("`") for r in table if r[0] in ("イゼル", "沈王") for m in TICK.findall(r[1])}
+    print(f"イゼルと沈王の技と声: 技 {len(owned)}、声 {len(voices)}")
+    errors += [f"{m}: 声の対応表に {listed[m]} 回出る" for m in sorted(set(owned) | set(listed)) if listed[m] != 1 or m not in owned]
+    errors += [f"{m}: 3.2 の 2 つの表で声が違う" for m, v in owned.items() if m not in voices.get(v, [])]
     need("combat.md 13・14 章の技（3.2 の表）", moves_of(combat),
          numbered([m for r in table for m in TICK.findall(r[1])]))
     need("3.2 の表が使う ID", {m for r in table for c in r[2:] for m in TICK.findall(c)})

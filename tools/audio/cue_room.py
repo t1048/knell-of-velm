@@ -23,9 +23,13 @@ CUES = {"garum": ["garum_sweep_voice", "garum_combo_voice", "garum_slam_voice", 
                   "garum_shove_voice", "garum_voice", "cue_unguardable", "cue_parry"],
         "foes": ["folk_windup", "soldier_windup", "lancer_windup", "bearer_windup", "breaker_windup", "fire_throw", "fire_pour",
                  "swing_lantern", "lancer_charge", "swing_giant", "breaker_toll"]}
+CUES["izel"] = ["izel_dash_voice", "izel_blade_voice", "izel_ground_voice", "izel_shard_voice", "salt_dash", "salt_shard", "cue_unguardable", "cue_parry"]
+CUES["oldren"] = ["oldren_quick_voice", "oldren_thrust_voice", "oldren_heavy_voice", "oldren_wide_voice", "swing_king", "tide_sweep", "cue_unguardable", "cue_parry"]
 CUES["town"] = CUES["crypt"] = [*CUES["foes"], "cue_unguardable", "cue_parry"]
 # 相手にする曲と、一緒に鳴る環境音。環境音がまだ無い区域は、岸の環境音で代わりに測る（設計の大きさは岸の方が大きい）
-BEDS = {"garum": ("boss", ""), "foes": ("shore", "shore"), "town": ("town", "town"), "crypt": ("crypt", "crypt")}
+BEDS = {"garum": ("boss", ""), "izel": ("boss", ""), "oldren": ("boss", ""), "foes": ("shore", "shore"), "town": ("town", "town"), "crypt": ("crypt", "crypt")}
+# いちばん悪い値を出す層。イゼルの曲は層 2（music.json の by_boss）だけ。沈王は曲 oldren がまだ無いので、ボスの曲の全部の層で代わりに測る（AUD-7 の後に替える）
+WORST = {"izel": (2,), "oldren": (0, 1, 2)}
 SIZE, HOP = 4096, 1024  # 93 ミリ秒の窓を 23 ミリ秒ずつ
 EDGES = 80 * 2 ** (np.arange(0, 20) / 3)  # 80 Hz〜6.5 kHz
 STEP = 0.25
@@ -86,7 +90,7 @@ def measure(group: str) -> None:
     for name in CUES[group]:
         cue = bands(sf.read(tune.ROOT / f"assets/audio/sfx/{sounds[name]['files'][0]}.wav")[0])
         cells = [(np.median(g), np.quantile(g, 0.1)) for g in (gaps(cue, bed) for bed in beds)]
-        worst = min(worst, *(low for _m, low in cells[:2]))
+        worst = min(worst, *(cells[i][1] for i in WORST.get(group, (0, 1))))
         print(f"| `{name}` | " + " | ".join(f"{m:+.0f}／{low:+.0f}" for m, low in cells) + f" | {sounds[name].get('duck', [0])[0]} |")
     print(f"いちばん悪い値 {worst:+.1f} dB")
 
