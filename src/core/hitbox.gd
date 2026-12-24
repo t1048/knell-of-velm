@@ -184,7 +184,18 @@ func _find_bone() -> void:
 		push_error("Hitbox %s: 骨 %s がない。親に従う" % [name, bone_name])
 
 
+## 形を囲む箱の、いちばん遠い角まで。get_debug_mesh は描画のメッシュを作るので 1 回に 15〜26 ms 掛かる。使わない。
 func _measure_reach() -> float:
+	if shape is CapsuleShape3D:
+		var capsule := shape as CapsuleShape3D
+		return Vector3(capsule.radius, capsule.height * 0.5, capsule.radius).length()
+	if shape is CylinderShape3D:
+		var cylinder := shape as CylinderShape3D
+		return Vector3(cylinder.radius, cylinder.height * 0.5, cylinder.radius).length()
+	if shape is SphereShape3D:
+		return (shape as SphereShape3D).radius * sqrt(3.0)
+	if shape is BoxShape3D:
+		return (shape as BoxShape3D).size.length() * 0.5
 	var box := shape.get_debug_mesh().get_aabb()
 	var farthest := 0.0
 	for i: int in 8:
