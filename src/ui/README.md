@@ -57,7 +57,7 @@ func open(params: Dictionary) -> void:
 
 `shop/` の 2 つの画面は、右の中身 `TradeDetail` を共に使う。`show_item`（絵・名前・説明）と `show_lines`（「前 → 後」の行 `TradeDetail.Line` と、できない理由 `make_warn`）に、`GameState` から読んだ値を渡す。できなければ `deny()`、済んだら `flash()`。
 
-- 開く側は `Game.set_scripted(true)` → `await ui.open_screen(&"shop").tree_exited` → `set_scripted(false)`（手本 `Npc._talk`）。params は要らない。
+- 開く側は `Game.set_scripted(true)` → `await ui.open_screen(&"shop").closed`（閉じ始めた時。消える動きは待たない） → `set_scripted(false)`（手本 `Npc._talk`）。params は要らない。
 - 進行は決めた瞬間に 1 度で変え、音や光の間に分けない。攻撃を受けて途中で閉じても、払っただけにならない。
 - 確かめるときは `'--' --level=test_room`。開始点の左後ろに、鐘片と残響をくれる桶、店（樽）、打ち直し（炉）がある。
 

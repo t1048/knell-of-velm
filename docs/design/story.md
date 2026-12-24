@@ -115,6 +115,8 @@
 
 聞き終わると、印（下の表の「印」）を立てる。印は `<区域>.npc.<会話の ID>`。繰り返しは印を立てない。エダは、どの会話の後でも `level_up` を開く。トルクは、どの会話の後でも 3 択（8.7 の `menu_*`）を出す。巡礼は何も開かない。
 
+**どこにいるか**: 1 人は、いつも 1 か所だけにいる（場所と時期は world.md 10 章の NPC の表、値は `data/npcs.json` の `places`）。移って見えるのは、休息・復帰・区域に入った時だけで、目の前では消えない。トルクだけは、近道 3 を開けても、次に休息か復帰をするまで街にいる。だから、**人が移る前にも後にも聞ける文では、相手が今どこにいるかを言い切らない**（D-037）。
+
 ### 4.2 分岐の表
 
 | ID | 種類 | 条件（印） | 場所 | 立てる印 |
@@ -135,7 +137,7 @@
 | `tolk_cleaver` | 小話 | `b.pickup.cleaver` | どちらでも | `b.npc.tolk_cleaver` |
 | `tolk_pot` | 小話 | `b.npc.pilgrim_02` | どちらでも | `b.npc.tolk_pot` |
 | `pilgrim_hello` | 初 | 2〜4 の場所で初めて会った。続けて、その場所の会話を出す | B-o C-f D-h | なし |
-| `pilgrim_01` | 段階 | `a.bell.rung` がない | A-j | `a.npc.pilgrim_01` |
+| `pilgrim_01` | 段階 | なし（A-j にいるのは鐘 A まで） | A-j | `a.npc.pilgrim_01` |
 | `pilgrim_02` | 段階 | `a.bell.rung` | B-o | `b.npc.pilgrim_02` |
 | `pilgrim_03` | 段階 | `b.shortcut.lift_to_shore` | C-f | `c.npc.pilgrim_03` |
 | `pilgrim_izel` | 段階 | `c.boss.izel` | C-f | `c.npc.pilgrim_izel` |

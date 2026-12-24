@@ -588,6 +588,7 @@ func open(params: Dictionary) -> void
 func close() -> void
 func get_first_focus() -> Control                      # コントローラーの最初の位置
 func on_cancel() -> bool                               # true なら閉じる
+signal closed                                          # 閉じ始めた。閉じるのを待つ側は、消える動きを待たずにこれで進む
 
 class_name GlyphLabel extends RichTextLabel            # 「{dodge} で回避」をボタンの絵に置き換える
 func set_glyph_text(text: String) -> void
@@ -882,8 +883,11 @@ class_name Npc extends Interactable                    # シーンは src/npc/np
 @export var hidden_parts: PackedStringArray            # 消しておく持ち物（巡礼の荷など）
 func get_dialogue_id() -> StringName                   # フラグから今の会話を選ぶ。話すことが無ければ空（案内も出ない）
 func is_talking() -> bool
+func reset() -> void                                   # 今ここにいる人かを決め直す（休息・復帰で LevelRoot が呼ぶ）
 func get_eye() -> Vector3                              # 顔の位置
 ```
+
+`NpcRoster`（static）が、だれがどの部屋にいるかを `data/npcs.json` の `places` と印から 1 か所に決める。`settle()` は `Game` が休息と復帰で呼び、`get_place(id)`・`is_at(id, place)` は `Npc` と `NpcPresence`（人と一緒に出入りする物の親。`npc_id`・`place`・`while_away`）が聞く。切り替わるのは、休息・復帰・区域に入った時だけ。
 
 会話は `data/text/dialogue.json`（1 会話 = 条件の印 + 行の並び + 立てる印）、人ごとの値と、会話の後に開く画面は `data/npcs.json`。人と会話の足し方は [src/npc/README.md](../../src/npc/README.md)。
 
