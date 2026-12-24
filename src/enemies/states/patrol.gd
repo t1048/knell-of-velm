@@ -3,6 +3,7 @@ extends EnemyState
 
 const PAUSE := 1.5
 const ARRIVED := 0.4
+const LEVEL := 1.0  ## 高さの差がこれを超えたら、真下や真上にいても着いていない m
 
 var _points := PackedVector3Array()
 var _index: int = 0
@@ -30,6 +31,9 @@ func physics_update(delta: float) -> void:
 		motor.go_to(_points[_index], get_walk_speed(), delta)
 		return
 	motor.stand(delta)
+	if absf(gap.y) > LEVEL:
+		machine.force(EnemyBase.RETURN)  # 道のある階にいない。持ち場へ戻ってやり直す
+		return
 	if _index + _step < 0 or _index + _step >= _points.size():
 		_step = -_step
 		_pause = PAUSE
