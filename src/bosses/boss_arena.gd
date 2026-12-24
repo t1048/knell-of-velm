@@ -50,6 +50,7 @@ var _held: bool = false  ## 操作を止めている
 var _banner: String  ## 撃破の知らせの文
 var _bannered: bool = false
 var _vanishing: bool = false
+var _fade: Tween  ## 倒した体を薄くしている間だけ
 var _fence: StaticBody3D
 
 
@@ -256,26 +257,35 @@ func _show_banner(wait: float) -> void:
 		Game.get_ui().show_banner(&"boss_down", _banner)
 
 
-## 体が薄れながら沈む。
+## 体が薄れながら沈む。at_once なら、薄れている途中でもすぐに片付ける（相打ちの後の復帰）。
 func _vanish(at_once: bool) -> void:
-	var body := _boss
 	if not _vanishing:
 		_place_relic()
 	_vanishing = true
-	if not at_once:
-		var meshes := body.find_children("*", "GeometryInstance3D", true, false)
-		var from := body.global_position.y
-		body.begin_vanish(VANISH_TIME)
-		var fade := create_tween()
-		fade.tween_method(func(done: float) -> void:
-			for mesh: GeometryInstance3D in meshes:
-				if is_instance_valid(mesh):
-					mesh.transparency = done
-			if is_instance_valid(body):
-				body.global_position.y = from - VANISH_SINK * done, 0.0, 1.0, VANISH_TIME)
-		await fade.finished
-	if is_instance_valid(body):
-		body.queue_free()
+	if at_once:
+		_remove_body()
+		return
+	var meshes := _boss.find_children("*", "GeometryInstance3D", true, false)
+	_boss.begin_vanish(VANISH_TIME)
+	_fade = create_tween()
+	_fade.tween_method(_sink.bind(meshes, _boss.global_position.y), 0.0, 1.0, VANISH_TIME)
+	_fade.tween_callback(_remove_body)
+
+
+func _sink(done: float, meshes: Array[Node], from: float) -> void:
+	for mesh: Node in meshes:
+		if is_instance_valid(mesh):
+			(mesh as GeometryInstance3D).transparency = done
+	_boss.global_position.y = from - VANISH_SINK * done
+
+
+## 薄れる動きを先に止める。止めないと、無くなった体を動かし続ける。
+func _remove_body() -> void:
+	if _fade != null:
+		_fade.kill()
+		_fade = null
+	if is_instance_valid(_boss):
+		_boss.queue_free()
 	_boss = null
 
 

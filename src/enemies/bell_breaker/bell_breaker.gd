@@ -39,6 +39,14 @@ func _ready() -> void:
 	holder.add_child(_light)
 
 
+## 休息・復帰。遠ければすぐ処理が止まるので、割れ目の光は待たずに消す。
+func reset_to_spawn() -> void:
+	super()
+	_glow.reset()
+	if _light != null:  # 始めの 1 回は、まだ見た目がそろっていない
+		_light.strength = 0.0
+
+
 func _process(_delta: float) -> void:
 	_light.strength = LIGHT_ENERGY * _glow.get_level()
 
@@ -137,11 +145,10 @@ func _get_bone_point(bone: StringName, offset: Vector3 = Vector3.ZERO) -> Vector
 	return skeleton.global_transform * (skeleton.get_bone_global_pose(skeleton.find_bone(bone)) * offset)
 
 
-## 技がどう終わっても（崩れ・死亡・休息）、割れ目の光と赤橙の知らせを残さない。
+## 技がどう終わっても（崩れ・死亡）、割れ目の光を残さない。
 func _on_transitioned(from: StringName, to: StringName) -> void:
 	super(from, to)
 	if from == ATTACK and to != ATTACK:
 		_glow.set_lit(false)
-		Fx.detach(self)
 	if from in [STAGGER, CRITICAL] and to == CHASE:
 		get_brain().delay_attack(CALM)

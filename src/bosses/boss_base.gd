@@ -72,7 +72,11 @@ func reset_to_spawn() -> void:
 	_progress = Progress.WAITING
 	remove_from_group(LOCKABLE)
 	_light = Vector3.ZERO
+	_lit = false
 	_cues.clear()
+	if _glow != null:
+		_glow.reset()  # 遠ければすぐ処理が止まるので、待たずに消す
+	clear_shots()
 	_phase = 1
 	if _source != null and not _source.phases.is_empty():
 		_data = _source.copy()
@@ -253,11 +257,11 @@ func _mitigate(hit: HitData) -> float:
 
 
 ## 受け流されても技は続き、その判定だけが止まる。体幹が減り、尽きれば崩れる。
-func on_parried(_by: ActorBase) -> void:
+func on_parried(by: ActorBase) -> void:
 	end_hitboxes()
 	if is_alive() and _poise.damage(_poise.get_maximum() * get_boss_data().parry_poise):
 		_poise.set_armor(0.0)
-		_machine.force(STAGGER)
+		_machine.force(STAGGER, {"by": by})
 
 
 ## ひるまない。止まるのは体幹が尽きたときだけ。
@@ -315,9 +319,7 @@ func _signal_attack() -> void:
 		AudioManager.play_sfx_at(CUE_PARRY, get_lock_point())
 	var lit := attacking and time >= _light.x and time < _light.z
 	if lit and not _lit:
-		Fx.warn_flash(self, maxf(_light.y - time, 0.0))
-	elif _lit and not attacking:
-		Fx.detach(self)
+		Fx.warn_flash(self, maxf(_light.y - time, 0.0))  # 消すのは EnemyCombat.finish
 	_lit = lit
 	if _glow != null:
 		_glow.set_lit(lit)

@@ -50,7 +50,7 @@
     },
     "bell_breaker": {
       "name": "鐘割り",
-      "health": 1050, "poise": 160, "height": 2.6, "echoes": 160,
+      "health": 1800, "poise": 160, "height": 2.6, "echoes": 160,
       "cut_physical": 0.15, "cut_resonance": -0.1,
       "walk_speed": 1.4, "run_speed": 3.2,
       "moves": ["atk_slam", "atk_sweep", "atk_stomp", "atk_toll"],

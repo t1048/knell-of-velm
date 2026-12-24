@@ -25,8 +25,10 @@ func begin(move: MoveData) -> void:
 	_enemy.get_anim().play_action(move, 0.12)
 
 
-## 技の状態を抜けるとき。途中で止められたときも通る。
+## 技の状態を抜けるとき。ひるみ・崩れ・受け流し・死亡・休息・復帰で止められたときも、必ずここを通る。
+## 防げない技の赤橙の光を消すのは、ここだけ（武器や体が光る敵は、自分の光も消す）。
 func finish() -> void:
+	Fx.detach(_enemy)
 	_enemy.end_hitboxes()
 	_enemy.get_poise().set_armor(0.0)
 	_move = null

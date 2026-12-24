@@ -46,8 +46,6 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 	var way := hit.direction
 	match result.outcome:
 		Defs.Outcome.PARRIED:
-			if attacker != null:
-				Fx.detach(attacker)
 			_play(&"parried", _shield_point(hit, result.target), _bounce(way), felt)
 		Defs.Outcome.BLOCKED:
 			_play(&"blocked", _shield_point(hit, result.target), _bounce(way), felt)
@@ -65,7 +63,6 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 			_play(&"kill", at, _spray(hit, attacker), felt)
 		Defs.Outcome.HIT:
 			if result.just_broken:
-				Fx.detach(result.target)
 				_play(&"poise_broken", at, _spray(hit, attacker), felt)
 			else:
 				_play(&"hit_light" if hit.weight == Defs.HitWeight.LIGHT else &"hit_heavy", at,

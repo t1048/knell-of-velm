@@ -394,7 +394,7 @@ func sample(time: float) -> float
 class_name Player extends ActorBase
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
-signal action_denied(reason: StringName)               # 押した行動が今は出せない。1 回の押しに 1 回。&"stamina"・&"heal"・&"resonance"・&"art"（替える鐘技が無い）
+signal action_denied(reason: StringName)               # 押した行動が今は出せない。1 回の押しに 1 回。&"stamina"・&"heal"・&"resonance"・&"art"（替える鐘技が無い）・&"weapon"（替える武器が無い）
 signal art_rung(art: StringName)                       # 鐘技が効いた瞬間。手応えは feel.json の同じ名前の行
 signal charge_ready                                    # 強攻撃が十分に溜まった瞬間（刃の光と音）
 func spawn_at(at: Transform3D) -> void                 # 位置・体力・状態を初期化
@@ -426,7 +426,7 @@ func is_sprint_held() -> bool
 func is_heavy_held() -> bool
 ```
 
-中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerDefense`（盾の構え、受けた攻撃への反応の選び方）、`PlayerItems`（澄み水の効き目、武器の持ち替え）、`PlayerArts`（共鳴ゲージ・響撃・清鐘）、`PlayerReach`（調べる物の選び方）、`PlayerVisual`（武器・盾・小瓶の見せ方、上半身の重ね）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
+中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerDefense`（盾の構え、受けた攻撃への反応の選び方）、`PlayerItems`（澄み水の効き目、武器の持ち替え）、`PlayerArts`（共鳴ゲージ・響撃・清鐘）、`PlayerReach`（調べる物の選び方）、`PlayerVisual`（武器・盾・小瓶の見せ方、上半身の重ね）、`ThinLook`（カメラが近いとき、中を見せずに薄くする素材）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
 
 - シーンは `src/player/player.tscn`。`GameState` に書くのは回復数・武器の選択・残響だけで、必ず `GameState` の関数を通す。
 - 押しっぱなしの移動は、イベントでなく物理フレームごとの `Input.get_vector` で読む。
@@ -901,7 +901,7 @@ func spawn(id: StringName, position: Vector3, direction: Vector3 = Vector3.UP) -
 func attach(id: StringName, to: Node3D, seconds: float) -> void
 func warn_flash(actor: ActorBase, seconds: float) -> void   # 防げない攻撃の赤橙の光
 func spawn_sized(id: StringName, position: Vector3, direction: Vector3, size: float) -> void
-func detach(to: Node3D) -> void                             # to についている効果を消す
+func detach(to: Node3D) -> void                             # to についている効果を消す。敵の技の終わりには EnemyCombat.finish が呼ぶ
 func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（カプセル）に軌跡を付ける。敵は ENM が呼ぶ
 
 class_name RingWave extends Node3D                          # 広がる輪の攻撃（響撃・鐘割り・ボスで共用）。src/fx/ring_wave.gd

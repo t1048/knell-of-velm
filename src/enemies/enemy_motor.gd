@@ -163,6 +163,17 @@ func start_shove(direction: Vector3, push: Vector2) -> void:
 	_shove_length = push.y
 
 
+## direction へ distance m まで押されるとき、from から reach m の中（margin だけ内側）に残れる距離 m。
+## 始めから外にいれば distance のまま。margin の中にいれば、それより遠くへは押されない。
+func get_push_room(from: Vector3, direction: Vector3, distance: float, reach: float, margin: float) -> float:
+	var gap := _flat(_body.global_position - from)
+	if gap.length() > reach:
+		return distance
+	reach = maxf(reach - margin, gap.length())
+	var along := gap.dot(_flat(direction).normalized())
+	return clampf(sqrt(maxf(along * along - gap.length_squared() + reach * reach, 0.0)) - along, 0.0, distance)
+
+
 ## 決まった速度で動く（致命の位置合わせ）。
 func glide(velocity: Vector3, delta: float) -> void:
 	_body.velocity.x = velocity.x

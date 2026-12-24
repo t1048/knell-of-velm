@@ -46,14 +46,26 @@ func set_lit(lit: bool) -> void:
 		set_process(true)
 
 
+## すぐに消す。休息・復帰の時。
+func reset() -> void:
+	_lit = false
+	_level = 0.0
+	_show()
+	set_process(false)
+
+
 func get_level() -> float:
 	return _level
 
 
 func _process(delta: float) -> void:
 	_level = move_toward(_level, 1.0 if _lit else 0.0, delta / (RISE if _lit else FALL))
+	_show()
+	if _level == (1.0 if _lit else 0.0):
+		set_process(false)
+
+
+func _show() -> void:
 	for index: int in _owned.size():
 		_owned[index].emission_energy_multiplier = energy * _level
 		_owned[index].albedo_color = _plain[index].lerp(Color(_plain[index] * DARKEN, _plain[index].a), _level)
-	if _level == (1.0 if _lit else 0.0):
-		set_process(false)

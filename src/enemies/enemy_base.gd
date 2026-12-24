@@ -302,7 +302,7 @@ func on_parried(by: ActorBase) -> void:
 	if is_alive():
 		_poise.set_armor(0.0)
 		_poise.damage(_poise.get_current())
-		_machine.force(STAGGER)
+		_machine.force(STAGGER, {"by": by})
 
 
 func _mitigate(hit: HitData) -> float:
