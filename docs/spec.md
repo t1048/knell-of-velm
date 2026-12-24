@@ -389,7 +389,7 @@
 | ENM-3 | 灯持ち（火の玉・火だまり） | A | src/enemies/lantern_bearer/、projectile* | ENM-1、CHR-15b | G | 済 |
 | ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 済 |
 | ENM-5 | 鐘割り | A | src/enemies/bell_breaker/ | ENM-1、PLY-6、CHR-18b | G | 済 |
-| FX-2 | 火・塩・鐘の波・残響の回収・水面の効果 | A | src/fx/ | FX-1 | G | 進行中 |
+| FX-2 | 火・塩・鐘の波・残響の回収・水面の効果 | A | src/fx/ | FX-1 | G | 済 |
 | UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 済 |
 | NPC-2 | トルクと巡礼（場所の移り変わり・分岐）。岸のトルクの小屋の移動（D-026）と、話す間に主人公の剣先が人を向かない直し | A | src/npc/、data/text/dialogue.json | NPC-1、UI-7 | G | 済 |
 | KIT-3 | 区域 B の背景部品（家・屋根・水路・橋・昇降機） | B | tools/blender/world/、assets/world/b_town/ | KIT-2 | B | 済 |
@@ -407,10 +407,11 @@
 | KIT-4 | 区域 C の背景部品（塩の柱・棺・聖堂） | B | tools/blender/world/、assets/world/c_crypt/ | KIT-3 | B | 済 |
 | WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 済 |
 | WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 済 |
-| WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 進行中 |
-| REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 未 |
-| GATE-2 | 区切り 2（区域 B・C）の確認だけ | 審 | docs/test-report.md | WLD-13 | G | 未 |
-| FIX-3 | GATE-2 と REV-3 の所見をまとめて直す | A | 所見の場所 | GATE-2、REV-3 | G | 未 |
+| WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 済 |
+| REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 進行中 |
+| GATE-2a | 区切り 2 の確認だけ 前半: 街・武器・店・転がり | 審 | docs/test-report.md | WLD-10、FX-2 | G | 進行中 |
+| GATE-2b | 同 後半: 墓所・イゼル・ガルムの再確認 | 審 | docs/test-report.md | WLD-13 | G | 未 |
+| FIX-3 | GATE-2 と REV-3 の所見をまとめて直す | A | 所見の場所 | GATE-2a、GATE-2b、REV-3 | G | 未 |
 | PLAY-3 | **ディレクターのプレイ 3**: 区域 B・C とイゼル | 遊 | — | REV-3、AUD-6b、AUD-5b | 人 | 未 |
 
 #### M4 区域 D と結末（14 行）
@@ -420,7 +421,7 @@
 | CHR-21 | 沈王オルドレンのモデル | B | tools/blender/、assets/characters/oldren/ | CHR-20 | B | 済 |
 | CHR-22 | オルドレンの共通の動き 9 と 1 段階目の技 5 | B | 同上 | CHR-21 | B | 済 |
 | CHR-23 | オルドレンの 2 段階目の技 4 と段階の切り替え 1 | B | 同上 | CHR-22 | B | 進行中 |
-| CHR-24 | 主人公の回避 5 つのクリップを、FIX-2d の新しい進み方で焼き直す（起き上がりの足のすべり） | B | tools/blender/、assets/characters/player/ | CHR-23、FIX-2d | B | 未 |
+| CHR-24 | 主人公の回避 5 つのクリップを、FIX-2d の新しい進み方で焼き直す（起き上がりの足のすべり）。鐘割りと民の色を 1 段明るくする（D-038） | B | tools/blender/、assets/characters/ | CHR-23、FIX-2d | B | 未 |
 | BOS-4 | オルドレンの 1 段階目 | A | src/bosses/oldren/、data/ | BOS-3b、CHR-22 | G | 未 |
 | BOS-5 | オルドレンの 2 段階目（鐘の衝撃波・拍に合わせる） | A | src/bosses/oldren/、data/ | BOS-4、CHR-23 | G | 未 |
 | KIT-5 | 区域 D の背景部品（大鐘・歯車・玉座・階段） | B | tools/blender/world/、assets/world/d_tower/ | KIT-4 | B | 未 |
