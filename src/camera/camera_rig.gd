@@ -12,6 +12,7 @@ const LEAN_MAX := deg_to_rad(110.0)  ## これより大きく回り込むこと�
 const LEAN_WIDE := deg_to_rad(105.0)  ## 斜め後ろに壁があるときは、真横より少し前まで回り込む
 const LOCK_BACK := 3.0  ## ロックオン中、天井の高さを調べる、主人公の後ろの距離 m
 const RISE_TIME := 0.2  ## 天井に合わせて上げ下げする、ならす強さ 秒
+const ROOM_SHARE := Vector2(0.55, 0.85)  ## 高い構えで取れる腕の長さが、低い構えの x 倍以下なら低く、y 倍以上なら高く構える
 const PITCH_NEAR := 2.0  ## 相手がこれより近くても、上下の角度はこの距離のものとして計算する m
 
 var _target: Player
@@ -41,6 +42,10 @@ var _blend_from: Transform3D
 var _blend_fov: float = 0.0
 var _blend_time: float = 0.0
 var _blend_left: float = 0.0
+var _joined: bool = false  ## 演出の点へ、切り替えずにつないで移った
+var _body: Vector3  ## 前のフレームの体の位置
+var _back: Vector3  ## 前のフレームの、カメラの側の向き
+var _glide := CameraGlide.new()
 
 @onready var _tuning := DataDB.get_camera()
 @onready var _boom := CameraBoom.new(_tuning)
@@ -89,6 +94,9 @@ func snap_behind() -> void:
 	if not _overriding:
 		_blend_left = 0.0  # 演出の点から戻る途中で場所が替わったら、前の場所から飛んでこない
 	_boom.reset()
+	if not _overriding:
+		_glide.cut()
+	_body = body
 	_pivot = Vector3(body.x, body.y + _tuning.height, body.z)
 	_place(body, 0.0, 0.0)
 
@@ -132,6 +140,9 @@ func set_override(point: Node3D, blend: float = 0.6) -> void:
 	_blend_fov = _camera.fov
 	_blend_time = blend
 	_blend_left = blend
+	_joined = blend > 0.0
+	if not _joined:
+		_glide.cut()
 
 
 func get_camera() -> Camera3D:
@@ -237,7 +248,21 @@ func _get_rise(body: Vector3, reach: float) -> float:
 	var high := _tuning.lock_height - _tuning.height + reach * sin(deg_to_rad(-_tuning.lock_pitch))
 	var room := _boom.get_headroom(get_world_3d().direct_space_state, body + Vector3.UP * _tuning.height,
 			Basis(Vector3.UP, _yaw.value).z * LOCK_BACK, high)
-	return clampf((room - low) / maxf(high - low, 0.01), 0.0, 1.0)
+	var share := clampf((room - low) / maxf(high - low, 0.01), 0.0, 1.0)
+	return share * _get_high_share(body, reach) if share > 0.0 else 0.0
+
+
+## 高い構えの腕が、傾いた板や張り出した岩に当たって短くなる所では、低い構えにする。
+func _get_high_share(body: Vector3, reach: float) -> float:
+	var space := get_world_3d().direct_space_state
+	var anchor := body + Vector3.UP * _tuning.height
+	var turn := Basis(Vector3.UP, _yaw.value)
+	var high := _boom.get_room(space, anchor, body + Vector3.UP * _tuning.lock_height,
+			turn * Basis(Vector3.RIGHT, deg_to_rad(_tuning.lock_pitch)).z, reach)
+	if high >= reach:
+		return 1.0
+	var low := _boom.get_room(space, anchor, anchor, turn * Basis(Vector3.RIGHT, deg_to_rad(_tuning.lock_low_pitch)).z, reach)
+	return smoothstep(ROOM_SHARE.x, ROOM_SHARE.y, high / maxf(low, 0.01))
 
 
 func _get_boss_distance(boss: BossBase) -> float:
@@ -305,9 +330,25 @@ func _place(body: Vector3, turn: float, delta: float) -> void:
 		var done := smoothstep(0.0, 1.0, 1.0 - _blend_left / _blend_time)
 		pose = _blend_from.interpolate_with(pose, done)
 		fov = lerpf(_blend_fov, fov, done)
+	pose.origin = _settle(pose.origin, body, view.z, delta)
 	_camera.global_transform = pose * _shake.advance(delta)
 	_camera.fov = fov
 	_fade(pose.origin.distance_to(body + Vector3.UP * _tuning.height))
+
+
+## 行きたい所が急に離れても、1 コマに跳ばせず、壁の中も通さない。自分で視点を振った分は、待たせない。
+func _settle(goal: Vector3, body: Vector3, back: Vector3, delta: float) -> Vector3:
+	var carry := body - _body
+	var step := _tuning.glide_speed * delta
+	if not _lock.is_locked():
+		step = maxf(step, (back - _back).length() * _range.value * 1.1)
+	_body = body
+	_back = back
+	if _overriding and not _joined or delta <= 0.0:
+		_glide.cut()  # 切り替える絵と、落ちる体を追う目は、演出の側が置く
+	elif _overriding:
+		carry = Vector3.ZERO
+	return _glide.follow(get_world_3d().direct_space_state, goal, carry, step, _blend_left > 0.0, delta)
 
 
 ## 近すぎるときは主人公を薄くして、前が見えるようにする。

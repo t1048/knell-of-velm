@@ -36,6 +36,7 @@ var min_distance: float = 0.9  ## これより近づくときは、下がる代�
 var return_delay: float = 0.15  ## 壁が離れてから戻り始めるまで。階段や柱の並びで前後に揺れないため
 var return_time: float = 0.35  ## 戻り終わるまで
 var foresee_time: float = 0.3  ## これだけ先の壁を見て、前もって近づき始める
+var glide_speed: float = 20.0  ## 行きたい所が急に離れたとき、体の動きのほかにカメラが動ける速さ m/s。60 fps で 1 コマ 0.33 m
 var near_rise: float = 0.42  ## 頭の上へ逃がす高さの上限 m
 var near_tilt: float = 24.0  ## そのとき見下ろす角度
 var fade_distance: Vector2 = Vector2(0.7, 1.3)  ## 主人公が、x でいちばん薄く、y で元の濃さ

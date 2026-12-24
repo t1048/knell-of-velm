@@ -29,6 +29,7 @@
     "return_delay": 0.15,
     "return_time": 0.35,
     "foresee_time": 0.3,
+    "glide_speed": 20.0,
     "near_rise": 0.42,
     "near_tilt": 24.0,
     "fade_distance": [0.7, 1.3],

@@ -7,7 +7,7 @@ signal cue(cue_name: StringName, value: String)  ## BossArena とボスが受け
 signal finished
 
 const WALL_MASK := 1
-const WALL_ROOM := 0.35  ## 壁の手前に残す m
+const WALL_ROOM := 0.3  ## 壁から離す m。この太さの球で探る
 
 var _scene: BossSceneData
 var _boss: BossBase
@@ -18,9 +18,11 @@ var _snap: bool = false
 var _filming: bool = false  ## カメラを借りている
 var _frames: Dictionary[StringName, Transform3D] = {}  ## of → 測る元。演出の始まりの場所と向き
 var _camera: Camera3D
+var _ball := SphereShape3D.new()
 
 
 func _ready() -> void:
+	_ball.radius = WALL_ROOM
 	_camera = Camera3D.new()
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.top_level = true
@@ -119,12 +121,12 @@ func _frame_at(at: Vector3, forward: Vector3) -> Transform3D:
 
 
 func _keep_out_of_walls(look: Vector3, eye: Vector3) -> Vector3:
-	var hit := _boss.get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(look, eye, WALL_MASK))
-	if hit.is_empty():
-		return eye
-	var way := eye - look
-	return look + way.normalized() * maxf(look.distance_to(hit["position"]) - WALL_ROOM, 0.5)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _ball
+	query.collision_mask = WALL_MASK
+	query.transform.origin = look
+	query.motion = eye - look
+	return look + query.motion * _boss.get_world_3d().direct_space_state.cast_motion(query)[0]
 
 
 # --- 合図 ---

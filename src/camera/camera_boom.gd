@@ -6,7 +6,10 @@ extends RefCounted
 ## 向きを変えた直後は注視点の動きが遅れるので、体の今の速さで進み、見る向きがこのまま止まる場合も見る。
 
 const WALL_MASK := 0b1
-const FORESEE_STEPS := 6
+const FORESEE_STEPS := 5
+const SKIN := 0.05  ## 注視点を、触れた板からこれだけ離す m。触れたままだと、そこから先を探れず、腕の長さが 0 になる
+const SAME_WAY := 0.15  ## 2 通りの先読みの行き先がこれより近ければ、1 回で済ませる m
+const SAME_TURN := 0.05  ## 同じく、向きの違い（ラジアン）
 const MOVING := 0.05  ## これより遅い動きでは先を見ない（m/s、rad/s）
 
 var _tuning: CameraTuning
@@ -39,7 +42,9 @@ func update(space: PhysicsDirectSpaceState3D, anchor: Vector3, pivot: Vector3, v
 	var limit := reach * _sweep(pivot, pivot + view.z * reach)
 	var pull := 0.0
 	if _length.value <= reach:
-		pull = maxf(_foresee(pivot, view.z, reach, drift, turn), _foresee(pivot, view.z, reach, heading, 0.0))
+		pull = _foresee(pivot, view.z, reach, drift, turn)
+		if ((heading - drift) * _tuning.foresee_time).length() > SAME_WAY or absf(turn) * _tuning.foresee_time > SAME_TURN:
+			pull = maxf(pull, _foresee(pivot, view.z, reach, heading, 0.0))
 	_wait += delta
 	if pull > 0.0:
 		_length.jump(maxf(minf(limit, _length.value - pull * delta), 0.0))
@@ -61,14 +66,23 @@ func get_headroom(space: PhysicsDirectSpaceState3D, body: Vector3, back: Vector3
 	return up * minf(_sweep(body, body + rise), _sweep(behind, behind + rise))
 
 
+## 注視点を pivot に置いて back へ伸ばすときに、壁までに取れる長さ m。
+func get_room(space: PhysicsDirectSpaceState3D, anchor: Vector3, pivot: Vector3, back: Vector3, reach: float) -> float:
+	_space = space
+	pivot = _slide(anchor, pivot)
+	return reach * _sweep(pivot, pivot + back * reach)
+
+
 ## 先の時刻に腕が届く長さを見て、間に合うように縮む速さ m/s。当たらなければ 0。
 func _foresee(pivot: Vector3, back: Vector3, reach: float, drift: Vector3, turn: float) -> float:
 	if drift.length() < MOVING and absf(turn) < MOVING:
 		return 0.0
 	var speed := 0.0
+	var way := drift * _tuning.foresee_time
+	var free := _sweep(pivot, pivot + way)  # 進む道はまっすぐなので、1 回で全部の時刻が分かる
 	for step: int in range(1, FORESEE_STEPS + 1):
 		var time := _tuning.foresee_time * step / FORESEE_STEPS
-		var at := _slide(pivot, pivot + drift * time)
+		var at := pivot + way * minf(float(step) / FORESEE_STEPS, free)
 		var limit := reach * _sweep(at, at + back.rotated(Vector3.UP, turn * time) * reach)
 		speed = maxf(speed, (_length.value - limit) / time)
 	return speed
@@ -85,7 +99,8 @@ func _lift(pivot: Vector3, view: Basis) -> Transform3D:
 
 
 func _slide(from: Vector3, to: Vector3) -> Vector3:
-	return from.lerp(to, _sweep(from, to))
+	var share := _sweep(from, to)
+	return to if share >= 1.0 else from.lerp(to, maxf(share - SKIN / from.distance_to(to), 0.0))
 
 
 ## 球を動かせる割合 0〜1。
