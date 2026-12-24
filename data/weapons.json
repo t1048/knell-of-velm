@@ -3,28 +3,28 @@
   "weapons": {
     "keeper_sword": {
       "name": "鐘守の直剣",
-      "description": "鐘守の家に伝わる直剣。素直な三連撃を持つ。",
+      "description": "素直に三度つながる剣。\n古い綱を切り、新しい綱に替えるための物。\n柄に、綱の跡が残っている。",
       "power": 100, "strength_scale": 1.0, "resonance_scale": 0.3, "critical": 3.0, "blade_length": 0.95,
       "light": ["sword_light_1", "sword_light_2", "sword_light_3"],
       "heavy": "sword_heavy", "run": "sword_run", "dodge": "sword_dodge"
     },
     "cleaver": {
       "name": "大鉈",
-      "description": "厚く重い鉈。振りは遅いが、軽い攻撃では止まらず、相手の構えを崩しやすい。",
+      "description": "遅くて重い。相手の構えを崩しやすい。\n塩漬け蔵の道具。柄に豚の脂がしみている。\n刃だけは、よく研いである。",
       "power": 152, "strength_scale": 1.4, "resonance_scale": 0.0, "critical": 2.6, "blade_length": 1.0,
       "light": ["cleaver_light_1", "cleaver_light_2"],
       "heavy": "cleaver_heavy", "run": "cleaver_run", "dodge": "cleaver_dodge"
     },
     "long_spear": {
       "name": "長槍",
-      "description": "遠くから細く突く槍。懐に入られると弱い。",
+      "description": "遠くから細く突ける。懐に入られると弱い。\n墓所の番の槍。穂先は外でなく、\n棺のほうへ向けて持つ決まりだった。",
       "power": 92, "strength_scale": 0.9, "resonance_scale": 0.2, "critical": 2.8, "blade_length": 1.75,
       "light": ["spear_light_1", "spear_light_2"],
       "heavy": "spear_heavy", "run": "spear_run", "dodge": "spear_dodge"
     },
     "royal_sword": {
       "name": "王の剣",
-      "description": "共鳴に応える剣。力を溜めた強攻撃が、響きの波を放つ。",
+      "description": "溜めた強攻撃が、響きの波を放つ。\n抜くとよく鳴るので、子が寝る部屋では\n抜かなかった。のちに、墓の床へ立てた。",
       "power": 118, "strength_scale": 0.8, "resonance_scale": 1.2, "critical": 3.2, "blade_length": 1.1,
       "light": ["sword_light_1", "sword_light_2", "sword_light_3"],
       "heavy": "royal_heavy", "run": "sword_run", "dodge": "sword_dodge",
@@ -34,7 +34,7 @@
   "shields": {
     "keeper_shield": {
       "name": "鐘守の盾",
-      "description": "鐘守の盾。物理をよく防ぐが、共鳴と火は通しやすい。",
+      "description": "武器はよく防ぐ。響きと火は通しやすい。\n丸い縁は、鐘の形。雨の日は伏せて、\n火種を守るのに使った。",
       "cut_physical": 0.9, "cut_resonance": 0.55, "cut_fire": 0.6, "stability": 0.45, "guard_angle": 60
     }
   }

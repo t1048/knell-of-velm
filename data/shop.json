@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "shop": [
+    { "item": "bell_shard", "price": 400, "stock": 4 }
+  ]
+}

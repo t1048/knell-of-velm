@@ -3,13 +3,13 @@
   "arts": {
     "art_shockwave": {
       "name": "響撃",
-      "description": "前方へ衝撃波を放つ。盾を貫き、脆い壁を壊す。",
+      "description": "前へ衝撃の波を放つ。盾を抜き、脆い壁を割る。\n胸の鐘を、内から強く打つ。\n割れた鐘でも、これだけは鳴る。",
       "cost": 40, "move": "art_shockwave",
       "power": 130, "range": 6.0, "angle": 35, "speed": 18.0, "height": 1.8, "thickness": 0.8
     },
     "art_clear": {
       "name": "清鐘",
-      "description": "武器を澄んだ音で満たす。しばらくの間、攻撃力とスタミナの回復が上がる。",
+      "description": "しばらく攻撃が重く、スタミナが早く戻る。\n屋根の祠の小鐘から移した響き。\n割れ目を避けて、そっと打つ。",
       "cost": 60, "move": "art_clear",
       "duration": 20.0, "attack_mult": 1.2, "stamina_regen_mult": 1.25, "warn_time": 3.0
     }
