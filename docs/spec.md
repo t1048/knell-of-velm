@@ -443,6 +443,7 @@
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
+| KIT-6 | 遠景の塔・街・岸に石の表情を付ける（ディレクターの指摘 2026-12-25） | B | tools/blender/world/、assets/world/common/、assets/world/shared/ | WLD-16 | B | 未 |
 | OPT-1a | 灯した灯鐘の重さ・岸の組み直し・区域の境の引っかかり | A | src/world/、src/world/levels/a_shore/、src/fx/ | WLD-16、GATE-2b | G | 進行中 |
 | OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 未 |
 | POL-1 | 仮の素材・`STUB`・未使用の ID・文言の抜けの一掃 | A | （見つけた部品） | PLAY-4 | G | 未 |

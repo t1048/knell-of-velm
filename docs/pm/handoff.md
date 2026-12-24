@@ -21,7 +21,7 @@
 
 | 行 | dispatch | 次にすること |
 |---|---|---|
-| OPT-1a（灯鐘の重さ・岸の組み直し・境の引っかかり） | (ID は worker-list) | 前の「OPT-1 で」の項目のうち引っかかりはここ、残りは OPT-1b |
+| OPT-1a（灯鐘の重さ・岸の組み直し・境の引っかかり） | (ID は worker-list) | 前の「OPT-1 で」の項目のうち引っかかりはここ、残りは OPT-1b 。**次に空いた枠は KIT-6**（遠景の塔。`_tmp_specs/kit6.md` は作成済み。ディレクターの指摘） |
 | END-1a（結末の仕組みと弔鐘） | (ID は worker-list) | 次は END-1b（WLD-15b の後）。空き枠: WLD-16（WLD-15a の後）、REL-1 の書き出しテンプレートの導入（早めに。R-08） |
 | WLD-15b（沈王の戦いの場） | (ID は worker-list) | 次は END-1b → GATE-3・REV-4 |
 
