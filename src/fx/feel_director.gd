@@ -65,8 +65,8 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 			if result.just_broken:
 				_play(&"poise_broken", at, _spray(hit, attacker), felt)
 			else:
-				_play(&"hit_light" if hit.weight == Defs.HitWeight.LIGHT else &"hit_heavy", at,
-						_spray(hit, attacker), felt)
+				var kind := &"hit_light" if hit.weight == Defs.HitWeight.LIGHT else &"hit_heavy"
+				_play(&"hit_shaft" if hit.glancing else kind, at, _spray(hit, attacker), felt)
 
 
 ## 刺さった・抜けた。way は散る向き: 1 = 刃の進む向き、-1 = 引く向き。

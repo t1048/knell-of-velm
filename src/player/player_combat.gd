@@ -6,7 +6,7 @@ extends Node
 const LOCKABLE := &"lockable"
 const RUN_MARGIN := 0.5  ## 走りとダッシュの速さの、この割合より速ければダッシュ中とみなす
 const STICK_SHARE := 0.5  ## 移動の入力があるときは、寄せる相手をこの割合まで入力の向きに絞る
-const BLADE_RADIUS := 0.08  ## 刃の判定の太さ m
+const WAVE_SOUND := &"royal_wave"
 const LINK_BLEND := 0.08  ## 続きとして作ったクリップどうし・立ちや回避からのつなぎ 秒
 const SHIFT_BLEND := 0.14  ## 振り抜いた姿勢から、構えで始まる技へ移るとき
 
@@ -41,12 +41,29 @@ func set_weapon(weapon: WeaponData) -> void:
 	_weapon = weapon
 	_next = &""
 	var blade := _hitboxes.get_node(^"weapon") as Hitbox
-	# 武器の原点は握り、+Y が刃先（architecture.md 12.1）。握りから刃先までを覆う。
-	var shape := CapsuleShape3D.new()
-	shape.radius = BLADE_RADIUS
-	shape.height = weapon.blade_length
-	blade.shape = shape
-	blade.local_offset = Transform3D(Basis.IDENTITY, Vector3.UP * weapon.blade_length * 0.5)
+	# 武器の原点は握り、+Y が刃先、+Z が切る側（architecture.md 12.1）。柄のある武器は、柄と穂に分ける。
+	blade.shape = _make_blade(weapon)
+	blade.local_offset = Transform3D(Basis.IDENTITY, Vector3(0.0,
+			(weapon.shaft_length + weapon.blade_length) * 0.5, (weapon.blade_edge.y - weapon.blade_edge.x) * 0.5))
+	blade.weak_shape = _make_rod(weapon.shaft_length, weapon.blade_radius) if weapon.shaft_length > 0.0 else null
+	blade.weak_offset = Transform3D(Basis.IDENTITY, Vector3.UP * weapon.shaft_length * 0.5)
+
+
+## 幅のある刃は板、ほかは丸い棒。
+func _make_blade(weapon: WeaponData) -> Shape3D:
+	var length := weapon.blade_length - weapon.shaft_length
+	if weapon.blade_edge == Vector2.ZERO:
+		return _make_rod(length, weapon.blade_radius)
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(weapon.blade_radius * 2.0, length, weapon.blade_edge.x + weapon.blade_edge.y)
+	return slab
+
+
+func _make_rod(length: float, radius: float) -> CapsuleShape3D:
+	var rod := CapsuleShape3D.new()
+	rod.radius = radius
+	rod.height = length
+	return rod
 
 
 ## 今の技。攻撃していなければ null。敵が、振り始めと隙を読むのに使う。
@@ -95,12 +112,14 @@ func begin(move: MoveData) -> void:
 func finish() -> void:
 	_player.end_hitboxes()
 	_poise.set_armor(0.0)
+	_player.get_looks().set_blade_glow(false)
 	_move = null
 
 
-## 十分に溜めた。この一振りの威力と体幹が上がる。
+## 十分に溜めた。この一振りの威力と体幹が上がる。波を出す武器は、放つまで刃が光る。
 func charge() -> void:
 	_charged = true
+	_player.get_looks().set_blade_glow(_sends_wave())
 	_player.charge_ready.emit()
 
 
@@ -118,7 +137,7 @@ func update_armor(time: float) -> void:
 ## 攻撃を向ける相手。ロックオン中はその相手。していなければ、届く距離にいて、振る前に向き直れる角度の、
 ## いちばん正面に近い相手。wish は移動の入力の向き（無ければ ZERO）。いなければ null。
 func find_target(wish: Vector3) -> ActorBase:
-	return find_ahead(wish, _weapon.blade_length + _move.lunge.z + _tuning.lock_stop_distance, _move.track_until)
+	return find_ahead(wish, _weapon.blade_length + _move.lunge.z + _tuning.aim_margin, _move.track_until)
 
 
 ## 同じ選び方で、reach m 以内・seconds 秒で向き直れる相手。鐘技も使う。
@@ -191,14 +210,52 @@ func _make_hit(index: int) -> HitData:
 	return hit
 
 
+## 柄で当たったとき（懐に入られた長槍）。
+func _weaken(hit: HitData) -> HitData:
+	if _weapon.shaft_length <= 0.0:
+		return null
+	var weak := hit.copy()
+	weak.damage *= _weapon.shaft_mult
+	weak.poise_damage *= _weapon.shaft_mult
+	weak.hit_stop *= _weapon.shaft_mult
+	weak.weight = Defs.HitWeight.LIGHT
+	weak.glancing = true
+	return weak
+
+
+# --- 王の剣の波（combat.md 8 章） ---
+
+func _sends_wave() -> bool:
+	return _charged and _move != null and _move.id == _weapon.heavy and _weapon.wave_range > 0.0
+
+
+## 足もとから前へ、床を伝う響きの波。刃とは別に当たり、壁で止まる。
+func _send_wave() -> void:
+	_player.get_looks().set_blade_glow(false)
+	var hit := HitData.new()
+	hit.attacker = _player
+	hit.move_id = _move.id
+	hit.damage = get_power() * _weapon.wave_mult
+	hit.damage_type = Defs.DamageType.RESONANCE
+	hit.poise_damage = _weapon.wave_poise
+	var wave := _player.get_arts().add_ring()
+	wave.arc = _weapon.wave_angle
+	wave.glow = PlayerArts.WAVE_GLOW
+	wave.start(hit, _weapon.wave_range, _weapon.wave_speed, _weapon.wave_height, _weapon.wave_thickness)
+	AudioManager.play_sfx_at(WAVE_SOUND, _player.get_lock_point())
+
+
 func _on_active_started(index: int) -> void:
 	if _move == null or _move.hitbox == &"":
 		return
 	_hitbox = _hitboxes.get_node_or_null(NodePath(String(_move.hitbox))) as Hitbox
 	if _hitbox != null:
-		_hitbox.begin(_make_hit(index))
+		var hit := _make_hit(index)
+		_hitbox.begin(hit, _weaken(hit))
 	else:
 		push_error("PlayerCombat: 判定 %s がない（%s）" % [_move.hitbox, _move.id])
+	if _sends_wave():
+		_send_wave()
 
 
 func _on_active_ended(_index: int) -> void:

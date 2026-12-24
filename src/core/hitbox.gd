@@ -18,9 +18,13 @@ const WALL_MASK := 1  ## 物理レイヤー 1（world）。手すり（world_low
 @export var local_offset: Transform3D  ## 骨（または自分）から見た形の位置
 ## 壁の確認の起点。true = 攻撃側の胸（近接）。false = 判定の形の中心（弾・火だまり・床を伝う波。床に埋めない）
 @export var sees_from_body: bool = true
+## 刃の手前の、効きの弱い所（槍の柄）。無ければ null。1 振りで同じ相手に当たるのは、shape と合わせて 1 回
+var weak_shape: Shape3D
+var weak_offset: Transform3D  ## 骨（または自分）から見た、その位置
 @export var ignores_walls: bool = false  ## 壁の向こうにも当たる（大鐘の衝撃波など）
 
 var _hit: HitData
+var _weak_hit: HitData  ## 効きの弱い所で当たったときの雛形。null なら調べない
 var _struck: Array[Hurtbox] = []
 var _skeleton: Skeleton3D
 var _bone: int = -1
@@ -35,15 +39,18 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
-## 判定の開始。当てた相手の記録を消す。hit は雛形で、相手ごとに写しを渡す。
-func begin(hit: HitData) -> void:
+## 判定の開始。当てた相手の記録を消す。hit は雛形で、相手ごとに写しを渡す。weak_hit は weak_shape で当たったとき。
+func begin(hit: HitData, weak_hit: HitData = null) -> void:
 	if hit == null or shape == null:
 		push_error("Hitbox %s: hit か shape がない" % name)
 		return
 	_hit = hit
+	_weak_hit = weak_hit if weak_shape != null else null
 	_struck.clear()
 	_find_bone()
-	_reach = _measure_reach()
+	_reach = _measure_reach(shape)
+	if _weak_hit != null:
+		_reach = maxf(_reach, _get_weak_place().origin.length() + _measure_reach(weak_shape))
 	_last = _blade_transform()
 	_fresh = true
 	set_physics_process(true)
@@ -51,6 +58,7 @@ func begin(hit: HitData) -> void:
 
 func end() -> void:
 	_hit = null
+	_weak_hit = null
 	set_physics_process(false)
 
 
@@ -76,10 +84,23 @@ func _physics_process(_delta: float) -> void:
 			return
 
 
+## 同じ刻みで両方に触れた相手は、shape のほうで当たる。
 func _check_at(blade: Transform3D) -> void:
+	var current := _hit
+	_check_shape(shape, blade, _hit)
+	if _weak_hit != null and _hit == current:
+		_check_shape(weak_shape, blade * _get_weak_place(), _weak_hit)
+
+
+## shape から見た weak_shape の位置。
+func _get_weak_place() -> Transform3D:
+	return local_offset.affine_inverse() * weak_offset
+
+
+func _check_shape(form: Shape3D, blade: Transform3D, source: HitData) -> void:
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
+	query.shape = form
 	query.transform = blade
 	query.collision_mask = get_target_mask(_attacker())
 	query.collide_with_areas = true
@@ -99,7 +120,7 @@ func _check_at(blade: Transform3D) -> void:
 		if _is_behind_wall(target, point, blade.origin):
 			continue  # 記録しない。同じ振りの後の刻みで壁から出れば当たる
 		_struck.append(target)
-		target.take_hit(_make_hit(target, point))
+		target.take_hit(_make_hit(source, target, point))
 		touched.emit(target, point)
 		if _hit != current:
 			return
@@ -128,8 +149,8 @@ static func is_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vect
 	return wall != target.receiver and not wall.is_ancestor_of(target)
 
 
-func _make_hit(target: Hurtbox, point: Vector3) -> HitData:
-	var hit := _hit.copy()
+func _make_hit(source: HitData, target: Hurtbox, point: Vector3) -> HitData:
+	var hit := source.copy()
 	var attacker := _attacker()
 	hit.attacker = attacker
 	hit.position = point
@@ -185,18 +206,18 @@ func _find_bone() -> void:
 
 
 ## 形を囲む箱の、いちばん遠い角まで。get_debug_mesh は描画のメッシュを作るので 1 回に 15〜26 ms 掛かる。使わない。
-func _measure_reach() -> float:
-	if shape is CapsuleShape3D:
-		var capsule := shape as CapsuleShape3D
+func _measure_reach(form: Shape3D) -> float:
+	if form is CapsuleShape3D:
+		var capsule := form as CapsuleShape3D
 		return Vector3(capsule.radius, capsule.height * 0.5, capsule.radius).length()
-	if shape is CylinderShape3D:
-		var cylinder := shape as CylinderShape3D
+	if form is CylinderShape3D:
+		var cylinder := form as CylinderShape3D
 		return Vector3(cylinder.radius, cylinder.height * 0.5, cylinder.radius).length()
-	if shape is SphereShape3D:
-		return (shape as SphereShape3D).radius * sqrt(3.0)
-	if shape is BoxShape3D:
-		return (shape as BoxShape3D).size.length() * 0.5
-	var box := shape.get_debug_mesh().get_aabb()
+	if form is SphereShape3D:
+		return (form as SphereShape3D).radius * sqrt(3.0)
+	if form is BoxShape3D:
+		return (form as BoxShape3D).size.length() * 0.5
+	var box := form.get_debug_mesh().get_aabb()
 	var farthest := 0.0
 	for i: int in 8:
 		farthest = maxf(farthest, box.get_endpoint(i).length())

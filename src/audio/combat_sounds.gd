@@ -133,7 +133,7 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 			AudioManager.play_sfx_at(&"hit_light", at, mix.under_hurt_db)
 		Defs.Outcome.HIT, Defs.Outcome.KILLED:
 			var broke := result.just_broken and result.outcome == Defs.Outcome.HIT
-			AudioManager.play_sfx_at(_contact(hit, target), at, mix.under_break_db if broke else 0.0)
+			AudioManager.play_sfx_at(_contact(hit, target), at, mix.under_break_db if broke or hit.glancing else 0.0)
 			if _chime and hit.attacker is Player:
 				AudioManager.play_sfx_at(&"hit_clear", at)
 			if broke:

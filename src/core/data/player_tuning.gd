@@ -53,7 +53,7 @@ var dodge_tap_time: float = 0.22  ## これより短い押しが回避、長け�
 var buffer_time: float = 0.25  ## 先行入力を覚える秒
 var combo_reset: float = 0.8  ## 空くと 1 段目から
 var charge_min: float = 0.4  ## これ以上溜めると charged_mult と charged_poise が効く
-var lock_stop_distance: float = 0.9  ## ロックオン中の前進が止まる、相手の手前 m
+var aim_margin: float = 0.9  ## 攻撃を向ける相手を探す距離 = 刃の長さ + 前進 + これ m
 
 ## 受け流しと致命（正面の致命が届く距離は EnemyData.critical_range、2 体の間合いは EnemyData.critical_gap）
 var parry_window: Vector2 = Vector2(0.08, 0.28)

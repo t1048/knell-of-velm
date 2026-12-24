@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://src/world/objects/kill_zone.gd" id="o_kill"]
 [ext_resource type="Script" path="res://src/main/samples/sample_rope.gd" id="s_rope"]
 [ext_resource type="Script" path="res://src/main/samples/sample_trade.gd" id="s_trade"]
+[ext_resource type="Script" path="res://src/main/samples/sample_rack.gd" id="s_rack"]
 [ext_resource type="PackedScene" path="res://assets/world/b_town/barrel.glb" id="k_barrel"]
 [ext_resource type="PackedScene" path="res://assets/world/b_town/forge_set.glb" id="k_forge"]
 [ext_resource type="PackedScene" path="res://assets/world/a_shore/tub_a.glb" id="k_tub"]
@@ -1515,6 +1516,11 @@ prompt_key = &"prompt_knell"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 5)
 script = ExtResource("s_trade")
 look = ExtResource("k_tub")
+prompt_key = &"prompt_pickup"
+
+[node name="WeaponRack" type="Area3D" parent="Interactables"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0, -0.6)
+script = ExtResource("s_rack")
 prompt_key = &"prompt_pickup"
 
 [node name="TradeShop" type="Area3D" parent="Interactables"]

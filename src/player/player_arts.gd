@@ -142,14 +142,14 @@ func _send_wave() -> void:
 	hit.parryable = _move.is_parryable(0)
 	hit.evadable = _move.evadable
 	hit.hit_stop = _move.hit_stop
-	var wave := _add_ring()
+	var wave := add_ring()
 	wave.arc = _art.angle
 	wave.glow = WAVE_GLOW
 	wave.start(hit, _art.range, _art.speed, _art.height, _art.thickness)
 
 
-## 主人公の足もとから、前を向けて置く。主人公が動いても、輪は鳴らした所から広がる。
-func _add_ring() -> RingWave:
+## 主人公の足もとから、前を向けて置く。武器の波（PlayerCombat）も使う。主人公が動いても、輪は鳴らした所から広がる。
+func add_ring() -> RingWave:
 	var ring := RingWave.new()
 	_player.get_parent().add_child(ring)
 	ring.global_transform = Transform3D(Basis.looking_at(_player.get_facing()), _player.global_position)
@@ -163,7 +163,7 @@ func _start_clear() -> void:
 	_clear = _art
 	_left = _art.duration
 	AudioManager.set_hit_chime(true)
-	_add_ring().start(null, CHIME.x, CHIME.y, CHIME.z, CHIME.w)
+	add_ring().start(null, CHIME.x, CHIME.y, CHIME.z, CHIME.w)
 
 
 ## 音を出さずに終える。光は _update_glow が消す。

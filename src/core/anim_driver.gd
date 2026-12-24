@@ -36,6 +36,7 @@ var _length: float = 0.0  ## data の長さ。.glb の長さはコマに丸め�
 var _speed: float = 1.0
 var _time: float = 0.0  ## data の秒。ループでは 1 周の中の秒
 var _start_rate: float = 1.0  ## play に渡した速さ
+var _blend: float = 0.0  ## 今の動きへつなぐ秒
 var _events: Array[Dictionary] = []  ## 時刻の順
 var _next_event: int = 0
 var _windows: Array[Phase] = []
@@ -159,6 +160,16 @@ func get_time() -> float:
 	return _time
 
 
+## 求められているクリップ。上半身の重ねは含まない。
+func get_clip() -> StringName:
+	return _clip
+
+
+## そのクリップへ、前の動きからつなぐのにかける秒。
+func get_blend() -> float:
+	return _blend
+
+
 func has_clip(clip: StringName) -> bool:
 	return _player != null and _player.has_animation(clip)
 
@@ -228,6 +239,7 @@ func _begin(clip: StringName, move: MoveData, loop: bool, speed: float, blend: f
 	_move = move
 	_loop = loop
 	_speed = speed
+	_blend = maxf(blend, 0.0)
 	_held = false
 	_finished = false
 	if _player == null:

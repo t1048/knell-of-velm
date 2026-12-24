@@ -48,7 +48,7 @@ func physics_update(delta: float) -> void:
 	player.get_combat().update_armor(time)
 	if time < _move.track_until:
 		_aim(delta)
-	player.get_motor().lunge(delta, _target if is_instance_valid(_target) else null, tuning.lock_stop_distance)
+	player.get_motor().lunge(delta, _target if is_instance_valid(_target) else null, player.get_weapon().stop_distance)
 
 
 ## 離すか、上限まで溜めたら放つ。

@@ -45,7 +45,7 @@
     "buffer_time": 0.25,
     "combo_reset": 0.8,
     "charge_min": 0.4,
-    "lock_stop_distance": 0.9,
+    "aim_margin": 0.9,
 
     "parry_window": [0.08, 0.28],
     "parry_angle": 60.0,

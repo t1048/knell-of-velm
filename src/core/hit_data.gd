@@ -15,6 +15,7 @@ var guardable: bool = true
 var parryable: bool = false
 var evadable: bool = true
 var hit_stop: float = 0.06
+var glancing: bool = false  ## 効きの弱い所（槍の柄）で当たった。手応えの絵と音を軽くする
 var stops_attacker: bool = true  ## 当たった瞬間に、攻撃側も止まるか。輪は 2 体目から false
 
 
@@ -34,5 +35,6 @@ func copy() -> HitData:
 	other.parryable = parryable
 	other.evadable = evadable
 	other.hit_stop = hit_stop
+	other.glancing = glancing
 	other.stops_attacker = stops_attacker
 	return other

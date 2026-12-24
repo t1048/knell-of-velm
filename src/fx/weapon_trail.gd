@@ -49,8 +49,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var blade := _hitbox.shape as CapsuleShape3D
-	if not _hitbox.is_active() or blade == null:
+	var length := _get_length(_hitbox.shape)
+	if not _hitbox.is_active() or length <= 0.0:
 		_swinging = false
 		return
 	var now := _blade_transform()
@@ -60,12 +60,12 @@ func _physics_process(_delta: float) -> void:
 		_swinging = true
 		_clear()
 		_swing = Vector3.ZERO
-		_add_point(now, blade.height, 0.0)
+		_add_point(now, length, 0.0)
 	else:
-		_swing = now * _tip(blade.height) - _last * _tip(blade.height)
+		_swing = now * _tip(length) - _last * _tip(length)
 		for step: int in range(1, STEPS + 1):
 			var share := float(step) / STEPS
-			_add_point(_last.interpolate_with(now, share), blade.height,
+			_add_point(_last.interpolate_with(now, share), length,
 					(1.0 - share) * get_physics_process_delta_time())
 	_last = now
 
@@ -97,6 +97,15 @@ func _add_point(blade: Transform3D, length: float, age: float) -> void:
 	_roots.append(blade * Vector3(0.0, (ROOT - 0.5) * length, 0.0))
 	_tips.append(blade * _tip(length))
 	_ages.append(age)
+
+
+## 刃の長さ。+Y に沿った棒と、主人公の幅のある刃だけに出す。盾や体の当たりには出さない。
+func _get_length(form: Shape3D) -> float:
+	if form is CapsuleShape3D:
+		return (form as CapsuleShape3D).height
+	if form is BoxShape3D and _hitbox.actor is Player:
+		return (form as BoxShape3D).size.y
+	return 0.0
 
 
 func _tip(length: float) -> Vector3:
