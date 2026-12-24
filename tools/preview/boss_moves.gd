@@ -7,6 +7,7 @@ extends RefCounted
 
 const Preview = preload("res://tools/preview/character_preview.gd")
 const Izel = preload("res://tools/preview/izel_stage.gd")
+const Oldren = preload("res://tools/preview/oldren_stage.gd")
 const DANGER := Color("#FF4B1F")
 const STILLS: Dictionary[String, Array] = {
 	"intro": [0.0, 1.1, 1.4, 2.6, 2.9, 3.2, 3.6, 4.0, 4.3, 5.0],
@@ -14,6 +15,7 @@ const STILLS: Dictionary[String, Array] = {
 	"izel intro": [0.0, 1.9, 2.3, 2.6, 2.8, 3.1, 3.4, 3.7, 4.0, 4.3],  # story.md 9.1 の秒
 	"izel death": [0.0, 0.15, 0.3, 0.6, 0.8, 1.0, 1.4, 1.8, 2.2, 3.0],
 	"oldren intro": [0.0, 1.0, 1.4, 2.0, 4.35, 4.6, 5.0, 5.4, 5.65, 6.0],
+	"oldren phase_change": [0.0, 0.3, 0.85, 1.0, 1.9, 2.8, 3.55, 3.7, 4.4, 4.96, 5.06, 5.4, 5.7, 6.0],
 	"oldren death": [0.0, 0.16, 0.42, 0.64, 1.0, 1.5, 2.22, 2.62, 3.0, 3.4],
 }
 
@@ -62,6 +64,12 @@ func _strip_move(id: String, move: Dictionary) -> void:
 		times = [0.0, from * 0.45, from - 0.25, from - 0.05, from, from + 0.10, minf(to + 0.40, length), (to + length) * 0.5]
 	if active.size() > 1:
 		times = [0.0, from - 0.06, (from + active[0][1]) * 0.5, active[0][1], active[1][0] - 0.06, (active[1][0] + to) * 0.5, to, to + 0.35]
+	if active.size() > 2:  # 3 連より多い技は、どの判定も始めと終わりを撮る
+		times = [0.0, from - 0.1]
+		for span: Array in active:
+			times.append_array([span[0], (float(span[0]) + float(span[1])) * 0.5, span[1]])
+		times.append_array([float(active[-1][0]) - 0.5, float(active[-1][0]) - 0.1, to + 0.5, to + 1.0, (to + 1.0 + length) * 0.5])
+		times.sort()
 	var shots: Array[Image] = []
 	for azimuth: float in [12.0, 90.0]:
 		for time: float in times:
@@ -89,6 +97,7 @@ func _strip_clip(clip: String) -> void:
 	for azimuth: float in [15.0, 80.0]:
 		for time: float in times:
 			_p.pose(clip, time)
+			_dress(clip, time)
 			if _p.character == "izel":
 				Izel.grow(_p.get_model(), Izel.share_at(clip, time))
 			_p.look(azimuth, 0.4, 9.5 * _k, Vector3(0, 1.75 * _k, 0))
@@ -116,10 +125,11 @@ func _tells() -> void:
 			var move: Dictionary = _moves.get(id, {})
 			var gap: float = 4.0 if move.is_empty() else clampf((float(move["range"][0]) + float(move["range"][1])) * 0.5, 1.5, 7.0)
 			var time: float = 0.0 if move.is_empty() else float(move["active"][0][0]) - 0.05
-			if not move.is_empty() and move.has("lunge") and float(move["active"][0][0]) - float(move["lunge"][0]) > 0.3:  # 跳び込みは、踏み切りの前に止まる
+			if not move.is_empty() and move.has("lunge") and float(move["active"][0][0]) - float(move["lunge"][0]) > 0.19:  # 跳び込みと大薙ぎは、踏み切りの前に止まる
 				time = float(move["lunge"][0]) - 0.1
 			if move.is_empty():
 				_p.pose("idle", 0.0)
+				_dress("idle", 0.0)
 			else:
 				_at(id, move, time)
 				if not dark:
@@ -129,13 +139,32 @@ func _tells() -> void:
 			shots.append(await _p.shot(Vector2i(560, 400)))
 			if not dark:
 				_glow(false)
-	_p.save(shots, _moves.size() + 1 if _moves.size() < 6 else 4, "godot_%s_tells.png" % _p.character)
+	_p.save(shots, _moves.size() + 1 if _moves.size() < 6 else 5 if _moves.size() == 9 else 4, "godot_%s_tells.png" % _p.character)
 
 
 func _at(id: String, move: Dictionary, time: float) -> void:
 	_p.pose(id, time)
-	var lunge: Array = move.get("lunge", [0.0, 1.0, 0.0])
-	_p.get_body().position.z = -float(lunge[2]) * clampf((time - float(lunge[0])) / (float(lunge[1]) - float(lunge[0])), 0.0, 1.0)
+	_dress(id, time)
+	var steps: Array = [move.get("lunge", [0.0, 1.0, 0.0])]
+	for event: Array in move.get("events", []):
+		if event[1] == "dash":  # 2 回目からの前進。"距離 m,秒"
+			var parts := (event[2] as String).split_floats(",")
+			steps.append([event[0], float(event[0]) + parts[1], parts[0]])
+	var gone := 0.0
+	for step: Array in steps:
+		gone += float(step[2]) * clampf((time - float(step[0])) / (float(step[1]) - float(step[0])), 0.0, 1.0)
+	_p.get_body().position.z = -gone
+
+
+## 沈王は、段階で頭と胸の光が変わる。1 段階目の技と動きは弔い布、2 段階目の技は布の無い姿、変わり目はその途中。
+func _dress(id: String, time: float) -> void:
+	if _p.character != "oldren":
+		return
+	if id == "phase_change":
+		Oldren.unwrap(_p.get_model(), clampf(time, 0.0, 1.0))
+		Oldren.light_up(_p.get_model(), clampf((time - 4.4) / 0.6, 0.0, 1.0))
+	else:
+		Oldren.phase(_p.get_model(), 2 if id in ["bell_toll", "toll_slam", "tide_sweep", "king_frenzy"] else 1)
 
 
 func _is_lit(move: Dictionary, time: float) -> bool:

@@ -1,4 +1,4 @@
-"""沈王オルドレンのクリップ。待機・移動と、体の癖 (MANNER) をここに書く。技は oldren_attacks.py、崩れ・致命・登場・撃破は oldren_rites.py、剣を動かす道具は oldren_hold.py。
+"""沈王オルドレンのクリップ。待機・移動と、体の癖 (MANNER) をここに書く。技は oldren_attacks.py (1 段階目) と oldren_second.py (2 段階目と段階の変わり目)、崩れ・致命・登場・撃破は oldren_rites.py、剣を動かす道具は oldren_hold.py。
 時刻は data/moves/oldren.json から読む。腕の値は、水平の胸の座標 (kov/shared.py の先頭)。
 
 構え: 両手剣の先を右前の床に付けたまま片手で支え、左の素手は、寝台の子を寝かしつける高さに浮いている。体は動かず、息だけが大きい。
@@ -18,12 +18,13 @@ from kov.polearm import strike
 from kov.rig import Rig
 import izel_hem
 import oldren_rites as rites
-from oldren_attacks import HITBOX, Moves, NAMES as ATTACKS  # noqa: F401  (HITBOX は check_actor.py と build.py が読む)
+import oldren_second as second
+from oldren_attacks import HITBOX, NAMES as ATTACKS  # noqa: F401  (HITBOX は check_actor.py と build.py が読む)
 from oldren_hold import heel
 from oldren_model import BUILD, GRIP2, SWORD_TIP
 
 izel_hem.use("oldren_model", ("Cloak", "Skirt"))
-CLIPS = ["idle", "walk_f", "run_f", "strafe_l", "strafe_r", "stagger", "crit_victim_front", "death", "intro", *ATTACKS]
+CLIPS = ["idle", "walk_f", "run_f", "strafe_l", "strafe_r", "stagger", "crit_victim_front", "death", "intro", "phase_change", *ATTACKS, *second.NAMES]
 TRY = ["try_sweep"]
 if "--try" in sys.argv:
     os.environ["OLDREN_TRY"] = "1"                          # 並行に計算する側 (solve_clips.py) にも伝わる
@@ -143,11 +144,11 @@ def try_sweep():
 def build(only=None):
     m, tm = MANNER, times("oldren")
     n, v = (lambda k: tm["clips"][k]["length"]), (lambda k: tm["clips"][k]["speed"])
-    moves = Moves(m, tm)
+    moves = second.Second(m, tm)
     make = {"idle": lambda: idle(n("idle")), "walk_f": lambda: walk(n("walk_f"), v("walk_f")), "run_f": lambda: run(n("run_f"), v("run_f")),
             "strafe_l": lambda: strafe(n("strafe_l"), v("strafe_l"), "strafe_l", 1), "strafe_r": lambda: strafe(n("strafe_r"), v("strafe_r"), "strafe_r", -1),
             **{k: (lambda k=k: getattr(rites, k)(m, n(k))) for k in ("stagger", "crit_victim_front", "death", "intro")},
-            **{k: getattr(moves, k) for k in ATTACKS}, **{k: globals()[k] for k in TRY}}
+            "phase_change": lambda: second.phase_change(m, n("phase_change")), **{k: getattr(moves, k) for k in [*ATTACKS, *second.NAMES]}, **{k: globals()[k] for k in TRY}}
     clips = [lying(make[k]()) for k in [*CLIPS, *TRY] if (k in NAMES if only is None else k in only)]
     for c in clips:                                         # 登場と撃破では剣が手を離れる。ほかのクリップにも剣の位置のキーを書き、途中で切り替わっても手へ戻るようにする
         c.free = ("WeaponR",)

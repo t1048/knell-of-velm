@@ -109,7 +109,7 @@
         },
         {
           "health": 3800, "poise": 300, "wait": [0.35, 0.9], "camera_distance": 6.6, "clip": "phase_change",
-          "moves": ["king_double", "king_overhead", "king_thrust", "king_leap"]
+          "moves": ["king_double", "king_overhead", "king_thrust", "king_leap", "bell_toll", "toll_slam", "tide_sweep", "king_frenzy"]
         }
       ]
     }

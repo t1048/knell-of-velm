@@ -1,4 +1,4 @@
-"""沈王オルドレンの 1 段階目の技 5。時刻は data/moves/oldren.json から読む。2 段階目の技 4 は CHR-23 が足す。
+"""沈王オルドレンの 1 段階目の技 5。時刻は data/moves/oldren.json から読む。2 段階目の技 4 は oldren_second.py。
 
 どの技も、足と root → 腰 → 背骨 → 剣 (世界の方位と仰角。kov/polearm.py) → 右手の順に書く。左手は柄に付いてくる。
 構えの輪郭: 二連斬り = 立ったまま、剣を右の脇に寝かせる / 振り下ろし = 頭上へまっすぐ上げ、長く止まる / 突き = 左の腰だめで先が相手を向く
@@ -11,7 +11,8 @@ from oldren_model import GRIP2
 from oldren_hold import grip, let_go, ride, swing
 
 # 当たりの形: 骨、骨の +Y に沿った始めと終わり (m)、太さの半径。src 側の Hitboxes と同じ値にする (combat.md 14 章)
-HITBOX = {"sword": ("WeaponR", -.10, 1.72, .12)}
+# sword_far は大薙ぎだけの形。刃の先の側だけなので、懐に入った相手には当たらない
+HITBOX = {"sword": ("WeaponR", -.10, 1.72, .12), "sword_far": ("WeaponR", .45, 1.72, .12)}
 NAMES = ["king_double", "king_overhead", "king_thrust", "king_leap", "king_backcut"]
 
 

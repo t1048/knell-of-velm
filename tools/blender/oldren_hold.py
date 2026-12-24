@@ -19,10 +19,10 @@ HOME_TIP = np.array([-.758, -1.185, .030])          # 待機の剣先 (体の中
 OPEN = .62                                          # 待機の、左手の開き
 
 
-def swing(m, name, L, body, path, face=None, hands=None, right=(), left=(), ends=(0, -1), dig=0.0, **kw):
+def swing(m, name, L, body, path, face=None, hands=None, right=(), left=(), ends=(0, -1), dig=0.0, wring=None, **kw):
     """path: 太刀筋 [(秒, 方位, 仰角), ...] (頭の上を越える所で [[...], [...]] と分ける)。先頭と末尾に待機の向きを足す。
     face: 刃の向き [(秒, side の turn, 効き 0..1), ...]。right・left: 手を世界の位置へ留める [(秒, 効き 0..1, 位置), ...]。
-    ends: 待機の姿勢である端 (0 = 始め、-1 = 終わり)。dig: 剣先が床の下へ入ってよい深さ (m)。床に刺した剣を持つ登場だけ。"""
+    ends: 待機の姿勢である端 (0 = 始め、-1 = 終わり)。dig: 剣先が床の下へ入ってよい深さ (m)。床に刺した剣を持つときだけ。wring: 右の前腕のひねりを収める (下, 上) 度 (wrists)。"""
     if dig:
         stance = m.stance
         m = m.but(tip=m.tip - dig * 1.1)
@@ -36,7 +36,7 @@ def swing(m, name, L, body, path, face=None, hands=None, right=(), left=(), ends
     reach = {S: ([(t, w) for t, w, _ in ks], [(t, p) for t, _, p in ks]) for S, ks in (("R", right), ("L", left)) if len(ks)}
     clip = strike(m, name, L, body, path, None, hands, reach=reach, wrists="", ends=(0 in ends, -1 in ends), **kw)
     for S in "RL":
-        wrists(m, clip, S, rest=0.0, ends=ends)
+        wrists(m, clip, S, rest=0.0, ends=ends, wring=wring if S == "R" else None)
     after = clip.after
 
     def finish(rig, Gs, t):

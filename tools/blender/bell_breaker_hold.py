@@ -73,15 +73,16 @@ def _angle(A, B):
     return np.degrees(np.arccos(np.clip((np.einsum("nij,kij->nk", A, B) - 1) / 2, -1, 1)))
 
 
-def wrists(m, clip, S, grain=15, rest=None, ends=None):
+def wrists(m, clip, S, grain=15, rest=None, ends=None, wring=None):
     """肘の向きと、手が柄のまわりで回る角度を、手と前腕がコマの間で飛ばないように選ぶ (手首が裏返らない)。
     kov/polearm.py の elbows は指示の値の近さで選ぶが、こちらは手と前腕の向きそのものの近さで選ぶ。槌の頭が下から上へ回るときに、親指の向きが大きく変わるため。
     待機から始まり待機で終わるクリップでは、両端も待機の手に近い組を選ぶ。結果は _tmp/elbows/ に控える。
-    rest: 待機での、手の回し角 (度。既定は鐘割りの右手 52・左手 0)。ends: 待機の手に寄せる端 (0 = 始め、-1 = 終わり)。書かなければ、武器を床に立てているかで決める。"""
+    rest: 待機での、手の回し角 (度。既定は鐘割りの右手 52・左手 0)。ends: 待機の手に寄せる端 (0 = 始め、-1 = 終わり)。書かなければ、武器を床に立てているかで決める。
+    wring: 前腕のひねり (符号つき) を、この (下, 上) 度の間に収める (外れる組を強く避ける)。武器を真下へ立て直すときに、ひねりが 180 度をまたいで、前腕が 1 周するのを防ぐ。"""
     sv, side_, s = m.solver, "Right" if S == "R" else "Left", -1 if S == "R" else 1
     T = np.linspace(0, clip.length, int(np.ceil(clip.length * grain)) + 1)
     c = clip.sample(T)
-    key = hashlib.sha1(("wrists6" + S + ("" if rest is None and ends is None else f"{rest}{ends}") + open(pose.__file__, encoding="utf8").read() + repr(m.rig.build)).encode())
+    key = hashlib.sha1(("wrists6" + S + ("" if rest is None and ends is None else f"{rest}{ends}") + ("" if wring is None else f"signed{wring}") + open(pose.__file__, encoding="utf8").read() + repr(m.rig.build)).encode())
     for k in sorted(c):
         key.update(k.encode() + np.round(c[k], 6).tobytes())
     path = os.path.join(CACHE, key.hexdigest() + ".npy")
@@ -102,7 +103,7 @@ def wrists(m, clip, S, grain=15, rest=None, ends=None):
                 tw, bend, fix = sv.report[f"wrist{S}_ひねり(度)"], sv.report[f"wrist{S}_曲げ(度)"], sv.report.get("左の握りの向きの補正(度)" if S == "L" else "剣の向きの補正(度)", 0)
                 q = D.T @ (out[side_ + "LowerArm"][1] - pc)
                 deep = max(0.0, 1 - np.hypot(q[0] / wide, q[1] / (wide * .8))) if q[2] < .25 else 0
-                cost[i, j] = (max(0, tw - 70) / 30)**2 + (max(0, bend - 50) / 12)**2 + (a / 120)**2 + (b / 400)**2 + 30 * deep**2 + (fix / 12)**2
+                cost[i, j] = (max(0, tw - 70) / 30)**2 + (max(0, bend - 50) / 12)**2 + (a / 120)**2 + (b / 400)**2 + 30 * deep**2 + (fix / 12)**2 + (0 if wring is None else (max(0, _twist(m.rig, out, side_) - wring[1], wring[0] - _twist(m.rig, out, side_)) / 6)**2)
                 f.append(norm(out[side_ + "Hand"][1] - out[side_ + "LowerArm"][1]))
                 h.append(out[side_ + "Hand"][0])
             F.append(np.array(f))
@@ -132,6 +133,16 @@ def wrists(m, clip, S, grain=15, rest=None, ends=None):
         v = {k: x[i] for k, x in c.items()}
         poles.append(rot(_axis(m, v, side_)[1], np.radians(ab[i, 0])) @ norm(v["elbow" + S]))
     clip.ch["elbow" + S], clip.ch["turn" + S] = list(zip(t, poles)), list(zip(t, ab[:, 1:]))
+
+
+def _twist(rig, g, side_):
+    """前腕から見た手のひねり (符号つき、度)。kov/pose.py の「ひねり」と同じ測り方。"""
+    ua, la = rig[side_ + "UpperArm"], rig[side_ + "LowerArm"]
+    hinge0, fore = norm(np.cross(ua.dir, la.dir)), norm(g[side_ + "Hand"][1] - g[side_ + "LowerArm"][1])
+    D = pose.basis(fore, g[side_ + "UpperArm"][0] @ hinge0) @ pose.basis(la.dir, hinge0).T
+    v = D.T @ g[side_ + "Hand"][0] @ hinge0
+    v = v - la.dir * (v @ la.dir)
+    return float(np.degrees(np.arctan2(np.cross(hinge0, v) @ la.dir, hinge0 @ v)))
 
 
 def forearms(rig, Gs, t):

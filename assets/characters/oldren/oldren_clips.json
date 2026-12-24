@@ -50,6 +50,17 @@
       "listen": 4.6,
       "draw": 5.4
     },
+    "phase_change": {
+      "length": 6.0,
+      "loop": false,
+      "wedges": [
+        1.0,
+        1.9,
+        2.8,
+        3.7
+      ],
+      "tongue": 4.4
+    },
     "king_double": {
       "length": 2.35,
       "loop": false,
@@ -128,6 +139,73 @@
         0.94,
         -2.4
       ]
+    },
+    "bell_toll": {
+      "length": 3.6,
+      "loop": false,
+      "active": [
+        [
+          1.6,
+          1.6
+        ]
+      ]
+    },
+    "toll_slam": {
+      "length": 2.9,
+      "loop": false,
+      "active": [
+        [
+          1.1,
+          1.26
+        ]
+      ],
+      "lunge": [
+        0.98,
+        1.16,
+        1.2
+      ]
+    },
+    "tide_sweep": {
+      "length": 2.6,
+      "loop": false,
+      "active": [
+        [
+          1.0,
+          1.28
+        ]
+      ],
+      "lunge": [
+        0.8,
+        1.14,
+        3.0
+      ]
+    },
+    "king_frenzy": {
+      "length": 4.4,
+      "loop": false,
+      "active": [
+        [
+          0.6,
+          0.74
+        ],
+        [
+          1.1,
+          1.24
+        ],
+        [
+          1.6,
+          1.74
+        ],
+        [
+          2.6,
+          2.8
+        ]
+      ],
+      "lunge": [
+        0.56,
+        1.7,
+        1.5
+      ]
     }
   },
   "sway": [
@@ -194,6 +272,12 @@
     "sword": [
       "WeaponR",
       -0.1,
+      1.72,
+      0.12
+    ],
+    "sword_far": [
+      "WeaponR",
+      0.45,
       1.72,
       0.12
     ]

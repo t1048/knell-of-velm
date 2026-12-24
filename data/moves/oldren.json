@@ -11,11 +11,16 @@
     "crit_victim_front": { "length": 2.4, "loop": false, "events": [[2.05, "foot", "R"], [2.33, "foot", "L"]] },
     "death": { "length": 3.4, "loop": false, "events": [[0.0, "sfx", "oldren_die"], [0.07, "drop", "sword"], [0.36, "foot", "R"], [0.62, "knee", "R"], [2.62, "sit", "body"]] },
     "intro": { "length": 6.0, "loop": false, "events": [[0.0, "sfx", "oldren_intro"], [1.05, "foot", "L"], [1.32, "foot", "R"], [4.6, "listen", "bell"], [4.96, "foot", "R"], [5.18, "foot", "L"], [5.4, "draw", "sword"], [5.7, "foot", "R"], [5.86, "foot", "L"]] },
+    "phase_change": { "length": 6.0, "loop": false, "events": [[0.0, "sfx", "oldren_phase"], [0.0, "unwrap", "1,1.0"], [0.12, "knee", "R"], [1.0, "wedge", "1"], [1.9, "wedge", "2"], [2.8, "wedge", "3"], [3.7, "wedge", "4"], [4.4, "tongue", "1,0.6"], [5.0, "sfx", "oldren_toll"], [5.37, "foot", "R"], [5.53, "foot", "L"]] },
     "king_double": { "length": 2.35, "loop": false },
     "king_overhead": { "length": 2.45, "loop": false },
     "king_thrust": { "length": 1.9, "loop": false },
     "king_leap": { "length": 2.7, "loop": false },
-    "king_backcut": { "length": 1.55, "loop": false }
+    "king_backcut": { "length": 1.55, "loop": false },
+    "bell_toll": { "length": 3.6, "loop": false },
+    "toll_slam": { "length": 2.9, "loop": false },
+    "tide_sweep": { "length": 2.6, "loop": false },
+    "king_frenzy": { "length": 4.4, "loop": false }
   },
   "moves": {
     "king_double": {
@@ -57,6 +62,38 @@
       "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.06,
       "range": [0.0, 3.0], "angle": 60.0, "weight_ai": 0.0, "cooldown": 0.0,
       "events": [[0.0, "sfx", "oldren_quick_voice"], [0.47, "sfx", "swing_king"], [0.96, "foot", "R"], [1.0, "foot", "L"], [1.45, "foot", "R"], [1.49, "foot", "L"]]
+    },
+    "bell_toll": {
+      "clip": "bell_toll", "active": [[1.6, 1.6]],
+      "track_until": 1.2,
+      "damage": 170.0, "damage_type": "resonance", "poise": 60.0, "guard_stamina": 0.0,
+      "guardable": false, "parryable": false, "weight": "heavy", "hit_stop": 0.05,
+      "range": [2.0, 20.0], "angle": 180.0, "weight_ai": 0.9, "cooldown": 10.0,
+      "events": [[0.0, "sfx", "oldren_wide_voice"], [0.05, "floor_glow", "on"], [0.42, "plant", "sword"], [0.43, "foot", "L"], [1.6, "sfx", "oldren_toll"], [1.8, "floor_glow", "off"], [3.37, "foot", "L"]]
+    },
+    "toll_slam": {
+      "clip": "toll_slam", "active": [[1.1, 1.26]], "hitbox": "sword",
+      "track_until": 0.98, "lunge": [0.98, 1.16, 1.2],
+      "damage": 200.0, "poise": 70.0, "guard_stamina": 55.0,
+      "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
+      "range": [0.0, 5.0], "angle": 35.0, "weight_ai": 0.9, "cooldown": 5.0,
+      "events": [[0.0, "sfx", "oldren_heavy_voice"], [0.05, "floor_glow", "on"], [1.07, "sfx", "swing_king"], [1.1, "sfx", "toll_slam"], [1.16, "plant", "sword"], [1.17, "foot", "L"], [1.23, "foot", "R"], [1.65, "floor_glow", "off"], [1.8, "pull", "sword"], [2.5, "foot", "L"], [2.74, "foot", "R"]]
+    },
+    "tide_sweep": {
+      "clip": "tide_sweep", "active": [[1.0, 1.28]], "hitbox": "sword_far",
+      "track_until": 0.8, "lunge": [0.8, 1.14, 3.0],
+      "damage": 190.0, "poise": 65.0, "guard_stamina": 50.0,
+      "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
+      "range": [1.5, 5.5], "angle": 60.0, "weight_ai": 1.0, "cooldown": 4.0,
+      "events": [[0.0, "sfx", "oldren_wide_voice"], [0.3, "foot", "R"], [0.5, "drag", "on"], [0.97, "sfx", "tide_sweep"], [1.0, "drag", "off"], [1.16, "foot", "L"], [1.33, "foot", "R"], [1.52, "foot", "L"], [2.3, "foot", "R"], [2.51, "foot", "L"]]
+    },
+    "king_frenzy": {
+      "clip": "king_frenzy", "active": [[0.6, 0.74], [1.1, 1.24], [1.6, 1.74], [2.6, 2.8]], "hitbox": "sword",
+      "track_until": 0.5, "lunge": [0.56, 1.7, 1.5],
+      "damage": 120.0, "poise": 34.0, "guard_stamina": 30.0,
+      "guardable": true, "parryable": [false, false, false, true], "weight": "light", "hit_stop": 0.06,
+      "range": [0.0, 3.4], "angle": 45.0, "weight_ai": 0.8, "cooldown": 6.0,
+      "events": [[0.0, "sfx", "oldren_quick_voice"], [0.25, "foot", "R"], [0.57, "sfx", "swing_king"], [0.72, "foot", "L"], [0.84, "aim", "on"], [1.02, "aim", "off"], [1.07, "sfx", "swing_king"], [1.19, "foot", "R"], [1.34, "aim", "on"], [1.52, "aim", "off"], [1.57, "sfx", "swing_king"], [1.69, "foot", "L"], [2.1, "aim", "on"], [2.45, "aim", "off"], [2.56, "dash", "1.1,0.22"], [2.57, "sfx", "swing_king"], [2.78, "foot", "R"], [4.03, "foot", "L"], [4.29, "foot", "R"]]
     }
   },
   "sway": [

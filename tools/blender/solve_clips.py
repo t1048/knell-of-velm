@@ -15,6 +15,6 @@ rig, _ = import_module(ID + "_model").build_parts()
 solver, sway = pose.Solver(rig), anim.Sway(rig)
 for clip in import_module(ID + "_clips").build(names):
     Gs, rep = anim.build(rig, clip, solver, sway)
-    clip.ch = clip.after = clip.lead = None         # 関数は渡せない。書き出しには要らない
+    clip.ch = clip.after = clip.lead = clip.held = None         # 関数は渡せない。書き出しには要らない
     with open(os.path.join(OUT, clip.name + ".pkl"), "wb") as f:
         pickle.dump((clip, Gs, rep), f)
