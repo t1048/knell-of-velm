@@ -25,15 +25,7 @@ OUT = sheet.ROOT / "docs/screenshots/aud2b"
 FLOORS = ("stone", "water", "sand", "wood", "metal")
 
 
-# ── 足音。踵・つま先の 2 つの当たりに、床の鳴りと、主人公の布と真鍮をごく小さく重ねる ─────────
-def dress(s: fo.Stack, name: str, take: int, db: float = 0.0) -> None:
-    """濡れた外套の裾と、真鍮の金具。金具は 1 歩ごとに強さが違い、鳴らない歩もある。"""
-    s.add("布", fo.cloth("hem:" + name, 0.17, 0.45, 1, 260, 2600), 0.012, -15 + db)
-    ring = (-19, -25, None, -21, -27)[take]
-    if ring is not None:
-        s.add("真鍮", fo.clank("buckle:" + name, 1180 + 95 * take, 0.075, 4, 0.35, ratios=(1.0, 1.52, 2.09, 5.1)), 0.028 + 0.006 * take, ring + db)
-
-
+# ── 足音の床の側。踵・つま先の 2 つの当たりに、床の鳴りを重ねる。だれの足か（真鍮・裸足・革靴）は sfx_foes.py ────
 # 踵の高さの倍率、つま先までの秒、つま先の強さ dB。左右の足のように、交互に少し違える
 GAIT = ((1.0, 0.040, -6), (0.92, 0.047, -4), (1.07, 0.036, -8), (0.96, 0.052, -5), (1.03, 0.043, -7))
 
@@ -45,7 +37,6 @@ def step_stone(take: int, sec: float) -> fo.Stack:
     s.add("踵", fo.knock(f"st{take}", 600, 2300, 0.0035), 0.0, -4)
     s.add("つま先", fo.thump(f"st_toe{take}", 215 * pitch, 0.017, 1.4, 1.0, 1.3), toe, soft)
     s.add("粒", fo.crumble(f"st{take}", 0.14, 20, 900, 2500, 0.30, 1.6), 0.010, -9)
-    dress(s, f"st{take}", take)
     return s
 
 
@@ -56,7 +47,6 @@ def step_water(take: int, sec: float) -> fo.Stack:
     s.add("水", fo.splash(f"sw{take}", 0.34, 420 * pitch, 1900, 0.050 + 0.006 * (take % 3), 0.7), 0.003, -2)
     s.add("水", fo.splash(f"sw_lift{take}", 0.24, 600, 2300, 0.035, 0.6), toe + 0.075, soft - 4)  # 足が水を離れる
     s.add("泡", fo.drops(f"sw{take}", 0.34, 12, 380 * pitch, 1500, 0.32), 0.05, -8)
-    dress(s, f"sw{take}", take, -3)
     return s
 
 
@@ -74,7 +64,6 @@ def step_sand(take: int, sec: float) -> fo.Stack:
     s.add("粒", grind(f"sa{take}", 0.17 + 0.012 * (take % 3), 380 * pitch, 1500, 0.040), 0.0, 0)
     s.add("粒", grind(f"sa_toe{take}", 0.15, 460 * pitch, 1800, 0.030), toe + 0.055, soft + 1)
     s.add("踵", fo.thump(f"sa{take}", 96 * pitch, 0.032, 1.3, 1.0, 1.2), 0.012, -5)
-    dress(s, f"sa{take}", take, -3)
     return s
 
 
@@ -97,7 +86,6 @@ def step_wood(take: int, sec: float) -> fo.Stack:
     s.add("板", plank(f"wd_toe{take}", pitch * 1.09), toe + 0.012, soft)
     if take in (1, 3):  # きしむのは 2 歩に 1 歩だけ
         s.add("きしみ", fo.creak(f"wd{take}", 0.15, (64, 82)[take // 2], (390, 820, 1500), 0.3, (1.3, 0.8)[take // 2]), 0.07, -14)
-    dress(s, f"wd{take}", take)
     return s
 
 
@@ -108,7 +96,6 @@ def step_metal(take: int, sec: float) -> fo.Stack:
     s.add("鉄", fo.clank(f"mt{take}", 455 * pitch, 0.36, 5, 0.62), 0.0, 0)
     s.add("鉄", fo.clank(f"mt_toe{take}", 560 * pitch, 0.24, 4, 0.55), toe, soft - 5)
     s.add("鎖", fo.clank(f"mt_link{take}", 890 + 70 * take, 0.08, 3, 0.4), 0.105 + 0.014 * take, -13)
-    dress(s, f"mt{take}", take, -2)
     return s
 
 
@@ -471,24 +458,27 @@ def walk(path: Path) -> list[str]:
         files = [f for f in sounds[name]["files"] if f != last.get(name)] or sounds[name]["files"]
         last[name] = str(gen.choice(files))
         spread = sounds[name].get("pitch", 0.0)
-        play(page, last[name], at, db, slow * (1 + gen.uniform(-spread, spread)))
+        play(page, last[name], at, db + sounds[name].get("volume", 0.0), slow * (1 + gen.uniform(-spread, spread)))
     lines, at = ["| 時刻 | 場面 |", "|---|---|"], 0.5
     mark = lambda text: lines.append(f"| {int(at // 60)}:{at % 60:05.2f} | {text} |")
     for floor in FLOORS:
         mark(f"`step_{floor}`: 歩き 4 歩（0.525 秒おき）→ 走り 8 歩（0.35 秒おき）")
         for i in range(12):
             put(f"step_{floor}", at)
+            put("step_gear", at)
             at += 0.525 if i < 4 else 0.35
         at += 0.5
     mark("石の床を走る。民が気配 → 気づき → 近づく足音 → 振りかぶり → 振り。転がって避け、3 回斬って倒す")
     for i in range(6):
         put("step_stone", at + 0.35 * i)
+        put("step_gear", at + 0.35 * i)
     for name, when in (("folk_idle", 0.2), ("folk_alert", 2.3), ("folk_windup", 5.0), ("swing_claw", 5.52), ("dodge_roll", 5.35),
                        ("swing_sword", 6.4), ("hit_light", 6.5), ("folk_hurt", 6.5), ("swing_sword", 7.1), ("hit_light", 7.2), ("folk_hurt", 7.2),
                        ("swing_sword", 7.9), ("hit_light", 8.0), ("folk_die", 8.0), ("enemy_down", 8.0), ("echo_gain", 8.25)):
         put(name, at + when)
     for i in range(4):
         put("step_stone", at + 3.0 + 0.55 * i, -6, 0.9)
+        put("step_bare", at + 3.0 + 0.55 * i)
     at += 10.6
     mark("澄み水を飲む（0.70 秒で効く）→ 響撃 → 受け流し（比べる用）→ 清鐘")
     for name, when in (("drink", 0), ("heal", 0.7), ("art_shockwave", 2.7), ("parry", 5.2), ("art_clear", 7.8)):

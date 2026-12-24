@@ -178,10 +178,13 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | 鐘割り | `atk_sweep` | `breaker_windup` | `swing_giant` | — |
 | 鐘割り | `atk_stomp` | `breaker_windup` | — | `slam_ground` |
 | 鐘割り | `atk_toll` | `breaker_windup` | — | `breaker_toll` |
-| ガルム | `oar_sweep` `oar_combo` `oar_thrust` `oar_shove` | `garum_voice` | `swing_oar` | — |
-| ガルム | `oar_slam` | `garum_voice` | `swing_oar` | `oar_splash` |
-| ガルム | `row_charge` | `garum_voice` | `garum_charge` | — |
-| ガルム | `splash_wave` | `garum_voice` | `oar_splash` | 水の弧 `wave_fly` |
+| ガルム | `oar_sweep` | `garum_sweep_voice` | `swing_oar_sweep` | — |
+| ガルム | `oar_combo` | `garum_combo_voice` | `swing_oar_sweep`（2 回） | — |
+| ガルム | `oar_slam` | `garum_slam_voice` | `swing_oar_slam` | `oar_splash` |
+| ガルム | `oar_thrust` | `garum_thrust_voice` | `swing_oar_thrust` | — |
+| ガルム | `oar_shove` | `garum_shove_voice` | `swing_oar_thrust` | — |
+| ガルム | `row_charge` `row_away` | `garum_voice` | `garum_charge` | — |
+| ガルム | `splash_wave` | `garum_scoop_voice` | `oar_scoop` | 水の弧 `wave_fly` |
 | イゼル | `salt_dash` `dash_chain` | `izel_voice` | `salt_dash` | 柱に当たると `pillar_break` |
 | イゼル | `blade_triple` `retreat_cut` | `izel_voice` | `swing_salt` | — |
 | イゼル | `salt_spikes` | `izel_voice` | — | `salt_spikes` |
@@ -193,9 +196,20 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | 沈王 | `toll_slam` | `oldren_voice` | `swing_king` | `toll_slam` |
 | 沈王 | `tide_sweep` | `oldren_voice` | `tide_sweep` | — |
 
-技は 40（通常敵 17、ボス 23）。`dash_chain` と `salt_dash` のように、音の ID と技の ID が同じ物があるが、別の表なのでぶつからない。
+**ガルムは、技ごとに声と振りの ID を分ける**（目を離していても、次の技が音で分かるように）。どの技も同じ ID だと、変化が乱数で選ばれ、音が手がかりにならない。きしみの形は 4.5。声の高さの揺らぎは ±1〜1.5% に抑える。突進の 2 つは防げないので、`cue_unguardable` が重なる。だから声にきしみを入れない。
 
-**そのほかの呼び出し**: 歩く音は `foot` の印から `FootstepPlayer` が床の材質で選ぶ。人の大きさの敵は同じ足音を −6 dB・高さ 0.9 倍、鐘割りとボス 3 体は `step_giant` を重ねる。気配（`*_idle`）は、気づいていない敵が 6〜12 秒おきに鳴らす。気づきの声（`*_alert`）は `alert` の始まり。登場・段階・死亡（`*_intro`・`oldren_phase`・`*_die`）はそのクリップの `events` に書く。
+技は 41（通常敵 17、ボス 24）。`dash_chain` と `salt_dash` のように、音の ID と技の ID が同じ物があるが、別の表なのでぶつからない。
+
+**足音**: `foot` の印から `FootstepPlayer` が、**床の音 1 つ + 足の音 1 つ** を重ねて鳴らす。床の音 `step_<材質>` は誰が踏んでも同じで、足の音が「誰か」を分ける。主人公の真鍮は `step_gear` だけにあり、敵の足には混ざらない。
+
+| 体 | 選ぶ物 | 床の音 | 足の音 |
+|---|---|---|---|
+| 主人公 | `Player` | 材質のまま | `step_gear`（濡れた裾と真鍮） |
+| 民 | データの `voice` が `folk` | −6 dB・0.9 倍 | `step_bare`（裸足と濡れた布） |
+| ほかの人の大きさの敵（兵など） | 上と下のどちらでもない | −6 dB・0.9 倍 | `step_boot`（濡れた革靴） |
+| 鐘割り・ボス 3 体 | ボスか、身長が `giant_height` 以上 | −6 dB・0.9 倍。水の床だけ `step_wade` に替わる | `step_giant` |
+
+**そのほかの呼び出し**: 気配（`*_idle`）は、気づいていない敵が 6〜12 秒おきに鳴らす。気づきの声（`*_alert`）は `alert` の始まり。登場・段階・死亡（`*_intro`・`oldren_phase`・`*_die`）はそのクリップの `events` に書く。
 
 ## 4. 効果音の一覧
 
@@ -248,6 +262,10 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | `step_sand` | 砂の足音 | 0.30 | 粒の雑音 400〜3000 Hz、ゆっくり立ち上がる | 5 | −19 | 4 | 近 | 1 | AUD-2b |
 | `step_wood` | 板の足音 | 0.30 | 板の共鳴 210・340・560 Hz、時々きしむ | 4 | −17 | 4 | 近 | 1 | AUD-2b |
 | `step_metal` | 鎖・格子の足音 | 0.40 | 金属の短い鳴り 5 本 + 打 | 4 | −18 | 4 | 近 | 1 | AUD-2b |
+| `step_gear` | 主人公の足: 裾と真鍮 | 0.25 | 濡れた布 + 真鍮の金具の短い鳴り。1 歩ごとに強さが違う | 4 | −24 | 4 | 近 | 1 | AUD-4c |
+| `step_bare` | 民の足: 裸足 | 0.35 | 濡れた皮膚が張りつく打 + 引きずる布 + しずく | 3 | −20 | 4 | 近 | 1 | AUD-4c |
+| `step_boot` | 兵の足: 革靴 | 0.30 | 水を吸った革の底の打 + 革のきしみ | 3 | −20 | 4 | 近 | 1 | AUD-4c |
+| `step_wade` | 大型が浅瀬を割る足 | 0.70 | 低い水の押し + 太い泡と飛沫 | 3 | −13 | 3 | 中 | 2 | AUD-4c |
 | `dodge_roll` | 転がり | 0.65 | 布が回る + 体の打 2 回 + 小鐘の舌 | 3 | −14 | 1 | 近 | 2 | AUD-2b |
 | `dodge_step` | 後ろへの跳びのき | 0.40 | 布 + 足の擦れ | 2 | −16 | 1 | 近 | 2 | AUD-2b |
 | `land` | 高い所からの着地 | 0.80 | 低い打 80 Hz + 金具 + 小鐘 | 2 | −8 | 1 | 近 | 3 | AUD-2b |
@@ -356,12 +374,21 @@ CHR・ENM・BOS の行は、`data/moves/<ID>.json` の `events` に次を書く�
 | ID | 場面 | 長さ | 作り方 | 数 | 山 | 同時 | 置き方 | 優先 | 行 |
 |---|---|---|---|---|---|---|---|---|---|
 | `garum_intro` | ガルムの登場 | 5.0 | 水が引く → 櫂を立てる打 → 舟底のような低い声 | 1 | −5 | 1 | 遠 | 5 | AUD-4c |
-| `garum_voice` | ガルムの振りかぶり | 0.90 | 声「u→o」1 人、55〜110 Hz、水を含む | 4 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `garum_voice` | 突進の予備動作、体力半分の握り直し | 0.90 | 水を通した長い息と、55〜80 Hz の低い声。きしみなし（合図 300〜700 Hz の場所を空ける） | 1 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `garum_sweep_voice` | 横薙ぎの予備動作 | 0.90 | 長いきしみ 1 本が、だんだん速く高くなる（柄がねじれる）+ 息 | 2 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `garum_combo_voice` | 二連薙ぎの予備動作 | 0.80 | 短いきしみが 2 回（2 撃の数）+ 短い息 | 1 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `garum_slam_voice` | 振り下ろしの予備動作 | 1.10 | 低く遅いきしみが重くなり、0.75 秒で止まる。頭上から水が落ちる間 | 2 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `garum_thrust_voice` | 突きの予備動作 | 0.70 | 乾いた高いきしみが速く締まる + 鋭い吸い込み | 2 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `garum_scoop_voice` | 掬い波の予備動作 | 1.00 | きしみより水。水かきが沈み（0.62 秒）、水を引きずる | 2 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `garum_shove_voice` | 柄の突き放しの予備動作 | 0.50 | 握り直す木の打 2 つ + 詰まった息 | 1 | −10 | 1 | 遠 | 4 | AUD-4c |
 | `garum_die` | ガルムの死亡 | 3.50 | 声が沈み、櫂が水に倒れる | 1 | −5 | 1 | 遠 | 5 | AUD-4c |
 | `garum_charge` | 漕ぎ突進 | 1.40 | 水を割って近づく。最後に高さが上がる | 1 | −6 | 1 | 遠 | 5 | AUD-4c |
-| `swing_oar` | 櫂の振り | 0.70 | 長い風切り 150→600 Hz + しずく | 3 | −8 | 2 | 遠 | 4 | AUD-4c |
-| `oar_splash` | 櫂が水を叩く | 1.40 | 低い打 + 大きな水柱 | 2 | −4 | 2 | 遠 | 5 | AUD-4c |
-| `wave_fly` | 飛ぶ水の弧 | 輪 3 | 走る水の雑音 | 1 | −9 | 2 | 遠 | 4 | AUD-4c |
+| `swing_oar_sweep` | 櫂の横薙ぎ | 0.70 | 長い風切り 150→560→190 Hz + 遅れて散るしずく | 2 | −8 | 2 | 遠 | 4 | AUD-4c |
+| `swing_oar_slam` | 櫂の振り下ろし | 0.50 | 落ちる風切り 420→110 Hz + 空気の押し | 1 | −8 | 1 | 遠 | 4 | AUD-4c |
+| `swing_oar_thrust` | 櫂の突き・柄の突き放し | 0.45 | 細く上がる風切り 380→1300 Hz + 柄のしなり | 1 | −9 | 1 | 遠 | 4 | AUD-4c |
+| `oar_splash` | 振り下ろしが水を叩く | 1.40 | 低い打 + 大きな水柱、落ちる水 | 1 | −4 | 2 | 遠 | 5 | AUD-4c |
+| `oar_scoop` | 水を掬って放つ | 1.20 | 下から上へ開く水。低い打なし | 1 | −5 | 1 | 遠 | 5 | AUD-4c |
+| `wave_fly` | 飛ぶ水の弧（0.95 秒で届き切る） | 1.40 | 走る水が高まり、0.95 秒で崩れる。1 回だけ鳴らす | 1 | −9 | 2 | 遠 | 4 | AUD-4c |
 | `izel_intro` | イゼルの登場 | 5.0 | 声 1 人（高い D5、口を閉じて）が割れて塩になる | 1 | −7 | 1 | 遠 | 5 | AUD-6b |
 | `izel_voice` | イゼルの構え | 0.80 | 声 1 人「a」+ こすった鐘。短く切れる | 4 | −11 | 1 | 遠 | 4 | AUD-6b |
 | `izel_die` | イゼルの死亡 | 4.0 | 声が長く伸び、塩が降って静まる | 1 | −6 | 1 | 遠 | 5 | AUD-6b |

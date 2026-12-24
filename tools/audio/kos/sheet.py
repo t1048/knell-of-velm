@@ -173,7 +173,8 @@ def run(owner: str, recipes: dict[str, Recipe], out: Path, sample: list[str], pi
     with ProcessPoolExecutor(8) as pool:
         results = list(pool.map(_make, jobs))
         made = {r[0]: r[1] for r in results}
-        checking = pool.submit(export.check, [SFX / f"{n}.wav" for n in made], "sfx")
+        longest = max(r.seconds for r in table.values())  # 登場や撃破の音は、検査の既定 2.5 秒より長いのが設計どおり
+        checking = pool.submit(export.check, [SFX / f"{n}.wav" for n in made], "sfx", "--max-sfx-sec", str(max(2.5, longest + 0.1)))
         shots = [pool.submit(measure.picture, [(n, made[n], 9000.0) for n in group], out / f"{file}.png")
                  for file, group in pictures.items() if set(group) <= set(made)]
         for s in shots:

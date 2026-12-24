@@ -26,7 +26,7 @@
       "damage": 120.0, "poise": 45.0, "guard_stamina": 42.0,
       "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
       "range": [0.0, 4.6], "angle": 60.0, "weight_ai": 1.0, "cooldown": 0.0,
-      "events": [[0.0, "sfx", "garum_voice"], [0.3, "foot", "R"], [0.77, "sfx", "swing_oar"], [0.9, "foot", "L"], [1.18, "foot", "R"], [1.72, "foot", "L"], [1.9, "foot", "R"]]
+      "events": [[0.0, "sfx", "garum_sweep_voice"], [0.3, "foot", "R"], [0.77, "sfx", "swing_oar_sweep"], [0.9, "foot", "L"], [1.18, "foot", "R"], [1.72, "foot", "L"], [1.9, "foot", "R"]]
     },
     "oar_slam": {
       "clip": "oar_slam", "active": [[1.0, 1.16]], "hitbox": "oar",
@@ -34,7 +34,7 @@
       "damage": 170.0, "poise": 60.0, "guard_stamina": 55.0,
       "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
       "range": [2.4, 5.0], "angle": 35.0, "weight_ai": 0.8, "cooldown": 4.0,
-      "events": [[0.0, "sfx", "garum_voice"], [0.98, "sfx", "swing_oar"], [1.13, "foot", "L"], [1.15, "strike", "blade"], [1.15, "sfx", "oar_splash"], [2.18, "foot", "L"], [2.27, "foot", "R"]]
+      "events": [[0.0, "sfx", "garum_slam_voice"], [0.98, "sfx", "swing_oar_slam"], [1.13, "foot", "L"], [1.15, "strike", "blade"], [1.15, "sfx", "oar_splash"], [2.18, "foot", "L"], [2.27, "foot", "R"]]
     },
     "oar_combo": {
       "clip": "oar_combo", "active": [[0.7, 0.88], [1.38, 1.58]], "hitbox": "oar",
@@ -42,7 +42,7 @@
       "damage": 95.0, "poise": 38.0, "guard_stamina": 34.0,
       "guardable": true, "parryable": [false, true], "weight": "heavy", "hit_stop": 0.07,
       "range": [1.8, 4.4], "angle": 60.0, "weight_ai": 0.9, "cooldown": 3.0,
-      "events": [[0.0, "sfx", "garum_voice"], [0.67, "sfx", "swing_oar"], [0.81, "foot", "L"], [1.35, "sfx", "swing_oar"], [1.45, "foot", "R"], [2.38, "foot", "L"], [2.57, "foot", "R"]]
+      "events": [[0.0, "sfx", "garum_combo_voice"], [0.67, "sfx", "swing_oar_sweep"], [0.81, "foot", "L"], [1.35, "sfx", "swing_oar_sweep"], [1.45, "foot", "R"], [2.38, "foot", "L"], [2.57, "foot", "R"]]
     },
     "oar_thrust": {
       "clip": "oar_thrust", "active": [[0.65, 0.79]], "hitbox": "oar",
@@ -50,7 +50,7 @@
       "damage": 110.0, "poise": 36.0, "guard_stamina": 32.0,
       "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.07,
       "range": [3.4, 5.6], "angle": 25.0, "weight_ai": 0.9, "cooldown": 2.0,
-      "events": [[0.0, "sfx", "garum_voice"], [0.62, "sfx", "swing_oar"], [0.75, "foot", "R"], [0.92, "foot", "L"], [1.35, "foot", "R"], [1.58, "foot", "L"]]
+      "events": [[0.0, "sfx", "garum_thrust_voice"], [0.62, "sfx", "swing_oar_thrust"], [0.75, "foot", "R"], [0.92, "foot", "L"], [1.35, "foot", "R"], [1.58, "foot", "L"]]
     },
     "row_charge": {
       "clip": "row_charge", "active": [[0.9, 1.6]], "hitbox": "hull",
@@ -74,7 +74,7 @@
       "damage": 85.0, "poise": 30.0, "guard_stamina": 30.0,
       "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.05,
       "range": [5.0, 12.0], "angle": 25.0, "weight_ai": 0.7, "cooldown": 5.0,
-      "events": [[0.0, "sfx", "garum_voice"], [0.62, "strike", "dip"], [0.95, "sfx", "oar_splash"], [1.04, "foot", "R"], [1.12, "foot", "L"], [1.85, "foot", "R"]]
+      "events": [[0.0, "sfx", "garum_scoop_voice"], [0.62, "strike", "dip"], [0.95, "sfx", "oar_scoop"], [1.04, "foot", "R"], [1.12, "foot", "L"], [1.85, "foot", "R"]]
     },
     "oar_shove": {
       "clip": "oar_shove", "active": [[0.45, 0.57]], "hitbox": "butt",
@@ -82,7 +82,7 @@
       "damage": 110.0, "poise": 60.0, "guard_stamina": 60.0,
       "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.05,
       "range": [0.0, 1.8], "angle": 60.0, "weight_ai": 0.6, "cooldown": 4.0,
-      "events": [[0.0, "sfx", "garum_voice"], [0.42, "sfx", "swing_oar"], [0.53, "foot", "L"], [0.78, "foot", "R"], [1.09, "foot", "L"]]
+      "events": [[0.0, "sfx", "garum_shove_voice"], [0.42, "sfx", "swing_oar_thrust"], [0.53, "foot", "L"], [0.78, "foot", "R"], [1.09, "foot", "L"]]
     }
   },
   "sway": [
