@@ -1,6 +1,6 @@
 shader_type spatial;
 // 背景の部品すべてで使う材質 (art.md 5 章)。1 つの部品を 1 回の描画で済ませる。
-// UV2.x = 層の番号 0..11 (10.25 = 藍に染めた布。画像は 10 のまま、色だけ掛ける)。UV2.y = 模様の貼り方:
+// UV2.x = 層の番号 0..11 (10.25 = 藍に染めた布。画像は 10 のまま、色だけ掛ける。端数 0.5 = 塩そのもの。4.5 結晶、10.5 塩になった布)。UV2.y = 模様の貼り方:
 //   0 = UV をそのまま使う (曲がった面、動く扉)。1 UV = 4 m
 //   1・2・3 = 部品の X・Y・Z の向きへ平らに投影する。模様の場所はワールドの位置で決まるので、
 //             部品をどの向きに並べても、隣の部品と切れ目なくつながる。UV には石の「種」の位置 (m) が入る。
@@ -119,7 +119,8 @@ void fragment() {
 	} else if (is_sand) {
 		color *= sand_tone;
 	}
-	if (fract(v_layer) > 0.1) {
+	bool is_salt = fract(v_layer) > 0.4;                                     // 結晶・塩の像。区域の塩の量に関わらず、いつも白い
+	if (fract(v_layer) > 0.1 && !is_salt) {
 		color *= dye;
 	}
 	if (cloud_shade > 0.0) {
@@ -160,6 +161,11 @@ void fragment() {
 	}
 	color = mix(color, salt_color * (0.60 + 0.42 * near.a) * mix(0.55, 1.0, occ), white * 0.80);
 	rough = mix(rough, 0.66, white);
+	if (is_salt) {
+		white = 1.0;
+		color = mix(color, salt_color * (1.02 + 0.16 * near.a) * mix(0.55, 1.0, occ), 0.88);
+		rough = 0.55;
+	}
 
 	ALBEDO = color;
 	ROUGHNESS = rough;

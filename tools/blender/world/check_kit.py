@@ -21,6 +21,9 @@ ASSEMBLED = {
     "lift_6": {"乗り口 1": dict(deck=1, rail_2=11, jamb=1, gate=1, lever_base=1, lever=1)},
     "tide_gate_4": {"印 a": dict(frame=1, wheel=1, door=1, mark_a=1)},
     "forge_set": {"工房": dict(a=1, ember=1), "移った先": dict(b=1, ember=1)},
+    "salt_pillar": {"a と継ぎ": dict(a=1, hang=1), "b と継ぎ": dict(b=1, hang=1), "c": dict(c=1), "折れた後": {"broken": 1, "hang": 1, **{f"shard_{i}": 1 for i in range(8)}}},
+    "coffin": {f"{k} {f}": {k: 1, k + "_marks": 1, "lid_" + k: 1, f"lid_{k}_marks": 1, "fill_" + f: 1} for k, f in (("a", "salt"), ("a", "wrap"), ("a", "left"), ("b", "salt"))},
+    "lectern": {"書見台と本": dict(a=1, a_marks=1, book=1, book_marks=1), "祭壇": dict(b=1, b_marks=1)},
 }
 
 
@@ -156,6 +159,8 @@ def main():
         if name in ASSEMBLED:                             # 置いた時に同時に見える数
             tris = {n: len(T) for n, *_, T in got[name]}
             total = {k: sum(tris[f"{name}_{n}"] * c for n, c in q.items()) for k, q in ASSEMBLED[name].items()}
+        if name in ("salt_pillar", "coffin", "lectern"):
+            print("  組んだ数", total)
         worst = max(total.values()) if name != "wall_crack_2" else sum(total.values())
         ok = worst <= cap
         bad += not ok

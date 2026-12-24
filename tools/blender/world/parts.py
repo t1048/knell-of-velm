@@ -5,12 +5,13 @@
   cylinder {"radius", "height", "at"}
   hull     {"points": [[x, y, z], ...]}   坂など
 layers は architecture.md 6 章の番号。書かなければ [1] (world)。follows = そのメッシュと一緒に動く。only_for・not_for = 形違いごとの当たり。
-仕掛け・自然・遠景の 10 個は parts_more.py、区域 A の 10 個は parts_shore.py、区域 B の 11 個は parts_town.py。
+仕掛け・自然・遠景の 10 個は parts_more.py、区域 A の 10 個は parts_shore.py、区域 B の 11 個は parts_town.py、区域 C の 6 個は parts_tomb.py。
 """
 import parts_build as B
 import parts_more as M
 import parts_shore as A
 import parts_stone as S
+import parts_tomb as C
 import parts_town as T
 
 box = lambda size, at, **k: dict(shape="box", size=size, at=at, **k)
@@ -63,9 +64,10 @@ PARTS = {
 PARTS.update(M.PARTS)
 PARTS.update(A.PARTS)
 PARTS.update(T.PARTS)
-SURFACE = {"door_2": "wood", "door_4": "wood", **M.SURFACE, **A.SURFACE, **T.SURFACE}
-NODES = {**M.NODES, **A.NODES, **T.NODES}                    # メッシュを自分で並べる部品
-GROUP = {**{name: "a_shore" for name in A.PARTS}, **{name: "b_town" for name in T.PARTS}}      # 置き場の組。書いていない物は common
+PARTS.update(C.PARTS)
+SURFACE = {"door_2": "wood", "door_4": "wood", **M.SURFACE, **A.SURFACE, **T.SURFACE, **C.SURFACE}
+NODES = {**M.NODES, **A.NODES, **T.NODES, **C.NODES}                    # メッシュを自分で並べる部品
+GROUP = {**{name: "a_shore" for name in A.PARTS}, **{name: "b_town" for name in T.PARTS}, **{name: "c_crypt" for name in C.PARTS}}      # 置き場の組。書いていない物は common
 
 
 def meshes(name):
@@ -94,7 +96,7 @@ def meshes(name):
 
 def notes(name):
     """区域を組む人と、扉・壊れる壁を動かす人が使う値。"""
-    for table in (M.NOTES, A.NOTES, T.NOTES):
+    for table in (M.NOTES, A.NOTES, T.NOTES, C.NOTES):
         if name in table:
             return table[name]
     if name == "door_2":

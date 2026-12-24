@@ -12,6 +12,7 @@ import numpy as np
 
 LAYER = {n: i for i, n in enumerate(["ashlar", "slab", "rock", "sand", "plaster", "roof_tile", "plank", "iron", "brass", "salt", "cloth", "rope"])}
 LAYER.update(dye=LAYER["cloth"] + .25, ink=LAYER["roof_tile"] + .25)      # 藍に染めた布と、藍の液。画像は元の層のまま、kit.gdshader が色を掛ける
+LAYER.update(crystal=LAYER["plaster"] + .5, salted=LAYER["cloth"] + .5)      # 塩そのもの (結晶) と、塩になった布。区域の塩の量に関わらず、いつも白い
 RIM = .028               # 格子をまたぐ辺の端の面取り
 
 
