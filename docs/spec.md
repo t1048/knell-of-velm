@@ -394,9 +394,9 @@
 | WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 未 |
 | WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
 | AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 済 |
-| AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 進行中 |
+| AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 済 |
 | AUD-6 | 槍兵・灯持ち・鐘割り・王の剣の波の音（26 ID・52 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
-| AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 未 |
+| AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 進行中 |
 | CHR-19 | 塩の聖女イゼルのモデル | B | tools/blender/、assets/characters/izel/ | CHR-10 | B | 未 |
 | CHR-20 | イゼルのクリップ 16 | B | 同上 | CHR-19 | B | 未 |
 | BOS-3 | イゼルの技 7 つ | A | src/bosses/izel/、data/ | BOS-2、PLY-6、FX-2、CHR-20 | G | 未 |
