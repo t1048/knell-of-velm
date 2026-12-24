@@ -72,6 +72,11 @@ class Mesh:
         c = pts.mean(0)
         area = sum((np.cross(pts[i] - c, pts[(i + 1) % n] - c) for i in range(n)), np.zeros(3))
         order = list(range(n)) if area @ normals.mean(0) >= 0 else list(range(n))[::-1]
+        if n == 4:                                     # ねじれた四角は、裏返らないほうの対角線で割る
+            def worst(o):
+                return min(np.cross(pts[o[k]] - pts[o[0]], pts[o[k + 1]] - pts[o[0]]) @ (normals[o[0]] + normals[o[k]] + normals[o[k + 1]]) for k in (1, 2))
+            turned = order[1:] + order[:1]
+            order = turned if worst(turned) > worst(order) + 1e-9 else order
         uvs = np.asarray(uv, float) if uv is not None else np.tile(self.seed_uv(c if seed is None else seed, mode), (n, 1))
         occ, wear = np.broadcast_to(occ, n), np.broadcast_to(wear, n)
         base = np.array([self.shade(p) for p in pts], float)
@@ -173,7 +178,7 @@ class Mesh:
         shift = self.rng.uniform(0, 1, 2)
         sg = [np.array(s) for s in np.ndindex(2, 2, 2)]
         corner = {tuple(s): (s * 2 - 1) * half * (1 + self.rng.uniform(-jitter, jitter, 3)) for s in sg}
-        cut = {tuple(s): bevel * self.rng.uniform(.6, 1.7) for s in sg}
+        cut = {tuple(s): min(bevel * self.rng.uniform(.6, 1.7), .62 * half.min()) for s in sg}
         c = np.asarray(center, float)
 
         def pt(s, ax):                              # 角 s の、軸 ax の面の上の点

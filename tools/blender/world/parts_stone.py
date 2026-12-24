@@ -312,8 +312,7 @@ def arch_2(v):
     for pl in (front(), back()):
         f = pl.n[2] > 0
         flanks(m, pl, 2, line, COURSE[:5], FACE, OPEN, 0, PIT, 2.5)
-        for s in (-1, 1):
-            m.stone(pl, [(2 * s, 2.465), (0, 2.465), (0, 3.0), (2 * s, 3.0)], FACE[4], PIT, .034, skip=[1, 0], tilt=.004)
+        m.stone(pl, [(-2, 2.465), (2, 2.465), (2, 3.0), (-2, 3.0)], FACE[4], PIT, .034, skip=[0], tilt=.004)     # 口の上は 1 本の長い石
         ring(m, pl, line, wide, .262, .182, inner=f, offsets=[0, .014, -.006], chips=(4,) if f else ())
         for s in (-1, 1):
             m.quad(pl, .98 if s > 0 else -2, 2 if s > 0 else -.98, SKIRT, 2.62, PIT - .008, occ=.22)
@@ -467,7 +466,8 @@ def wall_crack_2(v):
     line = offset_line(MOUTH_2, .035)
     for pl in (front(), back()):                              # ひびの奥は塩
         pts = [pl.p(x, max(y, 0), SHARD_Z - .052) for x, y in line]
-        m.face(pts, pl.n, "salt", 3, occ=.9, salt=1.0)
+        for i in range(len(pts) // 2 - 1):                    # 裾が開いた輪郭は凸でないので、横の帯に分ける
+            m.face([pts[i], pts[i + 1], pts[-2 - i], pts[-1 - i]], pl.n, "salt", 3, occ=.9, salt=1.0)
     return m
 
 

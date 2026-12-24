@@ -122,7 +122,7 @@ def stairs(v, half):
             drop = .035
             m.stone(top(y1), [(a, z0 - .04), (b, z0 - .04), (b, z1), (a, z1)], 0, [0, 0, -drop, -drop], .042, layer="slab", open_=(0,), rim=0,
                     skip=[3] if i == 0 else ([1] if i == len(xs) - 2 else []), seed=((a + b) / 2 + k * .25, z0 + .3), tilt=.003, offsets=[0, 0, worn[1], worn[0]],
-                    chip={2: .20} if big else ({3: .07} if (k + v) % 4 == 1 else {}), dark=.75)
+                    chip={2: .20} if big else ({3: .07} if half == 1 and (k + v) % 4 == 1 else {}), dark=.75)
             pl = front(z1)                           # 蹴上げ
             m.face([pl.p(a, y0 - .03), pl.p(b, y0 - .03), pl.p(b, y1 - drop), pl.p(a, y1 - drop)], (0, 0, 1), "slab", 3, occ=[.38, .38, .9, .9], seed=((a + b) / 2, y0 + .15 + k * .25, 0))
     for s in (-1, 1):                                # 縁石: 段の線に沿う 4 個の長い石
@@ -337,8 +337,8 @@ def door_4(sign):
     for i in range(5):
         a, b = sorted((e[i] * sign, e[i + 1] * sign))
         board(m, DOOR_4, a, b, 0, .095, i * 2 + (4 if sign > 0 else 1), seam=.010)
-    b = bell(1.42, 2.25, 3.55, legs=2, dome=4, flare=.34)[4:]
-    half_bell = np.array([(0.03, b[0][1])] + [tuple(p) for p in b[1:]]) + (0, .42)
+    b = bell(1.42, 2.25, 3.55, legs=2, dome=5, flare=.34)[5:]
+    half_bell = np.array([(0.03, b[0][1])] + [tuple(p) for p in b]) + (0, .42)
     for s in (1, -1):
         strip(m, half_bell * (sign, 1), .15, s * .092, s, .020)
         strip(m, np.array([(.03 * sign, .50), (1.86 * sign, .50)]), .17, s * .092, s, .020)

@@ -38,6 +38,7 @@ def edges_on(P, T, axis, value, tol=1e-5):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")            # 保存したログを grep しても「違反」が読めるように
     names = sys.argv[1:] or list(parts.PARTS)
     with ProcessPoolExecutor(6) as pool:
         got = dict(pool.map(build, names))
