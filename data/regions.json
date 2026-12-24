@@ -52,6 +52,13 @@
       "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
       "start_marker": "start",
       "bells": {}
+    },
+    "sample_boss": {
+      "name": "闘技場の見本（後で消す）", "scene": "res://src/bosses/sample_boss/sample_arena.tscn",
+      "music": "shore", "ambience": "shore",
+      "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
+      "start_marker": "start",
+      "bells": {}
     }
   }
 }

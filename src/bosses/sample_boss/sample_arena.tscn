@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/level_root.gd" id="1_root"]
+[ext_resource type="PackedScene" path="res://src/bosses/sample_boss/sample_arena_geometry.scn" id="2_geometry"]
+[ext_resource type="NavigationMesh" path="res://src/bosses/sample_boss/sample_arena_nav.res" id="3_nav"]
+[ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="4_director"]
+[ext_resource type="PackedScene" path="res://src/world/objects/fog_gate.tscn" id="5_fog"]
+[ext_resource type="Script" path="res://src/bosses/boss_arena.gd" id="6_arena"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.0471, 0.0902, 0.1255, 1)
+sky_horizon_color = Color(0.2510, 0.3373, 0.3686, 1)
+ground_bottom_color = Color(0.0549, 0.1255, 0.1490, 1)
+ground_horizon_color = Color(0.2510, 0.3373, 0.3686, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5490, 0.6353, 0.6706, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 4
+tonemap_exposure = 1.15
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.1804, 0.2627, 0.2980, 1)
+fog_density = 0.92
+fog_sky_affect = 0.3
+fog_depth_begin = 25
+fog_depth_end = 110
+fog_depth_curve = 1.3
+
+[node name="SampleArena" type="Node3D"]
+editor_description = "STUB: BOS-1 … 闘技場の見本。後で消す"
+script = ExtResource("1_root")
+region_id = &"sample_boss"
+far = Array[StringName]([&"tower"])
+
+[node name="Geometry" parent="." instance=ExtResource("2_geometry")]
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lights"]
+environment = SubResource("Environment")
+
+[node name="Moon" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(0.766044, 0.430109, -0.477684, 0, 0.743145, 0.669131, 0.642788, -0.512584, 0.569282, 0, 0, 0)
+light_color = Color(0.8667, 0.8980, 0.9098, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="Fill" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(-0.766044, -0.271654, 0.582563, 0, 0.906308, 0.422618, -0.642788, 0.323744, -0.694272, 0, 0, 0)
+light_color = Color(0.6157, 0.7059, 0.7451, 1)
+light_energy = 0.35
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("3_nav")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="FogIn" parent="Interactables" instance=ExtResource("5_fog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14)
+flag_id = &"a.boss.sample"
+
+[node name="FogOut" parent="Interactables" instance=ExtResource("5_fog")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 14, 0, 0)
+flag_id = &"a.boss.sample"
+
+[node name="Zones" type="Node3D" parent="."]
+
+[node name="BossArena" type="Node3D" parent="Zones"]
+script = ExtResource("6_arena")
+boss_id = &"sample_boss"
+defeat_flag = &"a.boss.sample"
+entry_gate = NodePath("../../Interactables/FogIn")
+exit_gate = NodePath("../../Interactables/FogOut")
+player_start = NodePath("../../Markers/player_start")
+boss_start = NodePath("../../Markers/boss_start")
+radius = 14.0
+fence = true
+keeps_corpse = false
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="start" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+
+[node name="player_start" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 11)
+
+[node name="boss_start" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -5)
+
+[node name="EnemyDirector" type="Node" parent="."]
+script = ExtResource("4_director")

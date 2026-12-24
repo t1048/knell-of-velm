@@ -109,6 +109,15 @@ func play_clip(clip: StringName, blend: float = 0.10) -> void:
 	_begin(clip, null, false, 1.0, blend)
 
 
+## クリップの time 秒の姿勢で止める。知らせ（events）は出さない。次の動きを始めると解ける。
+## 戦いの前のボスが構えて待つ姿と、倒れたまま残る体に使う。
+func hold_pose(clip: StringName, time: float) -> void:
+	_begin(clip, null, false, 0.0, 0.0)
+	_time = clampf(time, 0.0, _length)
+	_events.clear()
+	_finished = true
+
+
 ## ガードなどを上半身へ重ねる。毎フレーム呼んでも、1 回だけ呼んでもよい。外すときは weight を 0 にする。
 func set_upper_body(clip: StringName, weight: float) -> void:
 	if _upper == null:

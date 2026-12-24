@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/bosses/boss.tscn" id="boss"]
+[ext_resource type="Script" path="res://src/bosses/sample_boss/sample_boss.gd" id="script"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="hitbox"]
+[ext_resource type="Script" path="res://src/bosses/boss_glow.gd" id="glow"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.55
+height = 2.3
+
+[sub_resource type="CapsuleShape3D" id="Capsule_hurt"]
+radius = 0.6
+height = 2.4
+
+[sub_resource type="CapsuleShape3D" id="Capsule_oar"]
+radius = 0.22
+height = 1.4
+
+[sub_resource type="CapsuleShape3D" id="Capsule_butt"]
+radius = 0.2
+height = 0.6
+
+[sub_resource type="CapsuleShape3D" id="Capsule_hull"]
+radius = 0.45
+height = 0.9
+
+[node name="SampleBoss" instance=ExtResource("boss")]
+editor_description = "STUB: BOS-1 … 検証用。後で消す"
+script = ExtResource("script")
+actor_id = &"garum"
+lock_height = 1.6
+
+[node name="Collision" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("Capsule_body")
+
+[node name="Shape" parent="Hurtbox" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("Capsule_hurt")
+
+[node name="oar" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+script = ExtResource("hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+shape = SubResource("Capsule_oar")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="butt" type="Node3D" parent="Hitboxes" index="1" node_paths=PackedStringArray("actor")]
+script = ExtResource("hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+shape = SubResource("Capsule_butt")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+
+[node name="hull" type="Node3D" parent="Hitboxes" index="2" node_paths=PackedStringArray("actor")]
+script = ExtResource("hitbox")
+actor = NodePath("../..")
+bone_name = &"UpperChest"
+shape = SubResource("Capsule_hull")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Glow" type="Node" parent="."]
+script = ExtResource("glow")
+materials = Array[StringName]([&"oar_glow"])

@@ -1,0 +1,145 @@
+class_name BossScenePlayer
+extends Node
+## ボスの演出 1 本を、data の時刻のとおりに流す: カメラと合図（BossSceneData）。BossArena の子。
+## 操作を止めるか、飛ばせるかは BossArena が決める。書ける合図は src/bosses/README.md。
+
+signal cue(cue_name: StringName, value: String)  ## BossArena とボスが受け取る合図。ここで済む物（音・揺れ・効果）は出さない
+signal finished
+
+const WALL_MASK := 1
+const WALL_ROOM := 0.35  ## 壁の手前に残す m
+
+var _scene: BossSceneData
+var _boss: BossBase
+var _time: float = 0.0
+var _next_cue: int = 0
+var _shot: int = -1  ## 今の shot。-1 なら、まだ無い
+var _snap: bool = false
+var _filming: bool = false  ## カメラを借りている
+var _frames: Dictionary[StringName, Transform3D] = {}  ## of → 測る元。演出の始まりの場所と向き
+var _camera := Camera3D.new()
+
+
+func _ready() -> void:
+	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_camera.top_level = true
+	add_child(_camera)
+	set_process(false)
+
+
+## with_camera が false なら、合図だけを流す。snap は、カメラを主人公の真後ろへ返すか（操作を止めた演出だけ）。
+func play(scene: BossSceneData, boss: BossBase, with_camera: bool, snap: bool) -> void:
+	stop()
+	_snap = snap
+	_scene = scene
+	_boss = boss
+	_time = 0.0
+	_next_cue = 0
+	_shot = -1
+	_filming = with_camera and not scene.shots.is_empty()
+	if _filming:
+		var eye := Game.get_camera().get_camera().global_position
+		_frames[&"boss"] = _frame_at(boss.global_position, boss.get_facing())
+		_frames[&"view"] = _frame_at(boss.global_position, eye - boss.global_position)
+		var player := Game.get_player()
+		_frames[&"player"] = _frame_at(player.global_position, player.get_facing())
+	set_process(true)
+	_process(0.0)
+
+
+func is_playing() -> bool:
+	return _scene != null
+
+
+## 途中でやめる。finished は出さない。カメラは返す。
+func stop() -> void:
+	_give_back()
+	_scene = null
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	var scene := _scene
+	while _scene == scene and _next_cue < scene.cues.size() and scene.cues[_next_cue]["time"] <= _time:
+		var now := scene.cues[_next_cue]
+		_next_cue += 1
+		_do(now["name"], now["value"])
+	if _scene != scene:
+		return  # 合図を聞いた側が、演出をやめたか、替えた
+	if _filming:
+		if _time >= _get_camera_end():
+			_give_back()
+		else:
+			_film()
+	if _time >= scene.seconds:
+		stop()
+		finished.emit()
+
+
+# --- カメラ ---
+
+func _film() -> void:
+	var index := _shot
+	while index + 1 < _scene.shots.size() and _scene.shots[index + 1].at <= _time:
+		index += 1
+	if index < 0:
+		return
+	var shot := _scene.shots[index]
+	var until := _scene.shots[index + 1].at if index + 1 < _scene.shots.size() else _get_camera_end()
+	var done := smoothstep(0.0, 1.0, inverse_lerp(shot.at, maxf(until, shot.at + 0.01), _time))
+	var frame := _frames[shot.of]
+	var look := frame * shot.look.lerp(shot.look_to, done)
+	var eye := _keep_out_of_walls(look, frame * shot.eye.lerp(shot.eye_to, done))
+	_camera.fov = shot.fov
+	_camera.look_at_from_position(eye, look)
+	if index != _shot:
+		_shot = index
+		Game.get_camera().set_override(_camera, shot.blend)
+
+
+func _get_camera_end() -> float:
+	return _scene.camera_until if _scene.camera_until > 0.0 else _scene.seconds
+
+
+func _give_back() -> void:
+	if _filming and _shot >= 0 and Game.get_camera() != null:
+		Game.get_camera().set_override(null, _scene.blend_out)
+		if _snap:
+			Game.get_camera().snap_behind()
+	_filming = false
+
+
+## 足元と向きから、[右, 上, 前] を世界の点へ直す形。
+func _frame_at(at: Vector3, forward: Vector3) -> Transform3D:
+	forward.y = 0.0
+	forward = forward.normalized() if forward.length_squared() > 0.0001 else Vector3.FORWARD
+	return Transform3D(Basis(forward.cross(Vector3.UP), Vector3.UP, forward), at)
+
+
+func _keep_out_of_walls(look: Vector3, eye: Vector3) -> Vector3:
+	var hit := _boss.get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(look, eye, WALL_MASK))
+	if hit.is_empty():
+		return eye
+	var way := eye - look
+	return look + way.normalized() * maxf(look.distance_to(hit["position"]) - WALL_ROOM, 0.5)
+
+
+# --- 合図 ---
+
+func _do(cue_name: StringName, value: String) -> void:
+	match cue_name:
+		&"sfx":
+			AudioManager.play_sfx_at(StringName(value), _boss.get_lock_point())
+		&"sfx_player":
+			AudioManager.play_sfx_at(StringName(value), Game.get_player().get_lock_point())
+		&"shake":
+			var parts := value.split_floats(",")
+			Game.get_camera().shake(parts[0], parts[1] if parts.size() > 1 else 0.3)
+		&"fx":
+			var parts := value.split(",")
+			Fx.spawn_sized(StringName(parts[0]), _boss.global_position + Vector3.UP * 0.1, Vector3.UP,
+					parts[1].to_float() if parts.size() > 1 else 1.0)
+		_:
+			cue.emit(cue_name, value)

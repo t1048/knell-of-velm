@@ -468,6 +468,9 @@ func _check_references() -> void:
 			for move_id: StringName in phase.unlock_below.keys() + phase.weights.keys():
 				if not phase.moves.has(move_id):
 					_error("data/bosses.json", "%s の unlock_below か weights" % phase.id, "moves にない技: %s" % move_id)
+		for rule: BossRuleData in _bosses[id].rules:
+			for move_id: StringName in rule.moves + ([rule.after_move] as Array[StringName]):
+				_check_move("data/bosses.json", rule.id, id, move_id)
 	for id: StringName in _regions:
 		if _regions[id].scene != "" and not ResourceLoader.exists(_regions[id].scene):
 			_pending.append(_regions[id].scene.trim_prefix("res://"))

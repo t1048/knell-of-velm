@@ -48,6 +48,10 @@ func get_actor_scenes() -> PackedStringArray:
 		var path := ENEMY_SCENE % [spawn.enemy_id, spawn.enemy_id]
 		if not paths.has(path) and ResourceLoader.exists(path):
 			paths.append(path)
+	for arena: Node in find_children("*", "BossArena", true, false):
+		var path := (arena as BossArena).get_boss_scene()
+		if path != "":
+			paths.append(path)
 	return paths
 
 

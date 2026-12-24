@@ -160,6 +160,14 @@ func play_scripted(clip: StringName) -> void:
 		_leave_scripted()
 
 
+## 演出で、to へ歩いて行き、その向き（−Z）へ向いて待つ。操作を戻すのは set_control_enabled(true)。
+func walk_scripted(to: Transform3D) -> void:
+	if is_alive():
+		_control_enabled = false
+		_input.clear_buffer()
+		_machine.force(SCRIPTED, {"to": to})
+
+
 ## 灯鐘で、ひざまずいて待っているか。
 func is_kneeling() -> bool:
 	return _state != null and _state.is_kneeling()

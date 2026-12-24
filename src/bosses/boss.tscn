@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="enemy"]
+[ext_resource type="Script" path="res://src/bosses/boss_base.gd" id="base"]
+[ext_resource type="Script" path="res://src/bosses/boss_brain.gd" id="brain"]
+[ext_resource type="Script" path="res://src/bosses/states/boss_chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://src/bosses/states/boss_recover.gd" id="s_recover"]
+[ext_resource type="Script" path="res://src/bosses/states/boss_wait.gd" id="s_wait"]
+[ext_resource type="Script" path="res://src/bosses/states/boss_act.gd" id="s_act"]
+
+[node name="Boss" instance=ExtResource("enemy")]
+script = ExtResource("base")
+
+[node name="Brain" parent="." index="5"]
+script = ExtResource("brain")
+
+[node name="chase" parent="StateMachine" index="5"]
+script = ExtResource("s_chase")
+
+[node name="recover" parent="StateMachine" index="8"]
+script = ExtResource("s_recover")
+
+[node name="wait" type="Node" parent="StateMachine"]
+script = ExtResource("s_wait")
+
+[node name="act" type="Node" parent="StateMachine"]
+script = ExtResource("s_act")

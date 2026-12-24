@@ -7,11 +7,33 @@
       "walk_speed": 1.5, "run_speed": 3.6,
       "keep_distance": [2.5, 4.4],
       "sight_range": 40, "sight_angle": 180, "leash_range": 60,
-      "special": { "wave_speed": 11, "shove_after": 4, "combo_slam_below": 0.5, "combo_slam_chance": 0.5 },
+      "special": { "wave_speed": 11 },
+      "rules": [
+        { "on": "close", "distance": 2.4, "hold": 4.0, "moves": ["oar_shove"], "rest": 3.0 },
+        { "on": "far", "distance": 6.0, "hold": 2.0, "moves": ["row_charge", "oar_thrust", "splash_wave"], "rest": 4.0 },
+        { "on": "chain", "after_move": "oar_combo", "moves": ["oar_slam"], "chance": 0.5, "below": 0.5 }
+      ],
+      "intro": {
+        "clip": "intro", "seconds": 5.0, "camera_until": 4.5, "blend_out": 0.7,
+        "shots": [
+          { "at": 0.0, "eye": [1.6, 0.9, 12.0], "eye_to": [1.2, 0.8, 10.4], "look": [0.2, 2.4, 0.0], "fov": 40 },
+          { "at": 1.1, "eye": [3.2, 0.5, 5.0], "eye_to": [3.0, 0.6, 4.6], "look": [0.2, 1.1, 0.4], "fov": 46 },
+          { "at": 2.45, "eye": [0.9, 1.5, 5.2], "eye_to": [0.4, 1.6, 3.9], "look": [0.1, 1.75, 0.0], "fov": 44 }
+        ],
+        "cues": [[1.4, "fx", "splash,2.4"], [1.4, "shake", "0.35,0.35"]]
+      },
+      "defeat": {
+        "seconds": 4.6, "camera_until": 3.2, "blend_out": 1.0,
+        "shots": [
+          { "at": 0.0, "of": "view", "eye": [1.8, 1.8, 5.8], "eye_to": [1.3, 1.2, 4.4], "look": [0, 1.5, 0], "look_to": [0, 0.9, 0], "fov": 50, "blend": 1.0 }
+        ],
+        "cues": [[3.0, "banner", ""], [4.5, "open", ""]]
+      },
       "phases": [
         {
           "health": 2000, "poise": 180, "wait": [0.5, 1.2],
-          "moves": ["oar_sweep", "oar_slam", "oar_combo", "oar_thrust", "row_charge", "splash_wave", "oar_shove"]
+          "moves": ["oar_sweep", "oar_slam", "oar_combo", "oar_thrust", "row_charge", "splash_wave", "oar_shove"],
+          "weights": { "oar_shove": 0 }
         }
       ]
     },
@@ -22,6 +44,10 @@
       "keep_distance": [2.4, 6.0], "hit_fx": "salt_burst",
       "sight_range": 40, "sight_angle": 180, "leash_range": 60,
       "special": { "spike_rows": 3, "shard_count": 5, "shard_interval": 0.18 },
+      "rules": [
+        { "on": "close", "distance": 2.6, "hold": 3.0, "moves": ["retreat_cut"], "rest": 3.0 },
+        { "on": "far", "distance": 8.0, "hold": 2.0, "moves": ["salt_dash", "salt_spikes", "salt_shards"], "rest": 4.0 }
+      ],
       "phases": [
         {
           "health": 4000, "poise": 220, "wait": [0.5, 1.2],
@@ -40,13 +66,17 @@
         "toll_speed": 9, "toll_thickness": 0.8, "toll_beat": 2.4, "toll_double_below": 0.5, "toll_double_interval": 1.0,
         "slam_ring_radius": 5, "slam_ring_delay": 0.35
       },
+      "rules": [
+        { "on": "close", "distance": 2.6, "hold": 3.0, "moves": ["king_backcut"], "phase": 1, "rest": 3.0 },
+        { "on": "far", "distance": 6.5, "hold": 1.8, "moves": ["king_leap", "king_thrust"], "rest": 4.0 }
+      ],
       "phases": [
         {
           "health": 3200, "poise": 260, "wait": [0.5, 1.2],
           "moves": ["king_double", "king_overhead", "king_thrust", "king_leap", "king_backcut"]
         },
         {
-          "health": 3800, "poise": 300, "wait": [0.35, 0.9], "camera_distance": 6.6,
+          "health": 3800, "poise": 300, "wait": [0.35, 0.9], "camera_distance": 6.6, "clip": "phase_change",
           "moves": ["king_double", "king_overhead", "king_thrust", "king_leap", "bell_toll", "toll_slam", "tide_sweep", "king_frenzy"]
         }
       ]
