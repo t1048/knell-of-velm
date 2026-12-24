@@ -151,7 +151,7 @@ script = ExtResource("7_great_bell")
 kit = ExtResource("1_d_tower_kit")
 
 [node name="CrackedBell" type="Node3D" parent="Props/m"]
-transform = Transform3D(0.34202, 0.932688, -0.11452, 0, -0.121869, -0.992546, -0.939693, 0.339471, -0.041682, 37.9735, 4.15786, -37.174)
+transform = Transform3D(0.34202, 0.919158, -0.195373, 0, -0.207912, -0.978148, -0.939693, 0.334546, -0.07111, 38.0043, 4.17404, -37.1628)
 script = ExtResource("8_part_look")
 part = ExtResource("9_toll_bell")
 hidden = PackedStringArray("toll_bell_base", "toll_bell_striker", "toll_bell_mark_a", "toll_bell_mark_b", "toll_bell_mark_c")
