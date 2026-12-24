@@ -135,6 +135,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 区域の `WorldEnvironment` は、読み込みのときに `LevelSky` が引き取る。区域の木を探しても無い。今の霧や空は `get_world_3d().environment` で取り、一時的に変えたら、途中で抜ける道（飛ばす・やり直す・区域を離れる）の全部で戻す（手本 `src/bosses/garum/garum_moves.gd`）。
 - 1 行のラムダの後に `;` で文を続けると、その文もラムダの中になる。後ろの文は行を分ける。
 
+- 排他のかかった Godot を途中で止めるときは、**Godot のプロセスだけ**を止める。`godot_lock.py` ごと `taskkill /T` すると、ロックのファイルに古い PID が残る。さらに、起動した PowerShell が `Start-Process -PassThru` のハンドルを持っている間は「持ち主が生きている」と見なされ、全員が待たされる（ENM-2 で約 9 分）。
+- GDScript で `if a: x; if b: y` と 1 行に並べると、次の行の `elif`・`else` は内側の `if` に付く。操作役のような確認用のコードでも行を分ける。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

@@ -78,7 +78,7 @@
 7. **シーン** `src/enemies/tide_hound/tide_hound.tscn` は `src/enemies/enemy.tscn` を継いだシーンにする。手本は `risen_folk.tscn`。感知・移動・行動・被弾・死亡は何も書かなくてよい。足すのは:
    - 根の `actor_id`（ID）と `lock_height`（胸の高さ）。体の太さや高さが人と違えば、`Collision` と `Hurtbox/Shape` の形。
    - `Hitboxes` の下に、技の `hitbox` と同じ名前の `Hitbox`（`actor` は `../..`、`bone_name`、`shape`、`local_offset`）。両手などをまとめて出すときは、判定と並べて `HitboxGroup` を置き、`members` に入れる。
-   - `Looks` の `outfits`（着せ方の候補。`"Hood,Creel"` のように部品のメッシュ名を並べる）。付け外しが無ければ空。
+   - `Looks` の `outfits`（着せ方の候補。`"Hood,Creel"` のように部品のメッシュ名を並べる）。付け外しが無ければ空。色も組で決めるときは `"0:Salt"` のように色の番号を前に付ける。`mixed` を false にすると抽選せず、`EnemySpawn.outfit` で選ばない限り始めの候補になる（兵は 0 = 番兵、1 = 近衛）。
    - 武器を持つ敵は、`_ready` の後に `get_anim().attach_weapon` を呼ぶスクリプトを根に付ける（`EnemyBase` を継ぐ）。
    - 横歩き・後ろ歩きは、`clips` に `strafe_l`・`strafe_r`・`walk_b` があれば自動で使う。
 8. **置く**: 区域の `Spawns` に `EnemySpawn` を置く。`--level=test_room` で確かめるなら `test_room.tscn` の `Spawns` に足す。
@@ -120,6 +120,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 キーの意味は [全体設計 9.2](../docs/design/architecture.md)。ここは、そこに書いていない約束。
 
 - `hitbox` は体のシーンの `Hitboxes` の下のノード名。主人公は `weapon`。民は `hand_r`（右手）と `hands`（両手）。飛び道具や輪だけの技には書かない。
+- 敵の `guard`（`[[開始, 終了], …]`）は、盾が体を隠している区間。正面の軽攻撃を弾き、技は止まらない。`weight_guarded` は、相手が盾を構え続けているときの重み（書かなければ `weight_ai`）。
 - 主人公の `next` は、`cancel_attack` 以降に軽攻撃を押したときの技。連撃の最後・強・走り・回避後は 1 段目に戻る。強攻撃は、どの技からも武器の `heavy` へつながる。
 - 鐘技の `active` は `[[発動, 発動]]`。響撃は衝撃波を出す時刻、清鐘は強化が始まる時刻。威力・範囲・強化の値は `bell_arts.json`。
 - `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`、死亡の `fall_knee`（膝）・`fall_helm`（兜）・`fall_bell`（胸の小鐘）。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
@@ -395,7 +396,8 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `cut_fire` | 数 | 既定 0.0 | 火の軽減 |
 | `walk_speed` | 数 | 必須 | m/s |
 | `run_speed` | 数 | 必須 | m/s |
-| `turn_speed` | 数 | 既定 180.0 | 向きを変える速さ。予備動作の間も同じ。度/秒 |
+| `turn_speed` | 数 | 既定 180.0 | 向きを変える速さ。度/秒 |
+| `attack_turn_speed` | 数 | 既定 -1 | 予備動作の間の、向きを変える速さ。負なら `turn_speed` と同じ |
 | `height` | 数 | 必須 | 身長 m |
 | `echoes` | 整数 | 必須 | 倒すと得る残響。区域の倍率の前 |
 | `moves` | [ID, …] | 必須 | 使う技 ID |
@@ -412,7 +414,11 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `run_beyond` | 数 | 既定 5.0 | 相手がこれより遠ければ走って追う m |
 | `weave` | 数 | 既定 0.0 | 歩いて寄るときの、左右へのよろめき。片側の度 |
 | `voice` | ID | 既定 空 | 声の音 ID の頭。`folk` なら `folk_alert`・`folk_idle` を鳴らす。空なら鳴らさない |
-| `guard_chance` | 数 | 既定 0.0 | 正面の軽攻撃を防ぐ確率。盾を持つ敵だけ |
+| `guard_chance` | 数 | 既定 0.0 | 正面の軽攻撃を防ぐ確率。盾を持つ敵だけ。0 より大きければ、クリップ `guard_idle`・`guard_hit` が要る |
+| `guard_angle` | 数 | 既定 60.0 | 盾で防げる角度。正面からの片側の度 |
+| `counter_chance` | 数 | 既定 0.0 | 盾で防いだ直後に、`guard` の区間を持つ技で打ち返す確率 |
+| `seize_chance` | 数 | 既定 0.0 | 待つ間、相手の隙（振り終わり・回復・盾を崩された）に踏み込む確率。0 より大きい敵は、構え続ける相手への間も半分にする |
+| `spread_share` | 数 | 既定 1.0 | 仲間と詰まったとき、ずれる割合。1 より小さい敵は正面に残り、仲間が横へ回る |
 | `flinches` | 真偽 | 既定 true | 軽い攻撃でひるむか |
 | `critical_range` | 数 | 既定 1.9 | 正面の致命が届く距離 m |
 | `critical_gap` | [a, b] | 既定 [1.1, 0.9] | 致命の間の、2 体の体の中心の間 m。a = 正面、b = 背後 |
