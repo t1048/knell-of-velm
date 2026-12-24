@@ -2,21 +2,27 @@ class_name CameraGlide
 extends RefCounted
 ## カメラの最後のひと押し。行きたい所が急に離れても、1 コマに決まった長さまでしか動かさず、壁や岩には入れずに表面を滑らせる。
 ## 腕（CameraBoom）の先読みで間に合わない動き（転がる・殴られる・ボスが横へ走る）と、演出から戻る途中で使う。
-## 間に岩があれば、上か横の空いた所を回る。
+## 間に岩があれば、上か横の空いた所を回る。それも塞がっていれば（部屋の口を抜けた直後）、体の通った道をたどって口をくぐる。
 ## ふだんは行きたい所がすぐ近くなので、何も探らずそのまま置く。
 
 const RADIUS := 0.2  ## 腕の球（probe_radius）より細くする。行きたい所は必ず空いている
 const SKIN := 0.02
 const SLIDES := 3
 const DETOURS: Array[Vector2] = [Vector2(0, 1.5), Vector2(1.5, 0.5), Vector2(-1.5, 0.5), Vector2(0, 3), Vector2(3, 1), Vector2(-3, 1), Vector2(3, 3), Vector2(-3, 3), Vector2(0, 5)]  ## 回り道の候補。行き先へ向いて（右・上）m
+const CRUMB := 0.3  ## 体の通った道を覚える間隔 m
+const CRUMBS := 16
 const STALL := 0.2  ## 1 コマに進める長さの、この割合も近づけなければ、引っかかったとみなす
 const STALL_TIME := 0.25  ## 引っかかったまま、この秒が過ぎたら、行きたい所へ移す
+const TRAIL_TIME := 0.6  ## 体の通った道をたどっても、この秒で追いつけなければ、行きたい所へ移す
 
 var _at: Vector3
 var _fresh: bool = true
 var _stalled: float = 0.0
 var _turning: bool = false  ## 回り道の途中
 var _way: Vector3  ## 回り道で通る所
+var _trail: Array[Vector3] = []  ## 体の中の空いている点が通った所。新しい順
+var _trailing: float = 0.0  ## 体の通った道をたどっている秒
+var _on_trail: bool = false
 var _query := PhysicsShapeQueryParameters3D.new()
 
 
@@ -32,33 +38,50 @@ func cut() -> void:
 	_fresh = true
 	_stalled = 0.0
 	_turning = false
+	_trailing = 0.0
+	_trail.clear()
 
 
-## goal は行きたい所、carry は体がこのコマで動いた分（いつも一緒に動く）、step はそのほかに動ける長さ。
+## goal は行きたい所、head は体の中の必ず空いている点、carry は体がこのコマで動いた分（いつも一緒に動く）、step はそのほかに動ける長さ。
 ## careful なら、近くても途中の壁を調べる（goal が壁の中を通ることがある、演出の間のつなぎ）。
-func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, carry: Vector3, step: float, careful: bool, delta: float) -> Vector3:
+func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, head: Vector3, carry: Vector3, step: float, careful: bool, delta: float) -> Vector3:
+	_note(head)
 	var rest := goal - _at - carry
 	if _fresh or rest.length() <= step and not careful:
 		_fresh = false
 		_stalled = 0.0
 		_turning = false
+		_trailing = 0.0
 		_at = goal
 		return _at
 	var left := rest.length()
-	_at = _slide(space, _at, carry + (_get_target(space, goal - carry, step) - _at).limit_length(step))
+	_on_trail = false
+	_at = _slide(space, _at, carry + (_get_target(space, goal - carry, step, careful) - _at).limit_length(step))
+	_trailing = _trailing + delta if _on_trail else 0.0
 	var gained := left - _at.distance_to(goal)
-	if _turning or _at.distance_to(goal) <= step or gained >= step * STALL or not _is_free(space, goal):
+	if _turning or _on_trail or _at.distance_to(goal) <= step or gained >= step * STALL or not _is_free(space, goal):
 		_stalled = 0.0
 	else:
 		_stalled += delta
-	if _stalled > STALL_TIME:
+	if _stalled > STALL_TIME or _trailing > TRAIL_TIME:
 		_stalled = 0.0
+		_trailing = 0.0
 		_at = goal
 	return _at
 
 
-## まっすぐ行けるなら goal。間に岩があれば、上か横へ回る所。
-func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float) -> Vector3:
+## 体の通った所を、間を空けて覚える。先頭は、いつも今の所。
+func _note(head: Vector3) -> void:
+	if _trail.size() < 2 or _trail[1].distance_to(head) >= CRUMB:
+		_trail.push_front(head)
+		if _trail.size() > CRUMBS:
+			_trail.pop_back()
+	else:
+		_trail[0] = head
+
+
+## まっすぐ行けるなら goal。間に岩があれば、上か横へ回る所。それも無ければ、体の通った所のうち、見えているいちばん新しい所。
+func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float, careful: bool) -> Vector3:
 	if _at.distance_to(goal) <= step or _is_clear(space, _at, goal):
 		_turning = false
 		return goal
@@ -76,6 +99,11 @@ func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float) -
 				_turning = true
 				_way = way
 				return way
+	if not careful:
+		for crumb: Vector3 in _trail:
+			if _is_clear(space, _at, crumb):
+				_on_trail = true
+				return crumb
 	return goal
 
 

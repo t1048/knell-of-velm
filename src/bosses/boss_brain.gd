@@ -123,7 +123,7 @@ func take_turn() -> bool:
 	return _set_plan(move, &"pick")
 
 
-## 縁や柱に阻まれて寄れない。届く技が無ければ、いちばん遠くまで届く技をその場で出す（追うだけで固まらない）。
+## 縁や柱に阻まれて寄れない。届く技が無ければ、抽選に出る技のうち、いちばん遠くまで届く技をその場で出す（追うだけで固まらない）。
 func strike_from_here() -> void:
 	drop_turn()
 	if _wait > 0.0 or get_angle() > BLOCKED_ANGLE:
@@ -132,7 +132,7 @@ func strike_from_here() -> void:
 	if move == null:
 		for id: StringName in _boss.get_phase_data().moves:
 			var other := DataDB.get_move(_enemy.actor_id, id)
-			if other != null and _is_unlocked(id) and not _is_overused(id) \
+			if other != null and _is_unlocked(id) and not _is_overused(id) and _is_wanted(other) \
 					and (move == null or other.range.y > move.range.y):
 				move = other
 	if _set_plan(move, &"blocked"):
@@ -219,6 +219,11 @@ func _is_unlocked(id: StringName) -> bool:
 ## もう続けて出しすぎているか。
 func _is_overused(id: StringName) -> bool:
 	return id == _last and _repeats >= MAX_REPEAT
+
+
+## 今の段階で、抽選に出る技か（重みが 0 でない）。
+func _is_wanted(move: MoveData) -> bool:
+	return _boss.weigh_move(move.id, _boss.get_phase_data().weights.get(move.id, move.weight_ai)) > 0.0
 
 
 func _reaches(move: MoveData, distance: float, angle_deg: float) -> bool:
@@ -310,8 +315,8 @@ func _answer(watch: Watch) -> bool:
 	return _set_plan(move, rule.on)
 
 
-## ids のうち、今の間合いで届く物（reach_only が false なら、寄れば届く物も）から 1 つ。次に使うまでの秒は見ない。
-## 今の段階で使わない技は出さない。3 回は続けない。
+## ids のうち、今の間合いで届く物から 1 つ。無いか、ボスの事情でどれも重み 0 なら、寄れば届く物から（reach_only なら選ばない）。
+## 次に使うまでの秒は見ない。今の段階で使わない技は出さない。3 回は続けない。
 func _pick_from(ids: Array[StringName], reach_only: bool) -> MoveData:
 	var near: Array[MoveData] = []
 	var others: Array[MoveData] = []
@@ -323,21 +328,26 @@ func _pick_from(ids: Array[StringName], reach_only: bool) -> MoveData:
 			near.append(move)
 		elif get_distance() > move.range.x:
 			others.append(move)
-	if not near.is_empty():
-		return _pick_weighed(near)
-	return _pick_weighed(others) if not reach_only and not others.is_empty() else null
+	var picked := _pick_weighed(near)
+	return _pick_weighed(others) if picked == null and not reach_only else picked
 
 
-## どれも同じ重みから、ボスの事情だけを掛けて 1 つ引く。
+## どれも同じ重みから、ボスの事情だけを掛けて 1 つ引く。重み 0 の技は引かない。全部 0 なら null。
 func _pick_weighed(moves: Array[MoveData]) -> MoveData:
+	var ready: Array[MoveData] = []
 	var weights := PackedFloat32Array()
 	var total := 0.0
 	for move: MoveData in moves:
-		weights.append(_boss.weigh_move(move.id, 1.0))
-		total += weights[-1]
+		var weight := _boss.weigh_move(move.id, 1.0)
+		if weight > 0.0:
+			ready.append(move)
+			weights.append(weight)
+			total += weight
+	if ready.is_empty():
+		return null
 	var pick := randf() * total
-	for index: int in moves.size():
+	for index: int in ready.size():
 		pick -= weights[index]
 		if pick <= 0.0:
-			return moves[index]
-	return moves[-1]
+			return ready[index]
+	return ready[-1]

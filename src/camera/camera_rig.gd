@@ -348,7 +348,7 @@ func _settle(goal: Vector3, body: Vector3, back: Vector3, delta: float) -> Vecto
 		_glide.cut()  # 切り替える絵と、落ちる体を追う目は、演出の側が置く
 	elif _overriding:
 		carry = Vector3.ZERO
-	return _glide.follow(get_world_3d().direct_space_state, goal, carry, step, _blend_left > 0.0, delta)
+	return _glide.follow(get_world_3d().direct_space_state, goal, body + Vector3.UP * _tuning.height, carry, step, _blend_left > 0.0, delta)
 
 
 ## 近すぎるときは主人公を薄くして、前が見えるようにする。

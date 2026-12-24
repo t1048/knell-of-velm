@@ -2,12 +2,13 @@ class_name SaltSpikes
 extends Node3D
 ## 走る塩柱（combat.md 14 章のイゼル）: 扇に開く、まっすぐな列。床にひびが走って道筋が決まり、その上を先頭が走って、通った所から塩が突き出る。
 ## 当たるのは先頭だけ（突き出た後の塩には当たらない）。1 回の技で 1 度しか当たらず、無敵で抜けた相手にも、もう当たらない。
-## 柱・壁（レイヤー 1）に着いた列は、そこで止まる。
+## 柱・壁（レイヤー 1）に、列の幅の一部でも掛かれば、そこで止まって砕ける。柱の陰にいる相手には当たらない。
 ## 使い方: 木に足してから lay（ひび）、判定の時刻に launch（塩柱）。出す前に止められたら cancel。終わると自分で消える。
 
 const HEIGHT := 1.5  ## 当たる高さ m
 const DEPTH := 0.5  ## 先頭の前後の幅 m
 const CHEST := 0.6  ## 壁を調べる、床からの高さ m
+const FEELER := Vector2(0.2, 0.1)  ## 壁を調べる板の、高さと前後の厚み m。幅は列と同じ
 const STAND := 0.4  ## 突き出た塩が立っている 秒
 const SINK := 0.25  ## 引っ込むまで 秒
 const RISE := 0.07
@@ -32,11 +33,16 @@ var _met: Array[bool] = []  ## 列が壁に着いて砕けた
 var _struck: Array[Hurtbox] = []
 var _crack: MeshInstance3D
 var _salt: ShaderMaterial
+var _box := BoxShape3D.new()  ## 先頭の当たり。1 組を使い回す
+var _query := PhysicsShapeQueryParameters3D.new()
 
 
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	process_physics_priority = 100  # 体の動きが決まった後に調べる（Hitbox と同じ）
+	_query.shape = _box
+	_query.collide_with_areas = true
+	_query.collide_with_bodies = false
 
 
 ## _init で切っても、木に入ると自動で戻るので、ここで切る。
@@ -66,6 +72,7 @@ func launch(hit: HitData, speed: float) -> void:
 	_hit.stops_attacker = false  # 離れた所で当たる。刃を抜いているイゼルは止めない
 	_speed = speed
 	_launched = true
+	_query.collision_mask = Hitbox.get_target_mask(hit.attacker)
 	_raise_salt()
 	set_physics_process(true)
 
@@ -76,12 +83,19 @@ func cancel() -> void:
 		_life = minf(_life, 0.99)
 
 
-## 列が壁に着くまでの距離 m。技の間に柱は動かないので、始めに 1 回だけ調べる。
+## 列の幅のどこかが壁に着くまでの距離 m。技の間に柱は動かないので、始めに 1 回だけ調べる。
 func _find_stop(way: Vector3) -> float:
-	var at := global_position + Vector3.UP * CHEST
-	var wall := get_world_3d().direct_space_state.intersect_ray(
-			PhysicsRayQueryParameters3D.create(at, at + way * _length, Hitbox.WALL_MASK))
-	return at.distance_to(wall["position"]) if not wall.is_empty() else _length
+	var space := get_world_3d().direct_space_state
+	var plate := BoxShape3D.new()
+	plate.size = Vector3(_width, FEELER.x, FEELER.y)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = plate
+	query.transform = Transform3D(Basis.looking_at(way), global_position + Vector3.UP * CHEST)
+	query.collision_mask = Hitbox.WALL_MASK
+	if not space.intersect_shape(query, 1).is_empty():
+		return 0.0  # 刃を突いた所が、もう柱に掛かっている
+	query.motion = way * _length
+	return _length * space.cast_motion(query)[0]
 
 
 func _physics_process(delta: float) -> void:
@@ -101,23 +115,23 @@ func _strike(row: int, before: float) -> void:
 	var far := minf(_gone, _stops[row])
 	if far <= near:
 		return
-	var box := BoxShape3D.new()
-	box.size = Vector3(_width, HEIGHT, far - near)
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = box
-	query.transform = Transform3D(Basis.looking_at(_ways[row]),
+	var size := Vector3(_width, HEIGHT, far - near)
+	if not _box.size.is_equal_approx(size):
+		_box.size = size  # 変わるのは、出始めと止まる所だけ
+	_query.transform = Transform3D(Basis.looking_at(_ways[row]),
 			global_position + _ways[row] * (near + far) * 0.5 + Vector3.UP * HEIGHT * 0.5)
-	query.collision_mask = Hitbox.get_target_mask(_hit.attacker if is_instance_valid(_hit.attacker) else null)
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-	for entry: Dictionary in get_world_3d().direct_space_state.intersect_shape(query, TARGETS):
+	var space := get_world_3d().direct_space_state
+	for entry: Dictionary in space.intersect_shape(_query, TARGETS):
 		var target := entry["collider"] as Hurtbox
 		if target == null or _struck.has(target) or not target.receiver is ActorBase:
 			continue
+		var body := target.receiver as ActorBase
+		if Hitbox.is_blocked(space, global_position + Vector3.UP * CHEST, body.get_lock_point(), target):
+			continue  # 柱の陰。刃を突いた所から見えない
 		_struck.append(target)
 		var hit := _hit.copy()
 		hit.direction = _ways[row]
-		hit.position = (target.receiver as ActorBase).global_position - _ways[row] * 0.3 + Vector3.UP * 0.7
+		hit.position = body.global_position - _ways[row] * 0.3 + Vector3.UP * 0.7
 		target.take_hit(hit)
 
 
