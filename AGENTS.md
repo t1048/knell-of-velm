@@ -169,6 +169,8 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 倒れた体と同じ所に、当たりのある物（像など）を置くと、体が横へ押し出されてずれる。`add_collision_exception_with` でぶつからなくする（手本 `boss_arena.gd` の `_place_relic`）。
 - 撃破の演出の間に、ボスの体は先に消える。演出のコードから体を触るときは `is_instance_valid()` で見て、場所は覚えておいた値を使う（手本 `boss_scene_player.gd` の `_boss_at`）。
 
+- 境の通路の扉は、印が立っても近づくまで閉じたままで、離れると閉じる。離れた所から開いた姿を見せたり、開けたままにしたりするときは `RegionGate.keep_open` を使う（手本 `src/world/objects/gate_reveal.gd`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
