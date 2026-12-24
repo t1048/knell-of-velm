@@ -77,7 +77,7 @@ def string(note: str) -> str:
 
 
 def main() -> int:
-    with ProcessPoolExecutor(8) as pool:
+    with ProcessPoolExecutor(4) as pool:
         sounds = dict(zip(ITEMS, pool.map(make, ITEMS)))
         rows = list(pool.map(string, ("Eb2", "D2", "F2", "A2", "D3", "A3", "E4")))
         halves = [list(ITEMS)[:3], list(ITEMS)[3:]]
