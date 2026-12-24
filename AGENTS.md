@@ -103,6 +103,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 変数の初めの値で `Node.new()` をしない（`var _a := MeshInstance3D.new()`）。裏で組んで使わずに捨てた区域で、木に入らないまま残って漏れる。`_ready` で作る。
 - 境の通路や区域の入れ替えで消えた敵を持ち続けない。`is_instance_valid()` で調べる。
 
+- シェーダーの乱数に `fract(sin(dot(…)) * 43758.5)` を使うと、GPU の計算誤差がマス目の境でずれ、薄い四角の段が見える。整数で混ぜる（手本 `src/ui/title/title_mist.gdshader`）。
+- 確認の場面で区域が開くのを待つときは、コマ数でなく実時間で待つ。画面なしの `--fixed-fps` では、裏読みが終わる前に何百コマも進む。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
