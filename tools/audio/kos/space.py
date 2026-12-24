@@ -55,8 +55,10 @@ def reverb(x: np.ndarray, room: str | Room, wet_db: float, dry_db: float = 0.0, 
         for start in range(0, len(ir), n):
             piece = ir[start:start + n]
             folded[:len(piece)] += piece
-        wet = np.fft.irfft(np.fft.rfft(x, axis=0) * np.fft.rfft(folded, axis=0), n, axis=0)
-        return x * core.gain(dry_db) + wet * core.gain(wet_db)
+        out = x * core.gain(dry_db)
+        for side in (0, 1):  # 片側ずつ。長い曲で、同時に使うメモリを半分にする
+            out[:, side] += np.fft.irfft(np.fft.rfft(x[:, side]) * np.fft.rfft(folded[:, side]), n) * core.gain(wet_db)
+        return out
     wet = signal.fftconvolve(x, ir, axes=0)
     wet *= core.gain(wet_db)
     wet[:len(x)] += x * core.gain(dry_db)
