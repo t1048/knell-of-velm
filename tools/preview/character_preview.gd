@@ -19,7 +19,7 @@ extends Node3D
 ##   --mode=moves         敵とボスの技を、data の時刻と前進のとおりに撮る: 構えの見分け、技ごとのコマ並び、移動・崩れ・登場・撃破 (boss_moves.gd)
 ##   --mode=npc           話せる 3 人を、荷の 4 段階・道具の拡大・主人公や民との並び (明るい所・暗い所・灯鐘のそば) で撮る (npc_stage.gd。--character は eda でよい)
 ##   --mode=lantern       光る持ち物の敵 (灯持ち) を、灯の強さ 3 段、真っ暗な所の 8・14・25 m、灯鐘や他の敵との並びで撮る (lantern_stage.gd)
-##   --mode=arms          主人公の武器を直剣と並べて撮る: 並び、溜めの見分け (後ろのカメラから。白黒の輪郭も)、致命で刃が相手を通る所 (weapon_stage.gd。--character は受ける相手 = risen_folk)。--arm=cleaver
+##   --mode=arms          主人公の武器を直剣と並べて撮る: 並び、溜めの見分け (後ろのカメラから。白黒の輪郭も)、致命で刃が相手を通る所 (weapon_stage.gd。--character は受ける相手 = risen_folk)。--arm=cleaver (,区切りで複数)。--clips=rack で武器 4 つの並び
 ##   --arm=cleaver        --mode=arms と duel で、主人公の右手に持たせる武器
 ##   --mode=giant         通路に立つ大型の敵 (鐘割り) を、光る割れ目、主人公・兵・ガルムとの並び、幅 4 m の通路の奥 12 m と 20 m で撮る (giant_stage.gd)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ

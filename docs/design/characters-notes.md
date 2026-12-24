@@ -17,7 +17,7 @@
 
 - 形: 鐘形の兜（上の輪・いぼ・帯・閉じた面頬）、胸の割れた小鐘、真鍮の胸当て・肩当て・籠手・すね当て、黒い鉄の腰板、藍の袖と腰布、青緑の外套と肩の重ね布（背に割れた鐘と波の紋、裾に潮の白い線）。
 - 盾は鐘の輪郭、直剣は鍔と柄頭が鐘。物語の中心を、遠目でも分かる形で繰り返す。
-- 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）、道具と演出 9（CHR-6: `strike_bell`・`kneel_loop`・`kneel_up`・`push`・`pickup`・`weapon_swap`・`art_shockwave`・`art_clear`・`ring_great_bell`）。大鉈 5（CHR-13: `cleaver_light_1`・`cleaver_light_2`・`cleaver_heavy`・`cleaver_run`・`cleaver_dodge`）。計 45。残りは長槍・王の剣の 6。
+- 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）、道具と演出 9（CHR-6: `strike_bell`・`kneel_loop`・`kneel_up`・`push`・`pickup`・`weapon_swap`・`art_shockwave`・`art_clear`・`ring_great_bell`）。大鉈 5（CHR-13: `cleaver_light_1`・`cleaver_light_2`・`cleaver_heavy`・`cleaver_run`・`cleaver_dodge`）、長槍 5（CHR-14: `spear_light_1`・`spear_light_2`・`spear_heavy`・`spear_run`・`spear_dodge`）、王の剣 1（`royal_heavy`）。計 51。
 - 外套の色（CHR-13、D-027）: `cloak`・`cloak_back`・`cowl` を線形で約 0.55 倍にした。裾の塩の線・背の紋・濡れたつや・兜と肩の真鍮・藍の布は前のまま。岸での見え方の表は art.md 11 章。
 
 ### 10.1 大鉈 `cleaver`（CHR-13）
@@ -33,6 +33,25 @@ PLY-7 の人へ:
 - 判定の形は、今のカプセル（長さ = `blade_length`）では刃の幅が入らない。見た目は切る側へ 0.18 m 広い。
 - 致命と背後攻撃は、直剣と同じクリップで刃が胴の中心（軸から 0.03 m、高さ 1.06〜1.26 m）を通り、背へ 0.4 m ほど抜ける。位置を直す必要は無い。気になる所は 3 つ: 幅の広い刃が 0.48 秒に相手の肩口と自分の盾の縁にかかる／鉈で「突く」こと自体が、道具の形に合わない／背後攻撃の 0.85〜1.08 秒に、民の手が刃に重なる。専用の動き（肩口へ叩き込む）にするかは PLY-7 で決める。
 - 強 → 軽 1 のつなぎは姿勢の差が最大 87 度（直剣の強 → 1 は 146 度）。つなぎの 0.08 秒で足りるかを、動かして見る。
+
+### 10.2 長槍 `long_spear` と王の剣 `royal_sword`（CHR-14）
+
+- 長槍の物語: 墓所の番の槍。柄は塩で白く枯れ、鐘の肩と穂の付け根に塩の粒が育っている。
+- 長槍の形: 握りから穂先まで 1.75 m、石突きまで 0.38 m（膝をついて立てると、石突きが床の 2 cm 上に来る）。穂の付け根に、口を手元へ向けた真鍮の鐘。石突きは鉄の小さな鐘。三角形 2,062、画像 1024 が 3 枚。
+- 王の剣の物語: 抜くとよく鳴るので、子が寝る部屋では抜かなかった剣。欠けも錆も汚れも無い。
+- 王の剣の形: 握りから刃先まで 1.10 m、幅 0.08 m（直剣は 0.05 m）。刃の中央に、裾の開いた細長い鐘の形の透かしが通る（音叉の形）。鍔は手元へ垂れる鐘の口の縁、柄頭は輪。刃は塩の白（素材 `pure`。金属の値を 0.12 に下げ、暗い空を映して黒くならないようにした）。三角形 2,170、画像 1024 が 3 枚。
+- 4 つの見分け（白黒の輪郭。`--mode=arms --clips=rack`）: 並べた形と、真後ろから 25 度ずれた後ろ姿（待機・走り・盾の構え）では 4 つとも分かる。長槍 = 長い柄と鐘、大鉈 = 四角く広い先と穴、王の剣 = 広い刃と縦の透かし、直剣 = 細い刃。**真後ろでは、走りの間は 4 つとも体に隠れる。** 待機では長槍と王の剣だけが右へ出る（遠くから狭い画角で撮った画像。ゲームのカメラでは未確認）。
+- 作り直し: `build_weapons.py -- --shots chr14 long_spear royal_sword`。道具の絵は `tools/ui/make_items.py`。
+
+PLY-7 の人へ:
+
+- 6 つとも `data/moves/player.json` の長さと一致している。時刻は変えていない。
+- **長槍の持つ角度**: `spear_*` と `crit_*` 以外のクリップでは、`WeaponR` に付けた槍を `rotation_degrees.x = -15` にする（手本 `tools/preview/weapon_stage.gd` の `_pose`）。付けないと、待機で穂先が床下 5 cm に入る。`spear_*` は 15 度起こした向きで始まり終わるので、クリップのつなぎと同じ 0.08 秒で 0 度との間を動かすと、槍の向きが飛ばない。
+- 15 度でも床に入るクリップ（穂先・石突きの低いほうの高さ m）: 転がり `dodge_f`・`dodge_l`・`dodge_r` −0.13、`weapon_swap` −0.47。転がりは、手を柄に沿って穂先の側へ 0.5 m ずらす（槍の `position.y = -0.5`）と +0.04。持ち替えは 30 度・0.7 m で +0.29。ほかの共用クリップは −0.02 m 以上。
+- **長槍の致命と背後攻撃は、このままでは合わない。** 穂先が長すぎて、突く前の 0.45 秒に、もう相手の体の中にある（直剣は 0.483 秒に正面から入る）。抜く時も先が抜け切らず、1.30 秒に横へ払う形で体を出る。突いている間の柄は、胴の中心から 0.03 m・高さ 1.06〜1.26 m を通る。手を穂先の側へ 0.65 m ずらすと、先の長さが王の剣と同じ 1.10 m になる（計算だけで、画像は見ていない）。
+- 王の剣の致命と背後攻撃は、直剣と同じクリップで合う。刃先は 0.446 秒（背後は 0.438 秒）に入り、0.496 秒に背へ抜け、1.30 秒に出る。
+- 長槍の判定は、今の形（握りから `blade_length`）だと柄にも当たりが付き、0.5 m の相手にも当たる。combat.md 8 章の「懐に弱い」を出すには、当たりを穂の側（握りから 0.9 m 前後より先）に絞る必要がある。どこから先にするかは PLY-7 で決める。
+- 王の剣の波は、判定の始まり（0.70 秒）に放つ。刃先はその時、高さ 0.82 m で正面の左 25 度にあり、右へ動いている。
 
 ## 11. 潮起きの民の記録（CHR-4・CHR-5）
 

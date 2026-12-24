@@ -33,6 +33,7 @@ func run(preview: Preview) -> void:
 		_hero.position = Vector3(0, 0, _p.distances[1])
 		_hero.rotation_degrees.y = 0.0
 		await _shoot("back", _p.distances[1] * 0.4, [90.0, 40.0], 1.15)
+	_hero.free()
 
 
 func _shoot(side: String, middle: float, turns: Array[float], height: float) -> void:
@@ -42,14 +43,19 @@ func _shoot(side: String, middle: float, turns: Array[float], height: float) -> 
 		_both(player, side, time)
 		_p.look(90.0, 0.35, 5.0, Vector3(0, 0.95, middle))
 		shots.append(await _p.shot(Vector2i(420, 360)))
-	_p.save(shots, 6, "godot_%s_crit_%s.png" % [_p.character, side])
+	_p.save(shots, 6, "godot_%s_crit_%s%s.png" % [_p.character, side, _tail()])
 	shots.clear()
 	for azimuth: float in turns:
 		for time: float in CLOSE:
 			_both(player, side, time)
 			_p.look(azimuth, 0.15, 2.5, Vector3(0, height, middle * 0.4))
 			shots.append(await _p.shot(Vector2i(460, 440)))
-	_p.save(shots, 4, "godot_%s_crit_%s_close.png" % [_p.character, side])
+	_p.save(shots, 4, "godot_%s_crit_%s_close%s.png" % [_p.character, side, _tail()])
+
+
+## 直剣でないときは、画像の名前の終わりに武器の名前を付ける
+func _tail() -> String:
+	return "" if _p.arm == "keeper_sword" else "_" + _p.arm
 
 
 func _both(player: AnimationPlayer, side: String, time: float) -> void:

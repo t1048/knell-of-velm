@@ -3,8 +3,16 @@ extends RefCounted
 ##   godot_<武器>_pair.png     直剣と並べた待機 (前・横・後ろ)、武器だけの並び、握りの拡大
 ##   godot_<武器>_tells.png    溜めと振りかぶりを、ゲームのカメラに近い後ろから。上 = 素材あり、下 = 白黒の輪郭。左の 2 列は直剣
 ##   godot_<相手>_crit_*.png   致命と背後攻撃をこの武器で行ったとき (crit_duel.gd)
+##   godot_weapons_rack.png    武器 4 つの見分け: 武器だけ、待機の前と後ろ、待機・走り・盾の構えの後ろ姿の白黒の輪郭
+## --arm=long_spear,royal_sword のように並べると、1 回の起動で順に撮る。--clips=rack,pair,tells,crit で選ぶ (書かなければ rack 以外)
 
 const Preview = preload("res://tools/preview/character_preview.gd")
+
+const ALL: Array[String] = ["keeper_sword", "cleaver", "long_spear", "royal_sword"]
+## 武器 -> その武器だけが使うクリップの名前の頭
+const FAMILY: Dictionary[String, String] = {"cleaver": "cleaver", "long_spear": "spear", "royal_sword": "royal"}
+## 共用のクリップで、槍を握りの中で起こす角度 (tools/blender/player_spear.py の HOLD と同じ)
+const SPEAR_HOLD_DEG: float = 15.0
 
 var _p: Preview
 var _heroes: Array[Node3D] = []
@@ -13,15 +21,33 @@ var _heroes: Array[Node3D] = []
 func run(preview: Preview) -> void:
 	_p = preview
 	_p.get_body().visible = false
-	for weapon: String in ["keeper_sword", _p.arm]:
-		_heroes.append(_hero(weapon))
-	await _pair()
-	await _tells()
+	if _p.only.has("rack"):
+		await _rack()
+	for arm: String in _p.arm.split(","):
+		_p.arm = arm
+		if _wants("pair") or _wants("tells"):
+			for weapon: String in ["keeper_sword", arm]:
+				_heroes.append(_hero(weapon))
+			if _wants("pair"):
+				await _pair()
+			if _wants("tells"):
+				await _tells()
+			_clear()
+		if _wants("crit"):
+			_p.get_body().visible = true
+			_p.set_fov(32.0)
+			await (load("res://tools/preview/crit_duel.gd") as GDScript).new().run(_p)
+			_p.get_body().visible = false
+
+
+func _wants(part: String) -> bool:
+	return _p.only.is_empty() or _p.only.has(part)
+
+
+func _clear() -> void:
 	for hero: Node3D in _heroes:
 		hero.free()
-	_p.get_body().visible = true
-	_p.set_fov(32.0)
-	await (load("res://tools/preview/crit_duel.gd") as GDScript).new().run(_p)
+	_heroes.clear()
 
 
 func _hero(weapon: String) -> Node3D:
@@ -39,6 +65,51 @@ func _pose(hero: Node3D, clip: String, time: float) -> void:
 	player.play(clip)
 	player.seek(time, true)
 	player.pause()
+	for weapon: Node in hero.find_children("long_spear*", "Node3D", true, false):
+		if weapon.get_parent() is BoneAttachment3D:
+			(weapon as Node3D).rotation_degrees.x = 0.0 if clip.begins_with("spear") or clip.begins_with("crit") else -SPEAR_HOLD_DEG
+
+
+func _rack() -> void:
+	var shots: Array[Image] = []
+	var size := Vector2i(960, 470)
+	var bare: Array[Node3D] = []
+	for i: int in ALL.size():
+		var one := (load("res://assets/characters/weapons/%s.glb" % ALL[i]) as PackedScene).instantiate() as Node3D
+		_p.add_child(one)
+		one.position = Vector3(0.75 * (i - 1.5), 0.45, 0)
+		one.rotation_degrees.y = -90.0
+		bare.append(one)
+	_p.set_fov(32.0)
+	_p.look(0.0, 0.1, 5.0, Vector3(0, 1.15, 0))
+	shots.append(await _p.shot(size))
+	for one: Node3D in bare:
+		one.free()
+	for i: int in ALL.size():
+		_heroes.append(_hero(ALL[i]))
+		_pose(_heroes[i], "idle", 0.0)
+	# 1 体ずつ同じ角度で見えるように、遠くから狭い画角で撮る
+	_p.set_fov(12.0)
+	for azimuth: float in [-35.0, 180.0, 205.0]:
+		_stand(azimuth, 1.55)
+		shots.append(await _p.shot(size))
+	_blacken()
+	for clip: String in ["idle", "run_f", "guard_idle"]:
+		for azimuth: float in [180.0, 205.0]:
+			for hero: Node3D in _heroes:
+				_pose(hero, clip, 0.1)
+			_stand(azimuth, 1.55)
+			shots.append(await _p.shot(size))
+	_p.save(shots, 2, "godot_weapons_rack.png")
+	_restore()
+	_clear()
+
+
+func _stand(azimuth: float, gap: float) -> void:
+	var side := Vector3.LEFT.rotated(Vector3.UP, deg_to_rad(azimuth))
+	for i: int in _heroes.size():
+		_heroes[i].position = side * gap * (i - 1.5) * (-1.0)
+	_p.look(azimuth, 2.4, 17.0, Vector3(0, 0.95, 0))
 
 
 func _pair() -> void:
@@ -74,7 +145,7 @@ func _pair() -> void:
 
 
 func _tells() -> void:
-	var family: String = _p.arm.get_slice("_", 0)
+	var family: String = FAMILY[_p.arm]
 	var moves: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/moves/player.json")) as Dictionary)["moves"]
 	var shots: Array[Image] = []
 	_p.set_fov(60.0)
@@ -91,6 +162,10 @@ func _tells() -> void:
 			_p.look(180.0, 0.7, 3.6, Vector3(0, 1.35, 0))
 			shots.append(await _p.shot(Vector2i(340, 400)))
 	_p.save(shots, shots.size() / 2, "godot_%s_tells.png" % _p.arm)
+	_restore()
+
+
+func _restore() -> void:
 	_p.environment.background_color = Color(0.075, 0.115, 0.135)
 	_p.environment.fog_enabled = true
 	_p.floor_mesh.visible = true
