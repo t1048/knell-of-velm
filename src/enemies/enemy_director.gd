@@ -5,6 +5,7 @@ extends Node
 
 const WALL_MASK := 1
 const FLANK_SCALE := 1.45  ## 正面に残る仲間（spread_share が 1 より小さい）とは、角度をこの倍だけ空けて横へ回る
+const SPARSE_RANGE := 14.0  ## 気づいていない敵は、主人公からこれより遠いか画面の外なら、姿勢を 2 刻みに 1 回だけ作る m
 const ENGAGED_RANGE := 7.0  ## 囲む角度を分け合う、相手からの距離 m
 
 var _enemies: Array[EnemyBase] = []
@@ -188,6 +189,10 @@ func _update_rest(enemy: EnemyBase) -> void:
 			enemy.set_resting(false)
 	elif (distance > _tuning.rest_range.y or not enemy.is_alive()) and enemy.can_rest():
 		enemy.set_resting(true)
+	if not enemy.is_resting():
+		var camera := enemy.get_viewport().get_camera_3d()
+		var shown := camera == null or camera.is_position_in_frustum(enemy.get_lock_point())
+		enemy.get_anim().set_sparse(not enemy.is_aggro() and (distance > SPARSE_RANGE or not shown))
 
 
 func _is_walled(from: Vector3, to: Vector3, asker: EnemyBase) -> bool:

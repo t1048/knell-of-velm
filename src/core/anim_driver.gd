@@ -17,6 +17,8 @@ const END_MARGIN := 0.001  ## 終わりまで進めると AnimationPlayer が止
 
 enum Phase { WAITING, OPEN, DONE }
 
+var _sparse: bool = false
+var _owed: float = 0.0  ## まだ姿勢に入れていない秒
 var _character: StringName
 var _clips: Dictionary = {}  ## DataDB.get_clips
 var _player: AnimationPlayer
@@ -191,6 +193,11 @@ func attach_weapon(slot: StringName, scene: PackedScene) -> void:
 	_weapons[slot] = holder
 
 
+## 遠い体の姿勢を、2 刻みに 1 回だけ作り直す（骨の計算が半分になる）。時計と知らせは毎刻み進む。技を始めると自分で戻る。
+func set_sparse(sparse: bool) -> void:
+	_sparse = sparse
+
+
 ## 無ければ null。
 func get_skeleton() -> Skeleton3D:
 	return _skeleton
@@ -204,7 +211,10 @@ func _physics_process(delta: float) -> void:
 	while _loop and _length > 0.0 and _time >= _length - TIME_EPSILON:
 		_time = maxf(_time - _length, 0.0)
 		wrapped = true
-	_apply_pose(delta)
+	_owed += delta
+	if not _sparse or _owed > delta * 1.5:
+		_apply_pose(_owed)
+		_owed = 0.0
 	_report(wrapped)
 	_report_upper(delta)
 
@@ -212,6 +222,8 @@ func _physics_process(delta: float) -> void:
 func _begin(clip: StringName, move: MoveData, loop: bool, speed: float, blend: float, start: float = 0.0) -> void:
 	_close_windows()
 	_serial += 1
+	_owed = 0.0
+	_sparse = _sparse and move == null
 	_clip = clip
 	_move = move
 	_loop = loop
