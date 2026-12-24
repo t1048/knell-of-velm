@@ -349,8 +349,8 @@
 | CHR-7 | 潮起きの兵のモデル | B | tools/blender/、assets/characters/risen_soldier/ | CHR-5 | B | 未 |
 | CHR-8 | 兵のクリップ 16 | B | tools/blender/、assets/characters/risen_soldier/ | CHR-7 | B | 未 |
 | ENM-2 | 兵（盾・横への回り込み・崩し） | A | src/enemies/risen_soldier/、data/ | ENM-1、CHR-8 | G | 未 |
-| CHR-9 | 渡し守ガルムのモデルと大櫂 | B | tools/blender/、assets/characters/garum/ | CHR-5 | B | 未 |
-| CHR-10 | ガルムのクリップ 16 | B | tools/blender/、assets/characters/garum/ | CHR-9 | B | 未 |
+| CHR-9 | 渡し守ガルムのモデルと大櫂 | B | tools/blender/、assets/characters/garum/ | CHR-5 | B | 済 |
+| CHR-10 | ガルムのクリップ 16 | B | tools/blender/、assets/characters/garum/ | CHR-9 | B | 進行中 |
 | BOS-1 | ボスの基礎・闘技場・霧・体力の棒 | A | src/bosses/、src/ui/hud/boss_bar* | ENM-1、GAM-1、UI-1 | G | 未 |
 | BOS-2 | ガルムの技 7 つ | A | src/bosses/garum/、data/ | BOS-1、CHR-10 | G | 未 |
 | CHR-11 | NPC 3 人のモデル | B | tools/blender/、assets/characters/（eda・tolk・pilgrim） | CHR-5 | B | 未 |
@@ -360,7 +360,7 @@
 | WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 進行中 |
 | WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 未 |
 | WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 未 |
-| AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 進行中 |
+| AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 済 |
 | AUD-4 | 曲「ボス汎用」（3 層）、環境音「岸」、遠い鐘 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 未 |
 | AUD-4b | 画面・灯鐘・三つの鐘・扉の音（41 ID・55 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 未 |
 | AUD-4c | 兵とガルムの音（14 ID・32 本。M3 から前倒し） | B | 同上 | AUD-2 | 音 | 未 |
