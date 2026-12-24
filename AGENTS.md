@@ -128,6 +128,8 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 - 敵のいない部屋（拠点 A-e など、部屋の表の `"nav": false`）にはナビの面が無い。確認の場面で主人公を歩かせるとき、ナビの道だけに頼ると手前で止まる。
 - 操作を奪わない板（`ReadBoard`）を閉じたボタンは、`PlayerInput` にも届く。`ignore_until_released` で、離すまで捨てる。
+- ロックを待つ間も、ログには `Waiting for Godot lock` が出る。確認の時間切れは、`Acquired Godot lock` が出てから数える。ログの大きさで数えると、待っている間に自分を止めてしまう。
+- 見本の区域（`sample_a`・`sample_b`）には灯鐘の本体が無く、印だけがある。灯鐘を使う確認は `a_shore` と `test_room` で行う。
 - 窓を出す撮影は `--disable-vsync` を付けると、`--fixed-fps` のまま早く終わる。
 
 - 区域の `WorldEnvironment` は、読み込みのときに `LevelSky` が引き取る。区域の木を探しても無い。今の霧や空は `get_world_3d().environment` で取り、一時的に変えたら、途中で抜ける道（飛ばす・やり直す・区域を離れる）の全部で戻す（手本 `src/bosses/garum/garum_moves.gd`）。
