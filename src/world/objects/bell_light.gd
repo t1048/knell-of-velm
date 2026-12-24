@@ -26,5 +26,10 @@ func advance(delta: float) -> void:
 	_flare *= exp(-delta / SETTLE)
 
 
+## 落ち着いて、もう変わらないか。
+func is_settled() -> bool:
+	return on == _wanted and _flare < 0.002
+
+
 func get_level() -> float:
 	return on * (1.0 + _flare)

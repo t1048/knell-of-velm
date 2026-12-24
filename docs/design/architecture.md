@@ -119,8 +119,8 @@ func continue_game(slot: int) -> void
 func return_to_title() -> void
 func set_paused(paused: bool) -> void       # PLAYING と PAUSED の間だけ
 func set_scripted(active: bool) -> void     # 会話・休息・演出の間は true。操作を止める
-func rest_at(bell_id: StringName) -> void
-func finish_rest() -> void
+func rest_at(bell_id: StringName) -> void    # RestBell が、鳴った瞬間に呼ぶ。8.2 の休息
+func finish_rest() -> void                  # 立たせて操作を戻す。画面 rest は閉じるだけでよく、呼ばなくてよい
 func travel_to(bell_id: StringName) -> void
 func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめるの共通の道。await できる
 func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）
@@ -337,6 +337,7 @@ signal interacted(player: Player)         # 使われた
 @export var action: StringName = &"look"  # 使い方。data/player.json の interactions の ID（型 InteractData）
 @export var prompt_key: StringName        # data/text/ui.json のキー。いつ変えてもよい
 @export var focus_priority: int = 0         # 重なったときに大きいほうを選ぶ
+@export var needs_calm: bool = false       # 敵が近いと使えない。休息と会話だけ true（D-020）
 func can_interact(player: Player) -> bool # false の間は案内も出ない
 func interact(player: Player) -> void     # 使われた時に 1 回。上書きしたら super を呼ぶ
 func get_action() -> InteractData
@@ -354,7 +355,7 @@ func sample(time: float) -> float
 
 **使われる順番**: 主人公が立つ位置へ寄る → `begin_use` → `advance_use`（刻みごと）→ 知らせる時刻に `interact` → `end_use(true)`。知らせる時刻より前に、よろけ・落下・死亡・復帰・演出で中断されたら、`interact` は呼ばれず `end_use(false)` が来る。寄る途中でやめたら何も呼ばれない。
 
-**置き方**（手本は `src/main/samples/`）
+**置き方**（手本は `src/world/objects/` と `src/main/samples/`）
 
 - 原点は床の高さで、部品（`.glb`）の原点と同じ所。+Z が使う人の側。`action` と `prompt_key` を選ぶだけで、選べる範囲は立つ位置のまわりに自動でできる。`CollisionShape3D` を直接の子に置くと、その形が範囲になる。
 
@@ -374,7 +375,7 @@ func sample(time: float) -> float
 - 読む・話す画面を開くときは、`interact` の中で `Game.set_scripted(true)`、閉じたら `false`。
 - `interact` の中で自分を消してよい。
 
-**選び方**（`PlayerReach`）: 範囲の中・正面 75 度まで・`can_interact`・立つ位置まで壁や段や穴なしで歩ける物のうち、`focus_priority` の大きい物。同じなら近くて正面の物。拾い物は、立つ所が無ければその場で拾う。**気づいた敵が水平 8 m・上下 3 m より近くにいる間と、ボス戦の間は選ばない**（案内も出ない）。変わると `Events.interact_target_changed`。値は `data/player.json` の `interact_*`。
+**選び方**（`PlayerReach`）: 範囲の中・正面 75 度まで・`can_interact`・立つ位置まで壁や段や穴なしで歩ける物のうち、`focus_priority` の大きい物。同じなら近くて正面の物。拾い物は、立つ所が無ければその場で拾う。**`needs_calm` の物（灯鐘と、話す相手）だけは、気づいた敵が水平 8 m・上下 3 m より近くにいる間と、ボス戦の間は選ばない**（案内も出ない）。扉・梃子・拾い物・碑文・霧の壁・三つの鐘・響き溜まりは、追われていても使える。変わると `Events.interact_target_changed`。値は `data/player.json` の `interact_*`。
 
 ## 5. 部品ごとの公開する約束
 
@@ -398,6 +399,7 @@ func get_resonance() -> float                          # 鐘技に使うゲー�
 func add_resonance(amount: float) -> void
 func can_critical(target: ActorBase) -> bool            # 今軽攻撃を押せば、致命か背後攻撃が出るか
 func get_nearest_interactable() -> Interactable        # 無ければ null
+func get_safe_ground() -> SafeGround                   # 最後に立っていた安全な床
 func get_state() -> StringName
 func get_move_speed() -> float
 
@@ -734,11 +736,12 @@ func is_ready(region_id: StringName) -> bool
 func is_settled() -> bool                              # 移動の途中でなく、敵がそろった
 func get_sky() -> LevelSky                             # blend_to(environment, 秒) で、区域の中でも空気を変えられる
 
+# 下の 4 つの置き方は src/world/objects/README.md
 class_name RestBell extends Interactable               # 灯鐘
 @export var bell_id: StringName
 func get_spawn() -> Transform3D
 
-class_name TollBell extends Interactable               # 打ち直す三つの鐘
+class_name TollBell extends Interactable               # 打ち直す三つの鐘。2 度目からは鳴るだけ
 @export var flag_id: StringName                        # &"a.bell.rung" など
 
 class_name Pickup extends Interactable
@@ -752,8 +755,14 @@ class_name Door extends Interactable                   # 扉・梃子・昇降�
 @export var open_side_only: bool = false               # 反対側からは「こちらからは開かない」
 func set_open(open: bool, instant: bool) -> void
 
-class_name EchoPool extends Interactable               # 響き溜まり
-class_name KillZone extends Area3D                     # 落下死
+func is_rung() -> bool
+
+class_name EchoPool extends Interactable               # 響き溜まり。LevelRoot が出し入れする
+func vanish() -> void
+
+class_name KillZone extends Area3D                     # 落下死。入った敵も死ぬ。カメラは下りるのをやめて見下ろす
+@export var water: bool                                # 深い水。飛沫を上げて沈む
+@export var water_y: float
 class_name RegionGate extends Node3D                   # 区域の境（11 章）
 @export var region_a: StringName                       # DoorA の側。region_b は DoorB の側
 @export var flags_a: Array[StringName]                 # この印が全部立つまで DoorA は開かない。flags_b も同じ
@@ -819,7 +828,7 @@ func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（
 | 5 | `player_hurt` | プレイヤーの `Hurtbox` | 敵の `Hitbox`・飛び道具 |
 | 6 | `enemy_hurt` | 敵と壊れる物の `Hurtbox` | プレイヤーの `Hitbox`・響撃 |
 | 7 | `interactable` | `Interactable` | プレイヤーの調べる範囲 |
-| 8 | `trigger` | `KillZone`・`AmbienceZone`・`BossArena` の `Area3D`（mask は 3） | — |
+| 8 | `trigger` | `KillZone`・`AmbienceZone`・`BossArena` の `Area3D`（mask は 3。`KillZone` だけは 3 と 4） | — |
 | 9 | `arena_wall` | ボス戦の霧の壁 | 体 |
 
 `Hitbox` は体を持たず、調べるだけ。床の材質は `StaticBody3D` のメタデータ `surface`（`stone`・`water`・`sand`・`wood`・`metal`）。無ければ `stone`。
@@ -914,7 +923,7 @@ signal ending_started(ending_id: StringName)
 
 **落下死**: `KillZone` → 体力を 0 にして上と同じ。響き溜まりは、最後に 0.5 秒以上立っていた安全な床に置く。
 
-**休息**: 調べるボタン → 主人公が `strike_bell` で打つ → 0.70 秒に `RestBell.interact` → `Game.rest_at`（`set_scripted(true)`。`set_control_enabled(false)` は使わない。姿勢が待機に戻るため）→ `GameState.set_last_bell`（初回だけ `bell_lit` が出る）・`refill` → 体力・ゲージ全快（`Player.restore`）→ `reset_actors` → `request_autosave` → ひざまずいたら（`Player.is_kneeling`）画面 `rest` → 閉じたら `Game.finish_rest`（`await Player.stand_up()` → `set_scripted(false)`）。打った後は、立ち終わるまで攻撃を受けない。
+**休息**: 調べるボタン → 主人公が `strike_bell` で打つ → 0.70 秒に `RestBell.interact` → `Game.rest_at`（`set_scripted(true)`。`set_control_enabled(false)` は使わない。姿勢が待機に戻るため）→ `GameState.set_last_bell`（初回だけ `bell_lit` が出る）・`refill` → 体力・ゲージ全快（`Player.restore`）→ `reset_actors` → `request_autosave` → ひざまずいたら（`Player.is_kneeling`）画面 `rest`（`params` の `bell` に灯鐘の ID）→ 画面が全部閉じたら、`Game` が自分で `finish_rest`（`await Player.stand_up()` → `set_scripted(false)`）。打った後は、立ち終わるまで攻撃を受けない。画面 `rest` のファイルがまだ無い間は、1.2 秒ひざまずいて立つ。
 
 **ボス**: 霧に入る → `BossArena` が壁を閉じる → `start_fight` → `boss_started`（曲・体力の棒）→ 撃破なら `set_flag(defeat_flag)`・残響・`boss_ended(true)`・壁を開く・保存。プレイヤーが死ねば `abort_fight`・`boss_ended(false)`。
 

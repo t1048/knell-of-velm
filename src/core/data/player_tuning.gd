@@ -94,7 +94,7 @@ var interact_angle: float = 75.0  ## 主人公の正面から、この片側の�
 var interact_speed: float = 2.6  ## 立つ位置へ寄る速さ m/s
 var interact_slack: float = 0.12  ## 物に当たって体が届かない分を、見た目だけで埋めてよい距離 m
 var interact_limit: float = 0.9  ## この秒で立つ位置に着けなければ、やめる
-var interact_fight: Vector2 = Vector2(8.0, 3.0)  ## 気づいた敵が、水平 x m・上下 y m より近くにいる間は使えない
+var interact_fight: Vector2 = Vector2(8.0, 3.0)  ## 気づいた敵が、水平 x m・上下 y m より近くにいる間は、休息と会話ができない
 
 
 ## 全部のキーが必須（書き忘れを見つけるため）。

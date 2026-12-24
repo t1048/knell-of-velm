@@ -9,10 +9,12 @@ uniform float strength = 0.0;
 uniform vec3 center = vec3(0.0); // ワールドの位置
 uniform float front = 0.0;       // 先頭の輪の半径 m
 uniform float gap = 2.6;         // 後に続く輪との間 m
-uniform float tail = 3.0;        // 輪の内側に残る、薄い光の幅 m
+uniform float tail = 5.0;        // 輪の内側に残る、薄い光の幅 m
 
 float ring(float behind, float wide) {
-	return exp(-behind * behind / (wide * wide)) + 0.22 * step(0.0, behind) * (1.0 - smoothstep(0.0, tail, behind));
+	// 外側は短く、内側は長く消える。線でなく、通り過ぎる光に見せる。
+	float edge = behind < 0.0 ? wide * 0.6 : wide * 1.8;
+	return 0.75 * exp(-behind * behind / (edge * edge)) + 0.17 * step(0.0, behind) * (1.0 - smoothstep(0.0, tail, behind));
 }
 
 void fragment() {
@@ -23,10 +25,10 @@ void fragment() {
 	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
 	vec3 at = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xyz;
 	float behind = front - length(at - center);
-	float wide = 0.10 + 0.012 * front;
+	float wide = 0.16 + 0.025 * front;
 	float light = ring(behind, wide)
-			+ 0.45 * step(gap, front) * ring(behind - gap, wide * 0.7)
-			+ 0.22 * step(gap * 2.0, front) * ring(behind - gap * 2.0, wide * 0.5);
+			+ 0.30 * step(gap, front) * ring(behind - gap, wide * 0.7)
+			+ 0.12 * step(gap * 2.0, front) * ring(behind - gap * 2.0, wide * 0.5);
 	ALBEDO = color;
 	ALPHA = clamp(light * strength, 0.0, 1.0);
 }

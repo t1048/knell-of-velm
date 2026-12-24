@@ -12,6 +12,7 @@ const REACH := 0.6  ## 足元を調べる長さ m
 const WORLD_MASK := 1  ## 物理レイヤー 1
 const EDGE := 0.6  ## 縁から、これだけ内側 m
 const SIDES := 6  ## まわりの床を調べる向きの数
+const DROP := 1.0  ## これより低い所へ落ちる側を、縁とみなす m（階段の途中は縁でない）
 
 var _body: CharacterBody3D
 var _region: StringName  ## 今いる区域
@@ -75,7 +76,7 @@ func _is_near_edge(at: Vector3) -> bool:
 	var middle := at + Vector3.UP * REACH
 	for index: int in SIDES:
 		var side := middle + Vector3.FORWARD.rotated(Vector3.UP, TAU * index / SIDES) * EDGE
-		if _cast(middle, side).is_empty() and _cast(side, side + Vector3.DOWN * REACH * 2.0).is_empty():
+		if _cast(middle, side).is_empty() and _cast(side, side + Vector3.DOWN * (REACH + DROP)).is_empty():
 			return true
 	return false
 

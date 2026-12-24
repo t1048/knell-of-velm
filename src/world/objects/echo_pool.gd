@@ -9,6 +9,7 @@ const APPEAR := 1.0  ## 現れる秒
 const TAKEN := 0.7  ## 拾われて消える秒
 const LOST := 1.4  ## 消えてなくなる秒
 const CHEST := 1.0
+const FLASH := 2.4  ## 拾ったとき、まわりを淡く照らす光の強さ
 const FLOOR_WAIT := 3  ## 区域を足してから、床の当たりが使えるまでの刻み
 const FLOOR_MASK := 0b1
 
@@ -20,6 +21,7 @@ var _ticks: int = 0
 var _from: Vector3
 
 @onready var _pool := $Look as Node3D
+@onready var _lamp := $Look/Lamp as OmniLight3D
 
 
 func _ready() -> void:
@@ -68,6 +70,8 @@ func _process(delta: float) -> void:
 			_pool.global_position = _from.lerp(chest, ease(done, 2.2))
 			_pool.scale = Vector3.ONE * lerpf(1.0, 0.12, ease(done, 1.6))
 			level *= (1.0 + 2.2 * sin(PI * done)) * (1.0 - done * done)
+			_lamp.visible = true
+			_lamp.light_energy = FLASH * sin(PI * sqrt(done))
 		else:
 			_pool.scale = Vector3(1.0 + 0.8 * done, 1.0 - 0.7 * done, 1.0 + 0.8 * done)
 			level *= (1.0 - done) * (1.0 - done)

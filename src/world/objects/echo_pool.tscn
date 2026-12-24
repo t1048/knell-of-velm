@@ -11,3 +11,10 @@ prompt_key = &"prompt_echo"
 focus_priority = 1
 
 [node name="Look" parent="." instance=ExtResource("2_look")]
+
+[node name="Lamp" type="OmniLight3D" parent="Look"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+visible = false
+light_color = Color(0.6627451, 0.89411765, 0.9411765, 1)
+light_energy = 0.0
+omni_range = 4.5

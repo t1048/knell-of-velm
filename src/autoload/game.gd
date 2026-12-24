@@ -30,6 +30,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	Events.player_died.connect(_on_player_died)
+	Events.enemy_died.connect(_on_enemy_died)
 
 
 ## main.gd が起動時に 1 回呼ぶ。ここからタイトルか、--level の区域へ進む。
@@ -158,6 +159,12 @@ func _on_player_died(_position: Vector3) -> void:
 	var ground := _player.get_safe_ground()
 	GameState.drop_echoes(ground.get_region(), ground.get_position())
 	SaveManager.request_autosave(true)
+
+
+## 通常の敵の残響。ボスの分は、倒した印と同じフレームで、ボスの側が足す（save.md 2 章）。
+func _on_enemy_died(enemy: EnemyBase, echoes: int) -> void:
+	if not enemy is BossBase:
+		GameState.add_echoes(echoes)
 
 
 func _on_screen_changed(top: StringName) -> void:

@@ -53,7 +53,9 @@ func is_rung() -> bool:
 
 # --- 使われている間 ---
 
+## 手前から寄ると、カメラが鐘の裏に残る。背後へ戻して、鐘と体の両方を見せる。
 func begin_use(_player: Player) -> void:
+	Game.get_camera().recenter()
 	_held = true
 	set_physics_process(true)
 
@@ -77,7 +79,7 @@ func interact(player: Player) -> void:
 	_light.strike(1.6 if first else 0.7)
 	set_process(true)
 	AudioManager.play_sfx_at(StringName("toll_" + _get_letter()), _bell.global_position)
-	_wave.play(PALE, 34.0 if first else 22.0, 3.6 if first else 2.4, 0.55 if first else 0.35)
+	_wave.play(PALE, 34.0 if first else 22.0, 3.6 if first else 2.4, 0.26 if first else 0.17)
 	Fx.spawn_sized(&"salt_burst", to_global(CONTACT), global_basis.z + Vector3.UP * 0.5, 2.0)
 	_feel()
 	if first:
@@ -116,7 +118,7 @@ func _pose() -> void:
 func _process(delta: float) -> void:
 	_light.advance(delta)
 	_show_light()
-	if absf(_light.get_level() - 1.0) < 0.002:
+	if _light.is_settled():
 		set_process(false)
 
 

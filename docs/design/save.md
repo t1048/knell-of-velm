@@ -21,8 +21,8 @@
 | はじめる（空・壊れている・新しい版の枠） | `SaveManager.start_slot(n)`。消して、初めに戻して、最初の記録まで書く | GAM-1 |
 | タイトルへ戻る | `request_autosave()` → `set_active_slot(0)`。書き終えてから枠を離れる | GAM-1 |
 | 終了 | 何も呼ばない。`Game.quit_game()` でも窓の × でも、`SaveManager` が木を抜けるときに書く | — |
-| **死亡** | `Player.died` を受けた**その場で**（暗転や `await` より前に）`GameState.drop_echoes(ground.get_region(), ground.get_position())` → `SaveManager.request_autosave(true)` | GAM-1 |
-| 休息 | `set_last_bell`（初めてなら `Events.bell_lit` が出る。ほかの所では出さない）→ `refill` → `request_autosave()` | GAM-1・WLD-3 |
+| **死亡** | `Player.died` を受けた**その場で**（暗転や `await` より前に）`GameState.drop_echoes(ground.get_region(), ground.get_position())` → `SaveManager.request_autosave(true)` | `Game`（WLD-3 が実装済み） |
+| 休息 | `set_last_bell`（初めてなら `Events.bell_lit` が出る。ほかの所では出さない）→ `refill` → `request_autosave()` | `Game.rest_at`（WLD-3 が実装済み） |
 | 拾得・扉・近道・ボス撃破 | 印と中身を**同じフレームで**変えてから `request_autosave()`。例: `set_flag(拾った印)` と `add_item`、`set_flag(倒した印)` と `add_echoes` | WLD-4・BOS |
 | レベルアップ・強化・売買 | `level_up`・`upgrade_weapon`・`buy_item`・`sell_item` が true なら `request_autosave()`。レベルアップの後は `Player.refresh_from_state()` も呼ぶ | UI-4・UI-7 |
 | 区域の移動 | 入り終えたら `request_autosave()` | GAM-1 |
@@ -32,7 +32,7 @@
 - 保存を読んだときに出るのは `stats_changed` と `inventory_changed` だけ。扉・拾い物・響き溜まりは、区域に入ったときに `has_flag`・`get_echo_pool` を読んで形を合わせる。
 - 数が足りない・上限・持っていないときは、false を返すか無視して、何も減らさない。ID の書き間違いは `push_error`。
 
-**響き溜まりの位置**: `SafeGround` を主人公の子に置く（GAM-1）。死に方で分けず、いつもその値を渡す。0.5 秒以上立っていた、真下に動かない床（レイヤー 1）のある所を 0.2 秒ごとに覚えるので、床の上の死はほぼその場、穴・水・昇降機の上の死は手前の床になる。区域は `Events.region_entered` で知るので、`region_entered` → `Player.spawn_at` の順にする。`KillZone` の中に、立てる床を作らない。
+**響き溜まりの位置**: `SafeGround` は主人公の子にある（`Player.get_safe_ground`）。死に方で分けず、いつもその値を渡す。0.5 秒以上立っていた、真下に動かない床（レイヤー 1）のある所を 0.2 秒ごとに覚えるので、床の上の死はほぼその場、穴・水・昇降機の上の死は手前の床になる。縁から 0.6 m より外側も覚えない（溜まりが穴の上へはみ出さない）。区域は `Events.region_entered` で知るので、`region_entered` → `Player.spawn_at` の順にする。`KillZone` の中に、立てる床を作らない。
 
 ## 3. 書く順と、止まった所からの戻り
 

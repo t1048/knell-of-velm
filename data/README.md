@@ -203,7 +203,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `interact_speed` | 数 | 物を使う位置へ寄る速さ m/s |
 | `interact_slack` | 数 | 物に当たって体が届かない分を、見た目だけで埋めてよい距離 m |
 | `interact_limit` | 数 | この秒で着けなければ、やめる |
-| `interact_fight` | [水平, 上下] | 気づいた敵がこれより近い間は、物を使えない m |
+| `interact_fight` | [水平, 上下] | 気づいた敵がこれより近い間は、休息と会話ができない（`Interactable.needs_calm` の物）m |
 
 ## InteractData — `data/player.json` の `interactions`
 
@@ -476,7 +476,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## FeelData — `data/feel.json` の 1 種類
 
-種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。
+種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|

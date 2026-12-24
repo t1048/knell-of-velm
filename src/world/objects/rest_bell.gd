@@ -9,7 +9,7 @@ const WARM := Color("#FFB765")
 const SPAWN := Vector3(0.0, 0.0, 2.2)  ## 復帰と移動で立つ所。鐘を向く
 const RELEASE := 1.8  ## strike_bell の長さ。ここから綱は手を離れている 秒
 const KICK_WAIT := 0.08  ## 鳴ってから鐘が振れ始めるまで。柄頭がまだ綱に付いている 秒
-const SWING := 12.0  ## 鐘の振れ幅 度（枠に当たるのは 14 度から）
+const SWING := 13.0  ## 鐘の振れ幅 度。14 度まで
 const CLAPPER_LIMIT := 10.0
 const LAMP_ENERGY := 2.4
 const LAMP_RANGE := Vector2(3.0, 14.0)  ## 灯り始めと、灯り切ったときの距離 m
@@ -19,7 +19,7 @@ const BREATH := Vector2(2.4, 0.08)  ## 光の息。周期 秒、弱くなる割�
 
 @export var bell_id: StringName  ## data/regions.json の bells の ID
 
-var _bell_swing := Pendulum.new(2.4, 0.42)
+var _bell_swing := Pendulum.new(2.4, 0.36)
 var _rope_swing := Pendulum.new(2.0, 0.9)
 var _clapper_swing := Pendulum.new(1.1, 0.8)
 var _light: BellLight
@@ -63,7 +63,9 @@ func get_spawn() -> Transform3D:
 
 # --- 使われている間 ---
 
+## 手前から寄ると、カメラが鐘の裏に残る。背後へ戻して、鐘と体の両方を見せる。
 func begin_use(_player: Player) -> void:
+	Game.get_camera().recenter()
 	_held = true
 	set_physics_process(true)
 
@@ -90,7 +92,7 @@ func interact(player: Player) -> void:
 	if first:
 		_kindle()
 	else:
-		_wave.play(WARM, 7.0, 1.3, 0.30)
+		_wave.play(WARM, 7.0, 1.3, 0.16)
 	Game.rest_at(bell_id)
 
 
@@ -101,7 +103,7 @@ func _kindle() -> void:
 	_show_lit(true)
 	for height: float in [1.35, 2.0]:
 		Fx.spawn_sized(&"salt_burst", global_position + Vector3.UP * height, global_basis.z + Vector3.UP * 0.4, 2.2)
-	_wave.play(WARM, 16.0, 2.4, 0.55)
+	_wave.play(WARM, 16.0, 2.4, 0.36)
 	Game.get_ui().show_banner(&"bell", DataDB.get_text(&"banner_bell_lit"))
 	_hum()
 
