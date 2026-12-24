@@ -159,6 +159,33 @@ class Rig:
         return [w + (al * 0.022 + th * 0.026 + pa * 0.010) * k, w + (al * 0.050 + th * 0.048 + pa * 0.030) * k,
                 w + (al * 0.078 + th * 0.047 + pa * 0.053) * k, w + (al * 0.104 + th * 0.034 + pa * 0.057) * k]
 
+    def open_hands(self, curl=(14, 38, 58), reach=1.25, splay=9.0):
+        """武器を持たない敵の手: 指を伸ばした鉤爪の形を基準姿勢にする。body.claw_hand と組で使う。
+        curl: 3 つの節が手のひら側へ曲がる角度、reach: 指の長さの倍率、splay: 指の開き (度)。骨の名前と数は変えない。"""
+        for side, _ in SIDES:
+            h = self.hand[side]
+            k, al, th, pa, w = h["k"], h["along"], h["thumb"], h["palm"], h["wrist"]
+            h["open"] = []
+            for i, (off, size) in enumerate(((.0325, .96), (.0110, 1.06), (-.0105, 1.0), (-.0310, .84))):
+                fan = np.radians(splay) * (1.5 - i) / 1.5
+                p = w + (al * (.088 - .004 * abs(i - 1)) + th * off) * k
+                pts = [p]
+                for c, seg in zip(np.radians(curl), (.047, .035, .031)):
+                    d = norm((al * np.cos(c) + pa * np.sin(c)) * np.cos(fan) + th * np.sin(fan))
+                    pts.append(pts[-1] + d * seg * reach * size * k)
+                h["open"].append(np.array(pts))
+            t0 = w + (al * .020 + th * .024 + pa * .008) * k
+            t1 = t0 + norm(al * .75 + th * .75 + pa * .25) * .042 * reach * k
+            t2 = t1 + norm(al * .95 + th * .35 + pa * .45) * .036 * reach * k
+            h["open"].append(np.array([t0, t1, t2]))
+            for f, i in (("Index", 0), ("Middle", 1)):
+                for j, seg in enumerate(("Proximal", "Intermediate", "Distal")):
+                    b = self.bones[side + f + seg]
+                    self.add(b.name, b.parent, h["open"][i][j], h["open"][i][j + 1], th)
+            for j, seg in enumerate(("Proximal", "Distal")):
+                b = self.bones[side + "Thumb" + seg]
+                self.add(b.name, b.parent, h["open"][4][j], h["open"][4][j + 1], al)
+
     # ---- Blender の Armature を作る ----
     def to_armature(self, name="Armature"):
         import bpy

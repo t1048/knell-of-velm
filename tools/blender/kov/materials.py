@@ -269,6 +269,25 @@ def plain(g, color, rough=0.9):
     g.finish(g.mix(tuple(x * 0.7 for x in color), color, n), n * 0.1 + rough - 0.05, n * 0.0, n * 0.0002)
 
 
+def salt(g, deep=(0.20, 0.29, 0.31), white=(0.66, 0.72, 0.72), rough=0.42):
+    """塩の結晶と貝。奥は青く沈み、角と先が白い。"""
+    n1, n2 = g.noise(14, 4), g.noise(90, 3)
+    c = g.mix(deep, white, (g.ao * 0.75 + g.convex * 0.5 + (n1 - 0.5) * 0.9).step(0.30, 0.95))
+    c = g.mix(c, tuple(x * 0.35 for x in deep), (1.0 - g.ao).step(0.45, 1.0) * 0.8)
+    g.finish(c, (rough + (n2 - 0.5) * 0.5).clamp(), n1 * 0.0, n2 * 0.0012 + n1 * 0.0030)
+
+
+def wicker(g, dark, light, pitch=0.016):
+    """編んだ籠。横の編みひごが、縦の骨を 1 つおきに越える。"""
+    n1 = g.noise(12, 4)
+    row = g.math("ABSOLUTE", g.math("SINE", g.v * (3.14159 / pitch)))
+    cell = g.math("SINE", g.u * (3.14159 / (pitch * 1.8)) + g.math("FLOOR", g.v * (1 / pitch)) * 3.14159)
+    h = row.step(0.0, 0.9) * (cell * 0.35 + 0.65)
+    c = g.mix(dark, light, (h * 0.75 + (n1 - 0.5) * 0.8 + g.ao * 0.2).step(0.25, 0.95))
+    c = g.mix(c, tuple(x * 0.25 for x in dark), row.step(0.35, 0.05) * 0.8)
+    g.finish(c, n1 * 0.2 + 0.55, n1 * 0.0, h * 0.0050)
+
+
 BRASS = dict(base=(0.255, 0.180, 0.085), bright=(0.56, 0.435, 0.235), dark=(0.078, 0.054, 0.030), verdigris=(0.075, 0.165, 0.140), rough=0.43)
 LIBRARY = {
     # 名前: (関数, 引数)。敵はここに足すか、同じ関数を別の色で呼ぶ
@@ -287,22 +306,27 @@ LIBRARY = {
     "glove": (leather, dict(dark=(0.026, 0.021, 0.018), light=(0.080, 0.062, 0.048), stitch=False)),
     "grip": (leather, dict(dark=(0.020, 0.026, 0.055), light=(0.060, 0.075, 0.140), stitch=False, wrap=0.012)),
     "cord": (leather, dict(dark=(0.10, 0.075, 0.040), light=(0.27, 0.21, 0.12), stitch=False, wrap=0.010)),
+    "salt": (salt, dict()),
+    "kelp": (leather, dict(dark=(0.010, 0.022, 0.014), light=(0.040, 0.068, 0.034), stitch=False, rough=0.30)),
+    "drowned": (leather, dict(dark=(0.050, 0.075, 0.074), light=(0.165, 0.210, 0.198), stitch=False, rough=0.50)),
+    "nail": (leather, dict(dark=(0.120, 0.130, 0.115), light=(0.360, 0.390, 0.350), stitch=False, rough=0.45)),
+    "wicker": (wicker, dict(dark=(0.040, 0.040, 0.030), light=(0.150, 0.145, 0.108))),
     "void": (plain, dict(color=(0.004, 0.005, 0.007))),
 }
 
 
-def make(names, extra=None):
-    """名前の並びから素材を作る。返り値 {名前: Material}。素材の Graph は GRAPHS に残る。"""
+def make(names, extra=None, suffix=""):
+    """名前の並びから素材を作る。返り値 {名前: Material}。素材の Graph は GRAPHS に残る。suffix は色違いの素材の名前に付ける。"""
     lib = dict(LIBRARY, **(extra or {}))
     out = {}
     for n in names:
-        m = bpy.data.materials.new(n)
+        m = bpy.data.materials.new(n + suffix)
         if m.node_tree is None:
             m.use_nodes = True
         fn, kw = lib[n]
         g = Graph(m)
         fn(g, **kw)
-        GRAPHS[n] = g
+        GRAPHS[n + suffix] = g
         out[n] = m
     return out
 
@@ -310,8 +334,10 @@ def make(names, extra=None):
 GRAPHS = {}
 
 
-def bake(ob, size, samples, outdir, prefix):
-    """ob の全素材を 3 枚の画像に焼き、1 つの素材に置き換える。返り値は画像の path。"""
+def bake(ob, size, samples, outdir, prefix, colors=None, extra=None):
+    """ob の全素材を 3 枚の画像に焼き、1 つの素材に置き換える。返り値は画像の path。
+    colors {"b": {素材名: (関数, 引数)}} を渡すと、その素材だけを差し替えた色の画像も焼き、返り値の "materials" に {"b": 素材} で返す
+    (遮蔽・粗さ・法線の画像は元と共有する)。"""
     sc = bpy.context.scene
     old = sc.render.engine
     sc.render.engine = "CYCLES"
@@ -328,11 +354,17 @@ def bake(ob, size, samples, outdir, prefix):
         o.hide_render = True
     outdir = os.path.join(outdir, prefix)       # glb の中の画像名はファイル名になるので、名前は color / orm / normal だけにする
     os.makedirs(outdir, exist_ok=True)
-    gs = [GRAPHS[m.name] for m in ob.data.materials]
+    base = list(ob.data.materials)
     images = {}
-    for kind, what, typ, ext in (("color", "color", "EMIT", "jpg"), ("orm", "orm", "EMIT", "jpg"), ("normal", "pbr", "NORMAL", "jpg")):
+    for kind, what, typ, ext in [("color", "color", "EMIT", "jpg"), ("orm", "orm", "EMIT", "jpg"), ("normal", "pbr", "NORMAL", "jpg")] + [(f"color_{c}", "color", "EMIT", "jpg") for c in colors or {}]:
+        if kind.startswith("color_"):
+            lib = colors[kind[6:]]
+            alt = make([m.name for m in base if m.name in lib], {**(extra or {}), **lib}, "@" + kind[6:])
+            for i, m in enumerate(base):
+                ob.data.materials[i] = alt.get(m.name, m)
+        gs = [GRAPHS[m.name] for m in ob.data.materials]
         img = bpy.data.images.new(f"{prefix}_{kind}", size, size, alpha=False)
-        img.colorspace_settings.name = "sRGB" if kind == "color" else "Non-Color"
+        img.colorspace_settings.name = "sRGB" if kind.startswith("color") else "Non-Color"
         for g in gs:
             g.show(what)
             g.img.image = img
@@ -346,11 +378,19 @@ def bake(ob, size, samples, outdir, prefix):
     for o in hidden:
         o.hide_render = False
     sc.render.engine = old
-    apply_baked(ob, images, prefix)
+    loaded = {}
+    main = apply_baked(images, prefix, loaded)
+    if colors:
+        images["materials"] = {c: apply_baked({**images, "color": images["color_" + c]}, f"{prefix}_{c}", loaded, "color_" + c) for c in colors}
+    ob.data.materials.clear()
+    ob.data.materials.append(main)
+    ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
+    ob.data.update()
     return images
 
 
-def apply_baked(ob, images, name):
+def apply_baked(images, name, loaded, color="color"):
+    """焼いた画像を使う素材を作る。loaded: 読み込み済みの画像 (素材どうしで共有する)。"""
     m = bpy.data.materials.new(name)
     if m.node_tree is None:
         m.use_nodes = True
@@ -361,8 +401,11 @@ def apply_baked(ob, images, name):
 
     def tex(kind):
         n = t.nodes.new("ShaderNodeTexImage")
-        n.image = bpy.data.images.load(images[kind], check_existing=False)
-        n.image.name = kind             # 取り込み後の画像は <glb 名>_<kind>.* になる
+        key = color if kind == "color" else kind
+        if key not in loaded:
+            loaded[key] = bpy.data.images.load(images[kind], check_existing=False)
+            loaded[key].name = key      # 取り込み後の画像は <glb 名>_<kind>.* になる
+        n.image = loaded[key]
         n.image.colorspace_settings.name = "sRGB" if kind == "color" else "Non-Color"
         return n.outputs[0]
     t.links.new(tex("color"), p.inputs["Base Color"])
@@ -381,8 +424,4 @@ def apply_baked(ob, images, name):
     gn = t.nodes.new("ShaderNodeGroup")
     gn.node_tree = grp
     t.links.new(sep.outputs[0], gn.inputs["Occlusion"])
-    ob.data.materials.clear()
-    ob.data.materials.append(m)
-    ob.data.polygons.foreach_set("material_index", [0] * len(ob.data.polygons))
-    ob.data.update()
     return m

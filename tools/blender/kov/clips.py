@@ -6,7 +6,7 @@ import json
 import os
 import numpy as np
 from .anim import Clip, cyclic
-from .mathx import norm, pchip, smoothstep, UP
+from .mathx import body_rot, norm, pchip, smoothstep, UP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -55,6 +55,11 @@ def aim(yaw, v):
     a = np.radians(yaw)
     x, y, z = v
     return (x * np.cos(a) + y * np.sin(a), -x * np.sin(a) + y * np.cos(a), z)
+
+
+def lean(hips_rot, spine, v):
+    """世界で見た位置や向き v を、腰と背骨を曲げた胸から見た値に直す。猫背の敵の hand・blade・shield・elbow を世界の値で書ける。"""
+    return tuple((body_rot(*hips_rot) @ body_rot(*spine)).T @ np.asarray(v, float))
 
 
 def keyed(stance, length, keys, start=None):

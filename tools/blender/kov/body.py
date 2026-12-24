@@ -134,6 +134,46 @@ def hand(rig, mat, finger_r=0.0117):
     return join(parts, "hand")
 
 
+def claw_hand(rig, mat, nail, r=0.0098, nail_len=0.034):
+    """指を開いた、骨ばった左手 (約 500 三角形)。先に rig.open_hands() を呼ぶ。nail は長い爪の素材。"""
+    h = rig.hand["Left"]
+    k, al, th, pa, w0 = h["k"], h["along"], h["thumb"], h["palm"], h["wrist"]
+    keys = [(0, -0.012, .021, .018, .017), (1, 0.014, .024, .018, .018), (2, 0.044, .036, .017, .014), (3, 0.072, .042, .015, .010), (4, 0.092, .041, .011, .007), (5, 0.100, .034, .004, .003)]
+    L = Loft([tuple([t] + [x * k for x in q]) + (0.0, 2.6) for t, *q in keys], w0, al, -pa, th)
+    P = grid_at(L, np.arange(8) * 45.0, np.arange(6))
+    P = np.concatenate([P, np.repeat(P[-1:].mean(axis=1, keepdims=True), 8, 1)])
+    parts = [sheet(P, mat, True, flip=_grid_flip(P)).weight(by_joints([("LeftLowerArm", rig["LeftHand"].head, al), ("LeftHand", None, None)], 0.02))]
+    for i, pts in enumerate(h["open"]):
+        thumb = i == 4
+        f = "Thumb" if thumb else "Index" if i == 0 else "Middle"
+        n = len(pts)
+        s = np.arange(2 * n - 1) / 2                # 節と、節の中ほど
+        path = np.stack([np.interp(s, np.arange(n), pts[:, c]) for c in range(3)], 1)
+        path[0] -= norm(pts[1] - pts[0]) * .012 * k
+        rr = r * k * np.where(s % 1 == 0, 1.12, .80) * np.interp(s, [0, n - 1], [1.35 if thumb else 1.1, .82])
+        d = norm(pts[1:] - pts[:-1])
+        chain = [("LeftHand", pts[0], d[0])] + [(f"Left{f}{seg}", pts[j + 1], norm(d[j] + d[min(j + 1, n - 2)])) for j, seg in enumerate(("Proximal", "Distal") if thumb else ("Proximal", "Intermediate", "Distal"))]
+        chain[-1] = (chain[-1][0], None, None)
+        side = al if thumb else th
+        parts.append(tube(path, rr, mat, 5, up=side, caps=False).weight(by_joints(chain, .012)))
+        e, q = d[-1], pts[-1]
+        ln = nail_len * k * (.8 if thumb or i == 3 else 1)
+        c = norm(e + pa * .55)
+        parts.append(tube([q - e * .010 * k, q + e * .004 * k, q + (e * .5 + c * .2) * ln, q + (e * .55 + c * .6) * ln], np.array([.95, .88, .55, .06]) * r * k, nail, 4, 1.15, up=side, caps=False).weight(chain[-1][0]))
+    return join(parts, "claw_hand")
+
+
+def ragged_tube(pts, keys, rows, sides, mat, weights, hem=.05, seed=1, disp=None, th=.004, name="ragged"):
+    """裾や袖口が破れた筒。pts・keys・disp は limb_grid と同じ。rows は 0..1 の位置の並びで、最後の値で切れる。hem は破れの深さ (m)。"""
+    P = limb_grid(pts, keys, rows, sides, disp=disp)
+    a = np.arange(sides) * 2 * np.pi / sides
+    n = (.75 * noise2(np.cos(a) * 2.3 + seed, np.sin(a) * 2.3, seed) + .5 * noise2(np.arange(sides) * 1.7, .5, seed + 1))[:, None]
+    d = norm((P[-1] - P[-2]).mean(axis=0))
+    P[-1] += d * hem * n
+    P[-2] += d * hem * n * .35
+    return thick(P, th, mat, True, flip=_grid_flip(P), name=name).weight(weights)
+
+
 def gauntlet(rig, mat, cuff=0.062, length=0.17, th=0.004):
     """前腕の板金 + 手の甲の重ね板 (左)。"""
     h = rig.hand["Left"]
@@ -185,8 +225,8 @@ def trousers(rig, mat, r=0.086, seed=3, rows=20, sides=12):
     return sheet(P, mat, True, flip=_grid_flip(P), name="trousers").weight(w)
 
 
-def boot(rig, mat, sole_mat, plate_mat=None, top=0.34, width=1.0):
-    """左の靴。plate_mat を渡すと甲に重ね板を付ける。"""
+def boot(rig, mat, sole_mat, plate_mat=None, top=0.34, width=1.0, nu=12, rows=12):
+    """左の靴。plate_mat を渡すと甲に重ね板を付ける。nu・rows は面の細かさ (通常敵は 8 と 9)。"""
     an, ball = rig["LeftFoot"].head, rig["LeftToes"].head
     tip = rig["LeftToes"].tail
     heel = np.array([an[0], an[1] + 0.058, 0.0])
@@ -198,20 +238,20 @@ def boot(rig, mat, sole_mat, plate_mat=None, top=0.34, width=1.0):
           (4, .15, .043, .043, .034, .036), (5, .195, .049, .028, .031, .033), (6, .235, .045, .019, .027, .029), (7, .258, .030, .011, .018, .024), (8, .268, .012, .003, .006, .022)]
     s = Ln / 0.268
     L = Loft([(t, h * s, x * W, f, b, c, 2.7) for t, h, x, f, b, c in ks], heel, ax, UP, LEFT)
-    P = grid_at(L, np.arange(12) * 30.0, lin(0, 8, 12))
-    P = np.concatenate([np.repeat(P[:1].mean(1, keepdims=True), 12, 1), P, np.repeat(P[-1:].mean(1, keepdims=True), 12, 1)])
+    P = grid_at(L, np.arange(nu) * 360 / nu, lin(0, 8, rows))
+    P = np.concatenate([np.repeat(P[:1].mean(1, keepdims=True), nu, 1), P, np.repeat(P[-1:].mean(1, keepdims=True), nu, 1)])
     P[..., 2] = np.maximum(P[..., 2], 0.004)
     foot_w = by_joints([("LeftFoot", ball, ax), ("LeftToes", None, None)], 0.03)
     parts = [sheet(P, mat, True, flip=_grid_flip(P)).weight(foot_w)]
     # 靴底
-    SL = grid_at(Loft([(t, h * s, x * W + .004, .004, .012, .012, 3.2) for t, h, x, f, b, c in ks], heel - ax * .002, ax, UP, LEFT), np.arange(10) * 36.0, lin(0, 8, 8))
+    SL = grid_at(Loft([(t, h * s, x * W + .004, .004, .012, .012, 3.2) for t, h, x, f, b, c in ks], heel - ax * .002, ax, UP, LEFT), np.arange(min(10, nu)) * 360 / min(10, nu), lin(0, 8, 8))
     parts.append(sheet(SL, sole_mat, True, flip=_grid_flip(SL)).weight(foot_w))
     # 筒
     sh = Loft([(0, .045, .040, .052, .050), (1, .085, .042, .050, .050), (2, .13, .041, .040, .050), (3, .22, .049, .044, .064), (4, top, .058, .050, .070)],
               [an[0], an[1] - 0.004, 0], UP, FRONT)
     kn = rig["LeftLowerLeg"].head
-    zz = lin(0, 4, 8)
-    P = grid_at(sh, np.arange(12) * 30.0, zz, (0.0035 * np.sin(zz * 9 + 1))[:, None])
+    zz = lin(0, 4, min(8, rows - 3))
+    P = grid_at(sh, np.arange(nu) * 360 / nu, zz, (0.0035 * np.sin(zz * 9 + 1))[:, None])
     shift = (kn - an) / (kn - an)[2]
     P += (shift * (P[..., 2:3] - an[2])) * [1, 1, 0]
     parts.append(thick(P, .006, mat, True, rim=.003, flip=_grid_flip(P)).weight(
@@ -345,19 +385,21 @@ def cloak(rig, mat, inner_mat, top_z=1.425, hem_z=0.27, width=0.40, depth=0.25, 
 
 
 def panel(rig, mat, th0, th1, base, top_z, hem_z, chains, col_th, seg_v, flare=0.05, pleats=3, nu=13, nv=13, amp=.012, parent="Hips",
-          seed=5, off=.0, point=0.0, th=.005, inner_mat=None, wet=True):
-    """腰から垂れる布 1 枚。base は腰の Loft (t = z)。角度 th0..th1 (度) の範囲。"""
+          seed=5, off=.0, point=0.0, th=.005, inner_mat=None, wet=True, ragged=0.0, inner="full", name=""):
+    """腰から垂れる布 1 枚。base は腰の Loft (t = z)。角度 th0..th1 (度) の範囲。ragged は裾の破れの深さ (m)、inner="strip" は裏を省く。"""
     ths = np.linspace(th0, th1, nu)
     H, V = np.meshgrid(ths, np.linspace(0, 1, nv), indexing="xy")
     q = (H - th0) / (th1 - th0)
     hem = hem_z + .018 * noise2(q * 6, .5, seed) - point * (1 - np.abs(q * 2 - 1))
+    if ragged:
+        hem = hem + ragged * (.8 * np.abs(noise2(q * 7.3, .3, seed + 3)) + .7 * noise2(q * 2.6, .8, seed + 4))
     z = top_z + (hem - top_z) * V
     ref = base.at(H, np.full_like(H, top_z), off)
     outd = norm((ref - np.array([0, ref[..., 1].mean() * 0, 0])) * [1, 1, 0])
     f = pleat(q * pleats + .25 * noise2(q * 3, V * 1.5, seed) + .1) * amp * (.25 + V * 1.0)
     P = ref * [1, 1, 0] + outd * (flare * V ** .8 + f)[..., None]
     P[..., 2] = z
-    p = thick(P, th, mat, inner="full", inner_mat=inner_mat or mat, rim=.001, ref=[0, 0, hem_z])
+    p = thick(P, th, mat, inner=inner, inner_mat=inner_mat or mat, rim=.001, ref=[0, 0, hem_z], name=name)
     p.weight(by_grid(P, cloth_weights(col_th, H, V, chains, rig, seg_v, parent, .12)))
     if wet:
         p.tint(wet=lambda q: np.clip((.80 - q[:, 2]) / .5, 0, 1))

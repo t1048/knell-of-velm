@@ -429,6 +429,50 @@ def assemble(parts, name, materials, smooth_deg=48.0):
     return ob
 
 
+def split(ob, sizes, names, shifts):
+    """assemble で 1 つにしたメッシュを、頂点の数 sizes の順に分ける。shifts はそれぞれを動かす量。UV・重み・素材は保つ。"""
+    import bmesh
+    import bpy
+    out, start = [], 0
+    for n, size, d in zip(names, sizes, shifts):
+        o = ob if n == names[0] else ob.copy()
+        o.data = ob.data.copy()
+        o.name = o.data.name = n
+        if o != ob:
+            bpy.context.scene.collection.objects.link(o)
+        out.append((o, start, start + size, d))
+        start += size
+    for o, a, b, d in out:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not a <= v.index < b], context="VERTS")
+        bmesh.ops.translate(bm, vec=d, verts=bm.verts)
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.update()
+        used = {g.group for v in o.data.vertices for g in v.groups}
+        for g in [g for g in o.vertex_groups if g.index not in used][::-1]:
+            o.vertex_groups.remove(g)
+    return [o for o, *_ in out]
+
+
+def palette(name, materials, arm, at):
+    """色違いの素材を glb に載せるための、素材 1 つにつき三角形 1 枚の小さなメッシュ。体の中に隠れ、ゲームは素材を受け取ったら消す。"""
+    import bpy
+    me = bpy.data.meshes.new(name)
+    V = [np.asarray(at) + [i * .004 + x, 0, z] for i in range(len(materials)) for x, z in ((0, 0), (.003, 0), (0, .003))]
+    me.from_pydata([tuple(map(float, v)) for v in V], [], [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(len(materials))])
+    me.uv_layers.new(name="atlas")
+    for i, m in enumerate(materials):
+        me.materials.append(m)
+        me.polygons[i].material_index = i
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = arm
+    return ob
+
+
 def pack_uv(ob, margin=0.004):
     """atlas (m 単位 x 細かさ) を 0..1 に詰める。部品どうしの大きさの比は保たれる。"""
     import bpy

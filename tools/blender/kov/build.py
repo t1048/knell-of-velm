@@ -1,0 +1,277 @@
+"""キャラクター 1 体を組み立てる共通の流れ: 形 -> 焼き込み -> 動き -> glb -> 確認画像。
+
+キャラクターごとの build_<ID>.py は Character を 1 つ書いて run() を呼ぶだけ (手本は build_risen_folk.py)。
+blender --background --python tools/blender/build_<ID>.py -- [引数]
+  (引数なし)  形 -> 焼き込み -> 動き -> glb をすべて行う
+  --look     形だけ作り、確認画像を出して終わる
+  --looks    焼いた後の姿 (色違いと部品の組み合わせ) を並べた画像も出す (--reuse と一緒に使うと速い)
+  --bake N   焼く画像の大きさ (既定は Character.bake)
+  --reuse    前回の形と焼き込み (tools/blender/_tmp/<ID>.blend) を使い、動きと書き出しだけやり直す
+  --sheets [名前,...]  動きのコマ並びの画像も出す (名前を省くと全部)
+  --close 名前@秒@横@縦@高さ@距離,...  拡大画像を <--close-name>.png に並べる
+  --shots 名  確認画像を置くフォルダ docs/screenshots/<名>/
+  --no-glb   glb を書き出さない (動きの下見)
+  --out 先   glb を assets でなく、このフォルダへ書く (作り直して比べるとき)
+"""
+import json
+import os
+import sys
+import time
+from dataclasses import dataclass, field
+
+import bpy
+from mathutils import Matrix
+
+from . import anim, export, materials, mesh, pose, render
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+TMP = os.path.join(ROOT, "tools", "blender", "_tmp")
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+APART = 4.0                     # 焼く間、付け外しする部品を離しておく間隔 (m)。互いの影を焼き込まないため
+
+
+@dataclass
+class Character:
+    """model は次の名前を持つモジュール:
+      build_parts() -> (rig, parts)  parts は部品の並び (メッシュ 1 つ) か、{メッシュ名: 並び} (先頭が体。残りは付け外しできる部品)
+      MATERIALS   使う素材の名前
+      EXTRA       (任意) このキャラクターだけの素材 {名前: (関数, 引数)}
+      COLORS      (任意) 色違い {"b": {素材名: (関数, 引数)}, ...}。元の色は "a"。色の画像だけが増える
+      LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
+    clips は Clip の並びを返す関数。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
+    id: str
+    model: object
+    clips: object
+    node: str = ""              # Blender と glb の中のメッシュの名前。既定は ID から作る
+    bake: int = 1024
+    shots: str = "a0"
+    held: list = field(default_factory=list)      # 確認画像だけで手に持たせる [(glb の path (assets/characters から), 骨), ...]
+    show: object = None         # 持ち物の出し入れなど、撮る直前に呼ぶ関数 (clip, 秒)
+    extra_sheets: dict = field(default_factory=dict)   # --sheets で呼べる専用の画像 {名前: 関数(Job)}
+    stand: bool = True
+    closeups: list = field(default_factory=lambda: [(20, 4, (0, -.02, 1.45), 1.9), (-50, 12, (0, 0, 1.45), 1.9), (30, 10, (.38, -.05, .95), 1.2), (25, 12, (0, 0, .3), 1.9)])
+
+
+def opt(name, default):
+    return type(default)(ARGS[ARGS.index(name) + 1]) if name in ARGS else default
+
+
+class Job:
+    def __init__(self, ch):
+        self.ch = ch
+        self.node = ch.node or "".join(w.capitalize() for w in ch.id.split("_"))
+        self.shots = os.path.join(ROOT, "docs", "screenshots", opt("--shots", ch.shots))
+        self.cache = os.path.join(TMP, ch.id + ".blend")
+        self.out = opt("--out", os.path.join(ROOT, "assets", "characters", ch.id))
+        self.colors = ["a"] + list(getattr(ch.model, "COLORS", {}))
+        self.looks = getattr(ch.model, "LOOKS", {})
+        self.held_done = False
+        if not ch.held:
+            anim.HELD.clear()                   # 剣と盾が床に刺さるかの点検は、持つ人だけ
+
+    # ---- 形 ----
+    def model(self):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        m = self.ch.model
+        self.rig, parts = m.build_parts()
+        groups = parts if isinstance(parts, dict) else {self.node: parts}
+        for g, ps in groups.items():
+            tris = {}
+            for p in ps:
+                tris[p.name or p.mat[0]] = tris.get(p.name or p.mat[0], 0) + p.tris()
+            print("TRIS", g, sum(tris.values()), tris)
+        for n, (c, on) in self.looks.items():
+            print("TRIS 姿", n, sum(p.tris() for g in [next(iter(groups)), *on] for p in groups[g]))
+        mats = materials.make(m.MATERIALS, getattr(m, "EXTRA", None))
+        self.arm = self.rig.to_armature(self.node + "Rig")
+        joined = [mesh.join(ps, g) for g, ps in groups.items()]
+        for i, p in enumerate(joined):
+            p.V = p.V + [APART * i, 0, 0] if i else p.V
+        ob = mesh.assemble(joined, next(iter(groups)), mats)
+        mesh.pack_uv(ob, .003)
+        self.sizes = [len(p.V) for p in joined]
+        self.names = list(groups)
+        self.obs = [ob]
+        print("bones", len(self.rig.bones), "dims", tuple(round(x, 3) for x in ob.dimensions))
+
+    def bake(self):
+        images = materials.bake(self.obs[0], opt("--bake", self.ch.bake), 12, os.path.join(TMP, "bake"), self.ch.id, getattr(self.ch.model, "COLORS", None), getattr(self.ch.model, "EXTRA", None))
+        self.extra_mats = images.get("materials", {})
+
+    def split(self):
+        """1 つに詰めて焼いたメッシュを、部品ごとに分けて元の位置へ戻し、骨につなぐ。"""
+        if len(self.names) > 1:
+            self.obs = mesh.split(self.obs[0], self.sizes, self.names, [(-APART * i, 0, 0) for i in range(len(self.names))])
+        for ob in self.obs:
+            ob.parent = self.arm
+            ob.modifiers.new("Armature", "ARMATURE").object = self.arm
+        if len(self.colors) > 1 and getattr(self, "extra_mats", None):
+            self.obs.append(mesh.palette("Colors", [self.obs[0].data.materials[0], *self.extra_mats.values()], self.arm, self.rig["Hips"].head))
+
+    def load(self):
+        bpy.ops.wm.open_mainfile(filepath=self.cache)
+        self.rig, parts = self.ch.model.build_parts()
+        self.names = list(parts) if isinstance(parts, dict) else [self.node]
+        self.arm = bpy.data.objects[self.node + "Rig"]
+        self.obs = [bpy.data.objects[n] for n in self.names + ["Colors"] if n in bpy.data.objects]
+
+    # ---- 動き ----
+    def animate(self, clips):
+        bpy.context.scene.render.fps = anim.FPS
+        solver, sway = pose.Solver(self.rig), anim.Sway(self.rig)
+        info = {}
+        for clip in clips:
+            Gs, rep = anim.build(self.rig, clip, solver, sway)
+            anim.write_action(self.arm, self.rig, clip, Gs)
+            print("CLIP", anim.summary(self.rig, clip, Gs, rep))
+            info[clip.name] = dict(length=clip.length, loop=clip.loop, **({"speed": clip.speed} if clip.speed else {}), **({"heading": clip.heading} if clip.heading else {}), **clip.events)
+        self.clips = clips
+        self.pose(clips[0].name)
+        return info
+
+    def pose(self, name, t=0.0):
+        clip = next(c for c in self.clips if c.name == name)
+        self.arm.animation_data.action = bpy.data.actions[name]
+        if self.ch.show:
+            self.ch.show(clip, t)
+        bpy.context.scene.frame_set(int(round(t * clip.fps)))
+
+    def write(self, info):
+        path = os.path.join(self.out, self.ch.id + ".glb")
+        self.wear()
+        export.glb(path, [self.arm, *self.obs], animations=True)
+        export.retime(path, {c.name: c.length for c in self.clips})
+        doc = dict(character=self.ch.id, clips=info, sway=[dict(root=c["bones"][0], end=c["bones"][-1], limit=c.get("limit", 70)) for c in self.rig.chains.values()])
+        if len(self.names) > 1:
+            doc["body"], doc["parts"] = self.names[0], self.names[1:]
+        if len(self.colors) > 1:
+            doc["colors"] = self.colors
+        if self.looks:
+            doc["looks"] = {n: dict(color=c, parts=on) for n, (c, on) in self.looks.items()}
+        with open(os.path.join(self.out, self.ch.id + "_clips.json"), "w", encoding="utf8") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=2)
+
+    # ---- 確認画像 ----
+    def wear(self, look=None):
+        """姿を切り替える。look が None なら全部の部品を見せる。"""
+        color, on = self.looks[look] if look else ("a", self.names)
+        swatch = bpy.data.objects.get("Colors")
+        for ob in self.obs:
+            if ob == swatch:
+                ob.hide_render = look is not None
+                continue
+            ob.hide_render = ob.name not in on and ob.name != self.names[0]
+            if swatch:
+                ob.data.materials[0] = swatch.data.materials[self.colors.index(color)]
+
+    def _save(self, shots, cols, name):
+        render.contact(shots, cols, os.path.join(self.shots, name + ".png"))
+
+    def look(self, tag):
+        st, prefix = render.stage(), "look" if not self.ch.stand else "look_" + self.ch.id
+        for n in self.looks or [None]:
+            if self.looks:
+                self.wear(n)
+            t = f"{prefix}_{tag}" + (f"_{n}" if n else "")
+            self._save([render.shot(st, az) for az in (0, 40, 90, 180)] if not self.looks else [render.shot(st, az, target=(0, 0, .82), dist=4.2) for az in (0, 40, 90, 140, 180, 270)], 6 if self.looks else 4, t)
+            self._save([render.shot(st, az, el, tgt, d, (620, 620)) for az, el, tgt, d in self.ch.closeups], 4, t + "_close")
+
+    def hold(self):
+        """確認画像用に、書き出し済みの武器の glb を骨に付ける (glb には入れない)。"""
+        if self.held_done:
+            return
+        self.held_done = True
+        fix = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))   # 武器の座標 -> 骨の座標
+        g = bpy.data.node_groups.get("glTF Material Output")
+        if g:                                   # 読み込み側が同じ名前の別の形のグループを探して落ちるため、名前をずらす
+            g.name = "occlusion_out"
+        for rel, bone in self.ch.held:
+            path = os.path.join(ROOT, "assets", "characters", *rel.split("/")) + ".glb"
+            if not os.path.exists(path):
+                print("武器がまだ無い:", path)
+                continue
+            before = set(bpy.data.objects)
+            bpy.ops.import_scene.gltf(filepath=path)
+            e = bpy.data.objects.new("at_" + bone, None)
+            bpy.context.scene.collection.objects.link(e)
+            c = e.constraints.new("COPY_TRANSFORMS")
+            c.target, c.subtarget = self.arm, bone
+            for o in set(bpy.data.objects) - before - {e}:
+                if o.type == "MESH":
+                    o.parent, o.matrix_parent_inverse, o.matrix_basis = e, Matrix(), fix
+                    o["held"] = rel.split("/")[-1]
+
+    def closeups(self, spec):
+        """--close 名前@秒@横の角度@見下ろし@高さ@距離,... の拡大画像を並べる。"""
+        st, shots = render.stage(), []
+        for one in spec.split(","):
+            name, t, az, el, z, d = one.split("@")
+            self.pose(name, float(t))
+            shots.append(render.shot(st, float(az), float(el), (0, -.15, float(z)), float(d), (640, 560), lens=60))
+        self._save(shots, 3, opt("--close-name", "close"))
+
+    def sheets(self, only):
+        """各クリップを 12 コマずつ、斜め前と横から並べる。"""
+        st, n = render.stage(), 12
+        for clip in self.clips:
+            if only and clip.name not in only:
+                continue
+            shots = []
+            for az in (35, 90):
+                for i in range(n):
+                    fr = int(round((clip.frames - 1) * i / (n if clip.loop else n - 1)))
+                    self.pose(clip.name, fr / clip.fps)
+                    shots.append(render.shot(st, az, 7, (0, 0, .92), 4.4, (300, 330), lens=62))
+            self._save(shots, 6, f"clip_{clip.name}")
+
+
+def run(ch):
+    t0 = time.time()
+
+    def lap(s):
+        print("LAP", s, round(time.time() - t0, 1), "s")
+    job = Job(ch)
+    clips = ch.clips()
+    if "--reuse" in ARGS and os.path.exists(job.cache):
+        job.load()
+    else:
+        job.model()
+        lap("形")
+        if "--look" in ARGS:
+            job.split()
+            if ch.stand:
+                job.animate(clips[:1])
+            job.look(opt("--tag", "geo"))
+            lap("確認画像")
+            return
+        job.bake()
+        job.split()
+        bpy.ops.wm.save_as_mainfile(filepath=job.cache)
+        lap("焼き込み")
+    if "--no-glb" in ARGS:                              # 下見は、画像を出すクリップだけ計算する
+        want = [x.split("@")[0] for f in ("--sheets", "--close") if f in ARGS for x in ARGS[ARGS.index(f) + 1:][:1] for x in x.split(",")]
+        clips = [c for c in clips if c.name in want] or clips
+    info = job.animate(clips)
+    lap("動き")
+    if "--no-glb" not in ARGS:
+        job.write(info)
+        lap("書き出し")
+    if "--looks" in ARGS:
+        job.look(opt("--tag", "baked"))
+        lap("姿")
+    if job.looks:
+        job.wear(opt("--wear", next(iter(job.looks))))
+    if "--sheets" in ARGS:
+        k = ARGS.index("--sheets")
+        only = ARGS[k + 1].split(",") if k + 1 < len(ARGS) and not ARGS[k + 1].startswith("--") else None
+        job.hold()
+        if only is None or set(only) - set(ch.extra_sheets):
+            job.sheets(only)
+        for n, fn in ch.extra_sheets.items():
+            if only is None or n in only:
+                fn(job)
+        lap("コマ並び")
+    if "--close" in ARGS:
+        job.hold()
+        job.closeups(opt("--close", ""))
+        lap("拡大")
