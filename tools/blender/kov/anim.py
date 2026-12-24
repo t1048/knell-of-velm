@@ -13,12 +13,13 @@ class Clip:
     drag は、体の移動から布が受ける引きずりの倍率 (短い跳びで裾が上がりすぎるときに下げる)。gust は、はためきの強さ。
     rate は 1 秒のキーの数。転がりのように 1 コマで体が大きく回るクリップは 60 にする (コマの間の布が乱れない)。
     lead は (前のクリップ, つなぐ時刻)。連撃の 2 段目以降で、布が前の技の流れたまま始まるようにする (姿勢は keyed の start で合わせる)。
+    weight は布の重さの倍率。移動しないのに上体が大きく倒れるクリップで、裾が流れ続けるときに上げる。
     events はゲームへ渡す時刻 (攻撃の判定など)。
     root の移動は、足を床に固定する計算と布の慣性にだけ使い、書き出すときに取り除く
     (体を進めるのはゲームのコード。architecture.md 12.2)。"""
 
-    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS, lead=None):
-        self.lead = lead
+    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS, lead=None, weight=1.0):
+        self.lead, self.weight = lead, weight
         self.rate = rate
         self.name, self.length, self.ch, self.loop, self.speed = name, length, channels, loop, speed
         self.events, self.note, self.heading, self.drag, self.gust = events or {}, note, heading, drag, gust
@@ -131,7 +132,7 @@ class Sway:
         H = np.stack([self.rig[p].head for p in self.par])
         return np.einsum("cij,ckj->cki", D, self.rest - H[:, None]) + P[:, None], D
 
-    def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9, lead=()):
+    def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9, lead=(), weight=1.0):
         """frames: G の並び。返り値は節点の位置 (コマ, 列, 節, 3)。"""
         n = len(frames)
         if loop:
@@ -162,7 +163,7 @@ class Sway:
                 x, prev = x + sh, prev + sh
                 v = (x - prev) / dt
                 g = -UP - np.einsum("cij,j->ci", D, -UP)
-                acc = self.stiff[..., None] * (q - x) * 2.2 + self.grav[..., None] * g[:, None] + self.damp[..., None] * (W - v)
+                acc = self.stiff[..., None] * (q - x) * 2.2 + self.grav[..., None] * weight * g[:, None] + self.damp[..., None] * (W - v)
                 if flap > 0:                                  # 布のはためき
                     tt = (f + k) / fps
                     ph = np.arange(len(self.names))[:, None] * 1.7 - np.arange(self.n + 1)[None] * 1.1
@@ -299,7 +300,7 @@ def build(rig, clip, solver=None, sway=None):
             report = dict(solver.report)
             lead = [solver.solve({f: v[i] for f, v in c.items()}) for i in range(k)]
             solver.report = report
-        X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust, lead=lead)
+        X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust, lead=lead, weight=clip.weight)
         for g, x in zip(Gs, X):
             sway.apply(g, x)
     return Gs, dict(solver.report)

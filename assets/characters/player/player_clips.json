@@ -157,6 +157,92 @@
         0.42,
         0.7
       ]
+    },
+    "sword_light_2": {
+      "length": 0.95,
+      "loop": false,
+      "active": [
+        0.28,
+        0.4
+      ],
+      "lunge": [
+        0.18,
+        0.4,
+        0.7
+      ]
+    },
+    "sword_light_3": {
+      "length": 1.15,
+      "loop": false,
+      "active": [
+        0.38,
+        0.52
+      ],
+      "lunge": [
+        0.28,
+        0.52,
+        0.9
+      ]
+    },
+    "sword_heavy": {
+      "length": 1.35,
+      "loop": false,
+      "active": [
+        0.58,
+        0.74
+      ],
+      "lunge": [
+        0.48,
+        0.74,
+        1.1
+      ],
+      "hold_at": 0.435
+    },
+    "sword_run": {
+      "length": 1.05,
+      "loop": false,
+      "active": [
+        0.34,
+        0.5
+      ],
+      "lunge": [
+        0.24,
+        0.5,
+        1.8
+      ]
+    },
+    "sword_dodge": {
+      "length": 0.85,
+      "loop": false,
+      "active": [
+        0.22,
+        0.34
+      ],
+      "lunge": [
+        0.12,
+        0.34,
+        1.0
+      ]
+    },
+    "guard_idle": {
+      "length": 2.0,
+      "loop": true
+    },
+    "guard_hit": {
+      "length": 0.4,
+      "loop": false
+    },
+    "guard_break": {
+      "length": 1.5,
+      "loop": false
+    },
+    "parry": {
+      "length": 0.75,
+      "loop": false,
+      "window": [
+        0.08,
+        0.28
+      ]
     }
   },
   "sway": [
