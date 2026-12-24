@@ -328,7 +328,7 @@
 |---|---|---|---|---|---|---|
 | REL-1 | 書き出しの早い確認（テンプレートの導入は承認後。今のゲームを exe にして開く） | B | export_presets.cfg | CORE-6 | G | 未 |
 | INP-1 | 触った機器の判別・ボタンの絵・切断で自動ポーズ・振動 | A | src/autoload/input_device.gd、assets/ui/glyphs/ | CORE-6 | G | 済 |
-| INP-2 | 設定の保存と適用・割り当ての変更 | A | src/autoload/settings.gd | INP-1 | G | 未 |
+| INP-2 | 設定の保存と適用・割り当ての変更 | A | src/autoload/settings.gd | INP-1 | G | 進行中 |
 | SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 済 |
 | SAV-2 | セーブ 3 枠（書く順・予備・壊れたファイル・版） | A | src/autoload/save_manager.gd、src/save/ | SAV-1 | G | 済 |
 | SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 済 |
@@ -345,7 +345,7 @@
 | UI-3 | 会話・碑文・確認・お知らせ・区域名（ボタンの絵の差し込み） | A | src/ui/message/ | UI-2、DOC-2 | G | 済 |
 | UI-4 | 灯鐘のメニュー・レベルアップ・移動 | A | src/ui/rest/ | UI-2、GAM-1 | G | 済 |
 | UI-5 | ポーズ・所持品・能力・記録 | A | src/ui/pause/ | UI-2、SAV-3 | G | 未 |
-| UI-6 | 設定と割り当ての画面・切断の画面 | A | src/ui/settings/ | UI-2、INP-2 | G | 未 |
+| UI-6 | 設定と割り当ての画面・切断の画面 | A | src/ui/settings/ | UI-2、INP-2 | G | 進行中 |
 | CHR-7 | 潮起きの兵のモデル | B | tools/blender/、assets/characters/risen_soldier/ | CHR-5 | B | 済 |
 | CHR-8 | 兵のクリップ 16 | B | tools/blender/、assets/characters/risen_soldier/ | CHR-7 | B | 済 |
 | ENM-2 | 兵（盾・横への回り込み・崩し） | A | src/enemies/risen_soldier/、data/ | ENM-1、CHR-8 | G | 済 |
@@ -359,7 +359,7 @@
 | KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 済 |
 | WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 済 |
 | WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 済 |
-| WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 進行中 |
+| WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 済 |
 | AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 済 |
 | AUD-4 | 曲「ボス汎用」（3 層）、環境音「岸」、遠い鐘 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 済 |
 | AUD-4b | 画面・灯鐘・三つの鐘・扉の音（41 ID・55 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
