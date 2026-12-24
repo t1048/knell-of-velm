@@ -642,6 +642,7 @@ signal changed(key: StringName)
 func get_value(key: StringName) -> Variant
 func set_value(key: StringName, value: Variant) -> void
 func get_default(key: StringName) -> Variant
+func fit(key: StringName, value: Variant) -> Variant   # 使える値に直す（範囲・歩・型）
 func reset_section(section: StringName) -> void        # input には割り当ても入る
 func try_value(key: StringName, value: Variant) -> void   # 試す。end_trial まで、ファイルには前の値が残る
 func end_trial(keep: bool) -> void

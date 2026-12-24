@@ -29,8 +29,7 @@ func is_gauge() -> bool:
 func get_moved(way: int, count: int = 1) -> Variant:
 	var value: Variant = Settings.get_value(key)
 	if is_gauge():
-		var limit := Settings.LIMITS[key]
-		return clampf(snappedf(value + limit.z * way * count, limit.z), limit.x, limit.y)
+		return Settings.fit(key, value + Settings.LIMITS[key].z * way * count)
 	if value is bool:
 		return not value
 	var choices := Settings.CHOICES[key]
@@ -52,7 +51,7 @@ func get_value_at(x: float) -> Variant:
 		return null
 	if is_gauge() and x > GAUGE.x - REACH and x < GAUGE.y + REACH:
 		var limit := Settings.LIMITS[key]
-		return snappedf(lerpf(limit.x, limit.y, clampf(inverse_lerp(GAUGE.x, GAUGE.y, x), 0.0, 1.0)), limit.z)
+		return Settings.fit(key, lerpf(limit.x, limit.y, inverse_lerp(GAUGE.x, GAUGE.y, x)))
 	return get_moved(-1 if x < (VALUE.x + VALUE.y) * 0.5 else 1)
 
 

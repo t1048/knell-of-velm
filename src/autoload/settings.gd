@@ -86,7 +86,7 @@ func get_value(key: StringName) -> Variant:
 func set_value(key: StringName, value: Variant) -> void:
 	if not DEFAULTS.has(key):
 		return
-	value = _clean(key, value)
+	value = fit(key, value)
 	if _values[key] == value:
 		return
 	_values[key] = value
@@ -94,6 +94,21 @@ func set_value(key: StringName, value: Variant) -> void:
 	_save_left = SAVE_WAIT
 	_video.apply(key, value)
 	changed.emit(key)
+
+
+## 使える値に直す。範囲の外は端の値、1 歩に満たない端数は近い歩、型の違う物は始めの値。
+func fit(key: StringName, value: Variant) -> Variant:
+	if CHOICES.has(key):
+		return str(value) if str(value) in CHOICES[key] else get_default(key)
+	if LIMITS.has(key):
+		if not (value is float or value is int):
+			return get_default(key)
+		var limit := LIMITS[key]
+		# Vector3 は単精度なので、最後に端数を落とす。落とさないと、端の値や始めの値と「等しい」にならない
+		return snappedf(clampf(snappedf(float(value), limit.z), limit.x, limit.y), 0.001)
+	if DEFAULTS[key] is Dictionary:
+		return (value as Dictionary).duplicate(true) if value is Dictionary else {}
+	return value if value is bool else get_default(key)
 
 
 func get_default(key: StringName) -> Variant:
@@ -155,17 +170,4 @@ func _load() -> void:
 		push_warning("Settings: 設定を読めない（%s）" % found["state"])
 	for key: StringName in DEFAULTS:
 		if found["values"].has(String(key)):
-			_values[key] = _clean(key, found["values"][String(key)])
-
-
-func _clean(key: StringName, value: Variant) -> Variant:
-	if CHOICES.has(key):
-		return str(value) if str(value) in CHOICES[key] else get_default(key)
-	if LIMITS.has(key):
-		if not (value is float or value is int):
-			return get_default(key)
-		var limit := LIMITS[key]
-		return clampf(snappedf(float(value), limit.z), limit.x, limit.y)
-	if DEFAULTS[key] is Dictionary:
-		return (value as Dictionary).duplicate(true) if value is Dictionary else {}
-	return value if value is bool else get_default(key)
+			_values[key] = fit(key, found["values"][String(key)])
