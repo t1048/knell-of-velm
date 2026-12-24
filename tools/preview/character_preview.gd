@@ -17,6 +17,7 @@ extends Node3D
 ##   --mode=boss          大きい相手 (ボス) を、主人公と並べた大きさ、霧の浅瀬の 10 m と 25 m、握りの拡大で撮る (boss_stage.gd)
 ##   --mode=layer         歩き・横歩き・後ろ歩きに、盾の構えを上半身だけ重ねて撮る (upper_layer.gd)
 ##   --mode=moves         敵とボスの技を、data の時刻と前進のとおりに撮る: 構えの見分け、技ごとのコマ並び、移動・崩れ・登場・撃破 (boss_moves.gd)
+##   --mode=npc           話せる 3 人を、荷の 4 段階・道具の拡大・主人公や民との並び (明るい所・暗い所・灯鐘のそば) で撮る (npc_stage.gd。--character は eda でよい)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
@@ -100,6 +101,8 @@ func _ready() -> void:
 		await (load("res://tools/preview/player_props.gd") as GDScript).new().run(self)
 	elif _mode == "herd":
 		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().herd(self)
+	elif _mode == "npc":
+		await (load("res://tools/preview/npc_stage.gd") as GDScript).new().run(self)
 	elif _mode == "cast":
 		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().cast(self)
 	elif _mode == "lineup":
@@ -241,8 +244,10 @@ func _dress_from_arguments(model: Node) -> bool:
 ## 色と部品を選ぶ。色の素材は、体の中に隠した Colors メッシュの面が 1 色ずつ持っている。
 static func dress(model: Node, table: Dictionary, color: String, parts: PackedStringArray) -> void:
 	var swatch := model.find_child("Colors", true, false) as MeshInstance3D
-	swatch.visible = false
-	var material: Material = swatch.mesh.surface_get_material((table["colors"] as Array).find(color))
+	var material: Material = null
+	if swatch != null:                             # 色違いの無いキャラクター (NPC) には、Colors も colors も無い
+		swatch.visible = false
+		material = swatch.mesh.surface_get_material((table["colors"] as Array).find(color))
 	for part: String in [str(table["body"])] + Array(table["parts"]):
 		var mesh := model.find_child(part, true, false) as MeshInstance3D
 		mesh.visible = part == str(table["body"]) or parts.has(part)

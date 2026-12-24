@@ -29,6 +29,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 import bpy
+import numpy as np
 from mathutils import Matrix
 
 from . import anim, export, materials, mesh, pose, render
@@ -49,6 +50,7 @@ class Character:
       (clips のモジュールに HITBOX があれば、技の判定の形として <ID>_clips.json へ写す)
       GLOW        (任意) 光らせる所 {新しい素材の名前: [素材名, ...]}。画像は体と同じ物を使い、glb の中で別の面 (surface) になる
       FUSE        (任意) [部品の名前, ...]。影を焼く間だけ離し、焼いた後は体と 1 つのメッシュにする部品 (兜・武器など、いつも付ける物。描画の回数が減る)
+      BAKE_POSE   (任意) 関数 rig -> 骨の置き方 (kov/posed.py の stand)。いつも座っている人のように、使う姿勢が基準姿勢と大きく違うとき、影をその姿勢で焼く
       LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
     clips は Clip の並びを返す関数 (引数 only に名前の並びを受け、モジュールに全部の名前 NAMES があると、クリップごとに並行に計算して速くなる)。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
     id: str
@@ -106,6 +108,7 @@ class Job:
         ob = mesh.assemble(joined, next(iter(groups)), mats)
         mesh.pack_uv(ob, .003)
         self.sizes = [len(p.V) for p in joined]
+        self.joined = joined
         self.names = list(groups)
         self.obs = [ob]
         print("bones", len(self.rig.bones), "dims", tuple(round(x, 3) for x in ob.dimensions))
@@ -113,7 +116,19 @@ class Job:
     def bake(self):
         me = self.obs[0].data
         was = [me.materials[p.material_index].name for p in me.polygons]
+        posed = getattr(self.ch.model, "BAKE_POSE", None)
+        if posed:
+            G = posed(self.rig)
+            rest, V = np.concatenate([p.V for p in self.joined]), []
+            for i, p in enumerate(self.joined):
+                far = np.array([APART * i, 0, 0])
+                V.append(far + sum(w[:, None] * (G[n][1] + (p.V - far - self.rig[n].head) @ G[n][0].T) for n, w in p.W.items()))
+            me.vertices.foreach_set("co", np.concatenate(V).astype(np.float32).ravel())
+            me.update()
         images = materials.bake(self.obs[0], opt("--bake", self.ch.bake), 12, os.path.join(self.work, "bake"), self.ch.id, getattr(self.ch.model, "COLORS", None), getattr(self.ch.model, "EXTRA", None))
+        if posed:
+            me.vertices.foreach_set("co", rest.astype(np.float32).ravel())
+            me.update()
         self.extra_mats = images.get("materials", {})
         for name, of in getattr(self.ch.model, "GLOW", {}).items():
             m = me.materials[0].copy()

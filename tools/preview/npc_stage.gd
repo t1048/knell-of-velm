@@ -1,0 +1,183 @@
+extends RefCounted
+## character_preview.gd の --mode=npc。話せる 3 人 (エダ・トルク・巡礼) を撮る。
+##   godot_npc_pack.png     巡礼の荷 4 段階 (全部・2 つ・1 つ・なし)。上 = 前、下 = 後ろ
+##   godot_npc_close.png    手もと・顔のあたり・腰の拡大
+##   godot_npc_cast.png     主人公・民・エダ・トルク・巡礼の並び。明るい所の前と後ろ、暗い所、灯鐘のそば
+##   godot_npc_far.png      遠目 (左 12 m、右 20 m)。上 = 暗い所、下 = 白黒の輪郭
+##   godot_npc_living.png   生きている 2 人と巡礼を、暗い所と灯鐘のそばで近くから
+## --clips=pack,close,cast,living で選ぶ。
+
+const Preview = preload("res://tools/preview/character_preview.gd")
+const FAR_CROP: Vector2i = Vector2i(720, 220)
+const FLAME := Color("#FFB765")
+
+var _p: Preview
+var _lamp: Node3D
+
+
+func run(preview: Preview) -> void:
+	_p = preview
+	(_p.get_model() as Node3D).visible = false
+	if _wants("pack"):
+		await _pack()
+	if _wants("close"):
+		await _close()
+	if _wants("cast"):
+		await _cast()
+	if _wants("living"):
+		await _living()
+
+
+func _wants(part: String) -> bool:
+	return _p.only.is_empty() or _p.only.has(part)
+
+
+## 待機の time 秒で止めた 1 体。look は <ID>_clips.json の姿の名前。
+func _stand(id: String, look: String, at: Vector3, yaw: float = 0.0, time: float = 0.0) -> Node3D:
+	var folder: String = "res://assets/characters/%s/%s" % [id, id]
+	var body: Node3D = (load(folder + ".glb") as PackedScene).instantiate()
+	_p.add_child(body)
+	body.position = at
+	body.rotation_degrees.y = 180.0 + yaw
+	if look != "":
+		var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "_clips.json"))
+		var wear: Dictionary = table["looks"][look]
+		Preview.dress(body, table, str(wear["color"]), PackedStringArray(wear["parts"]))
+	var player := body.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	player.play("idle")
+	player.seek(time, true)
+	player.pause()
+	return body
+
+
+func _hero(at: Vector3, yaw: float = 0.0) -> Node3D:
+	var hero: Node3D = _stand("player", "", at, yaw)
+	_p.hold(hero, &"WeaponR", "res://assets/characters/weapons/keeper_sword.glb")
+	_p.hold(hero, &"WeaponL", "res://assets/characters/weapons/keeper_shield.glb")
+	return hero
+
+
+func _free(row: Array[Node3D]) -> void:
+	for body: Node3D in row:
+		body.queue_free()
+	row.clear()
+
+
+func _pack() -> void:
+	var row: Array[Node3D] = []
+	for i: int in 4:
+		row.append(_stand("pilgrim", ["full", "two", "one", "none"][i], Vector3(2.1 - 1.4 * i, 0, 0)))
+	var shots: Array[Image] = []
+	for azimuth: float in [0.0, 180.0, 90.0]:
+		if azimuth == 90.0:
+			for i: int in 4:
+				row[i].rotation_degrees.y = 180.0 + 125.0
+		_p.look(180.0 if azimuth == 180.0 else 0.0, 0.3, 6.0, Vector3(0, 0.95, 0))
+		shots.append(await _p.shot(Vector2i(1280, 720)))
+	_p.save(shots, 1, "godot_npc_pack.png")
+	_free(row)
+
+
+func _close() -> void:
+	var shots: Array[Image] = []
+	for one: Array in [
+			["eda", "home", 0.0, 12.0, 0.05, 1.9, Vector3(0, 0.72, 0)], ["eda", "home", 1.95, 28.0, 0.45, 1.1, Vector3(0, 0.66, -0.22)], ["eda", "home", 0.0, 0.0, -0.10, 0.9, Vector3(0, 0.98, -0.2)], ["eda", "home", 0.0, 155.0, 0.4, 2.2, Vector3(0, 0.6, 0)],
+			["tolk", "forge", 0.0, 20.0, 0.25, 2.9, Vector3(0, 0.95, -0.2)], ["tolk", "forge", 0.0, 25.0, 0.30, 1.5, Vector3(0, 0.90, -0.45)], ["tolk", "forge", 0.0, 12.0, -0.05, 1.3, Vector3(0, 1.35, -0.1)], ["tolk", "forge", 0.0, -110.0, 0.1, 1.4, Vector3(0, 0.80, 0)],
+			["pilgrim", "full", 0.0, 18.0, 0.1, 2.4, Vector3(0, 0.80, 0)], ["pilgrim", "full", 0.0, 10.0, 0.0, 1.1, Vector3(0, 1.15, 0)], ["pilgrim", "full", 0.0, 150.0, 0.3, 2.6, Vector3(0, 1.15, 0)], ["pilgrim", "full", 0.0, 35.0, 0.2, 1.4, Vector3(0, 0.28, 0)]]:
+		var body: Node3D = _stand(one[0], one[1], Vector3.ZERO, 0.0, one[2])
+		_p.look(one[3], one[4], one[5], one[6])
+		shots.append(await _p.shot(Vector2i(560, 560)))
+		body.queue_free()
+	_p.save(shots, 4, "godot_npc_close.png")
+
+
+func _row() -> Array[Node3D]:
+	return [_stand("risen_folk", "towns", Vector3(3.5, 0, 0), 8.0, 0.4), _hero(Vector3(2.3, 0, 0)), _stand("eda", "home", Vector3(1.0, 0, 0.1), -6.0), _stand("tolk", "forge", Vector3(-0.6, 0, 0.35), 6.0),
+			_stand("pilgrim", "full", Vector3(-2.0, 0, 0), 4.0), _stand("pilgrim", "none", Vector3(-3.1, 0, 0), 10.0), _stand("risen_folk", "fisher", Vector3(-4.1, 0, 0), -10.0, 1.1)]
+
+
+func _cast() -> void:
+	var row: Array[Node3D] = _row()
+	var near: Array[Image] = []
+	for azimuth: float in [0.0, 180.0]:
+		_p.look(azimuth, 0.5, 9.0, Vector3(-0.3, 0.95, 0))
+		near.append(await _p.shot(Vector2i(1280, 720)))
+	_dark()
+	_p.look(0.0, 0.5, 9.0, Vector3(-0.3, 0.95, 0))
+	near.append(await _p.shot(Vector2i(1280, 720)))
+	var far: Array[Image] = await _far()
+	_light_bell(Vector3(0.2, 0, -1.9))
+	_p.look(0.0, 1.1, 9.4, Vector3(-0.3, 0.95, 0))
+	near.append(await _p.shot(Vector2i(1280, 720)))
+	_lamp.queue_free()
+	_p.save(near, 1, "godot_npc_cast.png")
+	var flat := StandardMaterial3D.new()
+	flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flat.albedo_color = Color.BLACK
+	for body: Node3D in row:
+		for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+			(node as MeshInstance3D).material_override = flat
+	_p.floor_mesh.visible = false
+	_p.environment.background_color = Color(0.7, 0.7, 0.7)
+	_p.environment.fog_enabled = false
+	far.append_array(await _far())
+	_p.save(far, 2, "godot_npc_far.png")
+	_p.floor_mesh.visible = true
+	_p.environment.fog_enabled = true
+	_p.set_fov(32.0)
+	_free(row)
+
+
+func _far() -> Array[Image]:
+	var shots: Array[Image] = []
+	_p.set_fov(45.0)
+	for distance: float in [12.0, 20.0]:
+		_p.look(0.0, 1.2, distance, Vector3(0, 0.9, 0))
+		var img: Image = await _p.shot(Vector2i(1280, 720))
+		shots.append(img.get_region(Rect2i((img.get_size() - FAR_CROP) / 2, FAR_CROP)))
+	_p.set_fov(32.0)
+	return shots
+
+
+## 生きている 2 人と巡礼を近くから。暗い所 → 灯鐘のそば。
+func _living() -> void:
+	_dark()
+	var row: Array[Node3D] = [_stand("eda", "home", Vector3(1.25, 0, 0), -12.0), _stand("tolk", "talk", Vector3(0.05, 0, 0.2)), _stand("pilgrim", "none", Vector3(-0.95, 0, 0), 12.0), _stand("risen_folk", "towns", Vector3(-1.95, 0, 0), 16.0, 0.4)]
+	var shots: Array[Image] = []
+	_p.look(0.0, 0.35, 4.6, Vector3(-0.3, 0.80, 0))
+	shots.append(await _p.shot(Vector2i(1280, 720)))
+	_light_bell(Vector3(-0.35, 0, -2.6))
+	_lamp.get_child(0).visible = false              # 鐘そのものは画面をふさぐので、火の光だけを残す
+	shots.append(await _p.shot(Vector2i(1280, 720)))
+	_p.look(0.0, 0.1, 2.3, Vector3(-0.45, 1.0, 0))
+	shots.append(await _p.shot(Vector2i(1280, 720)))
+	_p.look(-15.0, 0.15, 2.3, Vector3(-1.0, 0.45, 0))
+	shots.append(await _p.shot(Vector2i(1280, 720)))
+	_p.save(shots, 2, "godot_npc_living.png")
+	_lamp.queue_free()
+	_free(row)
+
+
+## 沈み街や墓所のような暗さ。
+func _dark() -> void:
+	_p.environment.background_color = Color(0.020, 0.034, 0.042)
+	_p.environment.ambient_light_energy = 0.16
+	_p.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	_p.environment.fog_light_color = Color(0.030, 0.050, 0.060)
+	_p.suns[0].light_energy = 0.10
+	_p.suns[1].light_energy = 0.45
+	_p.suns[1].rotation_degrees = Vector3(-30, 20, 0)
+
+
+## 灯鐘の部品と、その火の色の光 (art.md 3 章。鐘の裾から下へこぼれる円い光)。
+func _light_bell(at: Vector3) -> void:
+	_lamp = Node3D.new()
+	_p.add_child(_lamp)
+	_lamp.position = at
+	_lamp.add_child((load("res://assets/world/common/rest_bell.glb") as PackedScene).instantiate())
+	var flame := OmniLight3D.new()
+	flame.light_color = FLAME
+	flame.light_energy = 3.0
+	flame.omni_range = 8.0
+	flame.position = Vector3(0, 1.7, 0.2)
+	_lamp.add_child(flame)

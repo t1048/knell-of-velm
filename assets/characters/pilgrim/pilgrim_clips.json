@@ -1,0 +1,94 @@
+{
+  "character": "pilgrim",
+  "clips": {
+    "idle": {
+      "length": 4.0,
+      "loop": true
+    }
+  },
+  "sway": [
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 70
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 70
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 70
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 70
+    },
+    {
+      "root": "CuffL_1",
+      "end": "CuffL_1",
+      "limit": 60
+    },
+    {
+      "root": "CuffR_1",
+      "end": "CuffR_1",
+      "limit": 60
+    },
+    {
+      "root": "HairL_1",
+      "end": "HairL_2",
+      "limit": 70
+    },
+    {
+      "root": "HairR_1",
+      "end": "HairR_2",
+      "limit": 70
+    },
+    {
+      "root": "Veil_1",
+      "end": "Veil_2",
+      "limit": 90
+    },
+    {
+      "root": "Pot_1",
+      "end": "Pot_1",
+      "limit": 16
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Sail",
+    "Blanket",
+    "Pot"
+  ],
+  "looks": {
+    "full": {
+      "color": "a",
+      "parts": [
+        "Pot",
+        "Blanket",
+        "Sail"
+      ]
+    },
+    "two": {
+      "color": "a",
+      "parts": [
+        "Blanket",
+        "Sail"
+      ]
+    },
+    "one": {
+      "color": "a",
+      "parts": [
+        "Sail"
+      ]
+    },
+    "none": {
+      "color": "a",
+      "parts": []
+    }
+  }
+}
