@@ -1,0 +1,352 @@
+{
+  "format": 1,
+  "kit": "res://src/world/levels/d_tower/d_tower_kit.tres",
+  "draw": [60, 30],
+  "sea": {"y": -0.3, "rect": [-60, -96, 60, 0], "material": "res://src/world/levels/d_tower/d_tower_sea.tres"},
+  "rooms": {
+    "a": {
+      "x": [-12, 12],
+      "z": [-34, -18],
+      "y": 3,
+      "height": 9,
+      "ceiling": "vault_4",
+      "nav": false,
+      "openings": [
+        ["s", 0, "gap", {"width": 4, "height": 6}], ["e", -28, "arch_4"], ["n", -9, "arch_4"], ["w", -21, "gap", {"width": 2, "height": 3, "up": 3}],
+        ["w", -27, "gap", {"width": 2, "height": 3, "up": 3}]
+      ],
+      "sees": ["c", "m"],
+      "parts": [
+        ["wall_4", 0, 5.5, -18, 180, {"tall": 0.17, "solid": false}], ["pillar_6", -6, 0, -22, 0, {"tall": 1.335}], ["pillar_6", 6, 0, -22, 0, {"tall": 1.335}],
+        ["pillar_6", -6, 0, -30, 0, {"tall": 1.335}], ["pillar_6", 6, 0, -30, 0, {"tall": 1.335}], ["pillar_6", -3, 0, -33.75, 0, {"tall": 1.335}],
+        ["pillar_6", 3, 0, -33.75, 0, {"tall": 1.335}], ["cloth_2", -4.5, 4, -33.5, 0, {"variant": 2}], ["cloth_2", 4.5, 4, -33.5, 0, {"variant": 2}],
+        ["cloth_2", 6, 3.25, -21.5, 0, {"variant": 0}], ["cloth_2", -6, 3.25, -21.5, 0, {"variant": 1}], ["lectern", 9.5, 0, -32.5, 0, {"variant": 1}],
+        ["lectern", 10.75, 0, -24, -90, {"variant": 1}], ["lectern", 10.75, 0, -21.75, -90, {"variant": 1}], ["lectern", -10.75, 0, -24, 90, {"variant": 1}],
+        ["lectern", -10.75, 0, -21.75, 90, {"variant": 1}], ["salt_cluster", -11.25, 0, -19, 90, {"variant": 1, "scale": 0.9}],
+        ["salt_cluster", 11.25, 0, -19.25, -90, {"variant": 1, "scale": 0.8}], ["salt_cluster", -10.75, 0, -29, 20, {"variant": 0, "scale": 0.55}],
+        ["salt_cluster", 7.75, 0, -33.25, 0, {"variant": 1, "scale": 0.7}], ["rubble_2", -4.5, 0, -19.25, 30, {"variant": 1, "scale": 0.7}],
+        ["rubble_2", 4.75, 0, -19.25, 120, {"variant": 2, "scale": 0.6}]
+      ]
+    },
+    "b": {
+      "x": [12, 28],
+      "z": [-38, -20],
+      "y": 3,
+      "height": 6,
+      "ceiling": "flat",
+      "ceiling_light": -0.35,
+      "walls": {"n": "none", "w": [["wall", -38, -34]]},
+      "openings": [["e", -30, "arch_4"]],
+      "sees": ["d"],
+      "parts": [
+        ["pillar_6", 12.25, 0, -24, 0, {"tall": 1}], ["pillar_6", 16, 0, -20.25, 0, {"tall": 1}], ["pillar_6", 24, 0, -20.25, 0, {"tall": 1}],
+        ["pillar_6", 27.75, 0, -26, 0, {"tall": 1}], ["pillar_6", 27.75, 0, -34, 0, {"tall": 1}], ["barrel", 27, 0, -21, 0, {"variant": 0}],
+        ["barrel", 26, 0, -20.75, 60, {"variant": 1}], ["barrel", 27.25, 0, -22, 20, {"variant": 2}], ["firewood", 13.25, 0, -36.75, 0, {"variant": 0}],
+        ["barrel", 13, 0, -35.25, 100, {"variant": 0}], ["lectern", 14.5, 0, -21, 180, {"variant": 1}], ["cloth_2", 20, 2.75, -20.5, 180, {"variant": 0}],
+        ["cloth_2", 27.5, 2.75, -22, -90, {"variant": 1}], ["salt_cluster", 19, 0, -20.75, 180, {"variant": 1, "scale": 0.8}],
+        ["salt_cluster", 21, 0, -20.75, 175, {"variant": 1, "scale": 0.6}], ["salt_cluster", 27.25, 0, -36.5, -90, {"variant": 1, "scale": 1}],
+        ["salt_cluster", 26.5, 0, -37.25, 30, {"variant": 0, "scale": 0.55}], ["salt_cluster", 12.75, 0, -21.75, 90, {"variant": 1, "scale": 0.7}],
+        ["salt_cluster", 23.5, 0, -27, 40, {"variant": 0, "scale": 0.45}], ["rubble_2", 27, 0, -24.5, 40, {"variant": 2, "scale": 0.6}]
+      ]
+    },
+    "m": {
+      "x": [28, 44],
+      "z": [-38, -22],
+      "y": 3,
+      "height": 6,
+      "ceiling": "vault_4",
+      "walls": {"w": "none"},
+      "parts": [
+        ["pillar_6", 28.25, 0, -34, 0, {"tall": 0.835}], ["pillar_6", 28.25, 0, -26, 0, {"tall": 0.835}], ["pillar_6", 36, 0, -37.75, 0, {"tall": 0.835}],
+        ["pillar_6", 36, 0, -22.25, 0, {"tall": 0.835}], ["pillar_6", 43.75, 0, -34, 0, {"tall": 0.835}], ["pillar_6", 43.75, 0, -26, 0, {"tall": 0.835}],
+        ["shelf_4", 43.25, 0, -30, -90, {"variant": 1}], ["shelf_4", 43.25, 0, -24.25, -90, {"variant": 0}], ["shelf_4", 32, 0, -37.25, 0, {"variant": 2}],
+        ["shelf_4", 40, 0, -22.75, 180, {"variant": 0}], ["barrel", 29, 0, -37, 0, {"variant": 0}], ["barrel", 29.75, 0, -37.25, 70, {"variant": 1}],
+        ["barrel", 29, 0, -36, 120, {"variant": 0}], ["barrel", 30, 0, -36.25, 30, {"variant": 2}], ["barrel", 34.5, 0, -23, 0, {"variant": 0}],
+        ["barrel", 33.5, 0, -22.75, 40, {"variant": 1}], ["firewood", 30.5, 0, -23, 90, {"variant": 0}], ["salt_cluster", 31.5, 0, -22.75, 180, {"variant": 1, "scale": 0.9}],
+        ["salt_cluster", 43.25, 0, -37, -90, {"variant": 1, "scale": 1.1}], ["salt_cluster", 38, 0, -37.25, 0, {"variant": 1, "scale": 0.7}],
+        ["salt_cluster", 42.5, 0, -35.75, 20, {"variant": 0, "scale": 0.6}], ["rubble_2", 42.75, 0, -22.75, 60, {"variant": 1, "scale": 0.6}]
+      ],
+      "blocks": [[39, 41.25, 0, 1.7, -37.6, -35.2, 1]]
+    },
+    "c": {
+      "x": [8, 28],
+      "z": [-62, -38],
+      "y": 3,
+      "height": 15,
+      "ceiling": "vault_4",
+      "ceiling_holes": [[16, -50, 24, -42]],
+      "holes": [[8, -62, 12, -52], [12, -62, 28, -58], [20, -58, 28, -52], [8, -52, 12, -46]],
+      "walls": {"e": [["wall", -62, -38, {"down": 6}]]},
+      "openings": [["s", 20, "arch_4"], ["n", 18, "arch_4", {"up": 6}]],
+      "sees": ["a", "m"],
+      "slabs": [
+        [8, -62, 14, -58, 3, {"under": false}], [8, -58, 12, -52, 3, {"under": false}], [20, -58, 28, -52, 3, {"under": false}], [26, -62, 28, -58, 3, {"under": false}],
+        [14, -62, 20, -58, 6, {"under": false}]
+      ],
+      "parts": [
+        ["stair_4", 10, 0, -49, 0], ["stair_4", 23, 3, -60, 90], ["wall_4", 22, 0, -52, 0], ["wall_4", 26, 0, -52, 0], ["wall_4", 12, 0, -56, 90], ["wall_2", 12, 0, -53, 90],
+        ["wall_4", 20, 0, -56, -90], ["wall_2", 20, 0, -53, -90], ["wall_4", 14, 0, -58, 0], ["wall_4", 18, 0, -58, 0], ["wall_4", 16, 3, -58, 0], ["wall_2", 19, 3, -58, 0],
+        ["wall_4", 14, 3, -60, -90], ["parapet_2", 15, 6, -58, 0, {"variant": 0}], ["parapet_2", 17, 6, -58, 0, {"variant": 1}], ["parapet_2", 19, 6, -58, 0, {"variant": 0}],
+        ["parapet_2", 14, 6, -61, -90, {"variant": 1}], ["parapet_2", 14, 6, -59, -90, {"variant": 0}], ["parapet_2", 25, 3, -52, 0, {"variant": 0}],
+        ["parapet_2", 27, 3, -52, 0, {"variant": 1}], ["gear_6", 20, -0.75, -46, 7, {"variant": 0, "scale": 1.75, "light": 1.5}],
+        ["gear_6", 16, 2.2, -55, 0, {"variant": 0, "scale": 1.5, "light": 1.5}], ["gear_6", 16, -3, -51.25, 0, {"variant": 1, "scale": 1, "light": 1.5}],
+        ["gear_6", 11, -1, -42, 0, {"variant": 1, "scale": 1, "light": 1.5}], ["gear_6", 27.25, 4.5, -45, -90, {"variant": 1, "scale": 1.5, "light": 1.5, "solid": false}],
+        ["gear_6", 8.75, 5.5, -55, 90, {"variant": 1, "scale": 1.25, "light": 1.5, "solid": false}],
+        ["gear_6", 20, 11.5, -52, 0, {"variant": 1, "scale": 2, "light": 1.5, "tilt": 90, "solid": false}],
+        ["gear_6", 12.25, 11.5, -54.5, 0, {"variant": 1, "scale": 1.25, "light": 1.5, "tilt": 90, "solid": false}], ["pillar_6", 16, 0, -55, 0, {"tall": 0.37}],
+        ["pillar_6", 12.5, 0, -51.5, 0, {"tall": 0.37}], ["pillar_6", 19.5, 0, -51.5, 0, {"tall": 0.37}], ["pillar_6", 20, 0, -46, 0, {"tall": 1, "light": 0.2}],
+        ["pillar_6", 20, 6, -46, 0, {"tall": 1, "light": 0.2}], ["pillar_6", 20, 12, -46, 0, {"tall": 1, "light": 0.2}], ["pillar_6", 20, 18, -46, 0, {"tall": 1, "light": 0.2}],
+        ["chain_4", 17.5, 11.5, -43.5, 0, {"scale": 2}], ["chain_4", 22.5, 11.5, -43.5, 0, {"scale": 2}], ["chain_4", 17.5, 11.5, -48.5, 0, {"scale": 2}],
+        ["chain_4", 22.5, 11.5, -48.5, 0, {"scale": 2}], ["chain_4", 26.75, 4.5, -39.5, 0, {"scale": 2}], ["chain_4", 26.75, 12.5, -39.5, 0, {"scale": 2}],
+        ["wall_4h", 18, 15, -50, 0, {"light": -0.35, "solid": false}], ["wall_4h", 22, 15, -50, 0, {"light": -0.35, "solid": false}],
+        ["wall_4h", 18, 15, -42, 180, {"light": -0.35, "solid": false}], ["wall_4h", 22, 15, -42, 180, {"light": -0.35, "solid": false}],
+        ["wall_4h", 16, 15, -48, 90, {"light": -0.35, "solid": false}], ["wall_4h", 16, 15, -44, 90, {"light": -0.35, "solid": false}],
+        ["wall_4h", 24, 15, -48, -90, {"light": -0.35, "solid": false}], ["wall_4h", 24, 15, -44, -90, {"light": -0.35, "solid": false}],
+        ["floor_4", 18, 21, -48, 0, {"tilt": 180, "light": -1.6, "solid": false}], ["floor_4", 18, 21, -44, 0, {"tilt": 180, "light": -1.6, "solid": false}],
+        ["floor_4", 22, 21, -48, 0, {"tilt": 180, "light": -1.6, "solid": false}], ["floor_4", 22, 21, -44, 0, {"tilt": 180, "light": -1.6, "solid": false}],
+        ["barrel", 27, 0, -39, 0, {"variant": 0}], ["barrel", 26.75, 0, -40.25, 50, {"variant": 1}], ["salt_cluster", 14.5, 0, -38.75, 0, {"variant": 1, "scale": 0.9}],
+        ["salt_cluster", 16, 0, -38.75, 5, {"variant": 1, "scale": 0.6}], ["salt_cluster", 27.25, 0, -48, -90, {"variant": 1, "scale": 0.9}],
+        ["salt_cluster", 26.75, 0, -50.75, 20, {"variant": 0, "scale": 0.6}], ["salt_cluster", 8.75, 0, -44.75, 90, {"variant": 1, "scale": 0.8}],
+        ["salt_cluster", 27.25, 3, -55.5, -90, {"variant": 1, "scale": 0.7}], ["salt_cluster", 9, 3, -61.25, 30, {"variant": 0, "scale": 0.6}],
+        ["salt_cluster", 12.25, 3, -61.25, 0, {"variant": 1, "scale": 0.9}], ["rubble_2", 8.75, 0, -39, 40, {"variant": 1, "scale": 0.6}],
+        ["rubble_2", 21.5, 3, -57.25, 100, {"variant": 2, "scale": 0.6}], ["rubble_2", 24.5, 0, -38.75, 30, {"variant": 0, "scale": 0.6}]
+      ]
+    },
+    "d": {
+      "x": [-14, 28],
+      "z": [-68, -62],
+      "y": 9,
+      "height": 12,
+      "sees": ["e"],
+      "walls": {"w": "none", "e": [["parapet", -68, -62, {"down": 12}]], "s": [["wall", -14, 8, {"down": 3}], ["wall", 8, 28, {"up": 9, "height": 3}]], "n": [["edge", -14, -12, {"down": 12}], ["broken", -12, -4, {"down": 12}], ["edge", -4, 20, {"down": 12}], ["broken", 20, 28, {"down": 12}]]},
+      "parts": [
+        ["floor_2", -13, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", -11, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", -9, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", -7, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", -5, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", -3, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", -1, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 1, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 3, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 5, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 7, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 9, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 11, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 13, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 15, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 17, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 19, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 21, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 23, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 25, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}],
+        ["floor_2", 27, 0.03, -67.5, 90, {"variant": 0, "salt": 6, "light": 0.8, "solid": false, "wide": 0.5}], ["parapet_2", -13, 0, -68, 180, {"variant": 2}],
+        ["parapet_2", -3, 0, -68, 180, {"variant": 2}], ["parapet_2", 1, 0, -68, 180, {"variant": 2}], ["parapet_2", 5, 0, -68, 180, {"variant": 2}],
+        ["parapet_2", 7, 0, -68, 180, {"variant": 2}], ["parapet_2", 13, 0, -68, 180, {"variant": 2}], ["parapet_2", 19, 0, -68, 180, {"variant": 2}],
+        ["pillar_6", -12, 0, -62.25, 0, {"tall": 2}], ["pillar_6", -4, 0, -62.25, 0, {"tall": 2}], ["pillar_6", 4, 0, -62.25, 0, {"tall": 2}],
+        ["pillar_6", 12, 0, -62.25, 0, {"tall": 2}], ["pillar_6", 22, 0, -62.25, 0, {"tall": 2}], ["cloth_2", -8, 4.5, -62.5, 180, {"variant": 0}],
+        ["cloth_2", 0, 4.5, -62.5, 180, {"variant": 1}], ["rock_4", -12, -10.5, -71.5, 20, {"scale": 2, "solid": false}],
+        ["rock_4", -2, -10.5, -72, 110, {"scale": 1.8, "solid": false}], ["rock_4", 9, -10.5, -71.5, 200, {"scale": 2.1, "solid": false}],
+        ["rock_4", 20, -10.5, -72, 300, {"scale": 1.9, "solid": false}], ["rock_4", 30.5, -10.5, -68, 60, {"scale": 2.1, "solid": false}],
+        ["rock_4", 31.5, -10.5, -57, 150, {"scale": 1.9, "solid": false}], ["rock_4", 31, -10.5, -46, 240, {"scale": 2, "solid": false}],
+        ["salt_cluster", -6, 0, -62.75, 180, {"variant": 1, "scale": 0.8}], ["salt_cluster", 8, 0, -62.75, 180, {"variant": 1, "scale": 1}],
+        ["salt_cluster", 9.25, 0, -62.75, 175, {"variant": 1, "scale": 0.6}], ["salt_cluster", 25, 0, -62.75, 180, {"variant": 1, "scale": 0.9}],
+        ["salt_cluster", 27, 0, -67, 20, {"variant": 0, "scale": 0.6}], ["rubble_2", 27.25, 0, -62.75, 40, {"variant": 1, "scale": 0.6}],
+        ["rubble_2", -13, 0, -62.75, 10, {"variant": 2, "scale": 0.6}], ["rubble_2", 21.5, 0, -66.75, 70, {"variant": 0, "scale": 0.6}]
+      ]
+    },
+    "e": {
+      "x": [-34, -14],
+      "z": [-72, -50],
+      "y": 9,
+      "height": 9,
+      "ceiling": "flat",
+      "ceiling_light": -0.35,
+      "walls": {"s": "none", "e": [["wall", -72, -50, {"down": 12}]], "n": [["wall", -34, -14, {"down": 12}]]},
+      "openings": [
+        ["e", -65, "arch_4"], ["w", -56, "arch_2", {"up": 3}], ["w", -69, "gap", {"width": 2, "height": 3, "up": 3}], ["n", -31, "gap", {"width": 2, "height": 3, "up": 3}],
+        ["n", -25, "gap", {"width": 2, "height": 3, "up": 3}], ["n", -19, "gap", {"width": 2, "height": 3, "up": 3}]
+      ],
+      "holes": [[-34, -58, -14, -50]],
+      "sees": ["j"],
+      "slabs": [[-34, -58, -26, -50, 3, {"under": false}], [-26, -52, -22, -50, 3, {"under": false}], [-22, -58, -14, -50, 3, {"under": false}]],
+      "parts": [
+        ["stair_4", -24, 0, -55, 180], ["wall_4", -32, 0, -58, 180], ["wall_4", -28, 0, -58, 180], ["wall_4", -20, 0, -58, 180], ["wall_4", -16, 0, -58, 180],
+        ["wall_4", -26, 0, -56, 90], ["wall_2", -26, 0, -53, 90], ["wall_4", -22, 0, -56, -90], ["wall_2", -22, 0, -53, -90], ["parapet_2", -33, 3, -58, 180, {"variant": 0}],
+        ["parapet_2", -31, 3, -58, 180, {"variant": 1}], ["parapet_2", -29, 3, -58, 180, {"variant": 0}], ["parapet_2", -27, 3, -58, 180, {"variant": 1}],
+        ["parapet_2", -21, 3, -58, 180, {"variant": 0}], ["parapet_2", -19, 3, -58, 180, {"variant": 1}], ["parapet_2", -17, 3, -58, 180, {"variant": 0}],
+        ["parapet_2", -15, 3, -58, 180, {"variant": 1}], ["pillar_6", -26.5, 0, -58.5, 0, {"tall": 1.5}], ["pillar_6", -21.5, 0, -58.5, 0, {"tall": 1.5}],
+        ["pillar_6", -33.75, 0, -64, 0, {"tall": 1.5}], ["pillar_6", -14.25, 0, -60, 0, {"tall": 1.5}], ["pillar_6", -28, 0, -71.75, 0, {"tall": 1.5}],
+        ["pillar_6", -22, 0, -71.75, 0, {"tall": 1.5}], ["round_table", -20, 0, -68.75, 0], ["cloth_2", -28, 5.75, -58.5, 180, {"variant": 2}],
+        ["cloth_2", -20, 5.75, -58.5, 180, {"variant": 2}], ["cloth_2", -33.5, 5, -61.5, 90, {"variant": 2}], ["cloth_2", -33.5, 5, -66, 90, {"variant": 2}],
+        ["cloth_2", -14.5, 4.5, -60.75, -90, {"variant": 0}], ["shelf_4", -16.25, 3, -50.75, 180, {"variant": 0}], ["lectern", -19.75, 3, -50.75, 180, {"variant": 1}],
+        ["shelf_4", -31.75, 3, -50.75, 180, {"variant": 2}], ["salt_cluster", -33.25, 0, -71, 90, {"variant": 1, "scale": 1}],
+        ["salt_cluster", -32, 0, -71.25, 0, {"variant": 1, "scale": 0.7}], ["salt_cluster", -14.75, 0, -70.5, -90, {"variant": 1, "scale": 0.7}],
+        ["salt_cluster", -15.5, 0, -58.75, 180, {"variant": 1, "scale": 0.8}], ["salt_cluster", -33, 0, -59.25, 20, {"variant": 0, "scale": 0.6}],
+        ["salt_cluster", -14.75, 3, -55, -90, {"variant": 1, "scale": 0.7}], ["rubble_2", -15.25, 0, -61.75, 50, {"variant": 2, "scale": 0.55}]
+      ]
+    },
+    "l": {
+      "x": [-50, -34],
+      "z": [-66, -54],
+      "y": 12,
+      "height": 3,
+      "squash": 1.2,
+      "ceiling": "flat",
+      "ceiling_light": -0.35,
+      "nav": false,
+      "walls": {"e": "none"},
+      "openings": [["w", -61, "gap", {"width": 2, "height": 3}], ["s", -45, "gap", {"width": 2, "height": 3}]],
+      "parts": [
+        ["bed_child", -42.5, 0, -64.5, 0], ["parapet_2", -50, 0, -61, -90, {"variant": 0}], ["parapet_2", -45, 0, -54, 0, {"variant": 1}],
+        ["lectern", -49, 0, -59.5, 90, {"variant": 1, "scale": 0.75}], ["cloth_2", -49.5, 0.6, -62.5, 90, {"variant": 0}], ["cloth_2", -47, 0.6, -54.5, 180, {"variant": 1}],
+        ["cloth_2", -49.5, 0.6, -59.75, 90, {"variant": 0}], ["pillar_6", -49.75, 0, -65.75, 0, {"tall": 0.6}], ["pillar_6", -49.75, 0, -54.25, 0, {"tall": 0.6}],
+        ["pillar_6", -34.5, 0, -65.5, 0, {"tall": 0.6}], ["barrel", -48.75, 0, -55, 0, {"variant": 1}], ["salt_cluster", -46.5, 0, -65.25, 0, {"variant": 1, "scale": 0.5}],
+        ["salt_cluster", -38, 0, -54.75, 180, {"variant": 1, "scale": 0.55}], ["salt_cluster", -36, 0, -55, 30, {"variant": 0, "scale": 0.4}]
+      ]
+    },
+    "f": {
+      "x": [-34, -14],
+      "z": [-50, -26],
+      "y": 12,
+      "height": 12,
+      "ceiling": "vault_4",
+      "holes": [[-34, -38, -30, -26], [-30, -30, -24, -26], [-24, -34, -14, -26]],
+      "openings": [
+        ["n", -24, "arch_4"], ["e", -30, "arch_4", {"up": 6}], ["w", -41, "gap", {"width": 2, "height": 3, "up": 6}], ["w", -35, "gap", {"width": 2, "height": 3, "up": 6}],
+        ["s", -27, "gap", {"width": 2, "height": 3, "up": 9}], ["s", -19, "gap", {"width": 2, "height": 3, "up": 9}]
+      ],
+      "sees": ["g"],
+      "blind": ["j"],
+      "slabs": [[-34, -32, -30, -26, 3, {"under": false}], [-24, -34, -14, -26, 6, {"under": false}]],
+      "parts": [
+        ["stair_4", -32, 0, -35, 180], ["stair_4", -27, 3, -28, -90], ["wall_4", -28, 0, -30, 180], ["wall_2", -25, 0, -30, 180], ["wall_2", -30, 0, -31, 90],
+        ["wall_4h", -22, 0, -34, 180], ["wall_4h", -18, 0, -34, 180], ["wall_2", -15, 0, -34, 180], ["wall_2", -15, 3, -34, 180], ["wall_4h", -24, 0, -32, -90],
+        ["parapet_2", -23, 6, -34, 180, {"variant": 0}], ["parapet_2", -21, 6, -34, 180, {"variant": 1}], ["parapet_2", -19, 6, -34, 180, {"variant": 0}],
+        ["parapet_2", -17, 6, -34, 180, {"variant": 1}], ["parapet_2", -15, 6, -34, 180, {"variant": 0}], ["parapet_2", -24, 6, -33, -90, {"variant": 0}],
+        ["parapet_2", -24, 6, -31, -90, {"variant": 1}], ["parapet_2", -30, 3, -31, 90, {"variant": 0}], ["pillar_6", -24, 0, -34.25, 0, {"tall": 1.835}],
+        ["pillar_6", -19, 0, -34.25, 0, {"tall": 1.835}], ["pillar_6", -14.25, 0, -34.25, 0, {"tall": 1.835}], ["pillar_6", -30.25, 0, -30.25, 0, {"tall": 1.835}],
+        ["pillar_6", -14.25, 0, -42, 0, {"tall": 1.835}], ["pillar_6", -28, 0, -49.75, 0, {"tall": 1.835}], ["pillar_6", -20, 0, -49.75, 0, {"tall": 1.835}],
+        ["pillar_6", -33.75, 1.25, -46.5, 90, {"tilt": 90, "scale": 2, "tall": 0.45, "light": 0.2}], ["gear_6", -33.5, -1.75, -46.5, 90, {"variant": 1, "scale": 1, "light": 1.5}],
+        ["pillar_6", -28.25, 0, -46.5, 0, {"tall": 0.35, "scale": 1.25}], ["chain_4", -31.75, 1.5, -46.5, 0, {"scale": 2}], ["chain_4", -31.75, 9.5, -46.5, 0, {"scale": 2}],
+        ["chain_4", -30, 1.5, -46.5, 0, {"scale": 2}], ["chain_4", -30, 9.5, -46.5, 0, {"scale": 2}], ["chain_4", -26.5, 7, -32.5, 0, {"scale": 2}],
+        ["chain_4", -14.75, 3.0, -37, 0, {"scale": 1.5}], ["chain_4", -14.75, 9.0, -37, 0, {"scale": 1.5}], ["cloth_2", -21.5, 2.75, -34.5, 180, {"variant": 2}],
+        ["cloth_2", -16.5, 2.75, -34.5, 180, {"variant": 2}], ["cloth_2", -14.5, 5, -46, -90, {"variant": 1}], ["barrel", -15, 0, -49, 0, {"variant": 0}],
+        ["barrel", -14.75, 0, -48, 40, {"variant": 1}], ["salt_cluster", -14.75, 0, -40, -90, {"variant": 1, "scale": 1}],
+        ["salt_cluster", -14.75, 0, -38.75, -85, {"variant": 1, "scale": 0.6}], ["salt_cluster", -33.25, 0, -39.25, 90, {"variant": 1, "scale": 0.8}],
+        ["salt_cluster", -26, 0, -31, 20, {"variant": 0, "scale": 0.8}], ["salt_cluster", -28.75, 0, -30.75, 180, {"variant": 1, "scale": 0.7}],
+        ["salt_cluster", -33.25, 3, -26.75, 45, {"variant": 1, "scale": 0.7}], ["salt_cluster", -15, 6, -26.75, 180, {"variant": 1, "scale": 0.8}],
+        ["salt_cluster", -22, 6, -26.75, 180, {"variant": 1, "scale": 0.7}], ["rubble_2", -19, 0, -35, 30, {"variant": 1, "scale": 0.6}],
+        ["rubble_2", -25.25, 0, -49, 100, {"variant": 2, "scale": 0.6}]
+      ]
+    },
+    "g": {
+      "x": [-12, -6],
+      "z": [-40, -34],
+      "y": 3,
+      "height": 27,
+      "floor": "none",
+      "ceiling": "flat",
+      "ceiling_light": -1.6,
+      "nav": false,
+      "closed": ["s"],
+      "walls": {"w": [["wall", -40, -34, {"down": 3}]], "n": [["wall", -12, -6, {"down": 3}]], "e": [["wall", -40, -34, {"down": 3}]], "s": [["edge", -12, -6, {"down": 3}], ["wall", -12, -6, {"up": 9, "height": 6}], ["wall", -12, -6, {"up": 21, "height": 6}]]},
+      "parts": [
+        ["floor_2", -11, -1, -39, 0, {"repeat": [2, 0, 3]}], ["floor_2", -11, -1, -37, 0, {"repeat": [2, 0, 3]}], ["floor_2", -11, -1, -35, 0, {"repeat": [2, 0, 3]}]
+      ],
+      "blocks": [[-12, -6, -1.5, -1, -40, -34, 1]]
+    },
+    "h": {
+      "x": [-14, 14],
+      "z": [-34, -22],
+      "y": 18,
+      "height": 6,
+      "ceiling": "vault_4",
+      "nav": false,
+      "walls": {"w": [["wall", -26, -22]]},
+      "openings": [
+        ["n", -9, "arch_4"], ["n", 0, "gap", {"width": 8, "height": 6}], ["s", -10, "gap", {"width": 4, "height": 3}], ["s", 0, "gap", {"width": 4, "height": 3}],
+        ["s", 10, "gap", {"width": 4, "height": 3}], ["e", -30, "gap", {"width": 4, "height": 3}]
+      ],
+      "parts": [
+        ["parapet_2", -11, 0, -22, 0, {"variant": 0}], ["parapet_2", -9, 0, -22, 0, {"variant": 1}], ["parapet_2", -1, 0, -22, 0, {"variant": 0}],
+        ["parapet_2", 1, 0, -22, 0, {"variant": 1}], ["parapet_2", 9, 0, -22, 0, {"variant": 0}], ["parapet_2", 11, 0, -22, 0, {"variant": 1}],
+        ["parapet_2", 14, 0, -31, 90, {"variant": 0}], ["parapet_2", 14, 0, -29, 90, {"variant": 1}], ["pillar_6", -5, 0, -33.5, 0, {"tall": 0.835}],
+        ["pillar_6", 5, 0, -33.5, 0, {"tall": 0.835}], ["pillar_6", -6, 0, -22.5, 0, {"tall": 0.835}], ["pillar_6", 6, 0, -22.5, 0, {"tall": 0.835}],
+        ["pillar_6", 13.5, 0, -26, 0, {"tall": 0.835}], ["pillar_6", -13.5, 0, -26, 0, {"tall": 0.835}], ["cloth_2", -13.5, 2.25, -24.25, 90, {"variant": 2}],
+        ["cloth_2", -5, 2.25, -22.5, 180, {"variant": 2}], ["cloth_2", 5, 2.25, -22.5, 180, {"variant": 2}], ["cloth_2", 8, 2.25, -33.5, 0, {"variant": 2}],
+        ["cloth_2", 11, 2.25, -33.5, 0, {"variant": 2}], ["lectern", 12.75, 0, -23, 180, {"variant": 0}], ["salt_cluster", -13.25, 0, -22.75, 120, {"variant": 1, "scale": 0.7}],
+        ["salt_cluster", 13.25, 0, -33.25, -45, {"variant": 1, "scale": 0.6}]
+      ]
+    },
+    "i": {
+      "x": [-4, 4],
+      "z": [-42, -34],
+      "y": 18,
+      "height": 9,
+      "floor": "none",
+      "ceiling": "flat",
+      "ceiling_light": -0.35,
+      "nav": false,
+      "closed": ["n", "s"],
+      "walls": {"n": "none", "s": [["wall", -4, 4, {"up": 6, "height": 3}]]},
+      "slabs": [[-4, -42, 4, -40, 3, {"under": false}]],
+      "parts": [
+        ["stair_4", 0, 0, -37, 0, {"wide": 2}], ["wall_4", -2, 6.25, -42, 180, {"tall": 0.917}], ["wall_4", 2, 6.25, -42, 180, {"tall": 0.917}],
+        ["read_slab", -3.75, 2.25, -35.5, 90, {"variant": 0, "tilt": 90, "scale": 1.25, "solid": false}],
+        ["read_slab", 3.75, 2.25, -35.5, -90, {"variant": 1, "tilt": 90, "scale": 1.25, "solid": false}],
+        ["read_slab", -3.75, 3.25, -37.5, 90, {"variant": 1, "tilt": 90, "scale": 1.25, "solid": false}],
+        ["read_slab", 3.75, 3.25, -37.5, -90, {"variant": 0, "tilt": 90, "scale": 1.25, "solid": false}],
+        ["read_slab", -3.75, 4.25, -39.5, 90, {"variant": 0, "tilt": 90, "scale": 1.25, "solid": false}],
+        ["read_slab", 3.75, 4.25, -39.5, -90, {"variant": 1, "tilt": 90, "scale": 1.25, "solid": false}]
+      ]
+    },
+    "j": {
+      "x": [-16, 16],
+      "z": [-74, -42],
+      "y": 21,
+      "height": 18,
+      "floor": "none",
+      "ceiling": "vault_4",
+      "walls": {"n": "none", "s": "none", "w": "none", "e": "none"},
+      "sees": ["h"],
+      "blind": ["d", "e", "f"],
+      "slabs": [[-14, -74, 16, -42, 0, {"thick": 1.5}], [-16, -74, -14, -50, 0, {"thick": 1.5}]],
+      "rings": [
+        ["wall_4h", 0, 0, -57, 15, 11.8, 164.4, 10, {"wide": 1.05}], ["wall_4h", 0, 0, -57, 15, 195.6, 348.2, 10, {"wide": 1.05}],
+        ["wall_4h", 0, 6, -57, 15, 11.8, 164.4, 10, {"wide": 1.05}], ["wall_4h", 0, 6, -57, 15, 195.6, 348.2, 10, {"wide": 1.05}],
+        ["wall_4h", 0, 12, -57, 15, 11.8, 164.4, 10, {"skip": [1, 3, 6, 8], "wide": 1.05}], ["wall_4", 0, 12, -57, 15, 11.8, 164.4, 10, {"only": [1, 3, 6, 8], "wide": 1.05}],
+        ["arch_2", 0, 15, -57, 15, 11.8, 164.4, 10, {"only": [1, 3, 6, 8], "span": 4, "wide": 1.05}],
+        ["wall_4h", 0, 12, -57, 15, 195.6, 348.2, 10, {"skip": [1, 3, 6, 8], "wide": 1.05}], ["wall_4", 0, 12, -57, 15, 195.6, 348.2, 10, {"only": [1, 3, 6, 8], "wide": 1.05}],
+        ["arch_2", 0, 15, -57, 15, 195.6, 348.2, 10, {"only": [1, 3, 6, 8], "span": 4, "wide": 1.05}], ["wall_4h", 0, 6, -57, 15, -11.8, 11.8, 2, {"wide": 1.05}],
+        ["wall_4h", 0, 12, -57, 15, -11.8, 11.8, 2, {"wide": 1.05}], ["wall_4h", 0, 6, -57, 15, 164.4, 195.6, 3, {"wide": 1.05}],
+        ["wall_4h", 0, 12, -57, 15, 164.4, 195.6, 3, {"wide": 1.05}]
+      ],
+      "inlays": [["brass", 0, 0, -57, 3, 0.16], ["brass", 0, 0, -57, 6, 0.16], ["brass", 0, 0, -57, 9, 0.16], ["brass", 0, 0, -57, 12, 0.16]],
+      "parts": [
+        ["arch_4", 0, 0, -72, 0], ["pillar_6", -3.25, 0, -71.5, 0, {"tall": 1}], ["pillar_6", 3.25, 0, -71.5, 0, {"tall": 1}], ["pillar_6", -4.25, 0, -42.5, 0, {"tall": 1}],
+        ["pillar_6", 4.25, 0, -42.5, 0, {"tall": 1}], ["pillar_6", 6.75, 0, -70.5, 0, {"tall": 3, "solid": false}], ["pillar_6", 12.75, 0, -65.0, 0, {"tall": 3, "solid": false}],
+        ["pillar_6", 15.0, 0, -57.5, 0, {"tall": 3, "solid": false}], ["pillar_6", 13.25, 0, -49.75, 0, {"tall": 3, "solid": false}],
+        ["pillar_6", 7.75, 0, -44.0, 0, {"tall": 3, "solid": false}], ["pillar_6", -7.75, 0, -44.0, 0, {"tall": 3, "solid": false}],
+        ["pillar_6", -13.25, 0, -49.75, 0, {"tall": 3, "solid": false}], ["pillar_6", -15.0, 0, -57.5, 0, {"tall": 3, "solid": false}],
+        ["pillar_6", -12.75, 0, -65.0, 0, {"tall": 3, "solid": false}], ["pillar_6", -6.75, 0, -70.5, 0, {"tall": 3, "solid": false}]
+      ]
+    },
+    "k": {
+      "x": [-6, 6],
+      "z": [-80, -74],
+      "y": 21,
+      "height": 6,
+      "floor": "none",
+      "nav": false,
+      "closed": ["s"],
+      "walls": {"s": "none", "n": [["parapet", -6, 6]], "w": [["parapet", -80, -74]], "e": [["parapet", -80, -74]]},
+      "slabs": [[-6, -80, 6, -74, 0, {"thick": 1.5}]],
+      "parts": [
+        ["parapet_2", -6, 0, -73, -90, {"variant": 0}], ["parapet_2", -6, 0, -71, -90, {"variant": 1}], ["parapet_2", 6, 0, -73, 90, {"variant": 1}],
+        ["parapet_2", 6, 0, -71, 90, {"variant": 0}], ["pillar_6", -5.5, 0, -79.5, 0, {"tall": 0.45}], ["pillar_6", 5.5, 0, -79.5, 0, {"tall": 0.3}],
+        ["salt_cluster", -5.25, 0, -74.75, 60, {"variant": 1, "scale": 0.6}], ["rubble_2", 5, 0, -73.5, 30, {"variant": 2, "scale": 0.5}]
+      ]
+    }
+  }
+}

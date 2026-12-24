@@ -13,7 +13,7 @@ const OPENINGS: Dictionary[String, Vector2] = {"arch_2": Vector2(4, 3), "arch_4"
 const SIDES: Dictionary[String, float] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}
 const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "ceiling_light", "walls",
 	"openings", "parts", "lines", "scatter", "blocks", "sees", "nav", "side", "salt", "wet", "squash",
-	"houses", "roofs", "slabs", "canals", "water", "rings"]
+	"houses", "roofs", "slabs", "canals", "water", "rings", "ceiling_holes", "closed", "inlays", "blind"]
 const OPTION_KEYS: Array[String] = ["variant", "tall", "wide", "scale", "salt", "wet", "light", "repeat", "tilt", "solid", "ground"]
 const SEGMENT_KEYS: Array[String] = ["height", "up", "down"]
 const FLOORS: Dictionary[String, Array] = {"stone": ["floor_4", "floor_2"], "pier": ["pier_4", "pier_4"]}  ## 床の 4 m と 2 m の部品
@@ -23,6 +23,7 @@ class Room:
 	var id: StringName
 	var box: AABB
 	var sees: PackedStringArray = []
+	var blind: PackedStringArray = []  ## 箱は接しているが、壁や床に隔てられて見えない部屋
 	var side: StringName
 	var nav: bool = true
 	var places: Dictionary[String, PackedFloat32Array] = {}  ## メッシュの名前 → PartBatch.places
@@ -103,6 +104,7 @@ func _read_room(id: String, row: Dictionary) -> void:
 		return
 	room.box = AABB(Vector3(x.x, y - 1.0, z.x), Vector3(x.y - x.x, height + 1.0, z.y - z.x))
 	room.sees = PackedStringArray(row.get("sees", []) as Array)
+	room.blind = PackedStringArray(row.get("blind", []) as Array)
 	room.side = StringName(str(row.get("side", "")))
 	room.nav = row.get("nav", true)
 	rooms.append(room)
@@ -112,6 +114,9 @@ func _read_room(id: String, row: Dictionary) -> void:
 		_lay_floor(room, y, row.get("holes", []), surface, look, row.get("floor", "stone"))
 	_lay_ceiling(room, y, height, row, look)
 	_build_walls(room, y, height, row, look)
+	for side: String in row.get("closed", []):  # 上が塞がっていて、丸天井の先に空が見えない辺
+		if room.bare.has(side):
+			room.bare.remove_at(room.bare.find(side))
 	_squash(room, y, row.get("squash", 1.0))
 	for slab: Array in row.get("slabs", []):
 		Town.put_slab(self, room, y, slab, look)
@@ -125,6 +130,8 @@ func _read_room(id: String, row: Dictionary) -> void:
 		room.water.append(Rect2(r[0], r[1], r[2] - r[0], r[3] - r[1]))
 	for ring: Array in row.get("rings", []):
 		Extra.put_ring(self, room, y, ring, look)
+	for inlay: Array in row.get("inlays", []):
+		Extra.put_inlay(self, room, y, inlay)
 	for part: Array in row.get("parts", []):
 		_put_row(room, y, part, look)
 	for line: Array in row.get("lines", []):
@@ -216,9 +223,12 @@ func _lay_ceiling(room: Room, y: float, height: float, row: Dictionary, look: Di
 			_fail("vault_4 の天井は、幅も奥行も 4 m の倍数の部屋だけ。ほかは flat")
 			return
 		room.vault = at
+		var gaps: Array = row.get("ceiling_holes", [])  # 鎖や軸が上へ抜ける所。[[x0, z0, x1, z1], …]。上は部屋の表で塞ぐ
 		for i: int in int(size.x / 4.0):
 			for j: int in int(size.z / 4.0):
 				var center := Vector3(start.x + i * 4 + 2, at, start.z + j * 4 + 2)
+				if gaps.any(func(h: Array) -> bool: return center.x > h[0] and center.x < h[2] and center.z > h[1] and center.z < h[3]):
+					continue
 				put(room, "vault_4", center, 90.0 * floorf(pick(center, 2.0) * 4.0), look)
 		_add_box(room, Vector3(size.x, 0.3, size.z), Vector3(start.x + size.x / 2, 0, start.z + size.z / 2), at + 0.85, 1, "stone")
 	elif kind == "flat":
@@ -638,6 +648,10 @@ func _link_neighbours(open: PackedStringArray, facades: PackedStringArray) -> vo
 			links[room.id][other_id] = true
 			links[StringName(other_id)][String(room.id)] = true
 	for room: Room in rooms:
+		for other_id: String in room.blind:  # 書いた側からだけ消える
+			if not links[room.id].erase(other_id):
+				_where = room.id
+				_fail("blind の部屋 %s は、もともと見えない" % other_id)
 		room.sees = PackedStringArray(links[room.id].keys())
 
 

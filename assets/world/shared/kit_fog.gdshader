@@ -11,6 +11,7 @@ uniform float density : hint_range(0.0, 1.0) = 0.62;
 uniform float sealed : hint_range(0.0, 1.0) = 0.0;
 uniform float part : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 part_at = vec3(0.0, 1.0, 0.0);     // ワールドの位置
+uniform float shift = 0.0;                      // 幕を横に並べるとき、口の真ん中からのずれ m。塊と、真ん中の薄い所を続ける
 
 varying vec3 v_world;
 varying float v_far;
@@ -21,15 +22,16 @@ void vertex() {
 }
 
 void fragment() {
+	vec2 at = UV + vec2(shift, 0.0);
 	float k = COLOR.r;                                        // 幕の番号 0・1
 	float side = mix(1.0, -1.0, k);
 	vec2 drift = vec2(TIME * 0.014 * side, TIME * 0.006);
-	float bend = texture(kit_overlay, UV * 0.045 + drift.yx).r - 0.5;                 // 塊の縁を巻く
-	float cloud = 0.65 * texture(kit_overlay, UV * vec2(0.080, 0.14) + drift + bend * 0.10 + k * 0.37).r
-			+ 0.35 * texture(kit_overlay, UV * vec2(0.19, 0.31) + drift * 1.9 - bend * 0.16 + k * 0.13).r;
-	float strand = texture(kit_overlay, UV * vec2(0.060, 0.012) + vec2(drift.x * 1.4 + k * 0.21 + bend * 0.05, 0.0)).r;
-	float low = 1.0 - smoothstep(0.0, 3.6, UV.y);                  // 下ほど濃い
-	float clear_way = exp(-UV.x * UV.x / 0.8) * smoothstep(3.4, 1.2, UV.y) * (1.0 - sealed);
+	float bend = texture(kit_overlay, at * 0.045 + drift.yx).r - 0.5;                 // 塊の縁を巻く
+	float cloud = 0.65 * texture(kit_overlay, at * vec2(0.080, 0.14) + drift + bend * 0.10 + k * 0.37).r
+			+ 0.35 * texture(kit_overlay, at * vec2(0.19, 0.31) + drift * 1.9 - bend * 0.16 + k * 0.13).r;
+	float strand = texture(kit_overlay, at * vec2(0.060, 0.012) + vec2(drift.x * 1.4 + k * 0.21 + bend * 0.05, 0.0)).r;
+	float low = 1.0 - smoothstep(0.0, 3.6, at.y);                  // 下ほど濃い
+	float clear_way = exp(-at.x * at.x / 0.8) * smoothstep(3.4, 1.2, at.y) * (1.0 - sealed);
 	float a = density * (0.40 + 0.62 * low) + 0.62 * (cloud - 0.5) + 0.20 * (strand - 0.5);
 	a = a * (1.0 - 0.45 * clear_way) + 0.35 * sealed;
 	float gap = length(v_world - part_at) + (cloud - 0.5) * 0.5;

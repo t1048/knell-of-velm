@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/shaders/sky.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/shared/kit_overlay.png" id="2"]
+
+[resource]
+resource_name = "d_tower_sky"
+shader = ExtResource("1")
+shader_parameter/clouds = ExtResource("2")
+shader_parameter/top = Color(0.055, 0.098, 0.133, 1)
+shader_parameter/middle = Color(0.130, 0.195, 0.225, 1)
+shader_parameter/horizon = Color(0.373, 0.467, 0.494, 1)
+shader_parameter/low = Color(0.200, 0.275, 0.310, 1)
+shader_parameter/cloud_color = Color(0.62, 0.74, 0.79, 1)
+shader_parameter/dawn_color = Color(0.42, 0.56, 0.58, 1)
+shader_parameter/dawn = 0.7
+shader_parameter/cover = 0.5

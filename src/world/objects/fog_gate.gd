@@ -58,6 +58,7 @@ func _ready() -> void:
 		var material := WorldPart.own_material(WorldPart.find(look, "fog_gate_b" if wide else "fog_gate_a"))
 		material.set_shader_parameter(&"color", color)
 		material.set_shader_parameter(&"shade", shade)
+		material.set_shader_parameter(&"shift", x)
 		_looks.append(material)
 	_wall = WorldPart.add_body(self, 1 << 8, &"stone")
 	WorldPart.add_box(_wall, Vector3(width, 4.5, 0.3), Vector3(0, 2.25, 0))
