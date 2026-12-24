@@ -49,7 +49,7 @@
       "track_until": 0.78, "lunge": [0.88, 1.45, 4.6],
       "damage": 130.0, "poise": 50.0, "guard_stamina": 45.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.1,
-      "range": [3.2, 7.0], "angle": 20.0, "weight_ai": 0.7, "cooldown": 6.0,
+      "range": [4.0, 7.0], "angle": 20.0, "weight_ai": 0.7, "cooldown": 6.0,
       "events": [[0.0, "sfx", "lancer_windup"], [0.1, "seam", "4.0,0.55"], [0.38, "foot", "R"], [0.88, "sfx", "lancer_charge"], [1.01, "foot", "R"], [1.12, "foot", "L"], [1.23, "foot", "R"], [1.34, "foot", "L"], [1.45, "foot", "R"], [1.45, "seam", "1.0,0.5"], [2.04, "foot", "L"], [2.15, "foot", "R"]]
     }
   },

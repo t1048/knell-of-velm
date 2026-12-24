@@ -33,7 +33,12 @@
       "cut_physical": 0.1, "cut_resonance": -0.15,
       "walk_speed": 1.7, "run_speed": 4.2,
       "moves": ["atk_thrust", "atk_double_thrust", "atk_sweep", "atk_charge"],
-      "keep_distance": [2.6, 3.4], "wait": [0.6, 1.6], "hit_fx": "salt_burst", "voice": "lancer"
+      "keep_distance": [2.6, 3.4], "wait": [0.6, 1.6], "hit_fx": "salt_burst", "voice": "lancer",
+      "turn_speed": 160, "attack_turn_speed": 110, "seize_chance": 0.35,
+      "special": {
+        "pocket": 1.5, "pocket_sweep": 0.45, "pocket_patience": 0.9, "sweep_near": 4.0, "sweep_far": 0.5,
+        "retreat_speed": 2.0, "retreat_time": 1.6, "charge_chance": 0.6, "charge_stiff": 0.5
+      }
     },
     "lantern_bearer": {
       "name": "灯持ち",

@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://src/enemies/salt_lancer/salt_lancer.gd" id="2_lancer"]
+[ext_resource type="Script" path="res://src/enemies/salt_lancer/lancer_brain.gd" id="3_brain"]
+[ext_resource type="Script" path="res://src/enemies/salt_lancer/lancer_seam.gd" id="4_seam"]
+[ext_resource type="Script" path="res://src/enemies/salt_lancer/lancer_chase.gd" id="5_chase"]
+[ext_resource type="Script" path="res://src/enemies/salt_lancer/lancer_circle.gd" id="6_circle"]
+[ext_resource type="Script" path="res://src/enemies/salt_lancer/lancer_attack.gd" id="7_attack"]
+[ext_resource type="Script" path="res://src/enemies/salt_lancer/lancer_recover.gd" id="8_recover"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="9_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.35
+height = 1.85
+
+[sub_resource type="CapsuleShape3D" id="Capsule_hurt"]
+radius = 0.34
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="Capsule_spear"]
+radius = 0.09
+height = 1.1
+
+[sub_resource type="CapsuleShape3D" id="Capsule_shaft"]
+radius = 0.1
+height = 2.12
+
+[node name="SaltLancer" instance=ExtResource("1_enemy")]
+script = ExtResource("2_lancer")
+actor_id = &"salt_lancer"
+lock_height = 1.25
+
+[node name="Collision" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("Capsule_body")
+
+[node name="Shape" parent="Hurtbox" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+shape = SubResource("Capsule_hurt")
+
+[node name="spear" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+editor_description = "穂の側だけ。値は tools/blender/salt_lancer_attacks.py の HITBOX と同じ（1.10〜2.02 m、半径 0.09）"
+script = ExtResource("9_hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+shape = SubResource("Capsule_spear")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0)
+
+[node name="shaft" type="Node3D" parent="Hitboxes" index="1" node_paths=PackedStringArray("actor")]
+editor_description = "柄も入れた、握りより先の全体。払いに使う（0.10〜2.02 m、半径 0.10）"
+script = ExtResource("9_hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+shape = SubResource("Capsule_shaft")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
+
+[node name="Brain" parent="." index="5"]
+script = ExtResource("3_brain")
+
+[node name="Looks" parent="." index="9"]
+outfits = PackedStringArray("0:Drift", "1:Honor")
+mixed = false
+
+[node name="chase" parent="StateMachine" index="5"]
+script = ExtResource("5_chase")
+
+[node name="circle" parent="StateMachine" index="6"]
+script = ExtResource("6_circle")
+
+[node name="attack" parent="StateMachine" index="7"]
+script = ExtResource("7_attack")
+
+[node name="recover" parent="StateMachine" index="8"]
+script = ExtResource("8_recover")
+
+[node name="Seam" type="Node" parent="."]
+script = ExtResource("4_seam")

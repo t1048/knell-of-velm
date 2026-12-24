@@ -8,7 +8,7 @@ extends Node
 const PATH := "res://src/fx/effects/%s.tscn"
 const IDS: Array[StringName] = [
 	&"spark", &"splash", &"salt_burst", &"dust", &"parry_ring", &"shield_mark", &"warn",
-	&"ripple", &"wade", &"ember", &"douse", &"rubble",
+	&"ripple", &"wade", &"ember", &"douse", &"rubble", &"salt_spray", &"salt_fall",
 ]
 const WARN := &"warn"
 ## 火の材質と形。起動のときに本体のスレッドで読んでおく。区域と一緒に裏で初めて読むと、終了時に漏れの知らせが出る。
