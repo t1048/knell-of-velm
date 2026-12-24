@@ -12,6 +12,7 @@ from risen_folk_model import BUILD
 # 猫背で、長い腕を前へ垂らし、首をかしげる。右足 (巻き布の素足) を引きずる
 MANNER = shared.Manner(Rig(BUILD), hunch=50, crouch=.076, skew=1.0, head=(24, 9, 9), step=(-.132, .112), width=.119, toes=(10, -24),
                        hang=(1, 1), loose=.55, drag=(0, .85), sway=3.2, breath=1.3, weight=.8)
+NAMES = ["idle", "walk_f", "run_f", "hit_light", "stagger", "crit_victim_front", "crit_victim_back", "death", "dormant", "wake", "atk_claw", "atk_lunge", "atk_flail"]
 S = MANNER.stance
 FL, FR = np.array(S["footL"]), np.array(S["footR"])
 
@@ -159,4 +160,4 @@ def build(only=None):
         "atk_lunge": lambda: atk_lunge(tm),
         "atk_flail": lambda: atk_flail(tm),
     }
-    return [f() for name, f in make.items() if not only or name in only]
+    return [make[name]() for name in NAMES if not only or name in only]

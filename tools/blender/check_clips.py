@@ -25,9 +25,9 @@ for clip in make(names) if names and make.__code__.co_argcount else make():
     Gs, rep = anim.build(rig, clip, s, sway)
     print(anim.summary(rig, clip, Gs, rep))
     if "--wrist" in sys.argv:
-        t = np.arange(clip.frames) / anim.FPS
+        t = np.arange(clip.frames) / clip.fps
         c = clip.sample(t)
-        rows = {k: [] for k in ("wristR_曲げ(度)", "wristR_ひねり(度)", "wristL_曲げ(度)", "剣の向きの補正(度)")}
+        rows = {k: [] for k in ("wristR_曲げ(度)", "wristR_ひねり(度)", "wristL_曲げ(度)", "wristL_ひねり(度)", "剣の向きの補正(度)")}
         for i in range(clip.frames):
             s.report = {}
             s.solve({k: v[i] for k, v in c.items()})

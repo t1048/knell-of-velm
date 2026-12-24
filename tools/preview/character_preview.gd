@@ -10,6 +10,9 @@ extends Node3D
 ##   --look=fisher        <ID>_clips.json の looks にある姿 (色と部品の組)。書かなければ最初の姿
 ##   --color=b --parts=Hood,Salt   色と部品を直接選ぶ (--look より優先。--parts=none で体だけ)
 ##   --mode=lineup        色違い x 部品の一覧と、暗い所で主人公と並べた遠目の輪郭を撮る (looks のあるキャラクターだけ)
+##   --mode=duel          致命の一撃を、主人公の実物と 2 体並べて撮る (crit_victim_* のあるキャラクターだけ)。--distance=1.1,0.9 で正面と背後の距離を変える
+##   --mode=herd          6 体を、始まりと速さ (±10%) をずらして並べ、群れで同じ動きに見えないかを撮る (looks のあるキャラクターだけ)
+##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
 ## 体の前は -Z、glb の中のモデルは +Z を向く。ゲームと同じく Visual を Y 180 度回して合わせる。
@@ -35,6 +38,8 @@ var _look_name: String = ""
 var _color: String = ""
 var _parts: PackedStringArray = []
 var _parts_set: bool = false
+var _only: PackedStringArray = []
+var distances: PackedFloat64Array = [1.1, 0.9]
 var info: Dictionary = {}
 var environment: Environment
 var suns: Array[DirectionalLight3D] = []
@@ -59,6 +64,10 @@ func _ready() -> void:
 		elif arg.begins_with("--parts="):
 			_parts = _names(arg.get_slice("=", 1))
 			_parts_set = true
+		elif arg.begins_with("--distance="):
+			distances = arg.get_slice("=", 1).split_floats(",")
+		elif arg.begins_with("--clips="):
+			_only = arg.get_slice("=", 1).split(",", false)
 		elif arg == "--no-shadow":
 			_shadow = false
 		elif arg == "--clean":
@@ -74,6 +83,10 @@ func _ready() -> void:
 	_report()
 	if _mode == "demo":
 		await _run_demo()
+	elif _mode == "duel":
+		await (load("res://tools/preview/crit_duel.gd") as GDScript).new().run(self)
+	elif _mode == "herd":
+		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().herd(self)
 	elif _mode == "lineup":
 		if info.has("looks"):
 			await (load("res://tools/preview/character_lineup.gd") as GDScript).new().run(self)
@@ -344,6 +357,8 @@ func _run_sheets() -> void:
 	views.append(await shot(Vector2i(560, 560)))
 	save(views, 4, "godot_%s_close.png" % character)
 	for clip: String in _clips:
+		if not _only.is_empty() and not _only.has(clip):
+			continue
 		var shots: Array[Image] = []
 		var length: float = _player.get_animation(clip).length
 		var looped: bool = _clips[clip].get("loop", false)

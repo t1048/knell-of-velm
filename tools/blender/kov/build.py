@@ -18,8 +18,12 @@ blender --background --python tools/blender/build_<ID>.py -- [引数]
 import inspect
 import json
 import os
+import pickle
+import shutil
+import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 import bpy
@@ -41,7 +45,7 @@ class Character:
       EXTRA       (任意) このキャラクターだけの素材 {名前: (関数, 引数)}
       COLORS      (任意) 色違い {"b": {素材名: (関数, 引数)}, ...}。元の色は "a"。色の画像だけが増える
       LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
-    clips は Clip の並びを返す関数 (引数 only に名前の並びを受けると、下見が速くなる)。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
+    clips は Clip の並びを返す関数 (引数 only に名前の並びを受け、モジュールに全部の名前 NAMES があると、クリップごとに並行に計算して速くなる)。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
     id: str
     model: object
     clips: object
@@ -70,6 +74,7 @@ class Job:
         self.colors = ["a"] + list(getattr(ch.model, "COLORS", {}))
         self.looks = getattr(ch.model, "LOOKS", {})
         self.held_done = False
+        self.solved = {}
         if not ch.held:
             anim.HELD.clear()                   # 剣と盾が床に刺さるかの点検は、持つ人だけ
 
@@ -120,12 +125,34 @@ class Job:
         self.obs = [bpy.data.objects[n] for n in self.names + ["Colors"] if n in bpy.data.objects]
 
     # ---- 動き ----
+    def solve(self, names):
+        """クリップを Blender の外で並行に計算する (solve_clips.py)。同時に最大 6 本。返り値は Clip の並びで、姿勢は self.solved に入る。"""
+        out = os.path.join(self.work, "solve_" + self.ch.id)
+        shutil.rmtree(out, ignore_errors=True)
+        os.makedirs(out)
+        py = os.path.join(sys.prefix, "bin", "python.exe" if os.name == "nt" else "python3")
+        script = os.path.join(ROOT, "tools", "blender", "solve_clips.py")
+
+        def one(n):
+            return subprocess.run([py, script, self.ch.id, out, n], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        with ThreadPoolExecutor(6) as pool:
+            for n, r in zip(names, pool.map(one, names)):
+                if r.returncode:
+                    raise RuntimeError(f"{n}: {r.stderr}")
+        clips = []
+        for n in names:
+            with open(os.path.join(out, n + ".pkl"), "rb") as f:
+                clip, Gs, rep = pickle.load(f)
+            clips.append(clip)
+            self.solved[n] = (Gs, rep)
+        return clips
+
     def animate(self, clips):
         bpy.context.scene.render.fps = anim.FPS
         solver, sway = pose.Solver(self.rig), anim.Sway(self.rig)
         info = {}
         for clip in clips:
-            Gs, rep = anim.build(self.rig, clip, solver, sway)
+            Gs, rep = self.solved.get(clip.name) or anim.build(self.rig, clip, solver, sway)
             anim.write_action(self.arm, self.rig, clip, Gs)
             print("CLIP", anim.summary(self.rig, clip, Gs, rep))
             info[clip.name] = dict(length=clip.length, loop=clip.loop, **({"speed": clip.speed} if clip.speed else {}), **({"heading": clip.heading} if clip.heading else {}), **clip.events)
@@ -252,11 +279,9 @@ class Job:
 
 
 def some(make, want):
-    """クリップの並びを作る。make が引数 only を取るなら、要るものだけ計算させる。"""
-    if not want:
-        return make()
-    clips = make(want) if inspect.signature(make).parameters else make()
-    return [c for c in clips if c.name in want] or clips
+    """クリップの並びを作り、要るものだけ選ぶ。"""
+    clips = make()
+    return [c for c in clips if c.name in want] or clips if want else clips
 
 
 def run(ch):
@@ -270,7 +295,12 @@ def run(ch):
         want = [x.split("@")[0] for f in ("--sheets", "--close", "--at") if f in ARGS for x in ARGS[ARGS.index(f) + 1:][:1] for x in x.split(",")]
     elif "--look" in ARGS:
         want = ["idle"]
-    clips = some(ch.clips, want)
+    if "only" in inspect.signature(ch.clips).parameters:    # only を取り、NAMES を持つ動きは、並行に計算する
+        names = sys.modules[ch.clips.__module__].NAMES
+        clips = job.solve([n for n in names if not want or n in want] or names)
+        lap("動きの計算")
+    else:
+        clips = some(ch.clips, want)
     if "--reuse" in ARGS and os.path.exists(job.cache):
         job.load()
     else:

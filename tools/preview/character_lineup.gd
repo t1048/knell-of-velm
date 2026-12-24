@@ -109,3 +109,24 @@ func _blacken(row: Array[Node3D]) -> void:
 	_p.floor_mesh.visible = false
 	_p.environment.background_color = Color(0.7, 0.7, 0.7)
 	_p.environment.fog_enabled = false
+
+
+## --mode=herd。6 体が、始まりと速さ (0.9〜1.1 倍) をずらして同じクリップを再生しているときの、いくつかの瞬間。
+##   godot_<ID>_herd.png   歩き 3 コマ、待機、伏せ、起き上がりの途中
+func herd(preview: Preview) -> void:
+	_p = preview
+	(_p.get_model() as Node3D).visible = false
+	var row: Array[Node3D] = _make_row()
+	row.pop_front().queue_free()
+	var shots: Array[Image] = []
+	for moment: Array in [["walk_f", 5.0], ["walk_f", 5.3], ["walk_f", 5.6], ["idle", 5.0], ["dormant", 5.0], ["wake", 0.35]]:
+		for i: int in row.size():
+			var player := row[i].find_child("AnimationPlayer", true, false) as AnimationPlayer
+			var length: float = player.get_animation(str(moment[0])).length
+			var time: float = float(moment[1]) * (0.9 + 0.2 * fmod(i * 0.618, 1.0)) + length * fmod(i * 0.37, 1.0)
+			player.play(str(moment[0]))
+			player.seek(minf(float(moment[1]) + 0.09 * i, length) if moment[0] == "wake" else fmod(time, length), true)
+			player.pause()
+		_p.look(8.0, 1.0, 7.6, Vector3(0.6, 0.85, 0))
+		shots.append(await _p.shot(Vector2i(900, 506)))
+	_p.save(shots, 2, "godot_%s_herd.png" % _p.character)

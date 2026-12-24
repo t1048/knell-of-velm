@@ -33,6 +33,7 @@ class Manner:
     hang: tuple = (0.0, 0.0)                # 腕の垂れ (右, 左)。1 = 力なく真下へ、0 = hold の構え
     hold: dict = field(default_factory=dict)    # 武器・盾の構え (水平の胸の座標)。素手で両腕を垂らすなら書かない
     limp: dict = field(default_factory=dict)    # 腕が垂れたときの武器・盾の向き。書かない分は LIMP
+    tip: float = .93                        # 右手の武器の、握りから先までの長さ (m)。垂れたときに先が床へ入らないよう寝かせる
     loose: float = .25                      # 腕の遅れ。0 = 体に付いて動く、1 = 振り子のように遅れて揺れる
     drag: tuple = (0.0, 0.0)                # 足の引きずり (左, 右)。1 = 床を擦って運ぶ
     sway: float = 1.0                       # 待機と歩きの左右の揺れ
@@ -203,6 +204,10 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
                 d = D[i] @ c[k][i]
                 if h not in m.hold:
                     d = _unturn(m, g, side, d, D[i] @ c["elbow" + S][i])
+                elif S == "R":
+                    d, z = norm(d), (.03 - g["WeaponR"][1][2] + g["Root"][1][2]) / m.tip
+                    if d[2] < z and z > -1:
+                        d = norm(d * [1, 1, 0]) * np.sqrt(1 - min(z, .9)**2) + UP * z
                 w = float(1 - smoothstep(.115, .22, g["Weapon" + S][1][2] - g["Root"][1][2]))
                 fore = norm((g[side + "Hand"][1] - g[side + "LowerArm"][1]) * [1, 1, 0] + [0, -1e-4, 0])
                 flat = UP if S == "L" else np.cross(UP, fore) if h not in m.hold else norm(d * [1, 1, 0])
@@ -245,7 +250,7 @@ def gait(m, L, speed, name="walk_f", heading=0.0, run=False, lean=None, hip_yaw=
 
     def feet(d, toe):
         kw = dict(stance_ratio=S, reach=travel * (.47 if run else .52), width=.075 * k, drop=drop, foot_yaw=abs(toe),
-                  lift=((.13 if run else .055) * (1 - d) + .016 * d) * k, kick=((.30 if run else .13) * (1 - d) + .020 * d) * k, toe_off=(50 - 8 * d), land=(-12 if run else -15) * (1 - d) + 10 * d)
+                  lift=((.13 if run else .055) * (1 - d) + (.036 if run else .016) * d) * k, kick=((.30 if run else .13) * (1 - d) + .020 * d) * k, toe_off=(50 - 8 * d), land=(-12 if run else -15) * (1 - d) + 10 * d)
         return locomotion(st, L, speed, heading=heading, hip_yaw=hip_yaw, chest_yaw=chest_yaw, **{**kw, **over}).ch
     a, b = feet(dl, m.toes[0]), feet(dr, m.toes[1])
     w, limp = 2 * np.pi / L, dr - dl                          # limp > 0 なら右足を引きずる
