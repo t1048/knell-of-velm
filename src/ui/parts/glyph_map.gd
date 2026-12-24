@@ -47,6 +47,8 @@ const KEY_NAMES: Dictionary[int, String] = {
 	KEY_EQUAL: "=", KEY_APOSTROPHE: "'",
 }
 
+static var _textures: Dictionary[StringName, Texture2D] = {}  ## 描いている間に解放されないよう、持ち続ける
+
 
 ## 絵 1 枚。text は絵に重ねる文字で、要らなければ空。
 class Part:
@@ -58,7 +60,13 @@ class Part:
 		text = label
 
 	func get_texture() -> Texture2D:
-		return load(PATH % id) as Texture2D
+		return GlyphMap.get_texture(id)
+
+
+static func get_texture(id: StringName) -> Texture2D:
+	if not _textures.has(id):
+		_textures[id] = load(PATH % id) as Texture2D
+	return _textures[id]
 
 
 ## アクションか組の絵。左から並べる。割り当てが無ければ空。

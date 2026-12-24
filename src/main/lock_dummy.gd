@@ -6,6 +6,9 @@ extends ActorBase
 # 消すものなので、技の値は data/ でなくここに書く。
 
 const HEALTH := 200.0
+const POISE := 60.0
+const POISE_WAIT := 6.0  ## 当てられてから、体幹が戻り始めるまでの秒（combat.md 3 章）
+const POISE_REGEN := 20.0
 const REVIVE_SECONDS := 4.0
 const GRAVITY := 22.0
 const MAX_FALL := 30.0
@@ -15,7 +18,7 @@ const REST := 1.5  ## 振り終わってから次までの秒
 const RETURN := 0.45  ## 振り抜いた後、杖を戻す秒
 const TURN_SPEED := 180.0  ## 振りかぶりの間の向き直り 度/秒
 const TURN_STOP := 0.12  ## 判定のこれだけ前に向き直りが止まる秒
-const STAGGER := 2.6  ## 受け流された後に止まる秒
+const STAGGER := 2.6  ## 受け流された・体幹が崩れた後に止まる秒
 const REST_POSE := Vector3(-60.0, -25.0, 0.0)  ## 杖の向き。度
 ## windup = 予備動作の秒、active = 判定の秒、from → to = 杖の向き（度）
 const MOVES: Array[Dictionary] = [
@@ -49,7 +52,6 @@ var _struck: bool = false  ## この技の判定を出したか
 var _stagger: float = 0.0
 var _glow := StandardMaterial3D.new()
 
-@onready var _mark := $Mark as Node3D
 @onready var _arm := $Hitboxes as Node3D
 @onready var _staff := $Hitboxes/staff as Hitbox
 @onready var _body := $Body as Node3D
@@ -60,8 +62,8 @@ func _ready() -> void:
 	_home = global_position
 	_health.setup(HEALTH)
 	died.connect(_on_died)
-	Events.lock_target_changed.connect(_on_lock_target_changed)
-	_mark.hide()
+	_poise.setup(POISE, POISE_WAIT, POISE_REGEN)
+	_poise.broken.connect(_on_poise_broken)
 	_arm.visible = attacks
 	_arm.rotation_degrees = REST_POSE
 	_glow.albedo_color = Color(0.1, 0.12, 0.13)
@@ -74,10 +76,10 @@ func _think(delta: float) -> void:
 	var across := global_position.x - _home.x
 	if absf(across) > stroll * 0.5:
 		_side = -signf(across)
-	velocity.x = _side * stroll_speed if stroll > 0.0 and is_alive() else 0.0
+	velocity.x = _side * stroll_speed if stroll > 0.0 and is_alive() and _stagger <= 0.0 else 0.0
 	velocity.z = 0.0
 	apply_gravity(GRAVITY, MAX_FALL, delta)
-	if attacks and is_alive():
+	if is_alive() and not _update_stagger(delta) and attacks:
 		_fight(delta)
 
 
@@ -88,13 +90,20 @@ func on_parried(by: ActorBase) -> void:
 	_stagger = STAGGER
 
 
-func _fight(delta: float) -> void:
+## のけぞっている間は true。
+func _update_stagger(delta: float) -> bool:
+	var was_down := _stagger > 0.0
 	_stagger = maxf(_stagger - delta, 0.0)
 	_body.rotation_degrees.x = move_toward(_body.rotation_degrees.x, 22.0 if _stagger > 0.0 else 0.0, 240.0 * delta)
 	if _stagger > 0.0:
 		_time = 0.0
 		_arm.rotation_degrees = _arm.rotation_degrees.lerp(REST_POSE, minf(delta * 8.0, 1.0))
-		return
+	elif was_down and _poise.get_current() <= 0.0:
+		_poise.restore_full()
+	return _stagger > 0.0
+
+
+func _fight(delta: float) -> void:
 	_time += delta
 	var player := Game.get_player()
 	var gap := player.global_position - global_position if player != null and player.is_alive() else Vector3.INF
@@ -163,9 +172,11 @@ func _make_hit() -> HitData:
 	return hit
 
 
-## 印の絵は UI-1 が作る。それまで、狙われている相手の頭の上に青白い石を出す。
-func _on_lock_target_changed(target: ActorBase) -> void:
-	_mark.visible = target == self
+## 体幹が 0 になった。のけぞりが終わると全快する。
+func _on_poise_broken() -> void:
+	end_hitboxes()
+	_stop_move()
+	_stagger = STAGGER
 
 
 ## 倒れたら消え、しばらくして元の場所へ戻る。
@@ -181,5 +192,6 @@ func _on_died(_actor: ActorBase) -> void:
 	velocity = Vector3.ZERO
 	reset_physics_interpolation()
 	_health.setup(HEALTH)
+	_poise.restore_full()
 	($Collision as CollisionShape3D).disabled = false
 	show()

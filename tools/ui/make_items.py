@@ -66,8 +66,8 @@ def silhouette(name, tilt):
 
 def drawings():
     wave = item("art_shockwave")
-    for r, width in ((44, 6), (68, 10), (94, 14)):  # 前方 70 度へ、だんだん太くなる
-        wave.line(arc(C, 118, r, r, -125, -55), width)
+    for y, half, bulge in ((76, 34, 34), (50, 56, 42)):  # 先のとがった三日月の波が、前へ広がる
+        wave.fill(arc(C, y, half, bulge, 180, 360, 40) + arc(C, y, half, bulge * 0.68, 360, 180, 40))
     wave.fill([(56, 92), (72, 92), (78, 112), (84, 118), (44, 118), (50, 112)])
     clear = item("art_clear")
     for r in (16, 34, 52):

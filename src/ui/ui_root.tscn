@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/ui/ui_root.gd" id="1_ui"]
+[ext_resource type="Script" path="res://src/ui/hud/hud.gd" id="2_hud"]
 
 [node name="UiRoot" type="CanvasLayer"]
 process_mode = 3
@@ -14,6 +15,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("2_hud")
 
 [node name="Screens" type="Control" parent="."]
 layout_mode = 3
