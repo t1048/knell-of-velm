@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/objects/salt_pillar.gd" id="1_pillar"]
+[ext_resource type="PackedScene" path="res://assets/world/c_crypt/salt_pillar.glb" id="2_part"]
+
+[node name="SaltPillar" type="Node3D"]
+script = ExtResource("1_pillar")
+part = ExtResource("2_part")

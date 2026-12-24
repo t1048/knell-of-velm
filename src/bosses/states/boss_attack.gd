@@ -13,12 +13,14 @@ var _dashes: Array[Vector3] = []  ## 前進。lunge と同じ x = 開始、y = �
 var _aims: Array[Vector2] = []  ## 向き直ってよい間
 var _keep: float = KEEP
 var _aim_turn: float = 0.0
+var _rushing: bool = false
 
 
 func enter(from: StringName, params: Dictionary) -> void:
 	super(from, params)
 	_keep = data.special.get(&"charge_keep", KEEP)
 	_aim_turn = data.special.get(&"aim_turn", data.turn_speed)
+	_rushing = false
 	_dashes.clear()
 	_aims.clear()
 	for event: Dictionary in _move.events:
@@ -48,8 +50,15 @@ func physics_update(delta: float) -> void:
 	if _dashes.is_empty():
 		motor.lunge(delta, enemy.get_target(), KEEP, false)
 		return
-	var step := minf(_get_step(time, minf(time + delta, _length)), _get_room())
+	var wanted := _get_step(time, minf(time + delta, _length))
+	_rushing = wanted > 0.0
+	var step := minf(wanted, _get_room())
 	motor.glide(enemy.get_facing() * step / delta, delta)
+
+
+## この刻みに、突進で進んでいるか（相手の手前で止まっている間も含む）。
+func is_rushing() -> bool:
+	return _rushing
 
 
 func _turn(time: float, delta: float) -> void:

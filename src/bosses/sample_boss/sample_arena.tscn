@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://src/world/objects/fog_gate.tscn" id="5_fog"]
 [ext_resource type="Script" path="res://src/bosses/sample_boss/sample_boss_arena.gd" id="6_arena"]
 [ext_resource type="PackedScene" path="res://src/bosses/izel/izel_statue.tscn" id="7_relic"]
+[ext_resource type="PackedScene" path="res://src/world/objects/salt_pillar.tscn" id="8_pillar"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.0471, 0.0902, 0.1255, 1)
@@ -44,6 +45,33 @@ far = Array[StringName]([&"tower"])
 [node name="Geometry" parent="." instance=ExtResource("2_geometry")]
 
 [node name="Props" type="Node3D" parent="."]
+
+[node name="Pillar1" parent="Props" instance=ExtResource("8_pillar")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 8.69, 0, 2.33)
+hang = false
+
+[node name="Pillar2" parent="Props" instance=ExtResource("8_pillar")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 2.33, 0, 8.69)
+look = 1
+hang = false
+
+[node name="Pillar3" parent="Props" instance=ExtResource("8_pillar")]
+transform = Transform3D(-0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, -0.8192, -6.36, 0, 6.36)
+hang = false
+
+[node name="Pillar4" parent="Props" instance=ExtResource("8_pillar")]
+transform = Transform3D(0.7660, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.7660, -8.69, 0, -2.33)
+look = 1
+hang = false
+
+[node name="Pillar5" parent="Props" instance=ExtResource("8_pillar")]
+transform = Transform3D(-0.9397, 0, 0.3420, 0, 1, 0, -0.3420, 0, -0.9397, -2.33, 0, -8.69)
+hang = false
+
+[node name="Pillar6" parent="Props" instance=ExtResource("8_pillar")]
+transform = Transform3D(0.3420, 0, -0.9397, 0, 1, 0, 0.9397, 0, 0.3420, 6.36, 0, -6.36)
+look = 1
+hang = false
 
 [node name="Lights" type="Node3D" parent="."]
 

@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/enemies/hitbox_group.gd" id="group"]
 [ext_resource type="Script" path="res://src/bosses/izel/izel_blades.gd" id="blades"]
 [ext_resource type="Script" path="res://src/bosses/izel/izel_salt.gd" id="salt"]
+[ext_resource type="Script" path="res://src/bosses/states/boss_reel.gd" id="s_reel"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.4
@@ -50,6 +51,9 @@ local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.565, 0)
 [node name="blades" type="Node" parent="Hitboxes" index="2" node_paths=PackedStringArray("members")]
 script = ExtResource("group")
 members = [NodePath("../blade_r"), NodePath("../blade_l")]
+
+[node name="reel" type="Node" parent="StateMachine"]
+script = ExtResource("s_reel")
 
 [node name="Blades" type="Node" parent="."]
 script = ExtResource("blades")

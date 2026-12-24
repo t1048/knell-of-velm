@@ -11,6 +11,7 @@ enum Progress { WAITING, INTRO, FIGHT, LOST, DEAD }
 
 const WAIT := &"wait"  ## 戦いの前。登場の始まりの姿か、構えで待つ
 const ACT := &"act"  ## 演出の動き。攻撃を受けない
+const REEL := &"reel"  ## 物に激しくぶつかった後のよろけ。使うボスだけが、シーンに状態を足す（states/boss_reel.gd）
 const BOSS := &"boss"
 const SHOT_GROUP := &"boss_shot"  ## ボスが撃った物（弾・輪・波）。撃破と変わり目で消える
 const CUE_PARRY := &"cue_parry"
@@ -201,14 +202,14 @@ func _get_next_phase() -> BossPhaseData:
 	return phases[_phase] if _phase < phases.size() else null
 
 
-## 致命の間は待つ（刃が抜けるまで見せる）。体力の続きで始まる段階は、崩れの間も待つ（反撃の隙を奪わない）。
+## 致命の間は待つ（刃が抜けるまで見せる）。体力の続きで始まる段階は、崩れとよろけの間も待つ（反撃の隙を奪わない）。
 func _should_advance() -> bool:
 	var next := _get_next_phase()
 	if next == null or is_in_critical() or not is_alive():
 		return false
 	if _health.get_current() <= EDGE:
 		return true
-	return not next.has_own_health() and get_health_ratio() <= next.start_below and not is_staggered()
+	return not next.has_own_health() and get_health_ratio() <= next.start_below and not is_staggered() and get_state() != REEL
 
 
 func _advance() -> void:
@@ -276,7 +277,7 @@ func _on_hit_received(hit: HitData, result: HitResult) -> void:
 ## 崩れと致命から立ち直った直後は、すぐには攻めない。
 func _on_transitioned(from: StringName, to: StringName) -> void:
 	super(from, to)
-	if from in [STAGGER, CRITICAL] and to != CRITICAL:
+	if from in [STAGGER, CRITICAL, REEL] and to != CRITICAL:
 		_brain.delay_attack(AFTER_BREAK)
 
 

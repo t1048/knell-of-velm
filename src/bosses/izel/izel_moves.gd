@@ -1,7 +1,7 @@
 class_name IzelMoves
 extends BossBase
 ## 塩の聖女イゼル（combat.md 14 章）。固有なのは、両手の刃の出し入れ（子の Blades）、塩の技 3 つ（子の Salt）、
-## 登場の細い光（子の Lamp）と、撃破で体が白く固まること。
+## 突進で塩の柱（SaltPillar）を折ってよろけること、登場の細い光（子の Lamp）と、撃破で体が白く固まること。
 ## 技の時刻は data/moves/izel.json、選び方・段階・演出は data/bosses.json。突進の進み方は states/boss_attack.gd。
 
 const CHEST_BELL := &"chest_bell"
@@ -13,6 +13,8 @@ const STEP_DUST := 0.55
 const FEET: Dictionary[String, StringName] = {"L": &"LeftFoot", "R": &"RightFoot"}
 const HARD := Color(0.80, 0.85, 0.84)  ## 固まった塩の白（art.md 1 章）
 const HARD_COVER := 0.9  ## 固まり切ったとき、元の色を隠す割合
+const RAM := 0.15  ## 突進で柱をかすめても、ぶつかったとみなす余裕 m
+const RAM_STOP := 0.12  ## ぶつかった瞬間に止まる秒
 const LAMP_FADE := 0.8
 const LAMP_HEIGHT := 8.6  ## 体の足元から m。聖堂の天井は 9 m
 
@@ -44,6 +46,7 @@ func setup(data: EnemyData, region: RegionData) -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if not is_frozen():
+		_ram_pillar()
 		_salt.follow(get_anim().get_time())
 		_harden(delta)
 
@@ -51,6 +54,31 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_lamp.light_energy = move_toward(_lamp.light_energy, _lamp_goal * _lamp_energy, _lamp_energy * delta / LAMP_FADE)
 	_lamp.visible = _lamp.light_energy > 0.0
+
+
+# --- 柱へ突っ込む ---
+
+## 突進の体が柱に届いたら、柱が折れ、技が止まってよろける。体幹も減るので、柱へ誘い続ければ崩せる。
+func _ram_pillar() -> void:
+	if get_state() != ATTACK or not get_current_state().call(&"is_rushing"):
+		return
+	var way := get_facing()
+	for node: Node in get_tree().get_nodes_in_group(SaltPillar.GROUP):
+		var pillar := node as SaltPillar
+		if pillar.is_rammed(global_position, way, _get_body_radius() + RAM):
+			pillar.shatter(way)
+			_reel(-way)
+			return
+
+
+func _reel(way: Vector3) -> void:
+	var special := get_boss_data().special
+	_poise.set_armor(0.0)
+	if _poise.damage(_poise.get_maximum() * special[&"pillar_poise"]):
+		_machine.force(STAGGER)
+	else:
+		_machine.force(REEL, {"way": way, "seconds": special[&"pillar_reel"]})
+	freeze(RAM_STOP)
 
 
 # --- 始まりと終わり ---
@@ -114,6 +142,10 @@ func _on_action_event(event_name: StringName, value: String) -> void:
 			_ring_chest_bell()
 		&"floor_glow":
 			_salt.glow_floor(value == "on")
+		&"plant" when get_state() == ATTACK:
+			_salt.crack_floor()
+		&"float" when get_state() == ATTACK:
+			_salt.float_shards()
 		&"harden":
 			var parts := value.split_floats(",")
 			_hard_goal = parts[0]

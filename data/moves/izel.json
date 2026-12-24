@@ -38,7 +38,7 @@
     },
     "salt_spikes": {
       "clip": "salt_spikes", "active": [[0.9, 0.9]],
-      "track_until": 0.78,
+      "track_until": 0.58,
       "damage": 140.0, "poise": 55.0, "guard_stamina": 45.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.06,
       "range": [4.0, 12.0], "angle": 30.0, "weight_ai": 0.8, "cooldown": 0.0,
@@ -58,7 +58,7 @@
       "damage": 50.0, "poise": 14.0, "guard_stamina": 14.0,
       "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.04,
       "range": [5.0, 18.0], "angle": 45.0, "weight_ai": 0.7, "cooldown": 3.0,
-      "events": [[0.0, "sfx", "izel_shard_voice"], [0.8, "sfx", "salt_shard"], [0.98, "sfx", "salt_shard"], [1.16, "sfx", "salt_shard"], [1.34, "sfx", "salt_shard"], [1.52, "sfx", "salt_shard"]]
+      "events": [[0.0, "sfx", "izel_shard_voice"], [0.24, "float", "shards"], [0.8, "sfx", "salt_shard"], [0.98, "sfx", "salt_shard"], [1.16, "sfx", "salt_shard"], [1.34, "sfx", "salt_shard"], [1.52, "sfx", "salt_shard"]]
     },
     "retreat_cut": {
       "clip": "retreat_cut", "active": [[0.45, 0.57]], "hitbox": "blades",

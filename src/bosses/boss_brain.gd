@@ -79,8 +79,8 @@ func start_phase() -> void:
 func think(delta: float) -> void:
 	super(delta)
 	_since += delta
-	# 崩れと致命の間は数えない（反撃の隙に踏み込んだ人を、立ち直りざまに罰しない）。
-	if _boss.is_fighting() and _enemy.get_target() != null and not _enemy.get_state() in [EnemyBase.STAGGER, EnemyBase.CRITICAL]:
+	# 崩れ・致命・よろけの間は数えない（反撃の隙に踏み込んだ人を、立ち直りざまに罰しない）。
+	if _boss.is_fighting() and _enemy.get_target() != null and not _enemy.get_state() in [EnemyBase.STAGGER, EnemyBase.CRITICAL, BossBase.REEL]:
 		for watch: Watch in _watches:
 			_update(watch, delta)
 
