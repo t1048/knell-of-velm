@@ -66,6 +66,8 @@ func _build(path: String) -> bool:
 			triangles += int(plan.parts[batch.get_meta(&"id")]["triangles"][mesh_name]) * (batch.places.size() / PartBatch.STRIDE)
 			batch.remove_meta(&"id")
 		_add(geometry, looks, _make_occluder(room))
+		if not room.soffits.is_empty():
+			_add(geometry, looks, _make_soffits(plan, room))
 		if room.roof.has_volume():
 			_add(geometry, looks, _make_roof(room.roof))
 		for body: StaticBody3D in _make_bodies(room):
@@ -130,7 +132,7 @@ func _make_roof(box: AABB) -> MeshInstance3D:
 
 
 ## 床と壁の箱を 1 つの遮る形にまとめる。箱より少し小さくして、壁に接した物を消さない。
-func _make_occluder(room: Plan.Room) -> OccluderInstance3D:
+func _make_occluder(room: Plan.Room) -> RoomOccluder:
 	var vertices := PackedVector3Array()
 	var indices := PackedInt32Array()
 	for wall: Dictionary in room.walls:
@@ -141,11 +143,32 @@ func _make_occluder(room: Plan.Room) -> OccluderInstance3D:
 					half.x if i & 1 else -half.x, half.y if i & 2 else -half.y, half.z if i & 4 else -half.z))
 		for i: int in [0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3]:
 			indices.append(first + i)
-	var occluder := ArrayOccluder3D.new()
-	occluder.set_arrays(vertices, indices)
-	var node := OccluderInstance3D.new()
+	var node := RoomOccluder.new()
 	node.name = "Occluder"
-	node.occluder = occluder
+	node.vertices = vertices
+	node.indices = indices
+	return node
+
+
+## 口の上の壁の、下の面。壁の部品には下の面が無く、下から見上げると中が抜けて見える。頂点の値は kit.gdshader の決まり。
+func _make_soffits(plan: Plan, room: Plan.Room) -> MeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for box: AABB in room.soffits:
+		var a := box.position
+		var b := box.end
+		for corner: Vector2 in [Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(b.x, a.z), Vector2(a.x, a.z), Vector2(a.x, b.z), Vector2(b.x, b.z)]:
+			tool.set_normal(Vector3.DOWN)
+			tool.set_tangent(Plane(1, 0, 0, 1))
+			tool.set_color(Color(0.7, 0.4, 0.15, 0.0))
+			tool.set_uv(Vector2(a.x, a.z))
+			tool.set_uv2(Vector2(0, 2))
+			tool.add_vertex(Vector3(corner.x, a.y, corner.y))
+	tool.set_material(load(plan.kit if plan.kit != "" else KIT) as Material)
+	var node := MeshInstance3D.new()
+	node.name = "Soffits"
+	node.mesh = tool.commit()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 

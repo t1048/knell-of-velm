@@ -16,7 +16,7 @@ const BODY_MASK := 0b1100  ## 主人公と敵の体
 var _leaves: Array[Node3D] = []
 var _turns: Array[float] = []  ## 葉ごとの回る向き。1 か -1
 var _shape: CollisionShape3D
-var _seal := MeshInstance3D.new()  ## 閉じている間、葉のすき間から向こう（入れ替え中の区域）が見えないようにする板
+var _seal: MeshInstance3D  ## 閉じている間、葉のすき間から向こう（入れ替え中の区域）が見えないようにする板
 var _wanted: bool = false
 var _amount: float = 0.0  ## 0 = 閉、1 = 開
 var _side: float = 1.0  ## 開く側。1 なら扉の −Z の側
@@ -41,6 +41,7 @@ func _ready() -> void:
 	_shape.position = Vector3(box.get_center().x, box.get_center().y, 0.0)
 	body.add_child(_shape)
 	add_child(body)
+	_seal = MeshInstance3D.new()  # 使わずに捨てる区域で残らないよう、木に入ってから作る
 	_seal.mesh = QuadMesh.new()
 	(_seal.mesh as QuadMesh).size = Vector2(box.size.x + 0.12, box.size.y + 0.12)  # 縁は口の石の中へ入る
 	var dark := StandardMaterial3D.new()

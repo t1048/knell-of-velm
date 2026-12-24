@@ -25,6 +25,7 @@ class Room:
 	var walls: Array[Dictionary] = []  ## 遮る箱 {"size": Vector3, "at": Transform3D}
 	var vault: float = INF  ## 丸天井の付け根の高さ。丸天井でなければ INF
 	var bare: PackedStringArray = []  ## 壁の無い辺と、gap の口のある辺
+	var soffits: Array[AABB] = []  ## 口の上の壁の下の面。高さ 0 の箱
 	var roof: AABB  ## 天井の上に置く、影だけの板。天井が無ければ大きさ 0
 
 
@@ -122,6 +123,8 @@ func _squash(room: Room, y: float, share: float) -> void:
 		elif solid["shape"] is BoxShape3D:
 			solid["shape"] = _box((solid["shape"] as BoxShape3D).size * Vector3(1, share, 1))
 	room.roof = flat * room.roof
+	for index: int in room.soffits.size():
+		room.soffits[index].position = flat * room.soffits[index].position
 
 
 # --- 床と天井 ---
@@ -249,6 +252,11 @@ func _build_walls(room: Room, y: float, height: float, row: Dictionary, look: Di
 			if cut["part"] != "gap":
 				put_solid(room, cut["part"], _on_side(room, side, (cut["from"] + cut["to"]) / 2, y + cut["up"]), SIDES[side], look)
 			_fill(room, side, kind, cut["from"], cut["to"], y + cut["up"] + cut["height"], y + height, look)
+			if cut["part"] == "gap" and y + cut["up"] + cut["height"] < y + height - 0.01:
+				var from_at := _on_side(room, side, cut["from"], y + cut["up"] + cut["height"])
+				var to_at := _on_side(room, side, cut["to"], y + cut["up"] + cut["height"])
+				var out := Vector3(0, 0, 0.3) if along_x else Vector3(0.3, 0, 0)
+				room.soffits.append(AABB(from_at - out, to_at - from_at + out * 2.0))
 			at = cut["to"]
 		_fill(room, side, kind, at, to, y, y + height, look)
 
