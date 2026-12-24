@@ -213,6 +213,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 遊びの途中で材質の `disable_fog`・`transparency`・`emission_enabled` などを切り替えると、別のシェーダーになり、その瞬間に 30〜60 ms 止まる。暗転か密室の間に 1 度使い、`Fx.keep_look` で捨てられないようにする（手本 `bearer_lamp.gd` の `_warm_up`）。
 - `docs/screenshots/` は大きい。`docs/` を丸ごと検索すると数分ディスクを占有し、ほかの担当の測定も狂う（実際に 1 コマ 1.1 秒になった）。`docs/design` か `*.md` に絞る。
 
+- 霧の壁（`FogGate`）は、奥の大きな物の形を透かす。いつもの視点だけで「見えない」と判断しない。隠す物だけを明るい色で塗り、俯仰を 10 度刻みで変えて画素を数える。見える所での対照も取る（手本 `docs/screenshots/wld15b/scripts/look.gd.txt` の `hide_`）。
+- カメラが切り替わる演出では、数コマかけて薄くする物が、切り替わった直後だけ画面を塞ぐ。カメラの跳びを見て、すぐ終わりの値にする（手本 `fog_gate.gd` の `_is_cut`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
