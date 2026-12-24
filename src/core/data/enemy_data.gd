@@ -1,0 +1,46 @@
+class_name EnemyData
+extends DataRow
+## 敵 1 種。data/enemies.json（combat.md 12・13 章）。技の攻撃力・距離・重みは data/moves/<ID>.json。
+## 既定値は combat.md 12 章の共通の値。
+
+const REQUIRED: Array[String] = [
+	"name", "health", "poise", "walk_speed", "run_speed", "height", "echoes", "moves",
+]
+
+var name: String
+var health: float = 1.0  ## 区域の倍率の前
+var poise: float = 1.0
+var poise_regen_delay: float = 6.0  ## 最後に当たってから体幹が戻り始めるまでの秒
+var poise_regen: float = 20.0  ## 体幹の戻り。毎秒
+var stagger_time: float = 2.6  ## 体幹が崩れて致命を受ける秒
+var cut_physical: float = 0.0  ## 軽減。0.1 = 10% 減らす。負なら弱点
+var cut_resonance: float = 0.0
+var cut_fire: float = 0.0
+var walk_speed: float = 0.0  ## m/s
+var run_speed: float = 0.0  ## m/s
+var turn_speed: float = 180.0  ## 予備動作の間の向き直り。度/秒
+var height: float = 1.8  ## 身長 m
+var echoes: int = 0  ## 倒すと得る残響。区域の倍率の前
+var moves: Array[StringName] = []  ## 使う技 ID
+var keep_distance: Vector2 = Vector2(0.0, 3.0)  ## 保とうとする間合い m。x = 最小、y = 最大
+var wait: Vector2 = Vector2(0.6, 1.6)  ## 技の硬直の後に待つ秒。x = 最短、y = 最長
+var sight_range: float = 14.0
+var sight_angle: float = 55.0  ## 視界。正面からの片側の度（110 度 = 55）
+var hear_run: float = 6.0  ## 走りが聴こえる距離 m
+var hear_walk: float = 2.0  ## 歩きが聴こえる距離 m
+var wake_range: float = 4.0  ## 伏せた敵が起きる距離 m
+var leash_range: float = 28.0  ## 出現位置からこれより離れたら戻る m
+var lose_time: float = 5.0  ## 見えないまま追う秒
+var guard_chance: float = 0.0  ## 正面の軽攻撃を防ぐ確率。盾を持つ敵だけ
+var flinches: bool = true  ## 軽い攻撃でひるむか
+var critical_range: float = 1.9  ## 正面の致命が届く距離 m
+var can_backstab: bool = true  ## 背後攻撃を受けるか
+var back_mult: float = 1.0  ## 背後からの通常攻撃の倍率
+var hit_fx: StringName = &"splash"  ## 当たったときの効果。塩の敵は salt_burst
+var special: Dictionary[StringName, float] = {}  ## その敵のコードだけが読む数値（火の玉の速さなど）
+
+
+static func from_dict(id: StringName, source: Dictionary) -> EnemyData:
+	var data := EnemyData.new()
+	data.read(id, source, REQUIRED)
+	return data

@@ -848,7 +848,7 @@ func get_text(key: StringName) -> String                                   # 無
 func get_dialogue(id: StringName) -> Dictionary
 ```
 
-`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は CORE-7 が `data/README.md` に表で残す（値は combat.md の表のとおり）。
+`MoveData`・`WeaponData`・`ShieldData`・`BellArtData`・`EnemyData`・`BossData`（`extends EnemyData`）・`RegionData`・`ItemData`・`GrowthData` は `src/core/data/` の `RefCounted`。フィールドの名前は JSON のキーと同じにし、`static func from_dict(id: StringName, source: Dictionary)` を持つ。知らないキーと欠けた必須キーは `push_error`。`moves` 以外のキーの一覧は [data/README.md](../../data/README.md) の表（値は combat.md の表のとおり）。`MoveData` 以外は、キーとフィールドを名前で結ぶ共通の部品 `DataRow` を継ぐ。ボスの段階 1 つは `BossPhaseData`。
 
 ## 10. セーブの形式と版
 
