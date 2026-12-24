@@ -500,6 +500,7 @@ func reset() -> void
 - 灯持ちは `Brain`・`chase`・`recover` を差し替え、`circle` は使わない。火の玉 `FireShell`（`Projectile` の子）と火だまり `FirePool` は、グループ `resettable` に入り、休息と復帰で消える。
 - 主人公の響きに消される物は、層 6 の `Hurtbox` を持ち、`receive_hit` で共鳴だけに応えて null を返す（`FirePool.add_ear`）。
 - `EnemyMotor.can_walk(向き, 距離)` で、縁と壁までの余裕を調べられる。`EnemyDirector.blocks_lane` で、撃つ線の上に仲間がいるかを調べられる。
+- 鐘割りは `Brain` と `attack` を差し替える。輪は撃った場所の区域に足し、背の鐘の光は `BossGlow` を使う。技がどう終わっても、`_on_transitioned` で光を消す。
 - ボスは `_find_data()` を上書きして `BossData` を返す。`on_parried` は通常敵では崩れになるので、これも上書きする。
 
 ### 5.3 ボス（`src/bosses/`、担当 BOS）
@@ -933,8 +934,8 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 `id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shield_mark`、`shockwave`、`art_clear_aura`、`ember`（火が砕ける）、`douse`（火が消える）、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
 
 - 効果 1 種は `src/fx/effects/<ID>.tscn`（根は `FxEffect`）。`pool_size` の数だけ始めに作って使い回し、足りなければいちばん古い物を使い直す。足すときは `fx.gd` の `IDS` にも書く。
-- 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2（FX-2 の残りは 5）、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
-- 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。`OmniLight3D` を直に置かない。
+- 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2、砕けた石の粉 `rubble` 2（FX-2 の残りは 3）、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
+- 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。`OmniLight3D` を直に置かない。鐘割りの割れ目の赤橙も、色を変えた `FireLight`。
 - 命中・着地・死亡の手応えは `FeelDirector`（`Fx` の子）が `Events` と主人公のシグナルを聞き、`data/feel.json` の 1 行を選んで、効果・揺れ・振動をまとめて 1 回出す。ほかの部品は、命中のために `shake` や `vibrate` を呼ばない。
 
 ## 6. 衝突レイヤー・グループ・ID・フラグの名前

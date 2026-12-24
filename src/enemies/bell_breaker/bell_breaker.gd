@@ -53,7 +53,7 @@ func _on_fired(move: MoveData, _index: int, hit: HitData) -> void:
 		_send(ring, hit, _find_foot(), "stomp")
 	elif move.id == BreakerBrain.TOLL:
 		var ring := RingWave.new()  # 色は、防げない敵の輪なので自動で赤橙
-		ring.glow = 1.3
+		ring.glow = 2.2
 		_send(ring, hit, global_position, "toll")
 
 

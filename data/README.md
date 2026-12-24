@@ -97,6 +97,7 @@
    - 武器を持つ敵は、`_ready` の後に `get_anim().attach_weapon` を呼ぶスクリプトを根に付ける（`EnemyBase` を継ぐ）。
    - 横歩き・後ろ歩きは、`clips` に `strafe_l`・`strafe_r`・`walk_b` があれば自動で使う。
    - 間合いの取り方が違う敵は、`Brain` と `chase`・`recover` のスクリプトを差し替える（手本 `lantern_bearer.tscn`）。弾は `Projectile` を継ぐ。
+   - 大きい敵の手本は `bell_breaker.tscn`: 体と受ける当たりの大きさ、輪（`EnemyCombat.fired` → `RingWave`）、光る素材（`Glow` = `BossGlow`）、技の間ひるまない `attack` の差し替え。
 8. **置く**: 区域の `Spawns` に `EnemySpawn` を置く。`--level=test_room` で確かめるなら `test_room.tscn` の `Spawns` に足す。
 
 手順 3 だけ先に入れてもよい。`moves/<ID>.json` ができるまでは誤りにならず、「まだ無いファイル」に出る。
@@ -142,6 +143,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`、死亡の `fall_knee`（膝）・`fall_helm`（兜）・`fall_bell`（胸の小鐘）。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
 - `sway` に書けるのは `root`・`end`・`stiffness`・`drag`・`gravity`・`radius`。数は省略できる（既定 1.0・0.4・1.0。`radius` は今は使わない）。ここが足すのは、体の向き直りと走り出し・止まりの分だけで、布の揺れの本体はクリップに焼いてある。Blender が出す `<ID>_clips.json` の `limit` は写さない。
 - 灯持ちの `events`: `lamp`（値 `"強さ,かける秒"`。その時刻から、その秒をかけて提灯の灯を移す。ふだん 1.0、消えると 0）、`shell`（`show` で右手の玉を見せる）、`throw`（`WeaponR`。玉を放す時刻）、`pour`（`Jar`。油が出る時刻）。`throw` と `pour` は動きを作る側の目印で、火の玉と火だまりが実際に出るのは同じ時刻の `active`。技が止められれば、玉は自分で隠れる。
+- 鐘割りの `events`: `glow`（`on`・`off`。背の鐘の割れ目の赤橙）、`strike`（`maul` 床を打つ・`foot` 踏む・`bell` 鐘に当たる）、`pull`（槌が抜ける）、`brace`（槌にすがる）、`knee`（`L`・`R`。膝が着く）、`toll`（倒れた背の鐘が鳴る）。粉と揺れは、この時刻に出る。輪が出るのは、同じ時刻の `active`。
 - `events` の `use` は、主人公の手が物に効く時刻。値は `interactions` の `use` と同じ（`take`・`door`・`lever`・`rest`・`toll`・`knell`）。`weapon_swap` の `swap` は武器が替わる時刻。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
 
@@ -442,7 +444,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `can_backstab` | 真偽 | 既定 true | 背後攻撃を受けるか |
 | `back_mult` | 数 | 既定 1.0 | 背後からの通常攻撃の倍率 |
 | `hit_fx` | ID | 既定 "splash" | 当たったときの効果。塩の敵は salt_burst |
-| `special` | {ID: 数} | 既定 空 | その敵のコードだけが読む数値（火の玉の速さなど） |
+| `special` | {ID: 数} | 既定 空 | その敵のコードだけが読む数値（火の玉の速さなど）。鐘割りは `stomp_`・`toll_` の `radius`・`speed`・`height`・`width`（輪。m と m/秒）と、`stomp_hug`（張り付いたとみなす距離 m）・`stomp_near`・`stomp_far`（その内と外で、踏み鳴らしの重みに掛ける） |
 
 ## EnemyTuning — `data/enemies.json` の `common`
 
@@ -541,7 +543,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## FeelData — `data/feel.json` の 1 種類
 
-種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `burn`（火だまり） `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
+種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `burn`（火だまり） `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`breaker_step`（足・槌をつく） `breaker_slam`（叩きつけ・倒れる） `breaker_stomp`（踏む・膝） `breaker_toll`（背の鐘）は、`src/enemies/bell_breaker/` が主人公との近さを掛けて出す。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|
