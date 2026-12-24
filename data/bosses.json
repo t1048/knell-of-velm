@@ -51,16 +51,38 @@
       "walk_speed": 1.7, "run_speed": 4.4,
       "keep_distance": [2.4, 6.0], "hit_fx": "salt_burst",
       "sight_range": 40, "sight_angle": 180, "leash_range": 60,
-      "special": { "spike_rows": 3, "shard_count": 5, "shard_interval": 0.18 },
+      "special": {
+        "charge_keep": 1.1, "aim_turn": 360,
+        "spike_rows": 3, "spike_angle": 26, "spike_speed": 14, "spike_width": 0.6,
+        "shard_count": 5, "shard_interval": 0.18, "shard_speed": 13
+      },
       "rules": [
         { "on": "close", "distance": 2.6, "hold": 3.0, "moves": ["retreat_cut"], "rest": 3.0 },
         { "on": "far", "distance": 8.0, "hold": 2.0, "moves": ["salt_dash", "salt_spikes", "salt_shards"], "rest": 4.0 }
       ],
+      "intro": {
+        "clip": "intro", "seconds": 5.0, "camera_until": 4.5, "blend_out": 0.7,
+        "shots": [
+          { "at": 0.0, "eye": [1.5, 1.0, 9.0], "eye_to": [1.1, 1.0, 7.4], "look": [0.0, 1.5, 0.0], "look_to": [0.0, 1.2, 0.0], "fov": 42 },
+          { "at": 1.8, "of": "player", "eye": [0.45, 1.35, 1.5], "eye_to": [0.35, 1.32, 1.3], "look": [0.0, 1.22, 0.0], "fov": 40 },
+          { "at": 2.75, "eye": [0.7, 0.7, 5.0], "eye_to": [0.2, 0.9, 4.2], "look": [0.0, 1.35, 0.0], "fov": 50 }
+        ]
+      },
+      "defeat": {
+        "seconds": 4.6, "camera_until": 3.6, "blend_out": 1.0,
+        "shots": [
+          { "at": 0.0, "of": "view", "eye": [2.4, 1.7, 4.2], "eye_to": [1.5, 1.5, 3.0], "look": [0, 1.35, 0], "look_to": [0, 1.5, 0], "fov": 48, "blend": 1.0 }
+        ],
+        "cues": [[2.4, "vanish", ""], [3.0, "banner", ""], [4.5, "open", ""]]
+      },
       "phases": [
         {
           "health": 4000, "poise": 220, "wait": [0.5, 1.2],
-          "moves": ["salt_dash", "blade_triple", "salt_spikes", "salt_ring", "salt_shards", "retreat_cut", "dash_chain"],
-          "unlock_below": { "dash_chain": 0.6 }
+          "moves": ["salt_dash", "blade_triple", "salt_spikes", "salt_ring", "salt_shards", "retreat_cut"]
+        },
+        {
+          "start_below": 0.6, "clip": "intro", "clip_from": 3.4, "wait": [0.45, 1.1],
+          "moves": ["salt_dash", "blade_triple", "salt_spikes", "salt_ring", "salt_shards", "retreat_cut", "dash_chain"]
         }
       ]
     },

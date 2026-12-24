@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/bosses/izel/izel_statue.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/world/c_crypt/statue_choir.glb" id="part"]
+
+[node name="IzelStatue" type="Node3D"]
+script = ExtResource("script")
+part = ExtResource("part")

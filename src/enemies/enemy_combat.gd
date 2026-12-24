@@ -1,7 +1,7 @@
 class_name EnemyCombat
 extends Node
 ## 敵の技 1 振り: 判定と踏ん張りの出し入れ、命中の値。EnemyBase の子。いつ何を出すかは EnemyBrain。
-## 判定の開始と終わりが同じ技（火の玉・床を伝う輪）は、判定を出さずに fired で知らせる。
+## 判定の開始と終わりが同じ技（火の玉・床を伝う輪）と、hitbox を書いていない技（塩の輪）は、判定を出さずに fired で知らせる。
 
 signal fired(move: MoveData, index: int, hit: HitData)  ## 飛び道具や輪を出す瞬間
 
@@ -74,7 +74,7 @@ func _on_active_started(index: int) -> void:
 	if _move == null:
 		return
 	var hit := make_hit(_move, index)
-	if _move.active[index].y <= _move.active[index].x:
+	if _move.active[index].y <= _move.active[index].x or _move.hitbox == &"":
 		fired.emit(_move, index, hit)
 		return
 	var part := _hitboxes.get_node_or_null(NodePath(String(_move.hitbox)))

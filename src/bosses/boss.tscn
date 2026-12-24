@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/bosses/boss_base.gd" id="base"]
 [ext_resource type="Script" path="res://src/bosses/boss_brain.gd" id="brain"]
 [ext_resource type="Script" path="res://src/bosses/states/boss_chase.gd" id="s_chase"]
+[ext_resource type="Script" path="res://src/bosses/states/boss_attack.gd" id="s_attack"]
 [ext_resource type="Script" path="res://src/bosses/states/boss_recover.gd" id="s_recover"]
 [ext_resource type="Script" path="res://src/bosses/states/boss_wait.gd" id="s_wait"]
 [ext_resource type="Script" path="res://src/bosses/states/boss_act.gd" id="s_act"]
@@ -16,6 +17,9 @@ script = ExtResource("brain")
 
 [node name="chase" parent="StateMachine" index="5"]
 script = ExtResource("s_chase")
+
+[node name="attack" parent="StateMachine" index="7"]
+script = ExtResource("s_attack")
 
 [node name="recover" parent="StateMachine" index="8"]
 script = ExtResource("s_recover")

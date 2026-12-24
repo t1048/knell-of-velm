@@ -19,6 +19,9 @@ const FLASH_LINGER := 0.1  ## 弾や輪を出すだけの判定でも、武器�
 const AFTER_BREAK := 0.6  ## 崩れと致命から立ち直って、次の技まで 秒
 const EDGE := 1.0  ## 体力がこれ以下なら、次の段階へ移る（尽きる手前で止めてある）
 
+var vanish_time: float = 2.2  ## 倒した後、体が薄れて消えるまで 秒（BossArena）
+var vanish_sink: float = 0.35  ## 消える間に沈む m
+
 var _progress := Progress.WAITING
 var _phase: int = 1
 var _known: bool = false  ## 登場を見せ終えた。待つ姿が構えになる

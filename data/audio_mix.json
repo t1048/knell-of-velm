@@ -11,7 +11,7 @@
     "parry_chain_time": 12, "echo_delay": 0.25, "pull_delay": 0.75,
     "shot_distance": [8, 20],
     "far_bells": [[60, 110], [70, 120], [80, 140]], "far_bell_step": 2.4, "far_bell_hush": 6,
-    "victory_hush": 8, "phase_wait": 5, "phase_waits": { "garum": 2 }
+    "victory_hush": 8, "phase_wait": 5, "phase_waits": { "garum": 2, "izel": 1.6 }
   },
   "rooms": {
     "shore": { "size": 0.35, "damping": 0.75, "predelay": 45, "amount": 0.10 },

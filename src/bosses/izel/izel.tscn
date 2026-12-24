@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/bosses/boss.tscn" id="boss"]
+[ext_resource type="Script" path="res://src/bosses/izel/izel_moves.gd" id="script"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="hitbox"]
+[ext_resource type="Script" path="res://src/enemies/hitbox_group.gd" id="group"]
+[ext_resource type="Script" path="res://src/bosses/izel/izel_blades.gd" id="blades"]
+[ext_resource type="Script" path="res://src/bosses/izel/izel_salt.gd" id="salt"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.4
+height = 2.0
+
+[sub_resource type="CapsuleShape3D" id="Capsule_hurt"]
+radius = 0.44
+height = 2.1
+
+[sub_resource type="CapsuleShape3D" id="Capsule_blade"]
+radius = 0.08
+height = 0.97
+
+[node name="Izel" instance=ExtResource("boss")]
+script = ExtResource("script")
+actor_id = &"izel"
+lock_height = 1.35
+
+[node name="Collision" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Capsule_body")
+
+[node name="Shape" parent="Hurtbox" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("Capsule_hurt")
+
+[node name="blade_r" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+editor_description = "塩の刃。握りの 0.08〜1.05 m（izel_clips.json の hitbox と同じ）。伸び縮みする骨 BladeR でなく、縮まない WeaponR に付ける"
+script = ExtResource("hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+shape = SubResource("Capsule_blade")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.565, 0)
+
+[node name="blade_l" type="Node3D" parent="Hitboxes" index="1" node_paths=PackedStringArray("actor")]
+script = ExtResource("hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponL"
+shape = SubResource("Capsule_blade")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.565, 0)
+
+[node name="blades" type="Node" parent="Hitboxes" index="2" node_paths=PackedStringArray("members")]
+script = ExtResource("group")
+members = [NodePath("../blade_r"), NodePath("../blade_l")]
+
+[node name="Blades" type="Node" parent="."]
+script = ExtResource("blades")
+
+[node name="Salt" type="Node" parent="."]
+script = ExtResource("salt")
+
+[node name="Lamp" type="SpotLight3D" parent="."]
+editor_description = "登場の前に、上から落ちる細く青い光（story.md 9.1）。戦いが始まると消える"
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 8.6, 0)
+top_level = true
+light_color = Color(0.6627, 0.7373, 0.7608, 1)
+light_energy = 3.0
+spot_range = 9.5
+spot_angle = 11.0
+spot_attenuation = 0.6

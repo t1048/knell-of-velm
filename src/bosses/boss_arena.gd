@@ -22,8 +22,6 @@ const SKIP_FADE := Vector2(0.15, 0.35)  ## 登場を飛ばすときの、暗く�
 const BANNER_AT := 3.0  ## 撃破の演出を data に書いていないときの、知らせと霧の時刻
 const OPEN_AT := 4.5
 const LATE_BANNER := 2.0  ## 相打ちのとき、復帰してから知らせを出すまで 秒
-const VANISH_TIME := 2.2
-const VANISH_SINK := 0.35  ## 消える間に沈む m
 const FENCE_SIDES := 32
 const FENCE_HEIGHT := 8.0
 
@@ -266,9 +264,9 @@ func _vanish(at_once: bool) -> void:
 		_remove_body()
 		return
 	var meshes := _boss.find_children("*", "GeometryInstance3D", true, false)
-	_boss.begin_vanish(VANISH_TIME)
+	_boss.begin_vanish(_boss.vanish_time)
 	_fade = create_tween()
-	_fade.tween_method(_sink.bind(meshes, _boss.global_position.y), 0.0, 1.0, VANISH_TIME)
+	_fade.tween_method(_sink.bind(meshes, _boss.global_position.y), 0.0, 1.0, _boss.vanish_time)
 	_fade.tween_callback(_remove_body)
 
 
@@ -276,7 +274,7 @@ func _sink(done: float, meshes: Array[Node], from: float) -> void:
 	for mesh: Node in meshes:
 		if is_instance_valid(mesh):
 			(mesh as GeometryInstance3D).transparency = done
-	_boss.global_position.y = from - VANISH_SINK * done
+	_boss.global_position.y = from - _boss.vanish_sink * done
 
 
 ## 薄れる動きを先に止める。止めないと、無くなった体を動かし続ける。
@@ -314,7 +312,7 @@ func _on_cue(cue_name: StringName, value: String) -> void:
 		&"vanish":
 			if not keeps_corpse and not _vanishing:
 				_vanish(false)
-		_:
+		_ when _boss != null:
 			_boss.play_cue(cue_name, value)
 
 
