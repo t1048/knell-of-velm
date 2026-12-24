@@ -24,6 +24,7 @@ const GLOW_ENERGY := 1.5
 const MARK_GLOW := 0.8
 const LAMP_ENERGY := 1.2
 const LAMP_RANGE := 10.0
+const FLARE := 0.45  ## 鳴った時に足す明るさ。上げすぎると舌が白くつぶれる
 const SETTLE := 0.8  ## 鳴った時の明るさが落ち着く秒
 
 ## 楔。並びは落ちる順で、始めは抜けかけている南西。値は assets/world/parts.json の great_bell の写し。部品を作り直したら直す。
@@ -41,7 +42,7 @@ const BOUNCES: Array[Vector2] = [Vector2(0.44, 0.24), Vector2(0.24, 0.07)]  ## �
 const TUMBLE := 16.0  ## 落ちながら傾く度
 const LANDED := &"slam_ground"
 
-const SALT_COUNT := 420
+const SALT_COUNT := 640
 const SALT_ROOM := 13.5  ## 塩が降る広さ。中心から m
 const SALT_HIGH := Vector2(6.0, 15.0)  ## 塩が落ち始める、床からの高さ m
 const ROPE_UP := 6.8  ## 下りる前の綱は、この高さだけ上（胴の中）にある m
@@ -221,7 +222,7 @@ func shed_salt() -> void:
 	for count: int in SALT_COUNT:
 		var way := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 		var at := way * sqrt(randf()) * SALT_ROOM + Vector3.UP * randf_range(SALT_HIGH.x, SALT_HIGH.y)
-		_salt.add(at, way, randf() * randf() * 1.6, randf_range(3.0, 5.5), randf_range(0.03, 0.11))
+		_salt.add(at, way, randf() * randf() * 1.6, randf_range(3.0, 5.5), randf_range(0.04, 0.14))
 	add_child(_salt)
 	_salt.position = Vector3.DOWN * ABOVE_FLOOR
 	_salt.play(Vector2(-1.0, 0.0), 0.0, 0.35)
@@ -313,7 +314,7 @@ func _refresh() -> void:
 func _show() -> void:
 	_bell.rotation_degrees.x = _swing * cos(_phase)
 	_clapper.rotation_degrees.x = _tongue * cos(_phase)
-	var level := _lit * (0.85 + 0.15 * cos(_breath * TAU) + _flare)
+	var level := _lit * (0.70 + 0.12 * cos(_breath * TAU) + FLARE * _flare)
 	_glow_look.set_shader_parameter(&"energy", GLOW_ENERGY * level)
 	_mark_look.set_shader_parameter(&"glow", MARK_GLOW * level)
 	_lamp.light_energy = LAMP_ENERGY * level

@@ -66,9 +66,9 @@
     "bell_toll": {
       "clip": "bell_toll", "active": [[1.6, 1.6]],
       "track_until": 1.2,
-      "damage": 170.0, "damage_type": "resonance", "poise": 60.0, "guard_stamina": 0.0,
+      "damage": 150.0, "damage_type": "resonance", "poise": 60.0, "guard_stamina": 0.0,
       "guardable": false, "parryable": false, "weight": "heavy", "hit_stop": 0.05,
-      "range": [2.0, 20.0], "angle": 180.0, "weight_ai": 0.9, "cooldown": 10.0,
+      "range": [0.0, 20.0], "angle": 180.0, "weight_ai": 0.9, "cooldown": 10.0,
       "events": [[0.0, "sfx", "oldren_wide_voice"], [0.05, "floor_glow", "on"], [0.42, "plant", "sword"], [0.43, "foot", "L"], [1.6, "sfx", "oldren_toll"], [1.8, "floor_glow", "off"], [3.37, "foot", "L"]]
     },
     "toll_slam": {

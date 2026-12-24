@@ -17,6 +17,7 @@ const KNEES: Dictionary[String, StringName] = {"L": &"LeftLowerLeg", "R": &"Righ
 const KNEEL_SPEED := 4.0  ## 変わり目に持ち込む速さの上限 m/s
 const FLOOR_LIFT := 0.06
 const QUAKE_RANGE := 14.0  ## 主人公がこれより遠ければ、揺れも振動も無い m
+const NEAR := 2.0  ## 懐とみなす、相手までの m
 const LIGHT_OUT := 0.8  ## 撃破で座り込んでから、胸の光が消えるまで 秒
 
 var _bell: GreatBell
@@ -91,7 +92,7 @@ func _finish_change() -> void:
 
 
 ## 届かないと分かっている技を選ばない。走りの速い主人公を短い技で追い回すと、何も起きない間ができるため。
-## 遠くにいる相手と、下がっていく相手（振り終わる頃には届かない）には、跳び込みだけが残る。
+## 遠くにいる相手と、下がっていく相手（振り終わる頃には届かない）には、跳び込みと大鐘だけが残る。
 ## まわりを回る相手には、横へ動くだけで外れる振り下ろしを減らす（横に薙ぐ二連斬りが増える）。
 ## 下がっていない相手には、近く（leap_from より内側）で跳ばない。縁などに阻まれている間は、何かは出せるように、この決まりを外す。
 func weigh_move(id: StringName, weight: float) -> float:
@@ -104,6 +105,9 @@ func weigh_move(id: StringName, weight: float) -> float:
 	gap.y = 0.0
 	var leaving := maxf(target.velocity.dot(gap.normalized()), 0.0)
 	var flees := leaving > special[&"flee_speed"]
+	if id == OldrenToll.TOLL:
+		# 大鐘の輪はどこにいても届く。逃げる相手には多く、懐の相手には少なく出す（構えの 1.6 秒は、懐から斬れる）。
+		return weight * (special[&"flee_toll"] if flees else special[&"near_toll"] if gap.length() < NEAR else 1.0)
 	if id == LEAP:
 		return weight if flees or gap.length() >= special[&"leap_from"] else 0.0
 	if flees and not move.active.is_empty():

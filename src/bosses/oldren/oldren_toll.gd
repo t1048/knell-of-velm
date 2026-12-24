@@ -9,13 +9,15 @@ const SLAM := &"toll_slam"
 const SOUND := &"oldren_toll"
 const REACH := 20.0  ## 大鐘の輪の届く m。場の縁より外まで
 const POOL := 3.4  ## 大鐘の下の、濃く染まる広さ m（鐘の口と同じ）
+const EYE := 1.0  ## 大鐘の真下は、この広さだけ当たらない m。輪が足もとから出るので、どちらへ転がっても抜けられないため
 const RING_HEIGHT := 1.2
 const RING_GLOW := 1.8
-const SLAM_AHEAD := 1.7  ## 響き割りの剣が刺さる所。体の中心から前へ m
+const SLAM_AHEAD := 1.0  ## 響き割りの剣が刺さる所。体の中心から前へ m
 const SLAM_KEEP := 0.75  ## 前進は相手のこれだけ手前で止まる（states/attack.gd の KEEP）
 const FOLLOW := 9.0  ## 刺さる所の合図が、向き直りに付いていく速さ m/s
 
 var _king: BossBase
+var _held: Array[Resource] = []  ## シェーダー。離すと捨てられて、次に出る時に描き方の用意をやり直す（1 コマ約 90 ms 止まる）
 var _bell: GreatBell  ## 無い場所（鐘を吊っていない場）では null。輪は王の足元から出る
 var _limit: float = 15.0  ## 場の縁。中心から m
 var _move: MoveData
@@ -29,6 +31,7 @@ var _spot: Vector3  ## 響き割りの輪の中心
 
 func setup(king: BossBase, bell: GreatBell, limit: float) -> void:
 	_king = king
+	_held = [load(TollFloor.SHADER), load(RingWave.SHADER), load(SaltChips.SHADER)]
 	_bell = bell
 	_limit = limit
 
@@ -112,6 +115,8 @@ func _send(time: float) -> void:
 		hit.poise_damage *= special[&"slam_ring_share"]
 		hit.weight = Defs.HitWeight.HEAVY
 		hit.damage_type = Defs.DamageType.RESONANCE
+	if _move.id == TOLL:
+		ring.hit_span = Vector2(EYE, INF)
 	_add(ring, _spot)
 	ring.start(hit, reach, special[&"toll_speed"], RING_HEIGHT, special[&"toll_thickness"])
 	if is_instance_valid(_floor):
