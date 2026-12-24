@@ -384,7 +384,7 @@
 | CHR-18 | 鐘割りのモデル | B | tools/blender/、assets/characters/bell_breaker/ | CHR-5 | B | 済 |
 | CHR-18b | 鐘割りのクリップ 11 | B | 同上 | CHR-18 | B | 済 |
 | ENM-3 | 灯持ち（火の玉・火だまり） | A | src/enemies/lantern_bearer/、projectile* | ENM-1、CHR-15b | G | 済 |
-| ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 未 |
+| ENM-4 | 塩の槍兵 | A | src/enemies/salt_lancer/ | ENM-1、CHR-17 | G | 進行中 |
 | ENM-5 | 鐘割り | A | src/enemies/bell_breaker/ | ENM-1、PLY-6、CHR-18b | G | 済 |
 | FX-2 | 火・塩・鐘の波・残響の回収・水面の効果 | A | src/fx/ | FX-1 | G | 未 |
 | UI-7 | 店と鍛冶の画面 | A | src/ui/shop/ | UI-2、SAV-3 | G | 済 |
@@ -396,7 +396,7 @@
 | AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 済 |
 | AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 済 |
 | AUD-6 | 槍兵・灯持ち・鐘割り・王の剣の波の音（26 ID・52 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
-| AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 進行中 |
+| AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 済 |
 | CHR-19 | 塩の聖女イゼルのモデル | B | tools/blender/、assets/characters/izel/ | CHR-10 | B | 進行中 |
 | CHR-20 | イゼルのクリップ 16 | B | 同上 | CHR-19 | B | 未 |
 | BOS-3 | イゼルの技 7 つ | A | src/bosses/izel/、data/ | BOS-2、PLY-6、FX-2、CHR-20 | G | 未 |
