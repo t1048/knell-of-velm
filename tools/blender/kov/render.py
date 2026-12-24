@@ -108,3 +108,57 @@ def contact(shots, cols, path, gap=4):
     im.save()
     bpy.data.images.remove(im)
     print("saved", path)
+
+
+def grid(cells, cols, path, cell=(1.9, 2.05), px=(300, 324), el=7):
+    """1 回の描画で、たくさんの姿勢を並べる (下見用。shot を並べるより約 5 倍速い)。
+    cells: [(横の角度, [(メッシュ, 置き方の行列), ...]), ...]。真横から見た正投影なので、床からの高さをそのまま読める。"""
+    from mathutils import Matrix
+    cam, lights = stage(floor=False)
+    sc, made = bpy.context.scene, []
+    rows = (len(cells) + cols - 1) // cols
+    e = np.radians(el)
+    m = bpy.data.materials.new("floor")
+    if m.node_tree is None:
+        m.use_nodes = True
+    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.06, .07, .078, 1)
+    tile = bpy.data.meshes.new("tile")
+    w, h = cell[0] * .485, .9
+    tile.from_pydata([(-w, -h, 0), (w, -h, 0), (w, h, 0), (-w, h, 0)], [], [(0, 1, 2, 3)])
+    tile.materials.append(m)
+    hide = [o for o in sc.objects if o.type == "MESH" and not o.hide_render]
+    for o in hide:
+        o.hide_render = True
+    for i, (az, obs) in enumerate(cells):
+        r, c = divmod(i, cols)
+        at = Matrix.Translation(((c - (cols - 1) / 2) * cell[0], 0, (rows - 1 - r) * cell[1] / np.cos(e)))
+        for me, mat in [(tile, Matrix())] + [(me, Matrix.Rotation(-np.radians(az), 4, "Z") @ mat) for me, mat in obs]:
+            o = bpy.data.objects.new("cell", me)
+            o.matrix_world = at @ mat
+            o.visible_shadow = me is not tile               # 上の段の床の影を、下の段へ落とさない
+            sc.collection.objects.link(o)
+            made.append(o)
+    for l in lights.children:                       # 灯りは、列ごとの向きの差が出ないよう太陽に替える
+        l.hide_render = True
+    for rot_, energy, color in (((50, 0, -38), 3.2, (1, .94, .85)), ((62, 0, 60), 1.1, (.6, .78, 1)), ((-55, 0, 25), 2.6, (.62, .85, 1))):
+        d = bpy.data.lights.new("sun", "SUN")
+        d.energy, d.color = energy, color
+        o = bpy.data.objects.new("sun", d)
+        o.rotation_euler = np.radians(rot_)
+        sc.collection.objects.link(o)
+        made.append(o)
+    mid = (rows - 1) * cell[1] / np.cos(e) / 2 + .86
+    cam.data.type, cam.data.ortho_scale, cam.data.clip_end = "ORTHO", max(cols * cell[0], rows * cell[1]), 200
+    cam.location = (0, -40 * np.cos(e), mid + 40 * np.sin(e))
+    cam.rotation_euler = (np.pi / 2 - e, 0, 0)
+    sc.render.resolution_x, sc.render.resolution_y = cols * px[0], rows * px[1]
+    sc.render.image_settings.file_format = "PNG"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    print("saved", path)
+    for o in made:
+        bpy.data.objects.remove(o)
+    for o in hide:
+        o.hide_render = False
+    cam.data.type = "PERSP"

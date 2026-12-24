@@ -89,9 +89,11 @@ class Sway:
         self.inertia = get("inertia", .25)          # root の移動 (ゲームのコードが進める分) を布がどれだけ受けるか
         self.cone0 = np.cos(np.radians(get("limit", 70)))[..., 0]       # 付け根の節が基準から振れてよい角度
         self.cone1 = np.cos(np.radians(get("fold", 42)))[..., 0]        # 節どうしの折れてよい角度
+        self.follow = get("follow", 0)              # 付け根の動きに、遅れずに付いていく割合 (短く軽い布が、落下や振り向きで板のように浮くのを防ぐ)
         self.behind = get("behind", 0)[..., 0] > 0                      # 親の骨から見て背中側に保つ
         # 前の腰布は、同じ側の太ももと膝当てより前に保つ (布の節が裾にしか無く、当たりの形だけでは膝が突き抜けるため)
         self.front = [(i, side) for i, c in enumerate(self.names) for side, tag in (("Left", "FL"), ("Right", "FR")) if c.startswith("Skirt" + tag)]
+        self.lap = any(rig.chains[self.names[i]].get("lap") for i, _ in self.front)      # うずくまる体: 腿が腹に付くほど曲がっても、裾を腿の上に寝かせ、後ろへ押し出さない
         self.par = [rig.chains[c]["parent"] for c in self.names]
         for i, c in enumerate(self.names):
             bs = [rig[b] for b in rig.chains[c]["bones"]]
@@ -110,12 +112,14 @@ class Sway:
 
         self.thigh_r = [np.minimum(.095, self._over_thigh(rest_G, s, self.rest[i, 1:])[0] - .002) for i, s in self.front]
 
-    @staticmethod
-    def _over_thigh(G, side, x):
+    def _over_thigh(self, G, side, x):
         """太ももの軸を通る面から、点 x がどれだけ前へ出ているか。返り値 (距離, 面の向き)。"""
         a, b = G[side + "UpperLeg"][1], G[side + "LowerLeg"][1]
         lat = G["Hips"][0][:, 0]
         n = norm(np.cross(b - a, lat))              # 太もも x 左右の軸 = 前向き
+        if self.lap:
+            back = G["Hips"][0][:, 1]
+            n = norm(n - back * max(0.0, float(n @ back)))
         return (x - a) @ n, n
 
     def _caps(self, G):
@@ -151,6 +155,8 @@ class Sway:
         H = np.stack([self.rig[p].head for p in self.par])
         plane = [[self._over_thigh(g, s, np.zeros(3)) for _, s in self.front] for g in seq]     # (−面の位置, 面の向き)
         hips = [(g["Hips"][1], g["Hips"][0]) for g in seq]
+        # 腿を前へ上げている度合い (lap の列だけ)。このとき、裾は腿に載って前へ倒れる
+        flex = [[float(smoothstep(.35, .75, norm(g[s + "LowerLeg"][1] - g[s + "UpperLeg"][1]) @ -g["Hips"][0][:, 1])) if self.lap else 0.0 for _, s in self.front] for g in seq]
         ymin = (self.rest[..., 1] - H[:, None, 1]) * .45
         x = tg[0][0].copy()
         prev = x.copy()
@@ -165,6 +171,9 @@ class Sway:
                 D = tg[f - 1][1] * (1 - k) + tg[f][1] * k
                 sh = (roots[f] - roots[f - 1]) / self.sub * (1 - drag * self.inertia[..., None])
                 x, prev = x + sh, prev + sh
+                if self.follow.any():
+                    mv = (tg[f][0][:, :1] - tg[f - 1][0][:, :1] - (roots[f] - roots[f - 1])) / self.sub * self.follow[..., None]
+                    x, prev = x + mv, prev + mv
                 v = (x - prev) / dt
                 if cling > 0:                                       # 体が急に回ったとき、布が跳ね上がる速さを抑える
                     slow = v * np.minimum(1, self.vmax / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6))
@@ -245,6 +254,12 @@ class Sway:
                         lat = norm(hips[f - 1][1][:, 0] * (1 - k) + hips[f][1][:, 0] * k)       # 横へは大きく流れない
                         side = (new[i, 1:] - q[i, 1:]) @ lat
                         new[i, 1:] -= (side - np.clip(side, -.05, .05))[:, None] * lat * stand
+                    for m, (i, _) in enumerate(self.front if self.lap else ()):
+                        fx = flex[f - 1][m] * (1 - k) + flex[f][m] * k
+                        if fx > 0:
+                            mv = np.maximum((new[i, 1:] - new[i, 0]) @ hb[:, 1] + .02, 0)[:, None] * hb[:, 1] * fx
+                            new[i, 1:] -= mv
+                            prev[i, 1:] -= mv
                     tight = 1 - stand                                   # .309 = cos 72 度、.766 = cos 40 度
                     bend = np.where(self.behind, self.cone1 * stand + .5 * tight, np.maximum(self.cone1, tight * .766))   # 外套は体の上でたためるように 60 度まで
                     ref = norm(np.einsum("cij,cj->ci", D, self.rest[:, 1] - self.rest[:, 0]))

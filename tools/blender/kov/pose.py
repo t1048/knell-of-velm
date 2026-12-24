@@ -49,16 +49,19 @@ class Solver:
     def note(self, key, val):
         self.report[key] = max(self.report.get(key, 0), val)
 
-    def solve(self, c):
-        """c: 名前 -> 値。返り値 {骨: (D, 頭の位置)}。揺れ骨は含まない。"""
-        g = self._solve(c, np.zeros(3))
+    def solve(self, c, only=""):
+        """c: 名前 -> 値。返り値 {骨: (D, 頭の位置)}。揺れ骨は含まない。
+        only: "torso" なら腕と脚、"arms" なら脚を、"legs" なら腕を解かない (下ごしらえ用。床合わせもしない)。"""
+        g = self._solve(c, np.zeros(3), only)
+        if only:
+            return g
         w = float(c["ground"][0])
         if w > 0:
             low = min((p + D @ np.asarray(o))[2] - r for D, p, o, r in ((*g[n], o, r) for n, o, r in CONTACTS))
             g = self._solve(c, np.array([0, 0, -low * w]))
         return g
 
-    def _solve(self, c, lift):
+    def _solve(self, c, lift, only=""):
         b, out = self.b, {}
         root = np.asarray(c["root"], float)
         out["Root"] = (np.eye(3), root)
@@ -82,7 +85,10 @@ class Solver:
         out["Head"] = (Dhead, pn + half @ (b["Head"].head - b["Neck"].head))
         chest = pc + Dc @ (self.chest0 - b["UpperChest"].head)
         for side, s in (("Left", 1), ("Right", -1)):
-            self._arm(c, out, side, s, Dc, pc, chest)
+            if only in ("", "arms"):
+                self._arm(c, out, side, s, Dc, pc, chest)
+            if only in ("torso", "arms"):
+                continue
             self._leg(c, out, side, s, Dh, ph, root)
         return out
 

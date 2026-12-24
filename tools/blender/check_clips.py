@@ -17,7 +17,8 @@ if ID != "player":
 rig, _ = import_module(ID + "_model").build_parts()
 sway = anim.Sway(rig)
 names = [a for a in sys.argv[1:] if not a.startswith("--")]
-for clip in import_module(ID + "_clips").build():
+make = import_module(ID + "_clips").build
+for clip in make(names) if names and make.__code__.co_argcount else make():
     if names and clip.name not in names:
         continue
     s = pose.Solver(rig)

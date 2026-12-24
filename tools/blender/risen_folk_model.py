@@ -97,7 +97,7 @@ def hem(rig):
     for n, th in (("SkirtFL_", 26), ("SkirtFR_", -26), ("SkirtBL_", 146), ("SkirtBR_", -146)):
         d = np.array([np.sin(th * B.DEG), -np.cos(th * B.DEG), 0])
         p0, low, fl = TORSO.at(th, .985, .026), (.52 if abs(th) < 90 else .46), (.050 if abs(th) < 90 else .035)
-        rig.add_chain(n, "Hips", [p0 + d * fl * f**.8 + UP * ((low - .985) * f) for f in (0, .5, 1)], z=d, limit=95 if abs(th) < 90 else 72, **ph)
+        rig.add_chain(n, "Hips", [p0 + d * fl * f**.8 + UP * ((low - .985) * f) for f in (0, .5, 1)], z=d, limit=95 if abs(th) < 90 else 72, lap=1, **ph)
     kw = dict(amp=.010, inner="strip", wet=False, strip=.3)
     f = B.panel(rig, "folk_shirt", -76, 60, TORSO, .995, .60, ["SkirtFR_", "SkirtFL_"], [-26, 26], [0, .5, 1], .050, 3, 11, 7, off=.020, seed=5, ragged=.10, name="hem", **kw)
     b = B.panel(rig, "folk_shirt", 72, 276, TORSO, .995, .52, ["SkirtBL_", "SkirtBR_"], [146, 214], [0, .5, 1], .045, 4, 13, 7, off=.028, seed=12, ragged=.14, name="hem", **kw)
@@ -131,7 +131,7 @@ def head(rig):
     t = np.linspace(0, 2 * np.pi, 15)
     out.append(tube(np.stack([np.sin(t) * .064, -np.cos(t) * .064, 1.496 + .004 * np.cos(t)], 1), .0065, "folk_rope", 5, caps=False, up=UP, name="tie").weight("Head"))
     # 結び目から前へ垂れる布の端 (揺れる)
-    rig.add_chain("Veil_", "Head", [(0, -.070, 1.492), (0, -.098, 1.400), (0, -.106, 1.300)], stiff=15.0, damp=3.0, grav=5.5, r=.02, inertia=.2, limit=100, fold=55)
+    rig.add_chain("Veil_", "Head", [(0, -.070, 1.492), (0, -.098, 1.400), (0, -.106, 1.300)], stiff=15.0, damp=8.0, grav=5.5, r=.02, inertia=.2, limit=100, fold=55, follow=.7)
     U, V = np.meshgrid(lin(-1, 1, 4), lin(0, 1, 8), indexing="xy")
     x = U * (.026 + .012 * smoothstep(0, .3, V) - .020 * V) - .012 + .012 * np.sin(V * 5)
     y = -np.interp(V, [0, .5, 1], [.070, .100, .108]) - .012 * np.cos(U * 7 + V * 1.5) * (.4 + V)
@@ -187,7 +187,7 @@ def limbs(rig):
     # 右の袖口から垂れる裂けた布 (揺れる)
     rw = rig["RightHand"].head
     p0 = rw - rig["RightLowerArm"].dir * .045 + np.array([0, .035, -.02])
-    rig.add_chain("RagR_", "RightLowerArm", [p0, p0 - UP * .11, p0 - UP * .22], stiff=14.0, damp=3.0, grav=5.5, r=.015, inertia=.2, limit=120, fold=60)
+    rig.add_chain("RagR_", "RightLowerArm", [p0, p0 - UP * .11, p0 - UP * .22], stiff=14.0, damp=8.0, grav=5.5, r=.015, inertia=.2, limit=120, fold=60, follow=.6)
     path = np.array([p0 + UP * .03, p0 - UP * .03, p0 + [.006, .004, -.09], p0 + [-.004, .002, -.15], p0 + [.004, 0, -.22]])
     rag = tube(path, [.010, .010, .009, .008, .004], "folk_shirt", 4, 3.2, up=FRONT, name="rag").weight(by_joints([("RightLowerArm", p0, -UP), ("RagR_1", p0 - UP * .11, -UP), ("RagR_2", None, None)], .03)).tint(wet=.9)
     return left + right + [rag]

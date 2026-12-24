@@ -8,11 +8,14 @@ blender --background --python tools/blender/build_<ID>.py -- [引数]
   --bake N   焼く画像の大きさ (既定は Character.bake)
   --reuse    前回の形と焼き込み (tools/blender/_tmp/<ID>.blend) を使い、動きと書き出しだけやり直す
   --sheets [名前,...]  動きのコマ並びの画像も出す (名前を省くと全部)
+  --fast     --sheets のコマ並びを、1 枚の描画にまとめる (下見用。1 クリップ約 1.5 秒)
+  --at 名前@秒@横の角度,...  好きな瞬間を並べる (--fast と同じ描き方。<--close-name>.png)
   --close 名前@秒@横@縦@高さ@距離,...  拡大画像を <--close-name>.png に並べる
   --shots 名  確認画像を置くフォルダ docs/screenshots/<名>/
   --no-glb   glb を書き出さない (動きの下見)
   --out 先   glb と中間生成物を、assets と _tmp でなく、このフォルダへ書く (作り直して比べるとき。普段の --reuse に影響しない)
 """
+import inspect
 import json
 import os
 import sys
@@ -38,7 +41,7 @@ class Character:
       EXTRA       (任意) このキャラクターだけの素材 {名前: (関数, 引数)}
       COLORS      (任意) 色違い {"b": {素材名: (関数, 引数)}, ...}。元の色は "a"。色の画像だけが増える
       LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
-    clips は Clip の並びを返す関数。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
+    clips は Clip の並びを返す関数 (引数 only に名前の並びを受けると、下見が速くなる)。先頭のクリップの 0 秒が、確認画像の姿勢になる (stand=False なら基準姿勢のまま)。"""
     id: str
     model: object
     clips: object
@@ -211,6 +214,28 @@ class Job:
             shots.append(render.shot(st, float(az), float(el), (0, -.15, float(z)), float(d), (640, 560), lens=60))
         self._save(shots, 3, opt("--close-name", "close"))
 
+    def snap(self, name, t):
+        """その瞬間の形を、骨から切り離したメッシュにする。返り値 [(メッシュ, 置き方), ...]。"""
+        self.pose(name, t)
+        dg = bpy.context.evaluated_depsgraph_get()
+        out = []
+        for ob in bpy.context.scene.objects:
+            if ob.type == "MESH" and not ob.hide_render and not ob.name.startswith("floor"):
+                ev = ob.evaluated_get(dg)
+                out.append((bpy.data.meshes.new_from_object(ev, depsgraph=dg), ev.matrix_world.copy()))
+        return out
+
+    def fast(self, only):
+        for clip in self.clips:
+            if not only or clip.name in only:
+                at = [clip.length * i / (12 if clip.loop else 11) for i in range(12)]
+                snaps = [self.snap(clip.name, t) for t in at]
+                render.grid([(az, s) for az in (35, 90) for s in snaps], 6, os.path.join(self.shots, f"clip_{clip.name}.png"))
+
+    def moments(self, spec):
+        cells = [(float(az), self.snap(n, float(t))) for n, t, az in (x.split("@") for x in spec.split(","))]
+        render.grid(cells, min(6, len(cells)), os.path.join(self.shots, opt("--close-name", "at") + ".png"))
+
     def sheets(self, only):
         """各クリップを 12 コマずつ、斜め前と横から並べる。"""
         st, n = render.stage(), 12
@@ -226,13 +251,26 @@ class Job:
             self._save(shots, 6, f"clip_{clip.name}")
 
 
+def some(make, want):
+    """クリップの並びを作る。make が引数 only を取るなら、要るものだけ計算させる。"""
+    if not want:
+        return make()
+    clips = make(want) if inspect.signature(make).parameters else make()
+    return [c for c in clips if c.name in want] or clips
+
+
 def run(ch):
     t0 = time.time()
 
     def lap(s):
         print("LAP", s, round(time.time() - t0, 1), "s")
     job = Job(ch)
-    clips = ch.clips()
+    want = None
+    if "--no-glb" in ARGS and "--reuse" in ARGS:        # 下見は、画像を出すクリップだけ計算する
+        want = [x.split("@")[0] for f in ("--sheets", "--close", "--at") if f in ARGS for x in ARGS[ARGS.index(f) + 1:][:1] for x in x.split(",")]
+    elif "--look" in ARGS:
+        want = ["idle"]
+    clips = some(ch.clips, want)
     if "--reuse" in ARGS and os.path.exists(job.cache):
         job.load()
     else:
@@ -249,9 +287,6 @@ def run(ch):
         job.split()
         bpy.ops.wm.save_as_mainfile(filepath=job.cache)
         lap("焼き込み")
-    if "--no-glb" in ARGS:                              # 下見は、画像を出すクリップだけ計算する
-        want = [x.split("@")[0] for f in ("--sheets", "--close") if f in ARGS for x in ARGS[ARGS.index(f) + 1:][:1] for x in x.split(",")]
-        clips = [c for c in clips if c.name in want] or clips
     info = job.animate(clips)
     lap("動き")
     if "--no-glb" not in ARGS:
@@ -267,11 +302,15 @@ def run(ch):
         only = ARGS[k + 1].split(",") if k + 1 < len(ARGS) and not ARGS[k + 1].startswith("--") else None
         job.hold()
         if only is None or set(only) - set(ch.extra_sheets):
-            job.sheets(only)
+            (job.fast if "--fast" in ARGS else job.sheets)(only)
         for n, fn in ch.extra_sheets.items():
             if only is None or n in only:
                 fn(job)
         lap("コマ並び")
+    if "--at" in ARGS:
+        job.hold()
+        job.moments(opt("--at", ""))
+        lap("瞬間")
     if "--close" in ARGS:
         job.hold()
         job.closeups(opt("--close", ""))
