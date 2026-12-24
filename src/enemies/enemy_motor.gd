@@ -8,6 +8,7 @@ const FLOOR_MASK := 0b11  ## world と world_low
 const REPATH := 0.3  ## 道を探し直す間隔 秒
 const REPATH_MOVE := 0.8  ## 行き先がこれだけ動いたら、すぐ探し直す m
 const CORNER := 0.35  ## 曲がり角に着いたとみなす距離 m
+const BARRED := 1.5  ## 道の終わりが行き先からこれより離れていれば、届いていないとみなす m
 const LEDGE_DROP := 0.9  ## 先の床がこれより低ければ、落ちる場所とみなす m
 const PUSH_SPEED := 1.0  ## 仲間から離れる速さの上限 m/s
 const PROBE_INSET := 0.04  ## 段の縁から、これだけ奥の高さを段の高さとする m
@@ -20,6 +21,7 @@ var _world: PlayerTuning
 var _tuning: EnemyTuning
 var _min_floor_y: float = 0.0
 var _path := PackedVector3Array()
+var _barred: bool = false  ## 道の終わりが、行き先に届いていないか
 var _corner: int = 0
 var _goal: Vector3 = Vector3.INF
 var _repath: float = 0.0
@@ -64,6 +66,7 @@ func reset() -> void:
 	_last_yaw = _body.rotation.y
 	_turn_rate = 0.0
 	_body.get_anim().position.y = 0.0
+	_barred = false
 
 
 func is_grounded() -> bool:
@@ -78,6 +81,11 @@ func get_turn_rate() -> float:
 ## 進もうとしているのに、壁や縁でしばらく進めていないか。
 func is_stuck(seconds: float = 0.35) -> bool:
 	return _stuck >= seconds
+
+
+## 今の行き先まで、道が続いていないか（灯鐘の部屋・閉じた扉の向こうなど）。
+func is_barred() -> bool:
+	return _barred
 
 
 # --- 状態が呼ぶ ---
@@ -226,6 +234,7 @@ func _update_path(point: Vector3, delta: float) -> void:
 		_path = NavigationServer3D.map_get_path(
 				_body.get_world_3d().navigation_map, _body.global_position, point, true)
 		_corner = mini(1, _path.size() - 1) if not _path.is_empty() else 0
+		_barred = not _path.is_empty() and _flat(_path[-1] - point).length() > BARRED
 	while _corner < _path.size() - 1 and _flat(_path[_corner] - _body.global_position).length() < CORNER:
 		_corner += 1
 

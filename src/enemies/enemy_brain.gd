@@ -9,11 +9,14 @@ const LEVEL := 1.2  ## 技を出すのは、相手との高さの差がこれ以
 const GUARDED_TIME := 0.5  ## 相手がこれだけ続けて盾を構えていたら、崩す技を選びやすくする 秒
 const PRESS_SHARE := 0.5  ## 盾を構え続ける相手には、次の技までの間をこの割合に縮める（崩す技を持つ敵）
 const SEIZE_MARGIN := 0.8  ## 攻めどきを突くのは、間合いの外側からこれだけ離れた所まで m
+const BARRED_TIME := 4.0  ## 相手が道の届かない所（灯鐘の部屋など）にいるまま、これだけたったら持ち場へ戻る 秒
+const BARRED_RANGE := 2.8  ## 道が届かなくても、これより近ければ戦い続ける m
 const CALL_DELAY := Vector2(0.25, 0.7)  ## 仲間の知らせを聞いてから気づくまでの秒
 
 var _enemy: EnemyBase
 var _known: Vector3  ## 最後に分かっている、相手の場所
 var _unseen: float = 0.0  ## 続けて見えていない秒
+var _barred: float = 0.0  ## 道が届かないまま、続けて過ぎた秒
 var _wait: float = 0.0  ## 次に攻めるまでの秒
 var _plan: MoveData  ## 順番を取った時に決めた技。順番が無ければ null
 var _plan_time: float = 0.0
@@ -36,6 +39,7 @@ func setup(enemy: EnemyBase) -> void:
 func reset() -> void:
 	drop_turn()
 	_unseen = 0.0
+	_barred = 0.0
 	_wait = 0.0
 	_cooldowns.clear()
 	_last = &""
@@ -74,6 +78,7 @@ func notice(target: ActorBase, reason: StringName) -> void:
 	_call_wait = -1.0
 	_known = target.global_position
 	_unseen = 0.0
+	_barred = 0.0
 	_enemy.get_senses().mark_seen()
 	_enemy.set_target(target)
 	if state.name == EnemyBase.DORMANT:
@@ -158,10 +163,11 @@ func _follow(delta: float) -> void:
 	_unseen = 0.0 if _enemy.get_senses().track(target, delta) else _unseen + delta
 	if not is_lost():
 		_known = target.global_position
+	_barred = _barred + delta if _enemy.get_motor().is_barred() and get_distance() > BARRED_RANGE else 0.0
 	if not state.can_leave():
 		return
 	var data := _enemy.get_enemy_data()
-	if _enemy.global_position.distance_to(_enemy.get_home().origin) > data.leash_range:
+	if _enemy.global_position.distance_to(_enemy.get_home().origin) > data.leash_range or _barred >= BARRED_TIME:
 		give_up()
 	elif _unseen >= data.lose_time and state.name != EnemyBase.SEARCH:
 		state.machine.request(EnemyBase.SEARCH)

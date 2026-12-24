@@ -48,7 +48,8 @@ func _physics_process(delta: float) -> void:
 	_still = maxf(_still - delta, 0.0)
 	var player := Game.get_player()
 	var far := player == null or player.global_position.distance_to(global_position) > NEAR
-	_anim.play_loop(&"idle", 0.0 if far or _still > 0.0 else PACE)
+	_anim.process_mode = Node.PROCESS_MODE_DISABLED if far else Node.PROCESS_MODE_INHERIT
+	_anim.play_loop(&"idle", 0.0 if _still > 0.0 else PACE)
 
 
 func _dress() -> void:
