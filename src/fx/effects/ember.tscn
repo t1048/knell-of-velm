@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/burst.gdshader" id="burst"]
+[ext_resource type="Shader" path="res://assets/fx/burst_draw.gdshader" id="burst_draw"]
+[ext_resource type="Shader" path="res://assets/fx/fire_flash.gdshader" id="flash"]
+
+[sub_resource type="ShaderMaterial" id="move"]
+render_priority = 0
+shader = ExtResource("burst")
+shader_parameter/speed = Vector2(1.5, 6.0)
+shader_parameter/spread = 80.0
+shader_parameter/radius = 0.12
+shader_parameter/gravity = 8.0
+shader_parameter/drag = 2.4
+shader_parameter/life = Vector2(0.25, 0.75)
+shader_parameter/size = Vector2(0.018, 0.045)
+
+[sub_resource type="ShaderMaterial" id="draw"]
+render_priority = 0
+shader = ExtResource("burst_draw")
+shader_parameter/tint = Color(1.0, 0.62, 0.3, 1)
+shader_parameter/tint_end = Color(0.75, 0.16, 0.03, 1)
+shader_parameter/energy = 1.8
+shader_parameter/opacity = 1.0
+shader_parameter/stretch = 0.025
+shader_parameter/softness = 0.4
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("draw")
+
+[sub_resource type="ShaderMaterial" id="m_flash"]
+render_priority = 0
+shader = ExtResource("flash")
+
+[sub_resource type="QuadMesh" id="q_flash"]
+material = SubResource("m_flash")
+size = Vector2(2.2, 2.2)
+
+[node name="Ember" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 3
+seconds = 0.75
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 44
+lifetime = 0.75
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+process_material = SubResource("move")
+draw_pass_1 = SubResource("quad")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("q_flash")

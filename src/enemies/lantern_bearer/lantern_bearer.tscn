@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://src/enemies/lantern_bearer/lantern_bearer.gd" id="2_bearer"]
+[ext_resource type="Script" path="res://src/enemies/lantern_bearer/bearer_brain.gd" id="3_brain"]
+[ext_resource type="Script" path="res://src/enemies/lantern_bearer/bearer_lamp.gd" id="4_lamp"]
+[ext_resource type="Script" path="res://src/enemies/lantern_bearer/bearer_chase.gd" id="5_chase"]
+[ext_resource type="Script" path="res://src/enemies/lantern_bearer/bearer_recover.gd" id="6_recover"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="7_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_lantern"]
+radius = 0.13
+height = 0.7
+
+[node name="LanternBearer" instance=ExtResource("1_enemy")]
+script = ExtResource("2_bearer")
+actor_id = &"lantern_bearer"
+lock_height = 1.15
+
+[node name="lantern" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+script = ExtResource("7_hitbox")
+actor = NodePath("../..")
+bone_name = &"Lamp_1"
+shape = SubResource("Capsule_lantern")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.325, 0)
+
+[node name="Brain" parent="." index="5"]
+script = ExtResource("3_brain")
+
+[node name="Looks" parent="." index="8"]
+outfits = PackedStringArray("0:", "1:Salt,Lamps")
+mixed = false
+
+[node name="chase" parent="StateMachine" index="5"]
+script = ExtResource("5_chase")
+
+[node name="recover" parent="StateMachine" index="8"]
+script = ExtResource("6_recover")
+
+[node name="Lamp" type="Node" parent="."]
+script = ExtResource("4_lamp")

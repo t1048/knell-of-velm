@@ -2,15 +2,22 @@ extends Node
 ## 粒子などの効果のプール（architecture.md 5.11）。毎回作って捨てず、使い回す。
 ## 命中などの出来事に合わせて出すのは、子の FeelDirector（src/fx/feel_director.gd）。
 ## 効果を足すとき: src/fx/effects/<ID>.tscn（根は FxEffect）を作り、IDS に足す。
-# STUB: FX-2 … shockwave・art_clear_aura・ember・fire_pool・echo_rise・heal・bell_glow はまだ無い。
+# STUB: FX-2 … shockwave・art_clear_aura・echo_rise・heal・bell_glow はまだ無い。火だまりは効果でなく、当たる物（src/enemies/lantern_bearer/fire_pool.gd）。
 # 無い効果は debug ビルドで 1 回だけ警告する。
 
 const PATH := "res://src/fx/effects/%s.tscn"
 const IDS: Array[StringName] = [
 	&"spark", &"splash", &"salt_burst", &"dust", &"parry_ring", &"shield_mark", &"warn",
-	&"ripple", &"wade",
+	&"ripple", &"wade", &"ember", &"douse",
 ]
 const WARN := &"warn"
+## 火の材質と形。起動のときに本体のスレッドで読んでおく。区域と一緒に裏で初めて読むと、終了時に漏れの知らせが出る。
+const FIRE: Array[Resource] = [
+	preload("res://assets/fx/flame.gdshader"), preload("res://assets/fx/fire_floor.gdshader"),
+	preload("res://assets/fx/fire_ball.gdshader"),
+]
+
+var fire_lights := FireLights.new()  ## 同時に灯る火の光を絞る
 
 var _pools: Dictionary[StringName, Array] = {}  ## ID → FxEffect の並び
 var _warned: Dictionary[StringName, bool] = {}
@@ -30,6 +37,7 @@ func _ready() -> void:
 		_pools[id] = pool
 	add_child(FeelDirector.new())
 	add_child(WaterFeet.new())
+	add_child(fire_lights)
 
 
 func spawn(id: StringName, position: Vector3, direction: Vector3 = Vector3.UP) -> void:

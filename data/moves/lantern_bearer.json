@@ -22,7 +22,7 @@
       "track_until": 0.75,
       "damage": 80.0, "damage_type": "fire", "poise": 24.0, "guard_stamina": 20.0,
       "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.06,
-      "range": [4.0, 16.0], "angle": 30.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "range": [3.0, 16.0], "angle": 30.0, "weight_ai": 1.0, "cooldown": 0.0,
       "events": [[0.0, "sfx", "bearer_windup"], [0.0, "lamp", "0.5,0.15"], [0.18, "lamp", "2.4,0.5"], [0.2, "shell", "show"], [0.8, "foot", "L"], [0.82, "sfx", "fire_throw"], [0.85, "throw", "WeaponR"], [0.86, "lamp", "0.6,0.15"], [1.15, "lamp", "1.0,0.4"], [1.45, "foot", "L"]]
     },
     "atk_pour": {

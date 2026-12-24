@@ -75,11 +75,15 @@ func _find_surface(actor: ActorBase, at: Vector3) -> Vector3:
 	var ground := actor.get_world_3d().direct_space_state.intersect_ray(query)
 	if ground.is_empty():
 		return Vector3.INF
-	var body := ground["collider"] as Object
 	var bed: float = (ground["position"] as Vector3).y
-	var water := bed + DEPTH if body.get_meta(&"surface", &"stone") == &"water" else -INF
-	if body.has_meta(&"water_y"):
-		water = body.get_meta(&"water_y")
+	var water := get_water_height(ground["collider"] as Object, bed)
 	if water - bed < SHALLOWEST:
 		return Vector3.INF
 	return Vector3(at.x, water + LIFT, at.z)
+
+
+## 床の当たり ground の、高さ bed の所にある水面の高さ。水が無ければ -INF。火が水で消えるかも、これで見る。
+static func get_water_height(ground: Object, bed: float) -> float:
+	if ground.has_meta(&"water_y"):
+		return ground.get_meta(&"water_y")
+	return bed + DEPTH if ground.get_meta(&"surface", &"stone") == &"water" else -INF

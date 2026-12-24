@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/burst.gdshader" id="burst"]
+[ext_resource type="Shader" path="res://assets/fx/burst_draw.gdshader" id="burst_draw"]
+
+[sub_resource type="ShaderMaterial" id="move"]
+render_priority = 0
+shader = ExtResource("burst")
+shader_parameter/speed = Vector2(0.8, 2.2)
+shader_parameter/spread = 50.0
+shader_parameter/radius = 0.5
+shader_parameter/gravity = -9.0
+shader_parameter/drag = 1.6
+shader_parameter/life = Vector2(0.6, 1.3)
+shader_parameter/grow = 1.6
+shader_parameter/puff_share = 1.0
+shader_parameter/puff_size = Vector2(0.35, 0.8)
+shader_parameter/puff_speed = 1.0
+shader_parameter/puff_gravity = 0.1
+
+[sub_resource type="ShaderMaterial" id="draw"]
+render_priority = 0
+shader = ExtResource("burst_draw")
+shader_parameter/tint = Color(0.55, 0.63, 0.66, 1)
+shader_parameter/tint_end = Color(0.3, 0.38, 0.42, 1)
+shader_parameter/energy = 0.6
+shader_parameter/puff_opacity = 0.34
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("draw")
+
+[node name="Douse" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 2
+seconds = 1.3
+
+[node name="Steam" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.3
+one_shot = true
+explosiveness = 0.9
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-3, -2, -3, 6, 7, 6)
+process_material = SubResource("move")
+draw_pass_1 = SubResource("quad")

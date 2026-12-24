@@ -163,7 +163,7 @@ func _follow(delta: float) -> void:
 	_unseen = 0.0 if _enemy.get_senses().track(target, delta) else _unseen + delta
 	if not is_lost():
 		_known = target.global_position
-	_barred = _barred + delta if _enemy.get_motor().is_barred() and get_distance() > BARRED_RANGE else 0.0
+	_barred = _barred + delta if _is_barred() and get_distance() > BARRED_RANGE else 0.0
 	if not state.can_leave():
 		return
 	var data := _enemy.get_enemy_data()
@@ -171,6 +171,11 @@ func _follow(delta: float) -> void:
 		give_up()
 	elif _unseen >= data.lose_time and state.name != EnemyBase.SEARCH:
 		state.machine.request(EnemyBase.SEARCH)
+
+
+## 相手が、歩いて行けない所にいるか。寄らずに戦う種類は上書きする。
+func _is_barred() -> bool:
+	return _enemy.get_motor().is_barred()
 
 
 ## 追う限界まで離れた直後に気づき直して、境目で行き来するのを防ぐ。

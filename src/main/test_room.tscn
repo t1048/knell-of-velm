@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/main/test_room.gd" id="1_room"]
+[ext_resource type="Script" path="res://src/main/test_dark.gd" id="1_dark"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="2_director"]
 [ext_resource type="PackedScene" path="res://src/main/lock_dummy.tscn" id="3_dummy"]
 [ext_resource type="Script" path="res://src/enemies/enemy_spawn.gd" id="4_spawn"]
@@ -249,6 +250,66 @@ albedo_color = Color(0.03, 0.075, 0.09, 1)
 roughness = 0.12
 metallic_specular = 0.6
 
+[sub_resource type="BoxMesh" id="BoxMesh_a1x10x11"]
+size = Vector3(1, 10, 11)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a1x10x11"]
+size = Vector3(1, 10, 11)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a1x10x19"]
+size = Vector3(1, 10, 19)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a1x10x19"]
+size = Vector3(1, 10, 19)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a1x5x4"]
+size = Vector3(1, 5, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a1x5x4"]
+size = Vector3(1, 5, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a21x1x16"]
+size = Vector3(21, 1, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a21x1x16"]
+size = Vector3(21, 1, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a20x1x4"]
+size = Vector3(20, 1, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a20x1x4"]
+size = Vector3(20, 1, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a22x1x22"]
+size = Vector3(22, 1, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a22x1x22"]
+size = Vector3(22, 1, 22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a22x7x1"]
+size = Vector3(22, 7, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a22x7x1"]
+size = Vector3(22, 7, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a1x7x20"]
+size = Vector3(1, 7, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a1x7x20"]
+size = Vector3(1, 7, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a1_2x5x1_2"]
+size = Vector3(1.2, 5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a1_2x5x1_2"]
+size = Vector3(1.2, 5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dark"]
+size = Vector3(20, 6, 20)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_basin"]
+size = Vector2(20, 4)
+
 [node name="TestRoom" type="Node3D"]
 script = ExtResource("1_room")
 region_id = &"test_room"
@@ -375,17 +436,173 @@ material_override = SubResource("ShaderMaterial_wall")
 [node name="Shape" type="CollisionShape3D" parent="Geometry/WallWest"]
 shape = SubResource("BoxShape3D_1x10x34")
 
-[node name="WallEast" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -8)
+[node name="WallEastNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -19.5)
 collision_mask = 0
 metadata/surface = &"stone"
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEast"]
-mesh = SubResource("BoxMesh_1x10x34")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEastNorth"]
+mesh = SubResource("BoxMesh_a1x10x11")
 material_override = SubResource("ShaderMaterial_wall")
 
-[node name="Shape" type="CollisionShape3D" parent="Geometry/WallEast"]
-shape = SubResource("BoxShape3D_1x10x34")
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallEastNorth"]
+shape = SubResource("BoxShape3D_a1x10x11")
+
+[node name="WallEastSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -0.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEastSouth"]
+mesh = SubResource("BoxMesh_a1x10x19")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallEastSouth"]
+shape = SubResource("BoxShape3D_a1x10x19")
+
+[node name="WallEastOver" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 6.5, -12)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallEastOver"]
+mesh = SubResource("BoxMesh_a1x5x4")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallEastOver"]
+shape = SubResource("BoxShape3D_a1x5x4")
+
+[node name="DarkFloor" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, -0.5, -10)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkFloor"]
+mesh = SubResource("BoxMesh_a21x1x16")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkFloor"]
+shape = SubResource("BoxShape3D_a21x1x16")
+
+[node name="DarkBasin" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -0.8, -20)
+collision_mask = 0
+metadata/surface = &"water"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkBasin"]
+mesh = SubResource("BoxMesh_a20x1x4")
+material_override = SubResource("ShaderMaterial_steep")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkBasin"]
+shape = SubResource("BoxShape3D_a20x1x4")
+
+[node name="DarkRoof" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 5.5, -12)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkRoof"]
+mesh = SubResource("BoxMesh_a22x1x22")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkRoof"]
+shape = SubResource("BoxShape3D_a22x1x22")
+
+[node name="DarkNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2, -22.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkNorth"]
+mesh = SubResource("BoxMesh_a22x7x1")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkNorth"]
+shape = SubResource("BoxShape3D_a22x7x1")
+
+[node name="DarkSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2, -1.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkSouth"]
+mesh = SubResource("BoxMesh_a22x7x1")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkSouth"]
+shape = SubResource("BoxShape3D_a22x7x1")
+
+[node name="DarkEast" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 2, -12)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkEast"]
+mesh = SubResource("BoxMesh_a1x7x20")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkEast"]
+shape = SubResource("BoxShape3D_a1x7x20")
+
+[node name="DarkPillar1" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2.5, -15)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkPillar1"]
+mesh = SubResource("BoxMesh_a1_2x5x1_2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkPillar1"]
+shape = SubResource("BoxShape3D_a1_2x5x1_2")
+
+[node name="DarkPillar2" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2.5, -8)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkPillar2"]
+mesh = SubResource("BoxMesh_a1_2x5x1_2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkPillar2"]
+shape = SubResource("BoxShape3D_a1_2x5x1_2")
+
+[node name="DarkPillar3" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2.5, -11.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkPillar3"]
+mesh = SubResource("BoxMesh_a1_2x5x1_2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkPillar3"]
+shape = SubResource("BoxShape3D_a1_2x5x1_2")
+
+[node name="DarkPillar4" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 2.5, -6)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkPillar4"]
+mesh = SubResource("BoxMesh_a1_2x5x1_2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkPillar4"]
+shape = SubResource("BoxShape3D_a1_2x5x1_2")
+
+[node name="DarkPillar5" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 2.5, -15.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/DarkPillar5"]
+mesh = SubResource("BoxMesh_a1_2x5x1_2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/DarkPillar5"]
+shape = SubResource("BoxShape3D_a1_2x5x1_2")
 
 [node name="WallNorth" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -24.5)
@@ -659,6 +876,12 @@ enemy_id = &"risen_soldier"
 spawn_id = &"test.spawn.soldier_02"
 region_scale_id = &"a_shore"
 
+[node name="Lantern1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 32, 0, -11)
+script = ExtResource("4_spawn")
+enemy_id = &"lantern_bearer"
+spawn_id = &"test.spawn.lantern_01"
+
 [node name="LockDummies" type="Node3D" parent="."]
 editor_description = "防げない攻撃（赤橙の光）を確かめるための仮の相手。防げない技を持つ敵（ENM-5）が来たら消す"
 
@@ -752,6 +975,20 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -6, -17)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_water")
 surface_material_override/0 = SubResource("Material_water")
+
+[node name="Dark" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.5, 2, -12)
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_dark")
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Dark"]
+shape = SubResource("BoxShape3D_dark")
+
+[node name="Basin" type="MeshInstance3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, -0.03, -20)
+mesh = SubResource("PlaneMesh_basin")
+material_override = SubResource("Material_water")
 
 [node name="Markers" type="Node3D" parent="."]
 

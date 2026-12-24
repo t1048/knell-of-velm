@@ -14,6 +14,8 @@ const PUSH_SPEED := 1.0  ## 仲間から離れる速さの上限 m/s
 const PROBE_INSET := 0.04  ## 段の縁から、これだけ奥の高さを段の高さとする m
 const SKIN := 0.02
 const SMOOTH_TIME := 0.09  ## 段で跳んだ高さを、見た目だけ遅らせてならす時定数 秒
+const WALK_SLACK := 0.12  ## can_walk で、歩ける面からのずれの上限 m
+const WALK_RISE := 0.5  ## can_walk で、調べる 2 点の高さの差の上限 m
 const STUCK_SPEED := 0.15  ## 進もうとしているのに、これより遅ければ引っかかっている m/s
 
 var _body: EnemyBase
@@ -86,6 +88,20 @@ func is_stuck(seconds: float = 0.35) -> bool:
 ## 今の行き先まで、道が続いていないか（灯鐘の部屋・閉じた扉の向こうなど）。
 func is_barred() -> bool:
 	return _barred
+
+
+## direction（長さ 1）へ distance m 先まで、床が続いているか。縁と壁からは体の半径だけ離れた所までしか、歩ける面が無い。
+func can_walk(direction: Vector3, distance: float) -> bool:
+	var map := _body.get_world_3d().navigation_map
+	var last := _body.global_position.y
+	for share: float in [0.5, 1.0]:
+		var at := _body.global_position + direction * distance * share
+		at.y = last
+		var near := NavigationServer3D.map_get_closest_point(map, at)
+		if _flat(near - at).length() > WALK_SLACK or absf(near.y - last) > WALK_RISE:
+			return false
+		last = near.y
+	return true
 
 
 # --- 状態が呼ぶ ---

@@ -106,6 +106,18 @@ func crowds_front(enemy: EnemyBase) -> bool:
 				and rad_to_deg(theirs.angle_to(mine)) < _tuning.spread_angle)
 
 
+## asker から to までの線の、width m 以内に仲間が立っているか（投げる敵が、仲間の背に当てないように）。
+func blocks_lane(asker: EnemyBase, to: Vector3, width: float) -> bool:
+	var lane := _flat(to - asker.global_position)
+	var way := lane.normalized()
+	return _enemies.any(func(other: EnemyBase) -> bool:
+		if other == asker or not other.is_alive() or other.is_resting():
+			return false
+		var gap := _flat(other.global_position - asker.global_position)
+		var along := gap.dot(way)
+		return along > 0.0 and along < lane.length() and (gap - way * along).length() < width)
+
+
 ## 近い仲間から離れる向きと強さ（0〜1）。
 func get_separation(enemy: EnemyBase) -> Vector3:
 	var away := Vector3.ZERO
