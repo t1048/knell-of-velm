@@ -17,7 +17,22 @@
 
 - 形: 鐘形の兜（上の輪・いぼ・帯・閉じた面頬）、胸の割れた小鐘、真鍮の胸当て・肩当て・籠手・すね当て、黒い鉄の腰板、藍の袖と腰布、青緑の外套と肩の重ね布（背に割れた鐘と波の紋、裾に潮の白い線）。
 - 盾は鐘の輪郭、直剣は鍔と柄頭が鐘。物語の中心を、遠目でも分かる形で繰り返す。
-- 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）、道具と演出 9（CHR-6: `strike_bell`・`kneel_loop`・`kneel_up`・`push`・`pickup`・`weapon_swap`・`art_shockwave`・`art_clear`・`ring_great_bell`）。計 40。残りは大鉈・長槍・王の剣の 11。
+- 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）、道具と演出 9（CHR-6: `strike_bell`・`kneel_loop`・`kneel_up`・`push`・`pickup`・`weapon_swap`・`art_shockwave`・`art_clear`・`ring_great_bell`）。大鉈 5（CHR-13: `cleaver_light_1`・`cleaver_light_2`・`cleaver_heavy`・`cleaver_run`・`cleaver_dodge`）。計 45。残りは長槍・王の剣の 6。
+- 外套の色（CHR-13、D-027）: `cloak`・`cloak_back`・`cowl` を線形で約 0.55 倍にした。裾の塩の線・背の紋・濡れたつや・兜と肩の真鍮・藍の布は前のまま。岸での見え方の表は art.md 11 章。
+
+### 10.1 大鉈 `cleaver`（CHR-13）
+
+- 物語: 塩漬け蔵の道具。身は錆びて黒く、背は叩かれて波打つ。刃の帯だけがよく研いで白い。木の柄は脂で黒く照り、金具の際に塩が吹いている。
+- 形: 握りから先まで 1.00 m、幅 0.09（根元の先）→ 0.24 m（先）。先へ向かって鐘の口のように開く。先の近くに、壁に掛けるための鐘形の穴（高さ 0.10 m）。鍔は無い。三角形 1,570、画像 1024 が 3 枚。
+- 作り直し: `build_weapons.py -- cleaver`（`--shots chr13` で画像の置き場所）。道具の絵は `tools/ui/make_items.py`。
+- 塩漬け蔵（B-h）で台に刺して見せるときは、`cleaver.glb` を +Y（刃先）を下へ向けて置く。掛け穴のある先が台に沈むので、沈める深さは 0.12 m まで（それより深いと穴が隠れる）。
+
+PLY-7 の人へ:
+
+- 5 つとも `data/moves/player.json` の長さと一致している。判定・溜め・打ち消しの時刻は変えていない。
+- 判定の形は、今のカプセル（長さ = `blade_length`）では刃の幅が入らない。見た目は切る側へ 0.18 m 広い。
+- 致命と背後攻撃は、直剣と同じクリップで刃が胴の中心（軸から 0.03 m、高さ 1.06〜1.26 m）を通り、背へ 0.4 m ほど抜ける。位置を直す必要は無い。気になる所は 3 つ: 幅の広い刃が 0.48 秒に相手の肩口と自分の盾の縁にかかる／鉈で「突く」こと自体が、道具の形に合わない／背後攻撃の 0.85〜1.08 秒に、民の手が刃に重なる。専用の動き（肩口へ叩き込む）にするかは PLY-7 で決める。
+- 強 → 軽 1 のつなぎは姿勢の差が最大 87 度（直剣の強 → 1 は 146 度）。つなぎの 0.08 秒で足りるかを、動かして見る。
 
 ## 11. 潮起きの民の記録（CHR-4・CHR-5）
 
