@@ -422,6 +422,19 @@ def bake(ob, size, samples, outdir, prefix, colors=None, extra=None):
     return images
 
 
+def void(name):
+    """光の計算をしない黒 (glb の KHR_materials_unlit)。黒い布や金属は、すぐ横の灯の反射で茶色く浮くため。"""
+    m = bpy.data.materials.new(name)
+    if m.node_tree is None:
+        m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    out, b = t.nodes.new("ShaderNodeOutputMaterial"), t.nodes.new("ShaderNodeBackground")      # 背景のシェーダーを、書き出しが unlit として扱う
+    b.inputs["Color"].default_value = (0.0006, 0.0008, 0.0011, 1)
+    t.links.new(b.outputs[0], out.inputs[0])
+    return m
+
+
 def apply_baked(images, name, loaded, color="color"):
     """焼いた画像を使う素材を作る。loaded: 読み込み済みの画像 (素材どうしで共有する)。"""
     m = bpy.data.materials.new(name)

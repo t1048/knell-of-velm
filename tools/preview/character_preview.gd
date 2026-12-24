@@ -18,6 +18,7 @@ extends Node3D
 ##   --mode=layer         歩き・横歩き・後ろ歩きに、盾の構えを上半身だけ重ねて撮る (upper_layer.gd)
 ##   --mode=moves         敵とボスの技を、data の時刻と前進のとおりに撮る: 構えの見分け、技ごとのコマ並び、移動・崩れ・登場・撃破 (boss_moves.gd)
 ##   --mode=npc           話せる 3 人を、荷の 4 段階・道具の拡大・主人公や民との並び (明るい所・暗い所・灯鐘のそば) で撮る (npc_stage.gd。--character は eda でよい)
+##   --mode=lantern       光る持ち物の敵 (灯持ち) を、灯の強さ 3 段、真っ暗な所の 8・14・25 m、灯鐘や他の敵との並びで撮る (lantern_stage.gd)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
@@ -103,6 +104,8 @@ func _ready() -> void:
 		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().herd(self)
 	elif _mode == "npc":
 		await (load("res://tools/preview/npc_stage.gd") as GDScript).new().run(self)
+	elif _mode == "lantern":
+		await (load("res://tools/preview/lantern_stage.gd") as GDScript).new().run(self)
 	elif _mode == "cast":
 		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().cast(self)
 	elif _mode == "lineup":

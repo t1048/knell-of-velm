@@ -1,0 +1,72 @@
+{
+  "character": "lantern_bearer",
+  "clips": {
+    "idle": {
+      "length": 2.8,
+      "loop": true
+    }
+  },
+  "sway": [
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 84
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 84
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 68
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 68
+    },
+    {
+      "root": "Lamp_1",
+      "end": "Lamp_1",
+      "limit": 175
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Salt",
+    "Lamps",
+    "Shell"
+  ],
+  "colors": [
+    "a",
+    "b"
+  ],
+  "glow": [
+    "lantern_skin",
+    "lantern_flame",
+    "shell_ember"
+  ],
+  "hitbox": {
+    "lantern": [
+      "Lamp_1",
+      0.105,
+      0.5449999999999999,
+      0.13
+    ]
+  },
+  "looks": {
+    "street": {
+      "color": "a",
+      "parts": []
+    },
+    "crypt": {
+      "color": "b",
+      "parts": [
+        "Salt",
+        "Lamps"
+      ]
+    }
+  }
+}

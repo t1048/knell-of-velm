@@ -49,6 +49,7 @@ class Character:
       COLORS      (任意) 色違い {"b": {素材名: (関数, 引数)}, ...}。元の色は "a"。色の画像だけが増える
       (clips のモジュールに HITBOX があれば、技の判定の形として <ID>_clips.json へ写す)
       GLOW        (任意) 光らせる所 {新しい素材の名前: [素材名, ...]}。画像は体と同じ物を使い、glb の中で別の面 (surface) になる
+      VOID        (任意) {新しい素材の名前: [素材名, ...]}。光の計算をしない真っ黒な面にする所 (頭巾の奥)。すぐ横に灯を持つ相手だけ。面 (surface) が 1 つ増える
       FUSE        (任意) [部品の名前, ...]。影を焼く間だけ離し、焼いた後は体と 1 つのメッシュにする部品 (兜・武器など、いつも付ける物。描画の回数が減る)
       BAKE_POSE   (任意) 関数 rig -> 骨の置き方 (kov/posed.py の stand)。いつも座っている人のように、使う姿勢が基準姿勢と大きく違うとき、影をその姿勢で焼く
       LOOKS       (任意) 姿の例 {名前: (色, [付ける部品])}
@@ -143,6 +144,9 @@ class Job:
             m = me.materials[0].copy()
             m.name = name
             me.materials.append(m)
+            me.polygons.foreach_set("material_index", [len(me.materials) - 1 if w in of else p.material_index for p, w in zip(me.polygons, was)])
+        for name, of in getattr(self.ch.model, "VOID", {}).items():
+            me.materials.append(materials.void(name))
             me.polygons.foreach_set("material_index", [len(me.materials) - 1 if w in of else p.material_index for p, w in zip(me.polygons, was)])
 
     def split(self):
