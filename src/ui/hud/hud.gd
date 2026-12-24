@@ -9,7 +9,7 @@ const FIGHT_HOLD := 5.0  ## 最後に当てた・受けてから、戦いとみ�
 const QUIET_WAIT := 3.0  ## 全部満ちてから消えるまでの秒
 const HINT_SECONDS := 300.0  ## 遊び始めからこの間は、戦いのたびにボタンの絵を出す
 const CLEAR := &"art_clear"
-const ECHO_SCREENS: Array[StringName] = [&"rest", &"shop", &"forge"]  ## level_up は、費用の欄に自分で出す
+const ECHO_SCREENS: Array[StringName] = [&"rest"]  ## 残響をここから見せる画面。shop・forge・level_up は、自分の中に出す
 
 var _player: Player
 var _fight: float = 0.0

@@ -12,7 +12,7 @@ const WHEEL_LINES := 2.0  ## ホイール 1 目盛りで送る行
 const STICK_LINES := 16.0  ## 右スティックを倒し切ったとき、1 秒に送る行
 const STICK_REST := 0.2
 ## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
-## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: UI-7・END-1）。
+## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: END-1）。
 const SCREENS: Dictionary[StringName, String] = {
 	&"title": "res://src/ui/title/title_screen.gd",
 	&"slots": "res://src/ui/slots/slots_screen.gd",

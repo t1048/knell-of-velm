@@ -813,6 +813,7 @@
 | `cost_need` | 要る残響 | 能力、打ち直し |
 | `cost_have` | 持っている残響 | 同じ |
 | `cost_shards` | 要る鐘片 | 打ち直し |
+| `have_shards` | 持っている鐘片 | 打ち直し |
 | `cost_short` | あと {n} | 足りない時 |
 | `level_full` | これより高められない | 上限 |
 | `level_next` | 次のレベル | 能力の費用 |
@@ -824,6 +825,7 @@
 | `shop_sold_out` | 売り切れ | 店 |
 | `shop_nothing` | 売れる物がない | 店 |
 | `shop_left` | 残り {n} | 店 |
+| `sell_gain` | 得る残響 | 店の「売る」 |
 | `short_echoes` | 残響が足りない | 店、能力、打ち直し |
 | `short_shards` | 鐘片が足りない | 打ち直し |
 | `forge_title` | 武器を打ち直す | 打ち直し |

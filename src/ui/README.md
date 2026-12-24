@@ -53,6 +53,14 @@ func open(params: Dictionary) -> void:
 
 `pause/pause_screen.gd` が一覧・選択・操作の帯を持ち、札 1 枚は `PausePage` を継ぐ。上書きするのは、並べる物 `get_ids`、行の名前と値 `fill`、右の中身 `show_item`、決定の文言 `get_action`（空なら何も起きない行）と動き `use`。進行を変えたら `changed` を出すと、一覧が読み直される。
 
+## 店と打ち直し
+
+`shop/` の 2 つの画面は、右の中身 `TradeDetail` を共に使う。`show_item`（絵・名前・説明）と `show_lines`（「前 → 後」の行 `TradeDetail.Line` と、できない理由 `make_warn`）に、`GameState` から読んだ値を渡す。できなければ `deny()`、済んだら `flash()`。
+
+- 開く側は `Game.set_scripted(true)` → `await ui.open_screen(&"shop").tree_exited` → `set_scripted(false)`（手本 `Npc._talk`）。params は要らない。
+- 進行は決めた瞬間に 1 度で変え、音や光の間に分けない。攻撃を受けて途中で閉じても、払っただけにならない。
+- 確かめるときは `'--' --level=test_room`。開始点の左後ろに、鐘片と残響をくれる桶、店（樽）、打ち直し（炉）がある。
+
 ## 画面を開かずに文を出す
 
 遊びを止めない物は、画面にせず `Game.get_ui()` の次を呼ぶ。
@@ -78,4 +86,5 @@ func open(params: Dictionary) -> void:
 - `_process` を上書きしたら `super(delta)` を呼ぶ。忘れると、開く動きが始まらず透明のままになる。
 - `_init` を上書きしたら `super()` を呼ぶ。忘れると `page` が木に入らない。
 - `HintBar.set_hints` に変数を渡すときの型は `Array[Array]`。
+- `ScrollText` を部品の中に置くときは、`_ready` で足して大きさを決める。`_init` で決めると幅が 0 のままになり、文が出ない（ERROR も出ない）。
 - 旅を始める・続ける・タイトルへ戻るのは `Game.new_game`・`continue_game`・`return_to_title`。画面は暗くなってから `Game` が閉じる。呼んだ瞬間から操作を受けないので、連打で二重に始まらない。`continue_game` が読めなかったときは、`SaveManager.get_active_slot()` がその枠にならない。
