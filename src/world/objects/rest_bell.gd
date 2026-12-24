@@ -15,6 +15,7 @@ const LAMP_ENERGY := 2.4
 const LAMP_RANGE := Vector2(3.0, 14.0)  ## 灯り始めと、灯り切ったときの距離 m
 const GLOW_ENERGY := 1.6
 const HALO_ENERGY := 0.9
+const GREET := Vector2(5.0, -8.0)  ## 渡って着いたときの、鐘の振れ 度と、音の大きさ dB
 const BREATH := Vector2(2.4, 0.08)  ## 光の息。周期 秒、弱くなる割合（kit_glow と同じ）
 
 @export var bell_id: StringName  ## data/regions.json の bells の ID
@@ -26,6 +27,7 @@ var _light: BellLight
 var _held: bool = false  ## 綱が手に動かされている
 var _kick_left: float = INF
 var _clock: float = 0.0
+var _view: RestView
 var _glow_look: ShaderMaterial
 var _halo_look: ShaderMaterial
 
@@ -62,6 +64,34 @@ func _ready() -> void:
 ## 復帰と移動で立つ所。
 func get_spawn() -> Transform3D:
 	return global_transform.orthonormalized() * Transform3D(Basis.IDENTITY, SPAWN)
+
+
+## level の中の灯鐘。無ければ null。
+static func find(level: LevelRoot, id: StringName) -> RestBell:
+	if level == null:
+		return null
+	for node: Node in level.get_tree().get_nodes_in_group(GROUP):
+		if level.is_ancestor_of(node) and (node as RestBell).bell_id == id:
+			return node as RestBell
+	return null
+
+
+## 休んでいる間のカメラの位置。灯鐘と主人公を斜めから、画面の右寄りに映す。
+func get_view() -> RestView:
+	if _view == null:
+		_view = RestView.new()
+		add_child(_view)
+	_view.aim()
+	return _view
+
+
+## 渡って着いた。綱に触れなくても、小さく鳴って光の輪が広がる。
+func greet() -> void:
+	_bell_swing.kick(GREET.x)
+	_light.strike(0.5)
+	_wave.play(WARM, 7.0, 1.6, 0.2)
+	AudioManager.play_sfx_at(&"rest_bell", _bell.global_position, GREET.y)
+	set_physics_process(true)
 
 
 # --- 使われている間 ---

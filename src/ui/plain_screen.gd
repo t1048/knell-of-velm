@@ -1,10 +1,10 @@
 class_name PlainScreen
 extends UiScreen
 ## まだ作っていない画面の代わり。見出しと「戻る」だけで、行き止まりにしない。
-# STUB: UI-4〜7・END-1 … 全部の画面ができたら、このファイルを消す。
+# STUB: UI-6・7・END-1 … 全部の画面ができたら、このファイルを消す。
 
 const TITLES: Dictionary[StringName, StringName] = {
-	&"settings": &"title_settings", &"rest": &"rest_level", &"level_up": &"rest_level", &"travel": &"rest_travel",
+	&"settings": &"title_settings",
 	&"shop": &"shop_title", &"forge": &"forge_title",
 }
 

@@ -107,6 +107,8 @@ func _on_mode_changed(mode: Game.Mode) -> void:
 		_toasts.clear()
 		_banner.clear()
 		_note = &""
+	elif mode == Game.Mode.LOADING:
+		_banner.clear()  # 灯鐘を渡った先で、前の場所の知らせの続きを出さない
 	if mode == Game.Mode.TITLE:
 		_region = &""
 		_had_pool = false

@@ -95,10 +95,18 @@ func get_resonance_gain() -> float:
 
 ## 能力で変わる値の全部。raise に能力を渡すと、それを 1 上げた後の値（能力を高める画面の「前 → 後」）。
 func get_derived(raise: int = -1) -> Dictionary[StringName, float]:
+	var steps: Dictionary[Defs.Stat, int] = {}
+	if raise >= 0:
+		steps[raise] = 1
+	return preview_derived(steps)
+
+
+## 能力をそれぞれ steps だけ上げた後の、能力で変わる値の全部。書いていない能力は今のまま。
+func preview_derived(steps: Dictionary[Defs.Stat, int]) -> Dictionary[StringName, float]:
 	var growth := DataDB.get_growth()
 	var stats: Dictionary[Defs.Stat, int] = _now.stats.duplicate()
-	if raise >= 0:
-		stats[raise] = mini(stats[raise] + 1, growth.stat_max)
+	for stat: Defs.Stat in steps:
+		stats[stat] = mini(stats[stat] + steps[stat], growth.stat_max)
 	var resonance := stats[Defs.Stat.RESONANCE]
 	return {
 		&"health": growth.get_health(stats[Defs.Stat.VITALITY]),

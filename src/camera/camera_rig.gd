@@ -82,6 +82,8 @@ func snap_behind() -> void:
 	_closeup = Vector3.ZERO
 	_lean.jump(0.0)
 	_shift.jump(0.0)
+	if not _overriding:
+		_blend_left = 0.0  # 演出の点から戻る途中で場所が替わったら、前の場所から飛んでこない
 	_boom.reset()
 	_pivot = Vector3(body.x, body.y + _tuning.height, body.z)
 	_place(body, 0.0, 0.0)

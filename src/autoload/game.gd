@@ -16,13 +16,12 @@ const START := &"start"  ## 開始点の印の、いつもの名前
 const FADE_SECONDS := 0.4
 const JOURNEY_FADE := Vector2(0.8, 1.2)  ## 旅の始まり。暗くなる秒と、明ける秒
 const RESPAWN_FADE := Vector2(0.5, 0.7)
+const TRAVEL_FADE := Vector2(0.7, 0.8)  ## 灯鐘を渡る
 const TITLE_FADE := Vector2(0.5, 0.5)
 const DARK_SECONDS := 0.25  ## 置いてから明け始めるまで。敵とカメラが落ち着くのを待つ
 const DEATH_WAIT := 1.0  ## 倒れてから、死亡の画面まで。残りの長さは DeathScreen が決める
 const DEATH_SCREEN := &"death"
 const REST_SCREEN := &"rest"
-# STUB: UI-4 … 灯鐘のメニュー（src/ui/rest/rest_screen.gd）ができたら使わなくなる。消してよい。
-const REST_SECONDS := 1.2  ## メニューが無い間、ひざまずいている秒
 
 var _mode := Mode.TITLE
 var _main: Node
@@ -148,12 +147,11 @@ func rest_at(bell_id: StringName) -> void:
 			return
 	if not _resting:
 		return
-	if _player.is_kneeling() and ResourceLoader.exists(UiRoot.SCREENS[REST_SCREEN]):
+	if _player.is_kneeling():
 		get_ui().open_screen(REST_SCREEN, {"bell": bell_id})
 		_menu_open = true
-	else:
-		if await _wait(REST_SECONDS, run):
-			finish_rest()
+	else:  # ひざまずく前に、動きが途切れた
+		finish_rest()
 
 
 ## 休息の終わり。立ち終わると操作が戻る。画面 rest は閉じるだけでよい（閉じたことは、ここで見ている）。
@@ -170,12 +168,14 @@ func finish_rest() -> void:
 
 
 ## 灯鐘の移動。打ったことのある灯鐘だけ。暗転して、その前に立つ。着いた灯鐘が、次に倒れたときに戻る所になる。
-## 開いている画面は、暗くなってから閉じる。
+## 開いている画面は、暗くなってから閉じる。明け始めに、着いた灯鐘が小さく鳴る。
 func travel_to(bell_id: StringName) -> void:
 	if not GameState.is_bell_lit(bell_id):
 		push_error("Game: 打っていない灯鐘へは渡れない: " + bell_id)
 		return
-	await go_to(ProgressData.find_region(bell_id), bell_id)
+	if _mode != Mode.LOADING:
+		AudioManager.play_sfx(&"travel")
+		await _enter(ProgressData.find_region(bell_id), bell_id, TRAVEL_FADE, true)
 
 
 ## &"knell"（弔鐘）か &"silence"（沈黙）。
@@ -252,8 +252,8 @@ func _get_resume_spot() -> Array[StringName]:
 
 
 ## 灯鐘の移動・復帰・続きから・はじめるの共通の道。fade は、暗くなる秒と明ける秒。
-## 明け始めると同時に操作を返す。そこから先は、いつ倒れても普段どおりの死亡になる。
-func _enter(region_id: StringName, spot_id: StringName, fade: Vector2) -> void:
+## 明け始めると同時に操作を返す。そこから先は、いつ倒れても普段どおりの死亡になる。greets なら、着いた灯鐘が迎えて鳴る。
+func _enter(region_id: StringName, spot_id: StringName, fade: Vector2, greets: bool = false) -> void:
 	var run := _begin_run()
 	var ui := get_ui()
 	_set_mode(Mode.LOADING)
@@ -275,6 +275,9 @@ func _enter(region_id: StringName, spot_id: StringName, fade: Vector2) -> void:
 	SaveManager.request_autosave()
 	if await _wait(DARK_SECONDS, run):
 		_set_mode(Mode.PLAYING)
+		var bell := RestBell.find(get_loader().get_current(), spot_id) if greets else null
+		if bell != null:
+			bell.greet()
 		@warning_ignore("redundant_await")
 		await ui.fade_in(fade.y)
 

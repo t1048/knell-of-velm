@@ -650,7 +650,7 @@
 | `clear_vessel` | 澄み水の器 | `vessel` | 澄み水を、一杯多く持てるようになる。／岸守が弔いの家に配った器。／底に、返す先の名が彫ってある。 | 0 | 0 |
 | `note_a1` `note_a2` `note_b1` `note_b2` `note_c1` `note_c2` `note_d1` `note_d2` | 6 章の「題」 | `note` | 6 章の「説明」 | 0 | 0 |
 
-- `cleaver`・`long_spear`・`royal_sword`・`art_clear` を拾い物として `items.json` に入れるときも、名前と説明は 7.1 と同じ。種類は `weapon` と `art`。
+- `cleaver`・`long_spear`・`royal_sword`・`art_clear` は、拾い物として `items.json` にも入れてある。名前と説明は 7.1 と同じ。種類は `weapon` と `art`。
 - 鍵（`key_*`）は作らない（D-012）。
 - 店（`data/shop.json`）は `bell_shard` 1 個 400、4 個だけ。**物語の品は足さない。** 拾い物と記録で足りていて、絵と置き場を増やす価値がないため。
 - 所持品の画面に出す澄み水は、`ui.json` の 2 つ: `item_vial_name` と `item_vial_desc`（8.5）。
@@ -808,6 +808,9 @@
 | `cost_shards` | 要る鐘片 | 打ち直し |
 | `cost_short` | あと {n} | 足りない時 |
 | `level_full` | これより高められない | 上限 |
+| `level_next` | 次のレベル | 能力の費用 |
+| `level_decide` | これで決める | 能力 |
+| `level_none` | まだ何も選んでいない | 何も上げずに決めようとした時 |
 | `shop_title` | トルクの品 | 店 |
 | `shop_buy` | 買う | 店 |
 | `shop_sell` | 売る | 店 |
@@ -840,6 +843,8 @@
 | `hint_select` | 選ぶ | 所持品の鐘技 |
 | `hint_use` | 使う | 残響の欠片 |
 | `hint_raise` | 高める | 能力 |
+| `hint_decide` | 決める | 能力。上げる分を選んだ後 |
+| `hint_undo` | 取り消す | 能力。選んだ分を元に戻す |
 | `hint_travel` | 渡る | 灯鐘を渡る |
 | `hint_buy` | 買う | 店 |
 | `hint_sell` | 売る | 店 |
@@ -861,6 +866,7 @@
 | `confirm_newer` | 新しい版の記録です。／消して、新しい旅を／始めますか。 | 消して始める | やめる |
 | `confirm_window` | この画面のままに／しますか。／{n} 秒で元に戻ります。 | このまま | 元に戻す |
 | `confirm_rebind` | 『{name}』と／同じボタンです。 | 入れ替える | やめる |
+| `confirm_level` | 能力を高めます。／レベル {from} → {to}／残響 {n} を使います。 | 高める | やめる |
 | `confirm_knell` | 綱は、手の形にすり減っている。／四つ鳴れば、起きた者は皆眠る。／この旅も、ここで終わる。 | 鐘を鳴らす | やめる |
 | `confirm_silence` | 鐘を鳴らさずに、塔を下りる。／起きた者は、起きたままになる。／この旅も、ここで終わる。 | 立ち去る | やめる |
 
