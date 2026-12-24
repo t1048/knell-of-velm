@@ -29,12 +29,12 @@ func decide() -> void:
 		if distance <= REACHED or motor.is_stuck(1.0):
 			machine.request(EnemyBase.SEARCH)
 		return
-	if distance <= tuning.approach_range and brain.take_turn():
-		if brain.is_turn_stale():
-			brain.rest()
+	if brain.is_turn_stale():
+		brain.rest()  # 離れていても返す。持ったままだと、近くの仲間が攻められない
+		if distance <= tuning.approach_range:
 			machine.request(EnemyBase.CIRCLE)
-		else:
-			brain.try_attack()
+	elif distance <= tuning.approach_range and brain.take_turn():
+		brain.try_attack()
 	elif distance <= brain.get_ring().y:
 		machine.request(EnemyBase.CIRCLE)
 
