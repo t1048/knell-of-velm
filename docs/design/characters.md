@@ -44,7 +44,7 @@
 | `bell_breaker_model.py`、`bell_breaker_clips.py`、`build_bell_breaker.py` | 鐘割りの形・待機・実行 | **背負う大きな物・割れ目・粉をかぶった素材・床に立てた武器の手本**（7.6） |
 | `salt_lancer_model.py`、`salt_lancer_clips.py`、`salt_lancer_attacks.py`、`salt_lancer_hits.py`、`build_salt_lancer.py` | 塩の槍兵の形・移動・技・槍にすがる動き・実行 | **関節だけが光る体・両手で斜めに構える長い槍・育った結晶の手本**（7.7） |
 | `izel_model.py`、`izel_clips.py`、`build_izel.py` | 塩の聖女イゼルの形・待機と移動・実行。技は `izel_attacks.py`、崩れ・致命・登場・撃破は `izel_rites.py`、2 本の刃の太刀筋は `izel_blades.py`、裾の仕上げは `izel_hem.py`、数値の表は `check_izel.py` | **床を引く長い布・両手の武器・骨の拡大率で伸びる刃の手本**（7.8） |
-| `oldren_model.py`、`oldren_regalia.py`（王冠・頭・剣）、`oldren_clips.py`、`build_oldren.py` | 沈王オルドレンの形・待機と移動・実行。技は `oldren_attacks.py`、崩れ・致命・登場・撃破は `oldren_rites.py`、剣を動かす道具は `oldren_hold.py`、数値の表は `check_king.py` | **潮の線・胸の穴・床まで届くマント・段階で替える頭の手本**（7.9） |
+| `oldren_model.py`、`oldren_regalia.py`（王冠・頭・剣）、`oldren_clips.py`、`build_oldren.py` | 沈王オルドレンの形・待機と移動・実行。技は `oldren_attacks.py`（1 段階目）と `oldren_second.py`（2 段階目と段階の変わり目）、崩れ・致命・登場・撃破は `oldren_rites.py`、剣を動かす道具は `oldren_hold.py`、数値の表は `check_king.py` | **潮の線・胸の穴・床まで届くマント・段階で替える頭の手本**（7.9） |
 | `kov/posed.py` | 座るなど、いつも同じ姿勢の人の布を、その姿勢のまま形にする（`stand`・`Rings`・`near`・`unpose`）。菱形の網 `lattice` | そのまま（7.4） |
 | `kov/polearm.py` | 長い武器の太刀筋を世界の方位と仰角で書く `strike`。手首の逃がし・面の向き・止まる間 | そのまま（animation.md 12 章） |
 | `player_attacks.py` | 主人公の直剣の 2 段目以降・強・走り・回避後と、盾の動き | 技を書くときの手本 |
@@ -54,6 +54,7 @@
 | `player_rites.py` | 主人公の道具と演出 9（鐘を打つ・休息・立つ・押す・拾う・持ち替え・鐘技 2・大鐘） | 手を物に合わせる動きの手本（animation.md 8 章） |
 | `weapons_model.py`、`build_weapons.py` | 武器と盾、回復で手に持つ小瓶（`clear_vial`。主人公のフォルダへ出る） | 関数を足す |
 | `set_import.py` | Godot が glb から取り出した画像を VRAM 圧縮の設定にする | フォルダを渡す |
+| `quick_look.py` | 動きの下見。Blender も Godot も起動せず、書き出し済みの glb の形に今のスクリプトの動きを付けて並べる（1 クリップ約 10 秒。`.venv` の Python） | `<ID> <クリップ>@秒,秒`。`--black` で輪郭 |
 | `check_clips.py` | 動きの数値確認（Blender を起動しない。約 4 秒） | `--character=<ID>` |
 | `check_glb.py` | 書き出した glb の確認（長さ・ループ・速さ・足の滑り） | `<ID>` を渡す |
 | `compare_glb.py` | 2 つの glb の三角形・頂点・骨・クリップの差 | 共通部品（`kov/`）を直した後、前からあるキャラクターで使う |

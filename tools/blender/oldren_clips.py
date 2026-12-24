@@ -4,17 +4,11 @@
 構え: 両手剣の先を右前の床に付けたまま片手で支え、左の素手は、寝台の子を寝かしつける高さに浮いている。体は動かず、息だけが大きい。
 両手で握るときは poleL の割合を 1 にする (左手は GRIP2 の所へ付く)。
 動きの共通の癖: 急がない。歩幅だけが広く、上体は揺れない。左手は、歩いても走っても、寝かしつける高さから下りない。
-
-TRY は形を確かめる下見の動き (glb には入らない。kov/build.py に --try を付けたときだけ計算する): try_sweep 大薙ぎ (2 段階目の tide_sweep の元)
 """
-import os
-import sys
-
 import numpy as np
 from kov import shared
 from kov.clips import times
 from kov.mathx import norm, UP
-from kov.polearm import strike
 from kov.rig import Rig
 import izel_hem
 import oldren_rites as rites
@@ -25,10 +19,7 @@ from oldren_model import BUILD, GRIP2, SWORD_TIP
 
 izel_hem.use("oldren_model", ("Cloak", "Skirt"))
 CLIPS = ["idle", "walk_f", "run_f", "strafe_l", "strafe_r", "stagger", "crit_victim_front", "death", "intro", "phase_change", *ATTACKS, *second.NAMES]
-TRY = ["try_sweep"]
-if "--try" in sys.argv:
-    os.environ["OLDREN_TRY"] = "1"                          # 並行に計算する側 (solve_clips.py) にも伝わる
-NAMES = CLIPS + (TRY if "OLDREN_TRY" in os.environ else [])
+NAMES = CLIPS
 
 # まっすぐ立つ王の背に、重さだけが乗っている。頭は王冠の中へ垂れる
 MANNER = shared.Manner(Rig(BUILD), hunch=10, crouch=.022, skew=.22, head=(17, -3, 4), step=(-.070, .075), width=.155, toes=(14, -22), hang=(0, 0), loose=0,
@@ -118,29 +109,6 @@ def strafe(L, v, name, side):
     return quiet(shared.gait(MANNER, L, v, name, heading=90 * side, hip_yaw=44 * side, swing=(.010, .008), land=-8, arms=dict(handR=(-.42, -.40, -.60), blade=norm([.02, -.93, -.30]))), .35)
 
 
-# ---------------------------------------------------------------- 下見 (形を確かめるためだけの動き)
-def try_sweep():
-    """潮の大薙ぎの下見 (判定 1.00〜1.28、全長 2.6)。右後ろから左後ろまで、腰の高さを薙ぐ。"""
-    m, L, a, b, go = MANNER, 2.6, 1.00, 1.28, .9
-    f, fl, fr, mid = np.array([0, -go, 0]), np.array(MANNER.stance["footL"]), np.array(MANNER.stance["footR"]), 1.14
-    h = lambda *ks: [(t, None if v is None else m.off("hips", *v)) for t, v in ks]
-    l1, r0 = fl + f + [.05, -.10, 0], fr + [-.06, .16, 0]
-    return strike(m, "try_sweep", L, dict(
-        hips=h((.30, (-.03, .10, -.08)), (a - .20, (-.10, .18, -.20)), (mid, (.01, -.05, -.21)), (b, (.06, -.09, -.21)), (b + .34, (.10, -.08, -.20)), (L - .4, (.04, 0, -.12)), (L, None)),
-        hips_rot=[(.30, (6, -20, 0)), (a - .16, (9, -50, 3)), (mid - .03, (12, -4, 0)), (b, (12, 28, -2)), (b + .3, (12, 48, -3)), (L - .4, (8, 14, 0)), (L, None)],
-        spine=[(.30, (10, -18, 0)), (a - .14, (12, -40, 3)), (mid, (14, -4, 0)), (b, (14, 28, -3)), (b + .3, (14, 40, -4)), (L - .4, (10, 8, 0)), (L, None)],
-        head=[(.2, None), (a - .1, (10, -4, 2)), (b, (12, 8, 0)), (b + .3, (16, 34, 2)), (L - .4, (16, 6, 3)), (L, None)],
-        footL=[(a - .10, fl), (a - .01, (fl + l1) / 2 + [0, 0, .09]), (a + .08, l1), (L - .5, l1), (L - .38, (l1 + fl + f) / 2 + [0, 0, .04]), (L - .26, fl + f), (L, fl + f)],
-        footR=[(.12, fr), (.24, (fr + r0) / 2 + [0, 0, .04]), (.36, r0), (b - .05, r0 + [.04, -.06, 0]), (b + .14, (r0 + fr + f) / 2 + [0, 0, .07]), (b + .30, fr + f), (L, fr + f)],
-        footR_rot=[(.12, None), (.36, (0, -46, 0)), (a, (12, -42, 0)), (b, (40, -14, 0)), (b + .30, None), (L, None)],
-        poleL=[(0, (0, GRIP2)), (.32, (1, GRIP2)), (L - .5, (1, GRIP2)), (L - .12, (0, GRIP2))], openL=[(0, (.62,)), (.26, (.3,)), (.34, (0,)), (L - .45, (0,)), (L - .25, (.5,)), (L, (.62,))],
-    ), [[(.34, -60, -10), (a - .20, -150, 6), (a - .05, -156, 5), (a, -126, 0), (mid, -14, -6), (b, 78, -7), (b + .14, 118, -8), (b + .36, 132, -22), (L - .5, 80, -30), (L - .28, 0, -46)]],
-        [(0, 0, 0), (a - .20, 0, .8), (b + .1, 0, .8), (b + .4, 0, 0), (L, 0, 0)],
-        dict(handR=[(0, None), (.34, (-.36, -.50, -.45)), (a - .16, (-.48, -.52, -.26)), (mid, (-.16, -.76, -.32)), (b, (-.12, -.74, -.32)), (b + .3, (-.04, -.76, -.36)), (L - .30, (-.30, -.56, -.60)), (L, None)],
-             elbowR=[(0, None), (a - .15, (-.9, .3, -.3)), (mid, (-.8, .2, -.7)), (b + .3, (-.7, .1, -.8)), (L, None)], elbowL=[(0, None), (a - .15, (.7, .3, -.8)), (mid, (.8, .3, -.6)), (b + .3, (.8, .5, -.4)), (L, None)]),
-        still=(a,), lunge=[a - .06, a + .20, go])
-
-
 def build(only=None):
     m, tm = MANNER, times("oldren")
     n, v = (lambda k: tm["clips"][k]["length"]), (lambda k: tm["clips"][k]["speed"])
@@ -148,8 +116,8 @@ def build(only=None):
     make = {"idle": lambda: idle(n("idle")), "walk_f": lambda: walk(n("walk_f"), v("walk_f")), "run_f": lambda: run(n("run_f"), v("run_f")),
             "strafe_l": lambda: strafe(n("strafe_l"), v("strafe_l"), "strafe_l", 1), "strafe_r": lambda: strafe(n("strafe_r"), v("strafe_r"), "strafe_r", -1),
             **{k: (lambda k=k: getattr(rites, k)(m, n(k))) for k in ("stagger", "crit_victim_front", "death", "intro")},
-            "phase_change": lambda: second.phase_change(m, n("phase_change")), **{k: getattr(moves, k) for k in [*ATTACKS, *second.NAMES]}, **{k: globals()[k] for k in TRY}}
-    clips = [lying(make[k]()) for k in [*CLIPS, *TRY] if (k in NAMES if only is None else k in only)]
+            "phase_change": lambda: second.phase_change(m, n("phase_change")), **{k: getattr(moves, k) for k in [*ATTACKS, *second.NAMES]}}
+    clips = [lying(make[k]()) for k in CLIPS if only is None or k in only]
     for c in clips:                                         # 登場と撃破では剣が手を離れる。ほかのクリップにも剣の位置のキーを書き、途中で切り替わっても手へ戻るようにする
         c.free = ("WeaponR",)
     return clips

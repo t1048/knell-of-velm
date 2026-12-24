@@ -212,7 +212,7 @@ func _glow(lit: bool) -> void:
 		var mesh := node as MeshInstance3D
 		for i: int in mesh.mesh.get_surface_count():
 			var base := mesh.mesh.surface_get_material(i) as BaseMaterial3D
-			if not (_p.info.get("glow", []) as Array).has(base.resource_name):
+			if not (_p.info.get("glow", []) as Array).has(base.resource_name) or _p.character == "oldren":  # 沈王の光る面は胸の舌。_dress が決める
 				continue
 			var hot: BaseMaterial3D = null
 			if lit:

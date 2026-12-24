@@ -1,6 +1,5 @@
 """沈王オルドレンを組み立てて assets/characters/oldren/oldren.glb を書き出す。王冠と両手剣は体と同じメッシュ、弔い布 (Shroud) と布の下の頭 (Bare) は別のメッシュ。
 blender --background --python tools/blender/build_oldren.py -- [引数]   引数と流れは kov/build.py の先頭。
---try を付けると、下見の動き (oldren_clips.py の TRY) も使える。--out と一緒なら、下見の動きの入った glb を assets の外へ書く。
 """
 import os
 import sys
