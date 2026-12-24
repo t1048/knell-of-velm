@@ -20,6 +20,11 @@ func refresh() -> void:
 	_parts = InputDevice.get_glyph_parts(action) if action != &"" else ([] as Array[GlyphMap.Part])
 
 
+## アクションからでなく、絵を直接決める。間に「+」が入る。
+func set_parts(parts: Array[GlyphMap.Part]) -> void:
+	_parts = parts
+
+
 func get_wide(height: float) -> float:
 	var width := 0.0
 	for part: GlyphMap.Part in _parts:

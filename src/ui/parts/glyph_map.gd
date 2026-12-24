@@ -91,6 +91,11 @@ static func get_parts(action: StringName, pad: bool, playstation: bool) -> Array
 	return _merge(parts)
 
 
+## 入力 1 つの絵。割り当ての画面が、触っていない機器の側も出すのに使う。
+static func get_event_parts(event: InputEvent, playstation: bool) -> Array[Part]:
+	return _describe(event, playstation, false)
+
+
 ## 矢じるしのような絵でも、文だけで書くときの名前。
 static func get_text(part: Part) -> String:
 	if part.text != "":

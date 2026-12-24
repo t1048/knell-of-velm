@@ -40,6 +40,7 @@ func open(params: Dictionary) -> void:
 |---|---|
 | `UiItem` | 選べる物 1 つ。`text`、右の値 `value_text`、使えない理由 `reason`、決定 `accepted`。`centered` でボタンの形。別の見た目は、継いで `_draw_face` を上書きする（`SlotCard`） |
 | `UiRope` | 縦の綱。置くだけで、選んだ項目の横へ鐘が滑る |
+| `UiTabs` | 横の札。`UiTabs.new(名前の並び)`、`set_current(番号)`。画面の `on_tab` で替え、`click` の始めに `get_tab_at(at)` を聞く（手本 `settings/settings_screen.gd`） |
 | `HintBar` | 操作の帯。`set_hints([[アクション, 文言のキー], …])`。絵は機器に合わせて替わる。組 `ui_side`（左右）・`ui_tab`（札）も使える |
 | `add_backing()`・`add_heading(文)` | 暗い板と見出し |
 | `Label` | `theme_type_variation` に `UiHeading`・`UiItemText`・`UiNumber`・`UiNote`。書かなければ本文 30 |

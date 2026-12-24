@@ -16,6 +16,7 @@ var _rects: Array[Rect2] = []
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	resized.connect(_arrange)
+	theme_changed.connect(_arrange)  # 文字の大きさの設定が変わった
 	# 絵が自分の幅を直した後に並べ直す
 	InputDevice.kind_changed.connect(func(_kind: InputDevice.Kind) -> void: _arrange.call_deferred())
 	InputDevice.bindings_changed.connect(func() -> void: _arrange.call_deferred())
