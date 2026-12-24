@@ -1,9 +1,10 @@
 class_name LevelLoad
 extends RefCounted
 ## 区域 1 つを裏で用意する仕事（LevelLoader が使う）。
-## 場面のファイルを読む → 別のスレッドで組む → 出てくる敵の場面を読む。木に足すのは LevelLoader。
+## 場面のファイルを読む → 別のスレッドで組む → 出てくる人・敵のモデルと遠景を読む → 別のスレッドで動きを用意する。
+## 木に足すのは LevelLoader。ここで読み残した物は、木に足した瞬間に本体のスレッドで読まれ、画面が止まる。
 
-enum Step { SCENE, BUILD, ACTORS, READY, FAILED }
+enum Step { SCENE, BUILD, ACTORS, MODELS, READY, FAILED }
 
 var region_id: StringName
 var wanted: bool = true  ## false なら、できあがった所で捨てる
@@ -14,6 +15,7 @@ var _packed: PackedScene
 var _level: LevelRoot
 var _task: int = -1
 var _actors: PackedStringArray = []
+var _characters: Array[StringName] = []  ## 裏で動きを用意する体。今の区域が使っているモデルは、用意が済んでいて、裏から触れない
 
 
 func _init(id: StringName, path: String) -> void:
@@ -52,6 +54,9 @@ func poll() -> void:
 				if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 					return
 			_finish_actors()
+		Step.MODELS:
+			if WorkerThreadPool.is_task_completed(_task):
+				_finish_models()
 
 
 ## 残りを、その場で待って終わらせる。
@@ -62,6 +67,8 @@ func finish() -> void:
 		_finish_build()
 	if _step == Step.ACTORS:
 		_finish_actors()
+	if _step == Step.MODELS:
+		_finish_models()
 
 
 ## できあがった区域を受け取る。1 回だけ。
@@ -103,14 +110,32 @@ func _finish_build() -> void:
 		_fail()
 		return
 	_step = Step.ACTORS
-	_actors = _level.get_actor_scenes()
+	_actors = _level.get_later_files()
+	for id: StringName in _level.get_characters():
+		if not ResourceLoader.has_cached(AnimDriver.MODEL_PATH % [id, id]):
+			_characters.append(id)
 	for path: String in _actors:
-		ResourceLoader.load_threaded_request(path, "PackedScene")
+		ResourceLoader.load_threaded_request(path)
 
 
 func _finish_actors() -> void:
 	for path: String in _actors:
 		_level.hold(ResourceLoader.load_threaded_get(path))
+	_step = Step.MODELS
+	_task = WorkerThreadPool.add_task(_fill_models, false, "LevelLoad models " + region_id)
+
+
+## 別のスレッドで動く。モデルごとに 1 度だけ、木の外で組んでみる。足りない骨のトラックがクリップに足され（AnimDriver）、
+## 区域がある間はそのまま残るので、本物を置く時は組むだけになる。
+func _fill_models() -> void:
+	for id: StringName in _characters:
+		var driver := AnimDriver.new()
+		driver.setup(id)
+		driver.free()
+
+
+func _finish_models() -> void:
+	WorkerThreadPool.wait_for_task_completion(_task)
 	_step = Step.READY
 
 

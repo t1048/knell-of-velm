@@ -209,6 +209,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 初めて出す字は、字の用意で 50〜140 ms 止まる。止まると困る画面では、暗い間に見えない濃さで全部描いておく（手本 `ending_screen.gd` の `_ink_all`）。
 - 子の `_ready` は親と後ろの兄弟より先に動く。場面の中のほかの物の骨やメッシュを使うなら、`owner.ready` を待つ（手本 `src/world/ending/ending_rope.gd`）。
 
+- 区域に置く部品が、`_ready` で名前からモデルや画像を `load` すると、入れ替えの瞬間に本体のスレッドがディスクを待つ（ふだん 10〜40 ms、ディスクが混むと 1 秒）。`LevelRoot.get_later_files` に足して裏で読み、区域がある間は持っておく。持たないと、置くたびに読み直す（敵 1 体ごとに `.glb` を読んでいた）。
+- 遊びの途中で材質の `disable_fog`・`transparency`・`emission_enabled` などを切り替えると、別のシェーダーになり、その瞬間に 30〜60 ms 止まる。暗転か密室の間に 1 度使い、`Fx.keep_look` で捨てられないようにする（手本 `bearer_lamp.gd` の `_warm_up`）。
+- `docs/screenshots/` は大きい。`docs/` を丸ごと検索すると数分ディスクを占有し、ほかの担当の測定も狂う（実際に 1 コマ 1.1 秒になった）。`docs/design` か `*.md` に絞る。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

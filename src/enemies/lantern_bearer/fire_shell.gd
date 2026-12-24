@@ -25,25 +25,40 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group(LevelRoot.RESETTABLE)
-	_model = (load(MODEL) as PackedScene).instantiate() as Node3D
-	add_child(_model)
-	for node: Node in _model.find_children("*", "MeshInstance3D", true, false):
-		_heat(node as MeshInstance3D)
-	_flame = MeshInstance3D.new()
-	_flame.mesh = QuadMesh.new()
-	var look := ShaderMaterial.new()
-	look.shader = load(FLAME)
-	_flame.material_override = look
-	_flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_flame.custom_aabb = AABB(Vector3.ONE * -2.5, Vector3.ONE * 5.0)
-	add_child(_flame)
-	add_child(BearerLamp.make_halo(1.5, 0.42))
+	var look := make_look()
+	_model = look.get_child(0) as Node3D
+	_flame = look.get_child(1) as MeshInstance3D
+	for part: Node in look.get_children():
+		look.remove_child(part)
+		add_child(part)
+	look.free()
 	_light = FireLight.new()
 	_light.omni_range = LIGHT_RANGE
 	_light.strength = LIGHT
 	add_child(_light)
 	FirePool.add_ear(self, REACH)
 	AudioManager.start_loop(FLY, self)
+
+
+## 見た目だけ。子は、玉・炎・暈の順。Fx も、暗転の間に 1 度描いておくために使う。
+static func make_look() -> Node3D:
+	var look := Node3D.new()
+	var model := (load(MODEL) as PackedScene).instantiate() as Node3D
+	look.add_child(model)
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		_heat(node as MeshInstance3D)
+	var flame := MeshInstance3D.new()
+	flame.mesh = QuadMesh.new()
+	var fire := ShaderMaterial.new()
+	fire.shader = load(FLAME)
+	flame.material_override = fire
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	flame.custom_aabb = AABB(Vector3.ONE * -2.5, Vector3.ONE * 5.0)
+	look.add_child(flame)
+	var halo := BearerLamp.make_halo(1.5, 0.42)
+	Fx.keep_look("halo", halo.material_override as BaseMaterial3D)
+	look.add_child(halo)
+	return look
 
 
 func _process(delta: float) -> void:
@@ -87,10 +102,11 @@ func _go_dark() -> void:
 			(child as Node3D).hide()
 
 
-func _heat(mesh: MeshInstance3D) -> void:
+static func _heat(mesh: MeshInstance3D) -> void:
 	for surface: int in mesh.mesh.get_surface_count():
 		var base := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 		if base != null and base.resource_name == EMBER_PART:
 			var own := base.duplicate() as BaseMaterial3D
 			BearerLamp.ignite(own, base, EMBER, 1.6)
 			mesh.set_surface_override_material(surface, own)
+			Fx.keep_look("shell", own)

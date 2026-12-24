@@ -67,7 +67,7 @@ func _ready() -> void:
 		_get_gate(exit_gate).passable = false
 	if fence:
 		_build_fence()
-	_spawn.call_deferred()
+	get_tree().process_frame.connect(_spawn, CONNECT_ONE_SHOT)  # 区域が木に入るコマと重ねない。1 体で 30 ms ほど掛かる
 
 
 func _process(_delta: float) -> void:

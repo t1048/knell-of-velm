@@ -27,6 +27,16 @@ func _ready() -> void:
 	Events.bell_lit.connect(func(_bell: StringName) -> void: show_pieces(_shown))
 
 
+## 初めて見せるときに読むファイル。区域と一緒に、裏で読んでおく（LevelRoot.get_later_files）。
+static func get_files(names: Array[StringName]) -> PackedStringArray:
+	var paths := PackedStringArray([MATERIAL])
+	for id: StringName in names:
+		var path := SCENE % PIECES[id][0]
+		if not paths.has(path):
+			paths.append(path)
+	return paths
+
+
 ## 初めて見せるときに作る。以後は見せ消しだけ。
 func show_pieces(names: Array[StringName]) -> void:
 	_shown = names

@@ -29,6 +29,13 @@ class Lamp:
 	var reach: float  ## 区域のシーンに書いた、影を描く距離 m（画質「中」の値）
 
 
+## 区域から外した空と月。
+class Air:
+	var lights: Array[DirectionalLight3D] = []
+	var environment: Environment
+	var far: Array[StringName] = []
+
+
 var far := FarScenery.new()
 var quality := LevelQuality.new(self)
 
@@ -51,21 +58,39 @@ func _ready() -> void:
 
 ## 区域を木に入れる前に呼ぶ。Lights から空と月を外して引き取り、seconds かけて移る。
 func take_from(level: LevelRoot, seconds: float) -> void:
-	var lights: Array[DirectionalLight3D] = []
+	use(collect(level), seconds)
+
+
+## 区域を木に入れる前に呼ぶ。空と月を外すだけで、今の空はまだ替えない。後で use か discard に渡す。
+func collect(level: LevelRoot) -> Air:
+	var air := Air.new()
+	air.far = level.far
 	for node: Node in level.find_children("*", "DirectionalLight3D", true, false):
 		node.owner = null
 		node.get_parent().remove_child(node)
-		lights.append(node as DirectionalLight3D)
+		air.lights.append(node as DirectionalLight3D)
 	for node: Node in level.find_children("*", "WorldEnvironment", true, false):
-		var environment := (node as WorldEnvironment).environment
+		air.environment = (node as WorldEnvironment).environment
 		node.get_parent().remove_child(node)
 		node.free()
-		if environment != null:
-			blend_to(environment, seconds)
-	_swap_lights(lights, seconds)
-	far.show_pieces(level.far)
 	quality.prepare(level)
+	return air
+
+
+## 外しておいた空と月へ、seconds かけて移る。
+func use(air: Air, seconds: float) -> void:
+	if air.environment != null:
+		blend_to(air.environment, seconds)
+	_swap_lights(air.lights, seconds)
+	far.show_pieces(air.far)
 	apply_quality(LevelQuality.get_row())
+
+
+## 使わないことになった。
+func discard(air: Air) -> void:
+	for light: DirectionalLight3D in air.lights:
+		light.free()
+	air.lights.clear()
 
 
 ## 区域の中で空気を変えるとき（大鐘楼の屋内と外など）にも使える。

@@ -56,6 +56,24 @@ static func pour(parent: Node3D, hit: HitData, at: Vector3, radius: float, secon
 	return pool
 
 
+## 平らな床の見た目だけ。Fx が、暗転の間に 1 度描いておくために使う。
+static func make_sample() -> Node3D:
+	var pool := FirePool.new()
+	pool._radius = 1.0
+	pool._reach.resize(SPOKES)
+	pool._reach.fill(1.0)
+	var flat := PackedFloat32Array()
+	flat.resize(STEPS + 1)
+	for spoke: int in SPOKES:
+		pool._heights.append(flat)
+	var sample := Node3D.new()
+	for look: MeshInstance3D in [pool._make_ground(), pool._make_flames(0)]:
+		look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sample.add_child(look)
+	pool.free()
+	return sample
+
+
 ## at の下の床が、水をかぶっているか。
 static func is_wet(space: PhysicsDirectSpaceState3D, at: Vector3) -> bool:
 	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(
@@ -137,7 +155,7 @@ func _start(hit: HitData, radius: float, seconds: float, interval: float) -> voi
 	_seconds = seconds
 	_gap = roundi(interval * Engine.physics_ticks_per_second)
 	_survey()
-	_looks = [_make_ground(), _make_flames()]
+	_looks = [_make_ground(), _make_flames(hash(global_position))]
 	for look: MeshInstance3D in _looks:
 		look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		look.custom_aabb = AABB(Vector3(-radius, -1.5, -radius), Vector3(radius * 2.0, 4.0, radius * 2.0))
@@ -253,9 +271,9 @@ func _make_ground() -> MeshInstance3D:
 
 
 ## 炎の板を、ひまわりの種の並びで散らす。端の炎は低い。
-func _make_flames() -> MeshInstance3D:
+func _make_flames(seed_number: int) -> MeshInstance3D:
 	var random := RandomNumberGenerator.new()
-	random.seed = hash(global_position)
+	random.seed = seed_number
 	var turn := random.randf() * TAU
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

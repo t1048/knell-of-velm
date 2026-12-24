@@ -16,6 +16,7 @@ const RANGE := 9.0
 const HALO := 0.38
 const FLICKER := 0.15  ## 揺らぎの幅。強さに対する割合
 const FLICKER_TIME := Vector2(0.1, 0.3)
+const WARM_FRAMES := 3
 const DARK := 0.02  ## これより弱ければ消えている
 const LIT_COLOR := Color(0.35, 0.35, 0.35)  ## 光る間は、元の色を沈めて火の色を出す
 const DEAD_COLOR := Color(0.30, 0.32, 0.33)
@@ -32,6 +33,7 @@ var _parts: Array[BaseMaterial3D] = []
 var _powers := PackedFloat32Array()
 var _halo: StandardMaterial3D
 var _light: FireLight
+var _warming: bool = false  ## 消えたときの描き方を用意している
 
 
 func setup(anim: AnimDriver) -> void:
@@ -60,6 +62,21 @@ func setup(anim: AnimDriver) -> void:
 	_halo = halo.material_override
 	halo.position = FLAME_AT
 	holder.add_child(halo)
+	_warm_up()
+
+
+## 灯が消えると、体の光る面は霧に沈む描き方へ替わる。倒れた瞬間に用意して止まらないよう、置いてすぐの数フレームだけ使っておき、
+## 使う体がいなくなっても捨てられないように、Fx に 1 つ持たせる。置くのは暗転か密室の中なので、見えない。
+func _warm_up() -> void:
+	_warming = true
+	_show()
+	for part: BaseMaterial3D in _parts:
+		Fx.keep_look("lamp " + part.resource_name, part)
+	for frame: int in WARM_FRAMES:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	_warming = false
 	_show()
 
 
@@ -147,7 +164,8 @@ func _show() -> void:
 	for index: int in _parts.size():
 		_parts[index].emission_energy_multiplier = _powers[index] * shown
 		_parts[index].albedo_color = DEAD_COLOR.lerp(LIT_COLOR, clampf(_level, 0.0, 1.0))
-		if _parts[index].disable_fog != (_level > DARK):
-			_parts[index].disable_fog = _level > DARK
+		var clear := _level > DARK and not _warming
+		if _parts[index].disable_fog != clear:
+			_parts[index].disable_fog = clear
 	_halo.albedo_color.a = HALO * shown
 	_light.strength = ENERGY * shown if _level > DARK else 0.0

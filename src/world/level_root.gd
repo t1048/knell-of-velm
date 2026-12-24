@@ -6,6 +6,7 @@ extends Node3D
 const RESETTABLE := &"resettable"
 const REST_BELL := &"rest_bell"
 const ENEMY_SCENE := "res://src/enemies/%s/%s.tscn"
+const LANTERN_BEARER := &"lantern_bearer"  ## 火の玉のモデルも要る敵
 const ECHO_POOL := preload("res://src/world/objects/echo_pool.tscn")
 const BY_ROOM: Array[NodePath] = [^"Props", ^"Lights"]  ## 部屋と同じ名前の子を、部屋と一緒に見せ消しする
 const WORLD_MASK := 0b1
@@ -18,6 +19,7 @@ const RINGS: Array[float] = [1.5, 2.5, 4.0]  ## 空いた所を探す、印か�
 
 var _held: Array[Resource] = []  ## 敵の場面。区域がある間、読んだままにする
 var _geometry: LevelGeometry
+var _apart: Array[Node] = []  ## take_apart で外した地形。まだ木に戻していない分
 var _seen_from: Array[StringName] = []
 var _echo_pool: EchoPool
 
@@ -33,6 +35,12 @@ func _process(_delta: float) -> void:
 	_update_rooms()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for part: Node in _apart:
+			part.free()
+
+
 # --- 読み込み（LevelLoader・LevelLoad が呼ぶ） ---
 
 ## 木に入る前に、裏のスレッドで呼ばれる。
@@ -41,18 +49,61 @@ func prepare() -> void:
 		(node as LevelGeometry).prepare()
 
 
-## 出てくる敵の場面。裏で読んでおく。
-func get_actor_scenes() -> PackedStringArray:
-	var paths := PackedStringArray()
+## 木に入ってから要るファイル: 敵とボスの場面、人・敵・ボスのモデル、遠景。裏で読んで hold で持っておく。
+## モデルは場面から参照されていない（AnimDriver が名前で読む）。持っていないと、置くたびに本体のスレッドで読み直す。
+func get_later_files() -> PackedStringArray:
+	var paths := FarScenery.get_files(far)
 	for spawn: EnemySpawn in get_enemy_spawns():
-		var path := ENEMY_SCENE % [spawn.enemy_id, spawn.enemy_id]
-		if not paths.has(path) and ResourceLoader.exists(path):
-			paths.append(path)
+		paths.append(ENEMY_SCENE % [spawn.enemy_id, spawn.enemy_id])
+		if spawn.enemy_id == LANTERN_BEARER:
+			paths.append(FireShell.MODEL)
 	for arena: Node in find_children("*", "BossArena", true, false):
-		var path := (arena as BossArena).get_boss_scene()
-		if path != "":
-			paths.append(path)
-	return paths
+		paths.append((arena as BossArena).get_boss_scene())
+	if not find_children("*", "Npc", true, false).is_empty():
+		paths.append(Npc.SPARK)
+	if not find_children("*", "GreatBell", true, false).is_empty():
+		paths.append(GreatBell.PART)
+	for id: StringName in get_characters():
+		paths.append(AnimDriver.MODEL_PATH % [id, id])
+	var found := PackedStringArray()
+	for path: String in paths:
+		if path != "" and not found.has(path) and ResourceLoader.exists(path):
+			found.append(path)
+	return found
+
+
+## この区域に出る、動きを持つ体（data の ID）。
+func get_characters() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for spawn: EnemySpawn in get_enemy_spawns():
+		ids.append(spawn.enemy_id)
+	for node: Node in find_children("*", "Npc", true, false):
+		ids.append((node as Npc).npc_id)
+	for node: Node in find_children("*", "BossArena", true, false):
+		if (node as BossArena).get_boss_scene() != "":
+			ids.append((node as BossArena).boss_id)
+	var found: Array[StringName] = []
+	for id: StringName in ids:
+		if not found.has(id):
+			found.append(id)
+	return found
+
+
+## 地形を部屋ごとに外して持つ。木に入れる前に呼ぶ。当たりが数百あり、一度に入れると 1 コマが止まる。
+func take_apart() -> void:
+	var geometry := get_node_or_null(^"Geometry")
+	for part: Node in geometry.get_children() if geometry != null else []:
+		part.owner = null  # 残すと、戻す時に警告が部屋ごとに出て、その書き出しでも止まる
+		geometry.remove_child(part)
+		_apart.append(part)
+
+
+## 外した地形を、budget マイクロ秒を超えるまで戻す。全部戻ったら true。
+func attach_some(budget: int) -> bool:
+	var limit := Time.get_ticks_usec() + budget
+	while not _apart.is_empty() and Time.get_ticks_usec() < limit:
+		_geometry.add_child(_apart.pop_front())
+	return _apart.is_empty()
 
 
 func hold(resource: Resource) -> void:
@@ -155,6 +206,12 @@ func _on_enemy_died(enemy: EnemyBase, _echoes: int) -> void:
 ## 今、見せている元の部屋（主人公とカメラのいる部屋）。確認用。
 func get_seen_from() -> Array[StringName]:
 	return _seen_from
+
+
+## 見せる部屋を選び直す。地形を後から戻したとき。
+func refresh_rooms() -> void:
+	_seen_from = []
+	_update_rooms()
 
 
 ## 主人公かカメラのいる部屋から見える部屋だけを描く。どちらも部屋の外（通路・屋外の端）なら、前のまま。

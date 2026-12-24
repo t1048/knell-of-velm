@@ -11,12 +11,16 @@ const DEBUG_SCENES: Dictionary[StringName, String] = {
 	&"test_room": "res://src/main/test_room.tscn",
 }
 const SKY_BLEND := 2.0  ## 通路の中で、空と霧が移る秒
+const ATTACH_BUDGET := 2000  ## 新しい区域の地形を木に足すのに、1 フレームで使う時間 マイクロ秒
 const FREE_BUDGET := 1500  ## 前の区域を片付けるのに、1 フレームで使う時間 マイクロ秒
 
 var _current: LevelRoot
 var _loads: Dictionary[StringName, LevelLoad] = {}
 var _leaving: Array[LevelRoot] = []
+var _beside: LevelRoot  ## 入れ替えの間だけ、今の区域と一緒に木にある、もう 1 つの区域（来る方か、去る方）
 var _busy: bool = false  ## 敵を置いている途中か、直接の移動の途中
+var _crossing: bool = false  ## 境の通路での入れ替えの途中
+var _turn: int = 0  ## 入れ替えをやめさせた回数。await の後で違っていれば、続きをしない
 var _fallen: Dictionary[StringName, bool] = {}  ## 休むまでの間に倒した敵の spawn_id
 var _missing: Dictionary[StringName, bool] = {}  ## 開けないことを知らせ終えた区域
 var _sky := LevelSky.new()
@@ -53,6 +57,8 @@ func _exit_tree() -> void:
 ## 裏で読む。何度呼んでもよい。
 func preload_region(region_id: StringName) -> void:
 	if _current != null and _current.region_id == region_id:
+		return
+	if _beside != null and _beside.region_id == region_id:  # 入れ替えの途中で、もう木にある
 		return
 	if _loads.has(region_id):
 		_loads[region_id].wanted = true
@@ -105,24 +111,50 @@ func enter_region(region_id: StringName) -> void:
 
 
 ## 境の通路での入れ替え。用意ができていて、両端の扉が閉じているときに RegionGate が呼ぶ。人もカメラも動かさない。
-## 新しい区域を足した同じフレームで前の区域を見えなくし、当たりは 2 刻み後まで残す（足元の床が途切れない）。
+## 1 コマを止めないよう、数コマに分ける: 見えないまま、物 → 地形を部屋ごとに、の順で木へ足す → 同じフレームで見せる側を替える
+## → 当たりは 2 刻み後まで残す（足元の床が途切れない）→ 敵を置く。密室の中なので、途中の姿は見えない。
 func cross_region(region_id: StringName) -> void:
 	if _busy or not is_ready(region_id):
 		return
 	_busy = true
+	_crossing = true
+	var turn := _turn
 	var before := _current
+	var next := _loads[region_id].take()
+	_loads.erase(region_id)
+	var air := _sky.collect(next)
+	next.take_apart()
+	next.hide()
+	_beside = next
+	get_node(^"../Levels").add_child(next)
+	await get_tree().process_frame
+	while turn == _turn and not next.attach_some(ATTACH_BUDGET):
+		await get_tree().process_frame
+	if turn != _turn:
+		_sky.discard(air)
+		return
 	_release_lock(before)
-	_attach(region_id, SKY_BLEND)
-	for gate: Node in _current.find_children("*", "RegionGate", true, false):
+	_current = next
+	_beside = before
+	_sky.use(air, SKY_BLEND)
+	next.show()
+	next.refresh_rooms()
+	for gate: Node in next.find_children("*", "RegionGate", true, false):
 		if before.region_id in [(gate as RegionGate).region_a, (gate as RegionGate).region_b]:
 			(gate as RegionGate).arrive()
 	before.hide()
+	region_changed.emit(next)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	if turn != _turn:
+		return
 	before.process_mode = Node.PROCESS_MODE_DISABLED
+	_beside = null
 	_leaving.append(before)
-	await _current.populate()
-	_busy = false
+	await next.populate()
+	if turn == _turn:
+		_crossing = false
+		_busy = false
 
 
 ## 無ければ null。
@@ -140,6 +172,10 @@ func unload() -> void:
 	for load_job: LevelLoad in _loads.values():
 		load_job.wanted = false
 	_fallen.clear()
+	if _crossing:  # 通路での入れ替えの途中。残りはやめる
+		_turn += 1
+		_crossing = false
+		_busy = false
 	_remove_now()
 
 
@@ -193,6 +229,9 @@ func _remove_now() -> void:
 		_release_lock(_current)
 		_leaving.append(_current)
 		_current = null
+	if _beside != null:
+		_leaving.append(_beside)
+		_beside = null
 	for level: LevelRoot in _leaving:
 		level.get_parent().remove_child(level)
 		level.queue_free()

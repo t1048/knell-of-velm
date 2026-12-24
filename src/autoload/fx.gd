@@ -28,6 +28,8 @@ var echoes := EchoMotes.new()  ## 残響の粒
 var _pools: Dictionary[StringName, Array] = {}  ## ID → FxEffect の並び
 var _warned: Dictionary[StringName, bool] = {}
 var _warm_left: int = WARM_FRAMES
+var _samples: Node3D  ## 暗転の間だけ置く見本
+var _kept: Dictionary[String, BaseMaterial3D] = {}  ## keep_look で持っている描き方
 
 
 func _ready() -> void:
@@ -99,6 +101,17 @@ func add_trails(actor: ActorBase) -> void:
 			node.add_child(WeaponTrail.new())
 
 
+## 遊びの途中で描き方が替わる材質の、今の描き方を捨てられないようにする。使う体がいなくなるとシェーダーごと消え、
+## 次に出た瞬間にまた作るので、1 コマが 30〜60 ms 止まる。画像は持たない。id ごとに 1 つだけ持つ。
+func keep_look(id: String, look: BaseMaterial3D) -> void:
+	if _kept.has(id):
+		return
+	var copy := look.duplicate() as BaseMaterial3D
+	for slot: int in BaseMaterial3D.TEXTURE_MAX:
+		copy.set_texture(slot as BaseMaterial3D.TextureParam, null)
+	_kept[id] = copy
+
+
 ## 空いている物。無ければ、いちばん古い物を使い直す。
 func _take(id: StringName) -> FxEffect:
 	var oldest: FxEffect = null
@@ -132,6 +145,7 @@ func _process(_delta: float) -> void:
 	var at := camera.global_position - camera.global_basis.z * WARM_AHEAD
 	if _warm_left == WARM_FRAMES:
 		_warm_wave(at)
+		_warm_fire(at)
 	for id: StringName in _pools:
 		if not _pools[id].is_empty():
 			var effect := _pools[id][0] as FxEffect
@@ -144,7 +158,18 @@ func _process(_delta: float) -> void:
 	_warm_left -= 1
 	if _warm_left <= 0:
 		echoes.clear()
+		_samples.queue_free()
 		set_process(false)
+
+
+## 灯持ちの火の玉と火だまり。プールを持たず、出るたびに作る物。
+func _warm_fire(at: Vector3) -> void:
+	_samples = Node3D.new()
+	add_child(_samples)
+	_samples.global_position = at
+	_samples.scale = Vector3.ONE * WARM_SIZE
+	_samples.add_child(FireShell.make_look())
+	_samples.add_child(FirePool.make_sample())
 
 
 func _warm_wave(at: Vector3) -> void:
