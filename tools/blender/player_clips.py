@@ -1,6 +1,7 @@
 """主人公のクリップ。長さ・速さ・技の時刻は data/moves/player.json、回避の距離と時間配分は data/player.json から読む。"""
 import numpy as np
 import player_attacks
+import player_reactions
 from kov.anim import Clip
 from kov.clips import ground_dir, idle, keyed, locomotion, roll, roll_back, times, travelled, tuning
 
@@ -161,4 +162,4 @@ def build():
         backstep(c["backstep"]["length"], pt["backstep_distance"], pt["backstep_travel"]),
         sword_light_1(tm),
     ]
-    return out + player_attacks.build(tm, pt, STANCE, RUN, {k.name: k for k in out})
+    return out + player_attacks.build(tm, pt, STANCE, RUN, {k.name: k for k in out}) + player_reactions.build(tm, pt, STANCE)

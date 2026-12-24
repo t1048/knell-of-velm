@@ -6,6 +6,7 @@ blender --background --python tools/blender/build_player.py -- [--look] [--bake 
   --bake N   焼く画像の大きさ (既定 2048)
   --reuse    前回の形と焼き込み (tools/blender/_tmp/player.blend) を使い、動きと書き出しだけやり直す
   --sheets [名前,...]  動きのコマ並びの画像も出す (名前を省くと全部)
+  --close 名前@秒@横@縦@高さ@距離,...  拡大画像を <--close-name>.png に並べる
   --shots 名  確認画像を置くフォルダ docs/screenshots/<名>/ (既定 a0)
   --no-glb   glb を書き出さない (動きの下見)
 """
@@ -50,8 +51,8 @@ def hold_weapons(arm):
     g = bpy.data.node_groups.get("glTF Material Output")
     if g:                                   # 読み込み側が同じ名前の別の形のグループを探して落ちるため、名前をずらす
         g.name = "occlusion_out"
-    for name, bone in (("keeper_sword", "WeaponR"), ("keeper_shield", "WeaponL")):
-        path = os.path.join(ROOT, "assets", "characters", "weapons", name + ".glb")
+    for name, bone in (("keeper_sword", "WeaponR"), ("keeper_shield", "WeaponL"), ("clear_vial", "WeaponR")):
+        path = os.path.join(ROOT, "assets", "characters", "player" if name == "clear_vial" else "weapons", name + ".glb")
         if not os.path.exists(path):
             print("武器がまだ無い:", path)
             continue
@@ -66,8 +67,32 @@ def hold_weapons(arm):
                 o.parent = e
                 o.matrix_parent_inverse = Matrix()
                 o.matrix_basis = fix
+                if name == "clear_vial":
+                    o["vial"] = True
                 out.append(o)
     return out
+
+
+def show_vial(clip=None, t=0.0):
+    """手に持つ瓶は、drink の瓶を持っている間だけ見せる。"""
+    a, b = clip.events.get("vial", (9, 9)) if clip else (9, 9)
+    for o in bpy.data.objects:
+        if o.get("vial"):
+            o.hide_render = not a <= t <= b
+
+
+def closeups(arm, clips, spec):
+    """--close 名前@秒@横の角度@見下ろし@高さ@距離,... の拡大画像を並べる。"""
+    st, shots = render.stage(), []
+    by = {c.name: c for c in clips}
+    for one in spec.split(","):
+        name, t, az, el, z, d = one.split("@")
+        c = by[name]
+        arm.animation_data.action = bpy.data.actions[name]
+        show_vial(c, float(t))
+        bpy.context.scene.frame_set(int(round(float(t) * c.fps)))
+        shots.append(render.shot(st, float(az), float(el), (0, -.15, float(z)), float(d), (640, 560), lens=60))
+    render.contact(shots, 3, os.path.join(SHOTS, opt("--close-name", "close") + ".png"))
 
 
 def sheets(arm, clips, only):
@@ -83,7 +108,9 @@ def sheets(arm, clips, only):
         shots = []
         for az, tgt in ((35, (0, 0, .92)), (90, (0, 0, .92))):
             for i in range(n):
-                sc.frame_set(int(round(last * i / (n if clip.loop else n - 1))))
+                fr = int(round(last * i / (n if clip.loop else n - 1)))
+                show_vial(clip, fr / clip.fps)
+                sc.frame_set(fr)
                 shots.append(render.shot(st, az, 7, tgt, 4.4, (300, 330), lens=62))
         render.contact(shots, 6, os.path.join(SHOTS, f"clip_{clip.name}.png"))
 
@@ -140,6 +167,9 @@ def main():
     # 動き
     bpy.context.scene.render.fps = anim.FPS
     clips = player_clips.build()
+    if "--no-glb" in ARGS:                              # 下見は、画像を出すクリップだけ計算する
+        want = [x.split("@")[0] for f in ("--sheets", "--close") if f in ARGS for x in ARGS[ARGS.index(f) + 1:][:1] for x in x.split(",")]
+        clips = [c for c in clips if c.name in want] or clips
     solver, sway = pose.Solver(rig), anim.Sway(rig)
     info = {}
     for clip in clips:
@@ -162,8 +192,14 @@ def main():
         if only != ["hands"]:
             sheets(arm, clips, only)
         if only is None or "hands" in only:
+            show_vial()
             hands(arm)
         lap("コマ並び")
+    if "--close" in ARGS:
+        if "--sheets" not in ARGS:
+            hold_weapons(arm)
+        closeups(arm, clips, opt("--close", ""))
+        lap("拡大")
 
 
 main()

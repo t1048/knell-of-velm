@@ -14,12 +14,15 @@ class Clip:
     rate は 1 秒のキーの数。転がりのように 1 コマで体が大きく回るクリップは 60 にする (コマの間の布が乱れない)。
     lead は (前のクリップ, つなぐ時刻)。連撃の 2 段目以降で、布が前の技の流れたまま始まるようにする (姿勢は keyed の start で合わせる)。
     weight は布の重さの倍率。移動しないのに上体が大きく倒れるクリップで、裾が流れ続けるときに上げる。
+    relax を False にすると、終わりの 1/4 で布を垂れた形へ戻さない (倒れたまま終わる death)。
+    cling (0 か 1) を 1 にすると、上体が急に前へ倒れても外套が水平に舞わず、伏せた背では横へ滑らずに尻から垂れる。
+    after(rig, Gs, t) は、布の計算の後に揺れ骨などを書き換える関数 (death の小鐘)。
     events はゲームへ渡す時刻 (攻撃の判定など)。
     root の移動は、足を床に固定する計算と布の慣性にだけ使い、書き出すときに取り除く
     (体を進めるのはゲームのコード。architecture.md 12.2)。"""
 
-    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS, lead=None, weight=1.0):
-        self.lead, self.weight = lead, weight
+    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS, lead=None, weight=1.0, relax=True, after=None, cling=0.0):
+        self.lead, self.weight, self.relax, self.after, self.cling = lead, weight, relax, after, cling
         self.rate = rate
         self.name, self.length, self.ch, self.loop, self.speed = name, length, channels, loop, speed
         self.events, self.note, self.heading, self.drag, self.gust = events or {}, note, heading, drag, gust
@@ -132,7 +135,7 @@ class Sway:
         H = np.stack([self.rig[p].head for p in self.par])
         return np.einsum("cij,ckj->cki", D, self.rest - H[:, None]) + P[:, None], D
 
-    def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9, lead=(), weight=1.0):
+    def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9, lead=(), weight=1.0, relax=True, cling=0.0):
         """frames: G の並び。返り値は節点の位置 (コマ, 列, 節, 3)。"""
         n = len(frames)
         if loop:
@@ -174,7 +177,7 @@ class Sway:
                 new[:, 0] = q[:, 0]
                 A = caps[f - 1][0] * (1 - k) + caps[f][0] * k
                 B = caps[f - 1][1] * (1 - k) + caps[f][1] * k
-                roof = max(A[:, 2].max(), B[:, 2].max()) + .12 * float(smoothstep(.2, .7, hips[f][1][2, 2]))        # 体のいちばん高い所
+                roof = max(A[:, 2].max(), B[:, 2].max()) + .12 * float(smoothstep(.2, .7, hips[f][1][2, 2])) + (.27 * cling if hips[f][1][2, 1] > .5 else 0)        # 体のいちばん高い所
                 for _ in range(2):
                     for (i, j), d0 in zip(self.pairs, self.pd):
                         dv = new[j, 1:] - new[i, 1:]
@@ -193,13 +196,41 @@ class Sway:
                     w = .5 * smoothstep(-.1, .35, D[:, 2, 2])[:, None]
                     bk = norm(flat * w + D[:, :, 1] * (1 - w))
                     push = np.maximum(ymin - np.einsum("ckj,cj->ck", new - head[:, None], bk), 0) * self.behind[:, None]
-                    new += push[..., None] * bk[:, None]
+                    # 伏せている度合い。このときは背中側へ押さず、尻から先を垂らす (体との当たりが布を支える)
+                    lie = cling * (smoothstep(.75, .25, D[:, 2, 2]) * smoothstep(0, .4, D[:, 2, 1]))[:, None] * self.behind[:, None]
+                    mv = (push * (1 - lie))[..., None] * bk[:, None]
+                    new += mv
+                    prev += mv * min(cling, 1)                      # 押した分を勢いにしない
                     # 腰より下は、尻より後ろに保つ
                     hp, hb = hips[f - 1][0] * (1 - k) + hips[f][0] * k, hips[f - 1][1] * (1 - k) + hips[f][1] * k
                     if hb[2, 2] > .3:
                         below = np.clip((.20 - (new[..., 2] - hp[2])) / .20, 0, 1)
-                        push = np.maximum(.150 * below - (new - hp) @ norm(hb[:, 1]), 0) * self.behind[:, None] * (below > 0)
-                        new += push[..., None] * norm(hb[:, 1])
+                        push = np.maximum((.150 + .045 * min(cling, 1)) * below - (new - hp) @ norm(hb[:, 1]), 0) * self.behind[:, None] * (below > 0)
+                        mv = (push * (1 - lie))[..., None] * norm(hb[:, 1])
+                        new += mv
+                        prev += mv * min(cling, 1)
+                    if cling > 0:                                   # 尻より上は、腰の板の上に載せる
+                        q2 = new - hp
+                        over = smoothstep(-.26, -.12, q2 @ hb[:, 2]) * lie * [0, 1, 1, 1][:self.n + 1]
+                        mv = (np.maximum(.235 - q2 @ hb[:, 1], 0) * over)[..., None] * hb[:, 1]
+                        new += mv
+                        prev += mv
+                    if cling > 0 and hb[2, 2] > .3:                 # 腰が急に回っても、後ろの腰布は外套より内側に保つ
+                        q2 = (new - hp) @ norm(hb[:, 1])
+                        mv = (np.maximum(q2 - np.maximum(self.rest[..., 1], .10), 0) * ~self.behind[:, None] * (np.arange(self.n + 1) > 0))[..., None] * norm(hb[:, 1])
+                        new -= mv
+                        prev -= mv
+                    if cling > 0 and hb[2, 1] > .5:                 # 伏せているとき、腰布は外套の下に収める
+                        q2 = (new - hp) @ hb[:, 1]
+                        mv = (np.maximum(q2 - .11, 0) * ~self.behind[:, None] * (np.arange(self.n + 1) > 0))[..., None] * hb[:, 1]
+                        new -= mv
+                        prev -= mv
+                    if cling > 0:                                   # 伏せた背に乗った外套は、布の摩擦で横へ滑らない。腰の左右の位置を保つ
+                        lat = norm(hb[:, 0])
+                        side = (new - hp) @ lat - self.rest[..., 0]
+                        mv = ((side - np.clip(side, -.05, .05)) * lie * [0, .5, 1, 1][:self.n + 1])[..., None] * lat
+                        new -= mv
+                        prev -= mv
                     stand = float(smoothstep(.2, .7, hb[2, 2]))         # 転がりの間は、前の腰布も後ろと同じ扱いにする
                     for (i, _), r0, (d0, n0), (d1, n1) in zip(self.front, self.thigh_r, plane[f - 1], plane[f]):
                         nn = norm(n0 * (1 - k) + n1 * k)
@@ -242,6 +273,14 @@ class Sway:
         X = X[warm:]
         if fps > FPS * 1.5:                                 # 速く回る動き: 拘束どうしの取り合いで出る 1 コマの震えを消す
             X = self.settle(X)
+        if not relax:                                       # 倒れたまま終わる: 最後の 15% で布の動きを緩め、止める
+            m = n - 1
+            u = np.arange(n) / m
+            s = np.clip((u - .85) / .15, 0, 1)
+            f = np.where(u < .85, u, .85 + .15 * (s - s * s / 2)) * m
+            i = np.minimum(f.astype(int), m - 1)
+            w = (f - i)[:, None, None, None]
+            return X[i] * (1 - w) + X[i + 1] * w
         # 終わりは待機へつながるので、最後の 1/4 で垂れた形へ落ち着かせる
         w = smoothstep(.72, 1.0, np.arange(n) / (n - 1))[:, None, None, None]
         return X * (1 - w) + np.stack([t[0] for t in tg[warm:]]) * w
@@ -300,9 +339,11 @@ def build(rig, clip, solver=None, sway=None):
             report = dict(solver.report)
             lead = [solver.solve({f: v[i] for f, v in c.items()}) for i in range(k)]
             solver.report = report
-        X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust, lead=lead, weight=clip.weight)
+        X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust, lead=lead, weight=clip.weight, relax=clip.relax, cling=clip.cling)
         for g, x in zip(Gs, X):
             sway.apply(g, x)
+    if clip.after:
+        clip.after(rig, Gs, t)
     return Gs, dict(solver.report)
 
 

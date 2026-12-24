@@ -6,7 +6,7 @@ import json
 import os
 import numpy as np
 from .anim import Clip, cyclic
-from .mathx import pchip, smoothstep, UP
+from .mathx import norm, pchip, smoothstep, UP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -77,6 +77,30 @@ def keyed(stance, length, keys, start=None):
             ks = ks + [(length, base)]
         out[n] = ks
     return out
+
+
+def pin(solver, ch, length, weight, rate=60, **world):
+    """手と剣・盾を、体の動きに関係なく世界の位置と向きに留める (突き刺した剣、床に投げ出した腕)。ch を書き換えて返す。
+    weight: [(時刻, 0..1), ...]。world: handR・handL は位置、blade・edge・shield・elbowR・elbowL は向き。どれも [(時刻, 値), ...]。
+    root が動くクリップでは、値は技の始まりの体の中心から見た位置。"""
+    n = int(np.ceil(length * rate)) + 1
+    t = np.linspace(0, length, n)
+    w = pchip(*zip(*weight), t)
+    c = Clip("pin", length, ch).sample(t)
+    goal = {k: pchip([a for a, _ in v], [b for _, b in v], t) for k, v in world.items()}
+    val = {k: c[k].copy() for k in world}
+    for i in np.nonzero(w > 1e-4)[0]:
+        D, p = solver.solve({k: v[i] for k, v in c.items()})["UpperChest"]
+        o = p + D @ (solver.chest0 - solver.b["UpperChest"].head)
+        for k in world:
+            g = D.T @ (goal[k][i] - (o if k.startswith("hand") else 0))
+            a = val[k][i]
+            if not k.startswith("hand"):
+                g, a = norm(g), a / max(np.linalg.norm(a), 1.0)
+            val[k][i] = a * (1 - w[i]) + g * w[i]
+    for k in world:
+        ch[k] = list(zip(t, val[k]))
+    return ch
 
 
 def idle(stance, length, breath=1.0, sway=1.0, name="idle"):

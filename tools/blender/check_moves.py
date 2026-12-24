@@ -74,3 +74,24 @@ for x, y, t in pairs:
         gr, hr = (k["WeaponR"][1] - k["Root"][1] for k in (g, h))
         # 直後 1/30 秒の動きの速さとの比べ: つなぎの後に、剣先が逆へ動き出さないか
         print(f"{x} ({t:.2f}) → {y}: 最大 {max(d.values()):.1f} ({max(d, key=d.get)}), 平均 {np.mean(list(d.values())):.1f}, 握りの位置の差 {np.linalg.norm(gr - hr) * 1000:.0f} mm")
+print("== 致命 ==  相手の Hips は (0, 正面 distance)。x は左が +、前は体の中心から前へ +。体の厚み ±0.15 m として、刃先が入る・抜ける時刻")
+for name in ("crit_front", "crit_back"):
+    if name not in clips:
+        continue
+    c = clips[name]
+    dist = c.events["distance"]
+    ts = np.arange(0, c.length, 1 / 240)
+    tip = np.array([blade(solve(c, t))[1] for t in ts])
+    near = (abs(tip[:, 0]) < .22) & (ts < 1.4)          # 抜いた後の相手は倒れていくので見ない
+    inside = near & (-tip[:, 1] > dist - .15)
+    out = near & (-tip[:, 1] > dist + .15)
+    early = inside & (ts < .4)
+    print(f"{name}: 距離 {dist} | 刃先が体に入る {ts[inside & ~early][0]:.3f}、背へ抜ける {ts[out][0]:.3f}、体から出る {ts[inside][-1]:.3f}、始まりに重なっている時間 {early.sum() / 240:.3f}")
+    for t in (.46, .55, .64, .85, 1.08, 1.17, 1.25, 1.33):
+        g = solve(c, t)
+        a, b = blade(g)
+        u = (b - a) / np.linalg.norm(b - a)
+        at = a + u * ((dist + a[1]) / -u[1]) if -b[1] > dist else None
+        hand, hips = g["WeaponR"][1], g["Hips"][1]
+        print(f"  {t:.2f} 秒 | 握り 前 {-hand[1]:.2f} 高さ {hand[2]:.2f} x {hand[0]:+.2f} | 刃先 前 {-b[1]:.2f} 高さ {b[2]:.2f} | 刃の上向き {np.degrees(np.arcsin(u[2])):.0f} 度 左向き {np.degrees(np.arctan2(u[0], -u[1])):.0f} 度 | "
+              + (f"相手の軸を通る所 高さ {at[2]:.2f} x {at[0]:+.2f}" if at is not None else "相手の軸に届いていない") + f" | 主人公の腰 前 {-hips[1]:.2f}")

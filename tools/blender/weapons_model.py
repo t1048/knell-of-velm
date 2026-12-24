@@ -98,3 +98,13 @@ def keeper_shield(xs=1.0):
 
 def ortho_out(p, c):
     return norm((p - c) * [1, 0, 1])
+
+
+def clear_vial(side=-1.0):
+    """澄み水の小瓶 (腰に下げている物と同じ形)。原点は剣と同じ握りの中心で、WeaponR の骨へそのまま付ける。
+    剣を握った手の、指の腹の側に沿わせて持つ。口は刃先の側。"""
+    prof = [(-.062, 0), (-.060, .020), (-.050, .029), (-.015, .031), (.012, .024), (.026, .012), (.044, .011), (.047, .015), (.054, .015), (.056, 0)]
+    axis = norm([.10 * side, .12, 1])
+    c = np.array([.062 * side, -.030, .012])
+    return join([revolve(prof, c, "brass_plain", axis, sides=14),
+                 tube([c + axis * .030 + [np.cos(a) * .014, np.sin(a) * .014, 0] for a in np.linspace(0, 2 * np.pi, 11)], .0028, "cord", 5, caps=False, up=UP)], "clear_vial")
