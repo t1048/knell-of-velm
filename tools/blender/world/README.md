@@ -14,10 +14,13 @@
 | `parts_bells.py`、`parts_lift.py`、`parts_nature.py`、`parts_light.py`、`parts_far.py` | 灯鐘と三つの鐘／昇降機と鎖／瓦礫と岩／霧の壁と青白い光／遠景 |
 | `slabs.py` | 区域 A の道具。`plate`（穴あき・割れ口つきの板石）、`Hull`（船体。板の段・肋骨・屋根に使い回す）、`ribbon_flat`（平らな面の溝と印）、`mark`（印の画像を貼る） |
 | `parts_graves.py`、`parts_boats.py`、`parts_coast.py`、`parts_hut.py`、`parts_gate.py` | 区域 A: 墓標・杭・網の棚／小舟・難破船／桟橋・水道橋／小屋／大扉 |
-| `parts.py`、`parts_more.py`、`parts_shore.py` | 部品の一覧（`parts_shore.py` は区域 A）: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `NOTES` |
+| `town.py` | 区域 B の道具。`wall`（鐘の輪郭の穴があいた塗り壁）、`frame`（口の縁。1 区間 6 三角形）、`boards`（奥を塞ぐ板）、`bar`（断面を伸ばした角材）、`basket`（籠） |
+| `parts_house.py`、`parts_roof.py`、`parts_canal.py`、`parts_wares.py`、`parts_forge.py` | 区域 B: 家／屋根・棟・煙突／水路・橋・水門／屋台・布・樽／炉と金床 |
+| `parts.py`、`parts_more.py`、`parts_shore.py`、`parts_town.py` | 部品の一覧（`parts_shore.py` は区域 A、`parts_town.py` は区域 B）: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `NOTES` |
 | `check_kit.py` | 上限・寸法・境の一致・裏返り・歩く面の隙間と段の検査（Blender なしで約 5 秒） |
 | `build_kit.py` | Blender で `.glb` と `parts.json` を書き出す（約 3 秒） |
-| `tools/preview/kit_preview.tscn` | Godot で組んで撮る・明るさを測る（約 20 秒）。仕掛け・自然・遠景は `--shots=props --views=rest,toll,…`（`kit_props.gd`）、区域 A は `--shots=shore --views=graves,boats,…,beach,hits`（`kit_shore.gd`。`hits` は当たりの形を重ねる） |
+| `tools/preview/kit_preview.tscn` | Godot で組んで撮る・明るさを測る（約 20 秒）。仕掛け・自然・遠景は `--shots=props --views=rest,toll,…`（`kit_props.gd`）、区域 A は `--shots=shore --views=graves,boats,…,beach,hits`（`kit_shore.gd`。`hits` は当たりの形を重ねる）、区域 B は `--shots=town --views=houses,…,street,rooftop,smithy,town_hits`（`kit_town.gd`。外套と床の色の差も測る） |
+| `tools/preview/roof_walk.tscn` | 屋根・棟・水路・橋を、本物の主人公の体で歩く検査（窓なし。16 項目、約 5 秒。不合格があれば終了コード 1） |
 
 ## 2. コマンド
 
@@ -26,6 +29,7 @@ $env:GODOT_BIN = 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_wi
 $skill = 'C:/Users/kento/.claude/skills/godot-game-dev'; $proj = 'D:/Document/repo/knell-of-velm'
 .venv/Scripts/python tools/blender/world/build_textures.py                 # 画像。--only slab で 1 層だけ下見 (tools/blender/_tmp/world/)
 .venv/Scripts/python tools/blender/world/check_kit.py                      # 形の検査。終了コード 0
+python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --headless --path $proj --fixed-fps 60 --quit-after 9000 res://tools/preview/roof_walk.tscn *> "$proj/_tmp_walk.log"   # 歩く検査
 & 'D:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --python tools/blender/world/build_kit.py    # -- --only wall_4 で 1 個だけ
 & "$skill/scripts/godot.ps1" --path $proj --import *> "$proj/_tmp_import.log"
 python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position '-4000,-4000' --resolution 1920x1080 res://tools/preview/kit_preview.tscn '--' --shots=corner,floor,parts,measure *> "$proj/_tmp_kit.log"
@@ -73,6 +77,8 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | 板の模様が横に流れてぼける | `stone()` の `uv` に渡る点は、面の (a, b) でなく部品の (x, y, z) | 水平の面では `p[0]` と `p[2]` を使う |
 | 皿の内側が見えない | `lathe` は胴の外側を自分で見分ける。外から内へたどる皿では逆になる | `face=1` を渡す |
 | 鐘の胴に貼った帯が欠ける | 帯の分割が胴と違い、面の中へ沈んだ | 分割の数と `phase` を胴に合わせる |
+| 皿・籠の内側が見えない | `lathe` の `inside=True` は、外向きの面を裏返すだけ。下から上へ広がる形で `face=-1` を渡すと、外向きに戻る | 籠の内側は `inside=True, face=1` |
+| 塩の白さが、少しの値の差で急に変わる | `kit.gdshader` は、頂点色 B が 0.93〜1.0 の間だけ「いつも塩」を足す。区域 B は `salt` が 0.15 なので、0.9 ではほとんど白くならない | 必ず白くする縁は 0.97〜1.0 |
 | 口の頂が尖って見える | 頂に角の点が来た | `bell()` の `dome` を奇数にし、頂に石を 1 個置く |
 
 ## 7. 仕掛け・自然・遠景の使い方（KIT-1b）
@@ -141,3 +147,46 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 - 印ごとに、台の輪・鐘の紋・錠へ向かう溝が一緒に光る。紋は三つの鐘の胴の印（`toll_bell_mark_a`〜`c`）と同じ形なので、打った鐘がどれか分かる。
 - 印の線は `door_l`・`door_r` の子なので、扉と一緒に動く。扉は**奥（−Z）へ** 90 度開く。開くと、光る印が通路の両側に並ぶ。通路の奥 3 m（x ±3）を空けておく。
 - 枠の上の面は y 6.0。区域 A に y 3 で置くと 9.0 になり、水道橋の床と同じ高さでつながる。
+
+## 9. 区域 B「沈み街」の部品の使い方（KIT-3）
+
+物語の筋: **注文帳（story.md `note_b1`）の人たちの家と持ち物が、そのまま残っている。** 粉屋・籠売り・染物屋の跡と、直したのに取りに来ない 5 つの手鐘。家の軒には、鐘を吊る輪だけがある（鐘を足さない）。
+
+**区域の値**: `kit.tres` を複製して `wet` 0.8・`salt` 0.15・`moss` 0.5・**`tide_top` 1.35**。海が 1 階の窓の真ん中まで来た高さで、街じゅうの塩の線がこの 1 つの値でそろう。家は床 y 0 に置く（y −0.6 の床に置くと、線が窓の上へずれる）。
+
+| 部品 | 形違い | 置き方 |
+|---|---|---|
+| `house_8` | a 粉屋（石臼の看板、閉じた店の口）・b 籠売り（2 階の窓の奥に戸棚と食器）・c 荷主（1 階は石、2 階は横板、荷を吊る梁）・d 子どものいた家（2 階の窓の奥に小さな椅子と舟の玩具） | +Z が通り。**原点は、通りの床の端から 0.75 m 奥**（1 階の裾が床の端にそろう。2 階は 0.13〜0.37 m、床の上へせり出す）。正面と薄い両脇だけで、奥行きは 2 m。裏と横が見える所は `wall_4` などで塞ぐ |
+| `roof_4` | a・b ふつう・**c 落ちる縁**（軒先が塩で白く、瓦が欠け、垂木が突き出る） | 原点は**軒の高さ**（z +2 で y 0）。z −2 で y +1.0718（`rise`）になる。上へ続けるときは (0, 1.0718, −4)、棟の反対側は向き 180 度で z −4。c は、落ちて死ぬ縁の列にだけ置く |
+| `roof_ridge_4` | a 続く棟・b 端（+X）に波の飾り・**c 横の縁を下る棟** | a・b は棟の線（軒 + 1.0718）に、長さを X に沿って置く。c は `roof_4` と**同じ高さ・同じ向き**で、x を 2 m ずらして置く（もう 15 度傾いている）。落ちる横の縁に使う |
+| `canal_4` | a ふつう・b つなぎ輪つき | 原点は岸の床の高さで、**z 0 が岸と水路の境**、+Z が水。上の段は岸の床に、下の段は水路の底に 0.5 m ずつかぶさるので、床は切らなくてよい。曲がり角では 2 枚を重ね、片方を y −0.01 にする |
+| `bridge_6` | — | 長さは Z。幅 4 m の水路を渡り、両岸に 1 m ずつかぶさる。下はくぐれない（水面との隙間 3 cm）。水路の底を歩く人は、縁の段から上がって越える |
+| `chimney` | a 笠石と煙出し 2 つ・b 割れた笠石 | 屋根に置くときの y は、その場所の坂の高さ（軒 + (2 − z) × 0.268）。底は 0.4 m 下まである |
+| `stall_3` | a 籠売り（台が傾く）・b 粉と秤・c つぶれて布が落ちた | +Z が客の側。拾い物を裏（−Z）に隠せる |
+| `tide_gate_4` | 印 `mark_a`（岸の鐘。G1）・`mark_b`（街の鐘。B-f）の片方だけ見せる | `arch_4` と同じ原点。下の表 |
+| `forge_set` | a 工房 B-b（手鐘 5 つと、直しかけの 1 つ、打ち損じの楔）・b 移った先 A-e（鐘 2 つ） | −Z の側（z −1）を壁に付ける。下の表 |
+| `cloth_2` | a 染め布・b 破れた染め布・c 割れた鐘の旗 | 原点は下の端、棒が y 2.95。両面。棒の端が壁に付くように置く（宙に浮かせない） |
+| `barrel` | a 樽・b ふたの割れた樽・c 染め桶（高さ 0.82 m） | 決まった形を置くときは `variant` を書く（書かないと、桶も混ざる） |
+
+- `roof_4_c`・`roof_ridge_4_b`・`_c` は `open_top_only` に入れてある。部屋の表で `variant` を書かない限り、選ばれない。
+- **家と屋根の組み合わせ**（手本 `kit_town.gd` の `house()`。家の原点から見た位置）: a・b は軒が通りを向く = `roof_4` を (±2, 6, −0.5) 向き 0 と (±2, 6, −4.5) 向き 180、棟を (±2, 7.07, −2.5)。c・d は妻が通りを向く = `roof_4` を (±2, 6, −0.5) と (±2, 6, −4.5) に向き ±90、棟 b を (0, 7.07, −0.5) 向き −90（波が通りを向く）。同じ家を隣に並べず、a・b と c・d を交ぜると、屋根の線が上下する。
+- **屋根の当たり**は瓦の山と谷の間（下地から 0.085 m）を通る。瓦の抜けた所では、足が最大 11 cm 浮いて見える。棟は 38 度で上がる台形なので、段として引っかからない。`roof_walk.tscn` で、上り・下り・斜め・横・棟の上を歩いて確かめてある。
+- 屋根の色は暗い。主人公を立たせる所は、月の当たる向き（南と西の坂）を広く取る。
+
+**水門** `tide_gate_4`
+
+| メッシュ | 役割 |
+|---|---|
+| `tide_gate_4_door` | 上がる門。`slides` の 3.1 m 上げると開く（門の下が 3.1 m 空く）。**壁の中を上がり**、上の 1.6 m が壁の上の枠の間に出る。当たりは `follows` で付いて動く |
+| `tide_gate_4_mark_a`・`_b` | 門の子。光らせるときは `kit_marks.tres` の複製で `glow` 1.6 |
+| `tide_gate_4_wheel` | 鎖車。原点が軸で、X 軸で回す。門 1 m につき 1.27 回転（`turns_per_meter`） |
+| `tide_gate_4_frame` | 壁の上（y 6.0〜8.0）の枠と鎖。上に天井や壁がある所では隠す（`_wheel` も一緒に） |
+
+`RegionGateDoor` は扉を回して開くので、そのままでは使えない。上へ動かす書き方を区域の担当が足す。
+
+**炉** `forge_set`
+
+- `markers.tolk` にトルクを立たせると、`work` の槌が金床の面（`markers.hit`、高さ 0.70 m）に当たる。`tolk.glb` の `Anvil` は消す。`markers.note` は注文帳 `note_01` を置く棚。
+- 火を入れるときだけ `forge_set_ember` を見せ、材質 `kit_glow` を複製して `color` #FF8A3A・`energy` 0.8 にする。光は `light` の値（art.md 4 章の炉と同じ）。部品そのものに暖色は無い。
+
+**藍の布**: 画像は足していない。`Mesh.face` の層に `dye`（布）か `ink`（桶の液）を書くと、`kit.gdshader` が灰に寄せた藍を掛ける（層の番号 + 0.25 が印）。

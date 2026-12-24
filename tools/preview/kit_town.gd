@@ -3,6 +3,7 @@ extends "res://tools/preview/kit_shore.gd"
 ## --views= で選ぶ: houses,windows,roofs,canal,gate,stalls,forge,cloth,barrels,town_hits と、組んだ 3 か所 street,rooftop,smithy
 
 const TOWN_VIEWS: PackedStringArray = ["houses", "windows", "roofs", "canal", "gate", "stalls", "forge", "cloth", "barrels", "town_hits", "street", "rooftop", "smithy"]
+const Measure = preload("res://tools/preview/kit_corner.gd")
 const RISE: float = 1.0718        # roof_4 の上の端の高さ
 const TIDE: float = 1.35          # 区域 B の潮の線 (1 階の窓の真ん中)
 const LETTERS: String = "abcd"
@@ -44,6 +45,9 @@ func set_part(part: String, variant: int, at: Vector3, yaw: float = 0.0, scale: 
 			p._batches[one].append([Transform3D(turn, at), data])
 
 
+var _water: StandardMaterial3D
+
+
 func water(area: Rect2, y: float = -0.3) -> void:
 	var node := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -56,6 +60,7 @@ func water(area: Rect2, y: float = -0.3) -> void:
 	mat.normal_scale = 0.35
 	mat.normal_texture = load("res://assets/world/shared/water_normal.png") as Texture2D
 	mat.uv1_scale = Vector3(area.size.x / 4.0, area.size.y / 4.0, 1.0)
+	_water = mat
 	plane.material = mat
 	node.mesh = plane
 	node.position = Vector3(area.get_center().x, y, area.get_center().y)
@@ -98,8 +103,10 @@ func _houses() -> void:
 		house([0, 2, 1, 3, 0, 1][i], Vector3(-20.0 + i * 8.0, 0, -6.75), 0.0)
 	p.flush()
 	p.stand(p.hero, Vector3(-1.0, 0, 5.2), 10.0)
-	p.look(Vector3(0, 2.7, 13.5), Vector3(0, 3.5, -6), 88.0)
+	p.environment.fog_enabled = false
+	p.look(Vector3(0, 3.4, 27.0), Vector3(0, 3.0, -6), 44.0)
 	p.save(await p.shot(), "houses_6")
+	p.environment.fog_enabled = true
 	p.look(Vector3(-15, 2.45, 3.6), Vector3(6, 3.6, -5.5), 65.0)
 	p.stand(p.hero, Vector3(-11.4, 0, 1.6), -70.0)
 	p.save(await p.shot(), "houses_street")
@@ -261,7 +268,7 @@ func forge(variant: int, at: Vector3, yaw: float, lit: bool, smith: bool) -> voi
 		var ember := node.find_child("forge_set_ember", true, false) as MeshInstance3D
 		var mat := (ember.mesh.surface_get_material(0) as ShaderMaterial).duplicate() as ShaderMaterial
 		mat.set_shader_parameter("color", Color(str(note["light"]["color"])))
-		mat.set_shader_parameter("energy", 1.3)
+		mat.set_shader_parameter("energy", 0.8)
 		ember.set_surface_override_material(0, mat)
 		var one := light(note["light"], Vector3.ZERO)
 		one.position = at + turn * one.position
@@ -340,6 +347,16 @@ func _town_far(tower: Vector3) -> void:
 		(mesh as MeshInstance3D).set_surface_override_material(0, mat)
 
 
+## 主人公が背景に沈まないかの測定 (art.md 2 章。外套と床の ΔE 15 以上、兜の色相 30〜55、暖色の近くは 20〜55)。
+func measure(title: String, at: Vector3, yaw: float) -> void:
+	var hero_light: OmniLight3D = p.hero.find_children("*", "OmniLight3D", true, false)[0]
+	hero_light.position = Vector3(0, 2.7, 0.35)
+	p.stand(p.hero, at, yaw)
+	var facing := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(yaw))
+	p.look(at + facing * 4.2 + Vector3(0, 2.45, 0), at + Vector3(0, 1.35, 0) - facing)
+	Measure.new(p)._report_hero(title, await p.shot(), at, facing)
+
+
 ## 大水路 B-c の見本。水路は Z、両岸に家、北の端に水門。
 func _street() -> void:
 	p.restart(0.0)
@@ -348,6 +365,10 @@ func _street() -> void:
 	for i: int in 6:
 		house(kinds[0][i], Vector3(-6.75, 0, 16.0 - 8.0 * i), 90.0)
 		house(kinds[1][i], Vector3(6.75, 0, 16.0 - 8.0 * i), -90.0)
+		house(kinds[1][i], Vector3(-18.0, 4.5, 14.0 - 8.0 * i), 90.0)            # 奥の高い段の家
+		house(kinds[0][i], Vector3(18.0, 5.25, 18.0 - 8.0 * i), -90.0)
+	for q: Array in [[0, -8.5, 6.6, 6.0], [1, -8.0, 6.5, -14.0], [0, 8.25, 6.6, -10.0], [0, -18.75, 10.9, 9.0], [1, -19.0, 10.9, -8.0], [1, 18.75, 11.7, 2.0]]:
+		set_part("chimney", q[0], Vector3(q[1], q[2], q[3]), 0.0)
 	p.put("arch_4", Vector3(0, -0.5, -28.5), 0.0, 0)
 	for x: int in [-5, 5]:
 		p.put("wall_4h", Vector3(x, -0.5, -28.5), 0.0, 1)
@@ -355,7 +376,7 @@ func _street() -> void:
 		set_part("stall_3", q[1], Vector3(q[2], 0, q[3]), q[4])
 	for q: Array in [[0, -5.25, 6.75], [1, -4.25, 7.0], [0, 5.25, 5.0], [2, 5.0, 2.75], [0, 5.25, 1.75], [1, -5.0, -10.5], [0, -4.25, -11.25]]:
 		set_part("barrel", q[0], Vector3(q[1], 0, q[2]), 60.0 * q[2])
-	for q: Array in [[0, -4.75, 2.25, 4.0], [1, 4.75, 2.5, -4.0], [2, -4.75, 2.5, -12.0], [0, 4.75, 2.25, 12.0]]:      # 壁から突き出した棒の布
+	for q: Array in [[0, -4.75, 2.25, 4.0], [1, 4.75, 2.5, -4.0], [2, -4.75, 2.5, -12.0], [0, 4.75, 2.25, -12.0]]:      # 壁から突き出した棒の布
 		set_part("cloth_2", q[0], Vector3(q[1], q[2], q[3]), 0.0)
 	set_part("boat_a", 0, Vector3(-0.5, -0.4, -13.0), 24.0)
 	for z: float in [7.0, -9.0]:
@@ -368,9 +389,18 @@ func _street() -> void:
 	p.stand(p.hero, Vector3(0.3, -0.6, 12.0), 0.0)
 	p.look(Vector3(0.7, 1.85, 16.2), Vector3(-0.2, 2.1, 0))
 	p.save(await p.shot(), "scene_canal")
+	for color: String in ["#14303A", "#0B1C24", "#071318"]:                 # 水の色の比べ
+		_water.albedo_color = Color(Color(color), 0.72)
+		await measure("水路の底、水 " + color, Vector3(0.3, -0.6, 12.0), 0.0)
+	_water.albedo_color = Color(Color("#14303A"), 0.72)
+	await measure("岸の日なた", Vector3(3.0, 0, 14.5), 0.0)
+	await measure("岸の日陰", Vector3(-4.4, 0, -2.0), 0.0)
 	p.stand(p.hero, Vector3(-3.4, 0, 8.6), -24.0)
 	p.look(Vector3(-5.0, 2.45, 12.6), Vector3(1.6, 2.4, -4))
 	p.save(await p.shot(), "scene_bank")
+	p.stand(p.hero, Vector3(0.2, -0.6, 4.0), 20.0)
+	p.look(Vector3(8.2, 9.6, 15.5), Vector3(-5.2, 2.2, -3.0), 65.0)
+	p.save(await p.shot(), "scene_vertical")
 
 
 ## 東の屋根 B-i の見本。南と西の縁が落ちる所。
@@ -394,6 +424,7 @@ func _rooftop() -> void:
 	p.stand(p.hero, Vector3(1.4, 0.55, 4.0), 14.0)
 	p.look(Vector3(3.2, 3.0, 7.9), Vector3(-1.6, 1.9, -6))
 	p.save(await p.shot(), "scene_roof")
+	await measure("屋根", Vector3(1.4, 0.55, 4.0), 90.0)
 	p.stand(p.hero, Vector3(-5.6, 0.45, 4.4), 62.0)
 	p.look(Vector3(-2.4, 2.85, 7.2), Vector3(-9.6, 0.3, 0.6))
 	p.save(await p.shot(), "scene_roof_edge")
@@ -425,6 +456,7 @@ func _smithy() -> void:
 	p.stand(p.hero, Vector3(-0.2, 0, -1.6), -8.0)
 	p.look(Vector3(-1.4, 2.25, 2.4), Vector3(0.5, 1.2, -5))
 	p.save(await p.shot(), "scene_forge")
+	await measure("工房 (炉の近く)", Vector3(-1.2, 0, -1.8), 0.0)
 	p.stand(p.hero, Vector3(-3.4, 0, -1.8), -50.0)
 	p.look(Vector3(-4.9, 2.2, 1.0), Vector3(0.8, 1.0, -4.8))
 	p.save(await p.shot(), "scene_forge_side")

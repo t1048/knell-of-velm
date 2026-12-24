@@ -111,7 +111,7 @@ def ledge(m, x0, x1, y, z0, z1, th=.09, layer="ashlar", **kw):
 def basket(m, at, r=.26, h=.24, turn=(0, 0, 0), sides=8, tag=0.0):
     """空の籠。口が広く、縁に巻いた綱。"""
     i0 = m.count
-    lathe(m, [(r * .66, 0, .5), (r * .92, h * .55, .85), (r, h, 1)], sides, "rope", turns=1.0, vscale=1.0, tag=tag)
+    lathe(m, [(0, 0, .5), (r * .66, 0, .5, 1), (r * .92, h * .55, .85), (r, h, 1)], sides, "rope", turns=1.0, vscale=1.0, tag=tag)
     lathe(m, [(0, .03, .30), (r * .62, .03, .30, 1), (r * .95, h, .8)], sides, "rope", inside=True, turns=1.0, vscale=1.0, tag=tag, face=1)
     hoop(m, (0, h, 0), r * .985, .020, sides, 3, "rope", tag=tag + .1)
     m.move(at, turn, i0)

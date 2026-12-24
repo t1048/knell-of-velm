@@ -19,7 +19,7 @@ TOP = 6.0
 
 def house_shade(p):
     y = p[1]
-    under = .42 if 2.45 < y < 3.0 and p[2] < U - .02 else 0                # せり出しの陰
+    under = .42 if F - .55 < y < F and p[2] < U - .02 else 0                # せり出しの陰
     return .72 + .28 * min(1, max(0, y) / .7) - under - (.18 if y > 5.7 and p[2] < U + .02 else 0), max(.15, 1 - y / 2.6), .22 + (.30 if .55 < y < .72 else 0)
 
 
@@ -32,7 +32,7 @@ def shell(m, v, low, high, gable, stone=False):
     r = m.rng
     seed = (v * 1.25, .5)
     if stone:
-        rows = [SKIRT, .66, 1.28, 1.86, 2.40, 2.88]
+        rows = [SKIRT, .66, 1.28, 1.86, 2.40, F - .02]
         door = low[0]
         for k, (a, b) in enumerate(zip(rows, rows[1:])):
             for s in (-1, 1):
@@ -43,11 +43,11 @@ def shell(m, v, low, high, gable, stone=False):
                 for x0, x1, y1 in ((j, j, None), (s * W, s * W, None)):
                     q = [(in0, a), (j, a), (j, b), (in1, b)] if x0 == j else [(j, a), (s * W, a), (s * W, b), (j, b)]
                     m.stone(front(), q, G + .03 + r.uniform(-.015, .02), G - .04, .04, skip=[0] if k == 0 else [], tilt=.01, vary=.8)
-        m.quad(front(), -W, door[0, 0], SKIRT, 2.9, G - .05, occ=.25)
-        m.quad(front(), door[-1, 0], W, SKIRT, 2.9, G - .05, occ=.25)
-        m.quad(front(), door[0, 0], door[-1, 0], door[:, 1].max(), 2.9, G - .05, occ=.25)
+        m.quad(front(), -W, door[0, 0], SKIRT, F - .02, G - .05, occ=.25)
+        m.quad(front(), door[-1, 0], W, SKIRT, F - .02, G - .05, occ=.25)
+        m.quad(front(), door[0, 0], door[-1, 0], door[:, 1].max(), F - .02, G - .05, occ=.25)
     else:
-        wall(m, G, -W, W, .50, 2.9, low, seed=seed)
+        wall(m, G, -W, W, .50, F - .04, low, seed=seed)
         gaps = [(h[:, 0].min() - .16, h[:, 0].max() + .16) for h in low if h[0, 1] < .1]
         x = -W
         for a, b in gaps + [(W, W)]:
@@ -95,6 +95,8 @@ def door(m, x, half, h, n, v, y=0.0, z=G, stone=True):
     boards(m, line, z - .12, n, v * 2 + 1)
     for yy in (.42, h * .68):
         bar(m, [(z - .12, y + yy + .06), (z - .075, y + yy + .05), (z - .075, y + yy - .05), (z - .12, y + yy - .06)], x - half + .08, x + half - .10, layer="iron", caps=(False, False))
+    if y == 0:                                                            # 敷居。床の端と戸の間を塞ぐ
+        ledge(m, x - half - .12, x + half + .12, .055, z - .24, z + .14, .12)
     hoop(m, (x + half * .45, y + h * .46, z - .075), (.055, .065), .012, 6, 3, "iron", axis=(0, 0, 1))
     return line
 
