@@ -52,11 +52,13 @@ class Recipe:
 
 
 def rows(owner: str) -> dict[str, Row]:
-    """audio.md 4 章の表から、行 owner（例 "AUD-2"）の分を読む。"""
+    """audio.md 4 章と 5.2 の表から、行 owner（例 "AUD-2"）の分を読む。"""
     text = (ROOT / "docs/design/audio.md").read_text(encoding="utf-8")
     found = {}
     for line in text.splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) == 9:  # 5.2 の表には「場面」の列が無い
+            c.insert(1, "環境音の間に、時々")
         if len(c) != 10 or c[-1] != owner or not re.fullmatch(r"`[a-z0-9_]+`", c[0]):
             continue
         name = c[0].strip("`")

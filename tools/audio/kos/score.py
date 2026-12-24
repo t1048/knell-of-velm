@@ -144,6 +144,7 @@ KNOWN: dict[str, str] = {
     "フレール・ジャック（長調）": "F4 G4 A4 F4 F4 G4 A4 F4 A4 Bb4 C5", "フレール・ジャック（短調）": "D4 E4 F4 D4 D4 E4 F4 D4 F4 G4 A4",
     "蛍の光": "G3 C4 C4 C4 E4 D4 C4 D4 E4 C4 C4 E4 G4 A4", "グリーグの朝": "G4 E4 D4 C4 D4 E4 G4 E4 D4 C4 D4 E4 D4 E4",
     "トッカータとフーガ ニ短調": "A4 G4 A4 G4 F4 E4 D4 C#4 D4", "ショパンの葬送行進曲": "Bb3 Bb3 Bb3 Bb3 Db4 C4 C4 Bb3 Bb3 A3 Bb3",
+    "ヴォルガの舟歌": "Eb4 C4 F4 C4 Eb4 C4 F4 C4", "帝国のマーチ": "G4 G4 G4 Eb4 Bb4 G4 Eb4 Bb4 G4", "山の魔王の宮殿にて": "B3 C#4 D4 E4 F#4 D4 F#4",
     "ゼルダの子守歌": "B4 D5 A4 B4 D5 A4", "嵐の歌": "D4 F4 D5 D4 F4 D5", "時の歌": "A4 D4 F4 A4 D4 F4", "いやしの歌": "B4 A4 F4 B4 A4 F4",
 }
 

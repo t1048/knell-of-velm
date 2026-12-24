@@ -375,12 +375,13 @@ def step_giant(take: int, sec: float) -> fo.Stack:
 
 
 TELL, SWING = 0.012, 0.03  # 高さの揺らぎ。予備動作は、技の違いを崩さないよう小さく
+DUCK = {"duck": [-3, 0.7, 0.4]}  # 予備動作の声の間、曲を引く（audio.md 6.6）
 STEP = {"press": 5.0, "pitch": 0.06}
 RECIPES: dict[str, Recipe] = {
-    "garum_voice": Recipe(garum_voice, 0.1, TELL, loud=-23), "garum_sweep_voice": Recipe(garum_sweep_voice, pitch=TELL, press=6, loud=-22),
-    "garum_combo_voice": Recipe(garum_combo_voice, pitch=TELL, press=6, loud=-22), "garum_slam_voice": Recipe(garum_slam_voice, pitch=TELL, press=6, loud=-22),
-    "garum_thrust_voice": Recipe(garum_thrust_voice, pitch=TELL, press=6, loud=-22), "garum_scoop_voice": Recipe(garum_scoop_voice, pitch=TELL, press=6, loud=-22),
-    "garum_shove_voice": Recipe(garum_shove_voice, pitch=TELL, press=6, loud=-22),
+    "garum_voice": Recipe(garum_voice, 0.1, TELL, loud=-23, extra=DUCK), "garum_sweep_voice": Recipe(garum_sweep_voice, pitch=TELL, press=6, loud=-22, extra=DUCK),
+    "garum_combo_voice": Recipe(garum_combo_voice, pitch=TELL, press=6, loud=-22, extra=DUCK), "garum_slam_voice": Recipe(garum_slam_voice, pitch=TELL, press=6, loud=-22, extra=DUCK),
+    "garum_thrust_voice": Recipe(garum_thrust_voice, pitch=TELL, press=6, loud=-22, extra=DUCK), "garum_scoop_voice": Recipe(garum_scoop_voice, pitch=TELL, press=6, loud=-22, extra=DUCK),
+    "garum_shove_voice": Recipe(garum_shove_voice, pitch=TELL, press=6, loud=-22, extra=DUCK),
     "swing_oar_sweep": Recipe(swing_oar_sweep, 0.1, SWING), "swing_oar_slam": Recipe(swing_oar_slam, pitch=SWING),
     "swing_oar_thrust": Recipe(swing_oar_thrust, pitch=SWING),
     "oar_splash": Recipe(oar_splash, 0.3, SWING), "oar_scoop": Recipe(oar_scoop, 0.25, SWING), "wave_fly": Recipe(wave_fly, 0.15, SWING),

@@ -65,16 +65,21 @@ def level_peak(x: np.ndarray, peak_db: float) -> np.ndarray:
 def level_loud(x: np.ndarray, lufs: float, peak_db: float = -2.0) -> np.ndarray:
     """聞こえる大きさを合わせる（曲と環境音）。山が peak_db を超える所だけ、なめらかに抑える。"""
     y = x * core.gain(lufs - loudness(x))
+    return y * calm_peaks(y, peak_db)[:, None]
+
+
+def calm_peaks(x: np.ndarray, peak_db: float) -> np.ndarray:
+    """山が peak_db を超える所だけ、なめらかに下げる倍率（標本ごと）。重ねる層には、合計から作った同じ倍率を掛ける。"""
     top = core.gain(peak_db)
-    if np.abs(y).max() > top:
-        size = core.samples(0.004)
-        need = np.minimum(1.0, top / np.maximum(np.abs(y).max(axis=1), 1e-9))
-        wrap = np.concatenate([need[-4 * size:], need, need[:4 * size]])  # ループの端でも途切れない
-        low = -np.maximum.reduceat(-wrap, np.arange(0, len(wrap), size))
-        low = np.minimum(np.minimum(np.roll(low, 1), low), np.roll(low, -1))
-        smooth = np.interp(np.arange(len(wrap)), np.arange(len(low)) * size + size / 2, low)
-        y = y * np.minimum(smooth[4 * size:-4 * size], need)[:, None]
-    return y
+    if np.abs(x).max() <= top:
+        return np.ones(len(x))
+    size = core.samples(0.004)
+    need = np.minimum(1.0, top / np.maximum(np.abs(x).max(axis=1), 1e-9))
+    wrap = np.concatenate([need[-4 * size:], need, need[:4 * size]])  # ループの端でも途切れない
+    low = -np.maximum.reduceat(-wrap, np.arange(0, len(wrap), size))
+    low = np.minimum(np.minimum(np.roll(low, 1), low), np.roll(low, -1))
+    smooth = np.interp(np.arange(len(wrap)), np.arange(len(low)) * size + size / 2, low)
+    return np.minimum(smooth[4 * size:-4 * size], need)
 
 
 def write_wav(path: Path, x: np.ndarray) -> Path:

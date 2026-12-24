@@ -54,6 +54,14 @@ def clear_cues(x: np.ndarray) -> np.ndarray:
     return np.stack([np.fft.irfft(np.fft.rfft(x[:, side]) * shape * rumble, len(x)) for side in (0, 1)], axis=1)
 
 
+def dip(x: np.ndarray, low: float, high: float, db: float) -> np.ndarray:
+    """low〜high Hz を db へこませる（ボスの曲で、敵の合図の場所を空ける）。ループの継ぎ目は切れない。"""
+    freq = np.fft.rfftfreq(len(x), 1 / core.SR)
+    middle, half = np.sqrt(low * high), np.log2(high / low) / 2
+    shape = core.gain(db) ** np.exp(-(np.log2(np.maximum(freq, 1.0) / middle) / (half * 1.15)) ** 4)
+    return np.stack([np.fft.irfft(np.fft.rfft(x[:, side]) * shape, len(x)) for side in (0, 1)], axis=1)
+
+
 def blend(parts: dict[str, Path], gains: dict[str, float]) -> np.ndarray:
     out = None
     for name in gains:
@@ -88,6 +96,11 @@ def describe(name: str, x: np.ndarray) -> str:
             f"{zones} | {level.max():.0f} 〜 {level.min():.0f} | {quiet:.0f}% |")
 
 
+def describe_file(name: str, path: Path) -> str:
+    """長い曲を何本も測る時に使う。中身を受け渡さず、1 本ずつ読むので、メモリが少なくて済む。"""
+    return describe(name, measured(path))
+
+
 def share(path: Path, db: float) -> float:
     return export.loudness(np.load(path)) + db
 
@@ -103,10 +116,10 @@ HEAD = ("| 音 | 標本 | 秒 | LUFS | 山 dBFS | 帯域の割合 dB（" + "・"
         "|---|---|---|---|---|---|---|---|")
 
 
-def save_row(music_id: str, row: dict) -> None:
-    """data/music.json の、この曲の行だけを書き替える。"""
+def save_row(row_id: str, row: dict, kind: str = "music") -> None:
+    """data/music.json の、この曲の行だけを書き替える。kind を "ambience" にすると環境音の行。"""
     data = json.loads(TABLE.read_text(encoding="utf-8")) if TABLE.exists() else {"format": 1, "music": {}, "ambience": {}}
-    data["music"][music_id] = row
+    data[kind][row_id] = row
     text = ['{', '  "format": 1,']
     groups = ("music", "ambience")
     for group in groups:

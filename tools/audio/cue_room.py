@@ -1,0 +1,76 @@
+"""敵の合図が、曲と環境音に埋もれないか。合図のファイルを、曲のあらゆる時刻に重ねて比べる。
+
+    .venv/Scripts/python.exe tools/audio/cue_room.py [曲の組み合わせの名前…]
+
+合図 1 つにつき、1/3 オクターブごとの大きさの差を、曲の 0.25 秒おきの全部の時刻で測る。
+「差」= その時刻で、合図がいちばん抜けている 3 つの帯の平均（dB）。0 より上なら、その帯では合図の方が大きい。
+合図は 3D で小さくなる分（PLACE）を引く。sounds.json の duck で曲が下がる分は足していない（右の列）。
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+sys.path.insert(0, str(Path(__file__).parent))
+from kos import core, tune  # noqa: E402
+
+CUES = {"garum": ["garum_sweep_voice", "garum_combo_voice", "garum_slam_voice", "garum_thrust_voice", "garum_scoop_voice",
+                  "garum_shove_voice", "garum_voice", "cue_unguardable", "cue_parry"]}
+SIZE, HOP = 4096, 1024  # 93 ミリ秒の窓を 23 ミリ秒ずつ
+EDGES = 80 * 2 ** (np.arange(0, 20) / 3)  # 80 Hz〜6.5 kHz
+STEP = 0.25
+PLACE = -5.0  # 戦いの間合い（3〜5 m）で、3D の音がファイルより小さくなる量。ゲームの録音の照合で -4〜-7 dB（AUD-4c）
+
+
+def bands(x: np.ndarray) -> np.ndarray:
+    """(時刻, 帯) の強さ。"""
+    mono = core.stereo(x).mean(axis=1).astype(np.float32)
+    out = []
+    for start in range(0, max(len(mono) - SIZE, 1), HOP * 512):
+        piece = np.pad(mono[start:start + HOP * 511 + SIZE], (0, SIZE))
+        count = min(512, max(1, (len(mono) - SIZE - start) // HOP + 1))
+        frames = np.lib.stride_tricks.sliding_window_view(piece, SIZE)[:count * HOP:HOP] * np.hanning(SIZE)
+        power = np.abs(np.fft.rfft(frames, axis=1)) ** 2
+        freq = np.fft.rfftfreq(SIZE, 1 / core.SR)
+        out.append(np.stack([power[:, (freq >= a) & (freq < b)].sum(axis=1) for a, b in zip(EDGES, EDGES[1:])], axis=1))
+    return np.concatenate(out)
+
+
+def gaps(cue: np.ndarray, bed: np.ndarray) -> np.ndarray:
+    """曲の時刻ごとの、いちばん抜けている 3 帯の差 dB。合図の鳴っている間のうち、強い半分のコマで比べる。"""
+    loud = cue[cue.sum(axis=1) >= np.quantile(cue.sum(axis=1), 0.5)].mean(axis=0)
+    size = len(cue)
+    total = np.cumsum(np.concatenate([np.zeros((1, bed.shape[1])), bed]), axis=0)
+    starts = np.arange(0, len(bed) - size, max(1, round(STEP * core.SR / HOP)))
+    under = (total[starts + size] - total[starts]) / size
+    diff = 10 * np.log10(loud / (under + 1e-12) + 1e-12)
+    diff[:, loud < loud.max() * 10 ** (-1.8)] = -99.0  # 合図の中で 18 dB より弱い帯は、手がかりに数えない
+    diff = diff[:, diff.max(axis=0) > -90]
+    return np.sort(diff, axis=1)[:, -3:].mean(axis=1) + PLACE
+
+
+def main() -> int:
+    songs = json.loads(tune.TABLE.read_text(encoding="utf-8"))["music"]["boss"]
+    layers = {stem: tune.measured(tune.MUSIC / f"{stem}.ogg") for stem in songs["stems"]}
+    sounds = json.loads((tune.ROOT / "data/sounds.json").read_text(encoding="utf-8"))["sounds"]
+    print("| 合図 | " + " | ".join(f"層 {i}: 真ん中／悪い 1 割" for i in range(len(songs["layers"]))) + " | 鳴ると曲が下がる dB |")
+    print("|---|" + "---|" * (len(songs["layers"]) + 1))
+    beds = [bands(sum(layers[stem] * core.gain(db) for stem, db in zip(songs["stems"], row) if db > -60)) for row in songs["layers"]]
+    worst = 99.0
+    for name in CUES["garum"]:
+        cue = bands(sf.read(tune.ROOT / f"assets/audio/sfx/{sounds[name]['files'][0]}.wav")[0])
+        cells = [(np.median(g), np.quantile(g, 0.1)) for g in (gaps(cue, bed) for bed in beds)]
+        worst = min(worst, *(low for _m, low in cells[:2]))
+        print(f"| `{name}` | " + " | ".join(f"{m:+.0f}／{low:+.0f}" for m, low in cells) + f" | {sounds[name].get('duck', [0])[0]} |")
+    print(f"いちばん悪い値 {worst:+.1f} dB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    raise SystemExit(main())
