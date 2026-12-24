@@ -53,6 +53,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | `surface` | 足音の材質 `stone`・`water`・`sand`・`wood`・`metal` | `stone` |
 | `ceiling` | `vault_4`（丸天井。4 m の倍数の部屋だけ）・`flat`（平らな石）・`none`（空） | `none` |
 | `ceiling_at` | 天井の高さ（床から）。丸天井は曲面の付け根 | 丸 `height` − 1、平 `height` |
+| `ceiling_light` | 平らな天井の明るさ。0.5 が床と同じ、−0.35 で約半分。暗い区域では、天井が床と同じ明るさに見えて重さが出ない | 床と同じ |
 | `walls` | 辺 `n`・`s`・`w`・`e` ごとに `wall`・`broken`（崩れた壁）・`parapet`（胸壁）・`none` | `wall` |
 | `walls` の区間 | 1 つの辺で壁を混ぜるときは `[[種類, から, まで, {…}], …]`。書かない所は空く。種類 `edge` は床の上に何も立てない。`{…}`: `height` 壁の高さ、`up` 床から壁の下まで（胸壁を石垣の上に載せる）、`down` 床の下の石垣の深さ（崖の縁） | — |
 | `openings` | `[辺, 中心の x か z, 部品, {…}]`。部品は `arch_2`・`arch_4`・`gap`（空けるだけ。`width`・`height`）。`up` = 床から口の下までの高さ | なし |
@@ -60,13 +61,14 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | `lines` | 列。`[部品, [[x, z], …], {…}]`。点をつなぐ線に `step` m ごとに置く。岩の縁に使う。`wall` = すき間を抜けられないように、線に沿って立てる見えない当たりの高さ（カメラは通す） | なし |
 | `scatter` | 散らし。`[部品, [x0, z0, x1, z1], 個数, {…}]`。`gap` 隣との間、`keep` 空ける四角、`mix` [別の部品, 割合]、`flip` 裏返す割合 | なし |
 | `blocks` | 見えない当たりの箱 `[x0, x1, 床からの高さ 2 つ, z0, z1, レイヤー]`。続く床を 1 枚にまとめるときにも使う | なし |
+| `rings` | 円い壁。`[部品, 中心 x, 床からの高さ, 中心 z, 壁の面までの半径, 始まり, 終わり, 枚数, {…}]`。角度は北が 0 で上から見て右回り。口の所は空けておく。枚数が足りずにすき間が空くと、道具が止める（手本 `c_crypt` の `k`） | なし |
 | `sees` | 隣り合わないのに見える部屋（口の先の先、吹き抜けの下、窓の外） | なし |
 | `nav` | `false` で敵が入れない部屋（灯鐘の部屋） | `true` |
 | `salt`・`wet` | 部屋の全部の部品の塩・濡れ（0〜1） | 位置から決まる |
 | `squash` | 壁と天井だけを縦に縮める割合。上を別の床が通る所 | 1 |
 | `side` | 境の通路だけ。`"a"` か `"b"`。書かない部屋が中央 | — |
 
-`parts` の `{…}`: `variant`（形違い 0〜）、`tall`（縦だけ伸ばす）、`wide`（横だけ伸ばす）、`scale`、`tilt`（X 軸の傾き 度）、`salt`・`wet`・`light`、`repeat` `[dx, dz, 個数]`、`ground`（true で、高さを地面から測る）、`solid`（false で当たりなし、`"far"` で「カメラと体は止めるが、敵の歩く範囲には入れない」）。`lines`・`scatter` でも使え、`scale`・`y`・`tilt` は `[最小, 最大]`、`turn` は向きのばらつき ±度。向きと大きさは位置から決まり、組み直しても変わらない。
+`parts` の `{…}`: `variant`（形違い 0〜）、`tall`（縦だけ伸ばす）、`wide`（横だけ伸ばす）、`scale`、`tilt`（X 軸の傾き 度）、`salt`・`wet`・`light`、`repeat` `[dx, dz, 個数]`、`ground`（true で、高さを地面から測る）、`solid`（false で当たりなし、`"far"` で「カメラと体は止めるが、敵の歩く範囲には入れない」）。棺・書見台・塩の柱には、同じ所に重ねる物も書ける: `lid`（棺のふた `closed`・`shifted`・`open`。`open` は立てかけたふたの当たりも付く）・`lid_kind`（ふたの形 0・1。書かなければ身と同じ）・`fill`（中身 `salt`・`wrap`・`left`。形違い 1 の身は `salt` だけ）・`add`（同じ部品のメッシュの名前の並び。`["lectern_book"]`、天井 9 m への継ぎ `["salt_pillar_hang"]`）。`lines`・`scatter` でも使え、`scale`・`y`・`tilt` は `[最小, 最大]`、`turn` は向きのばらつき ±度。向きと大きさは位置から決まり、組み直しても変わらない。
 
 ### 2.1 屋外の地面
 

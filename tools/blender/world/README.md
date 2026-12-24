@@ -230,7 +230,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 
 - 中身: `salt` 平らな塩（だれも寝た跡がない）、`wrap` 布でくるみ綱で結んだ人、`left` 起き上がった跡。b の身には `salt` だけ（三角形の上限）。
 - ふたの形は身と自由に組める。動かすときは、`coffin_lid_*` の子に `_marks` がある。
-- 部屋の表から組む道具（`level_plan.gd` の `put`）は、`coffin_a`・`_b`（身）だけを置く。**ふたと中身を置く書き方（例 `"lid": "shifted", "fill": "salt"`）は、区域の担当（WLD-11）が足す。**
+- 部屋の表では `"lid": "shifted", "fill": "salt"` のように書く（`src/world/levels/README.md` 2 章。作りは `tools/world/level_extra.gd`）。
 
 **塩の柱が折れるとき**（聖堂 C-k。BOS-3）
 

@@ -7,12 +7,13 @@ const COURSE := 3.0  ## 壁の 1 段の高さ
 const FLOOR_THICK := 0.3
 const Strew := preload("res://tools/world/level_strew.gd")
 const Town := preload("res://tools/world/level_town.gd")
+const Extra := preload("res://tools/world/level_extra.gd")
 const OPENINGS: Dictionary[String, Vector2] = {"arch_2": Vector2(4, 3), "arch_4": Vector2(6, 6)}  ## 口のある壁の幅と高さ
 ## 辺の名前: [壁の表が部屋の内を向く角度]
 const SIDES: Dictionary[String, float] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}
-const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "walls",
+const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "ceiling_light", "walls",
 	"openings", "parts", "lines", "scatter", "blocks", "sees", "nav", "side", "salt", "wet", "squash",
-	"houses", "roofs", "slabs", "canals", "water"]
+	"houses", "roofs", "slabs", "canals", "water", "rings"]
 const OPTION_KEYS: Array[String] = ["variant", "tall", "wide", "scale", "salt", "wet", "light", "repeat", "tilt", "solid", "ground"]
 const SEGMENT_KEYS: Array[String] = ["height", "up", "down"]
 const FLOORS: Dictionary[String, Array] = {"stone": ["floor_4", "floor_2"], "pier": ["pier_4", "pier_4"]}  ## 床の 4 m と 2 m の部品
@@ -121,6 +122,8 @@ func _read_room(id: String, row: Dictionary) -> void:
 		Town.put_roof(self, room, y, roof, look)
 	for r: Array in row.get("water", []):
 		room.water.append(Rect2(r[0], r[1], r[2] - r[0], r[3] - r[1]))
+	for ring: Array in row.get("rings", []):
+		Extra.put_ring(self, room, y, ring, look)
 	for part: Array in row.get("parts", []):
 		_put_row(room, y, part, look)
 	for line: Array in row.get("lines", []):
@@ -219,13 +222,14 @@ func _lay_ceiling(room: Room, y: float, height: float, row: Dictionary, look: Di
 		_add_box(room, Vector3(size.x, 0.3, size.z), Vector3(start.x + size.x / 2, 0, start.z + size.z / 2), at + 0.85, 1, "stone")
 	elif kind == "flat":
 		var at: float = y + float(row.get("ceiling_at", height))
+		var above := look.merged({"tilt": 180.0, "light": row.get("ceiling_light")})
 		for cell: Vector2i in _get_cells(room, []):
 			if posmod(cell.x - int(start.x / 2), 2) == 0 and posmod(cell.y - int(start.z / 2), 2) == 0 \
 					and cell.x * 2 + 4 <= start.x + size.x and cell.y * 2 + 4 <= start.z + size.z:
-				put(room, "floor_4", Vector3(cell.x * 2 + 2, at, cell.y * 2 + 2), 0.0, look.merged({"tilt": 180.0}))
+				put(room, "floor_4", Vector3(cell.x * 2 + 2, at, cell.y * 2 + 2), 0.0, above)
 			elif cell.x * 2 + 4 > start.x + size.x and posmod(cell.x - int(start.x / 2), 2) == 0 \
 					or cell.y * 2 + 4 > start.z + size.z and posmod(cell.y - int(start.z / 2), 2) == 0:
-				put(room, "floor_2", Vector3(cell.x * 2 + 1, at, cell.y * 2 + 1), 0.0, look.merged({"tilt": 180.0}))
+				put(room, "floor_2", Vector3(cell.x * 2 + 1, at, cell.y * 2 + 1), 0.0, above)
 		_add_box(room, Vector3(size.x, 0.3, size.z), Vector3(start.x + size.x / 2, 0, start.z + size.z / 2), at + 0.15, 1, "stone")
 	else:
 		_fail("ceiling は vault_4・flat・none: " + kind)
@@ -446,7 +450,7 @@ func _put_row(room: Room, y: float, row: Array, look: Dictionary) -> void:
 		return
 	var options: Dictionary = row[5] if row.size() > 5 else {}
 	for key: String in options:
-		if not OPTION_KEYS.has(key):
+		if not OPTION_KEYS.has(key) and not Extra.KEYS.has(key):
 			_fail("%s の知らないキー %s" % [row[0], key])
 	var repeat: Array = options.get("repeat", [0, 0, 1])
 	for index: int in int(repeat[2]):
@@ -482,7 +486,7 @@ func put_solid(room: Room, part: String, at: Vector3, yaw: float, options: Dicti
 	if place.is_empty() or solid_kind is bool and not solid_kind:
 		return
 	var mesh: String = place["mesh"]
-	for row: Dictionary in parts[part]["collision"]:
+	for row: Dictionary in parts[part]["collision"] + Extra.get_lid_rows(parts[part], options):
 		if row.get("optional", false) or (row.get("not_for", []) as Array).has(mesh) \
 				or row.has("only_for") and not (row["only_for"] as Array).has(mesh):
 			continue
@@ -505,7 +509,7 @@ func put(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary 
 	if kinds.is_empty():
 		_fail("%s は動く部品か仕掛け。表でなく、区域のシーンに置く" % part)
 		return {}
-	for value: float in [at.x, at.z]:
+	for value: float in [at.x, at.z] if not options.get("free", false) else []:  # free = 円い壁
 		if absf(value * 4.0 - roundf(value * 4.0)) > 0.001:
 			_fail("%s の位置 %s が 0.25 m の倍数でない（模様が切れる）" % [part, at])
 			return {}
@@ -530,14 +534,15 @@ func put(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary 
 	var place := Transform3D(turn * Basis.from_scale(Vector3(size * float(options.get("wide", 1.0)), size * float(options.get("tall", 1.0)), size)), at)
 	var data := Color(_choose(options, "salt", 0.30 + 0.45 * pick(at, 3.0)), _choose(options, "wet", 0.30 + 0.45 * pick(at, 4.0)),
 			_choose(options, "light", 0.42 + 0.16 * pick(at, 5.0)), 0.0)
-	_add_place(room, part, chosen, place, data)
+	add_place(room, part, chosen, place, data)
 	if (parts[part]["meshes"] as Array).has(chosen + "_marks"):
-		_add_place(room, part, chosen + "_marks", place, data)
+		add_place(room, part, chosen + "_marks", place, data)
+	Extra.put_over(self, room, part, chosen, place, data, options)
 	count += 1
 	return {"mesh": chosen, "at": place}
 
 
-func _add_place(room: Room, part: String, mesh: String, at: Transform3D, data: Color) -> void:
+func add_place(room: Room, part: String, mesh: String, at: Transform3D, data: Color) -> void:
 	if not room.places.has(mesh):
 		room.places[mesh] = PackedFloat32Array()
 		room.part_of[mesh] = part
