@@ -426,7 +426,7 @@
 | BOS-4 | オルドレンの 1 段階目 | A | src/bosses/oldren/、data/ | BOS-3b、CHR-22 | G | 進行中 |
 | BOS-5 | オルドレンの 2 段階目（鐘の衝撃波・拍に合わせる） | A | src/bosses/oldren/、data/ | BOS-4、CHR-23 | G | 未 |
 | KIT-5 | 区域 D の背景部品（大鐘・歯車・玉座・階段） | B | tools/blender/world/、assets/world/d_tower/ | KIT-4 | B | 済 |
-| WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 進行中 |
+| WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 済 |
 | WLD-15 | 区域 D の配置・三つの鐘の扉・ボス | A | src/world/levels/d_tower/ | WLD-14、WLD-12、BOS-5 | G | 未 |
 | WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15 | G | 未 |
 | AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
