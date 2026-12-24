@@ -181,6 +181,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 止めた敵の前で三角形を数えると、灯の影が使い回されて少なく出ることがある。毎コマ少し動かして数える（手本 `docs/screenshots/wld10/scripts/view.txt` の `live`）。
 - 色の測定は、流れる雲の影で L* が 6 ほど揺れる。材質の `cloud_shade` を 0 にした値も並べる。
 
+- 影つきの点光源は 6 面を描き、部屋ごとに束ねた部品は面のたびに束ごと数えられる。2 つ灯すと墓所で 60 万三角形増えた。`omni_shadow_mode` を半球 2 枚にすると半分になる（手本 `src/fx/fire_lights.gd`）。
+- `--check-only` は autoload の名前を知らず、`Identifier not found: Game` で必ず失敗する。構文だけを見るなら `Parse Error` の有無で判定する。
+- 起動が急に `Parse Error` になったら、まず自分の変更かを `git diff` で見る。並行する担当が `class_name` を足した直後（取り込みの前）は、全員の起動が止まる。先方の取り込みを待つ。
+
 - 確認の場面で効果を撮るときは、背後のカメラでも撮る。主人公の正面で起きる事（残響の流れ込み・刃の光）は、体に隠れてほとんど見えない。肩ごしに回り込ませる（手本 `src/fx/echo_motes.gd` の `bend`）。
 
 （新しく踏んだものは、原因と対策を 1 行で足す）

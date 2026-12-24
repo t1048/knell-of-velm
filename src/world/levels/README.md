@@ -141,6 +141,8 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | 灯の影に描かない部品 | 床・屋根・水路の縁・丸天井は `FireLight.SHELL_LAYER` に置かれる（`build_level.gd` の `SHELL`）。影つきの灯を足すときは、`shadow_caster_mask` からこの層を外す。外さないと、灯 1 つで三角形が 20 万増える |
 | 霧の層 | `Lights/Mist` の下に `MistSheet`。立てた板は人の行けない所（海・谷）、`flat` の板は低い地面の 0.3〜0.4 m 上。`optional` は画質「低」で消える |
 | 床と砂 | 区域の材質の `floor_tone`・`sand_tone`・`puddle`・`cloud_shade`・`water_y`（砂がこの高さの近くだけ濡れて照る）。書かなければ、前と同じ見た目 |
+| 空の無い暗い区域 | 手本は `c_crypt/`。石を `stone_tint` で暗くし、影なしの上からの平行光で床と塩の上の面を拾う。月が無くても、1 つ目の `DirectionalLight3D` に強さ 0 の月を置く（区域が替わる 2 秒の間、前の月を影つきのまま消すため） |
+| 品だけを照らす光 | `ShownItem.light_layer` に描く層の番号（墓所の剣は 20）を書き、光の `light_cull_mask` をその層だけにする。まわりの物は明るくならない |
 | 月だまり | `MoonPool`（影なしの `SpotLight3D`）。眠る灯鐘へ、月の向きから当てる |
 | 水の足あと | `WaterFeet`（`Fx` の子）が全員に付く。材質が `water` の床か、当たりの meta `water_y` より低い床で、輪としぶきが出る |
 

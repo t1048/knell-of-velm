@@ -191,9 +191,9 @@ distance_fade_length = 6.0
 
 [node name="Gallery" type="OmniLight3D" parent="Lights/d"]
 editor_description = "納骨堂から見える、次の口"
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.4, -5.8, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, -4.6, 10)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.9
+light_energy = 0.8
 omni_range = 7.0
 distance_fade_enabled = true
 distance_fade_begin = 30.0
@@ -211,12 +211,12 @@ distance_fade_length = 6.0
 
 [node name="Cliff" type="OmniLight3D" parent="Lights/d"]
 editor_description = "谷底の東の壁。前に立つ鐘割りの、背の鐘を影にする"
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.6, -8.6, 18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, -9.6, 19.2)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.9
+light_energy = 1.5
 omni_range = 7.0
 distance_fade_enabled = true
-distance_fade_begin = 18.0
+distance_fade_begin = 20.0
 distance_fade_length = 6.0
 
 [node name="e" type="Node3D" parent="Lights"]
@@ -247,7 +247,7 @@ distance_fade_length = 6.0
 editor_description = "聖歌隊の間から見える、前室の床"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.5, -8.2, 29)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 1.1
+light_energy = 1.6
 omni_range = 8.0
 distance_fade_enabled = true
 distance_fade_begin = 24.0
@@ -279,7 +279,7 @@ distance_fade_length = 6.0
 [node name="Middle" type="OmniLight3D" parent="Lights/g3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6.8, 25)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.5
+light_energy = 0.6
 omni_range = 6.0
 distance_fade_enabled = true
 distance_fade_begin = 16.0
@@ -289,10 +289,10 @@ distance_fade_length = 6.0
 
 [node name="Door" type="OmniLight3D" parent="Lights/g5"]
 editor_description = "閂の扉"
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, -3.8, 24.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, -3.7, 24.8)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.9
-omni_range = 6.0
+light_energy = 1.1
+omni_range = 7.0
 distance_fade_enabled = true
 distance_fade_begin = 20.0
 distance_fade_length = 6.0
@@ -323,31 +323,31 @@ distance_fade_length = 8.0
 [node name="k" type="Node3D" parent="Lights"]
 
 [node name="Ring1" type="OmniLight3D" parent="Lights/k"]
-editor_description = "柱の列の外側の床と壁"
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -5.6, 59.5)
+editor_description = "低い横からの光 3 つ。戦いの間、イゼルの体を白く見せる"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -8.6, 58.5)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.6
-omni_range = 9.0
+light_energy = 1.1
+omni_range = 12.0
 distance_fade_enabled = true
-distance_fade_begin = 20.0
+distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="Ring2" type="OmniLight3D" parent="Lights/k"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, -5.6, 45.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, -8.6, 45.8)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.6
-omni_range = 9.0
+light_energy = 1.1
+omni_range = 12.0
 distance_fade_enabled = true
-distance_fade_begin = 20.0
+distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="Ring3" type="OmniLight3D" parent="Lights/k"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.2, -5.6, 45.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.3, -8.6, 45.8)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
-light_energy = 0.6
-omni_range = 9.0
+light_energy = 1.1
+omni_range = 12.0
 distance_fade_enabled = true
-distance_fade_begin = 20.0
+distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="j" type="Node3D" parent="Lights"]
