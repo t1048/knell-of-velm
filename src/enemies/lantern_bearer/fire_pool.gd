@@ -12,7 +12,7 @@ const SPOKES := 20  ## 床を調べる向きの数
 const STEPS := 5  ## 1 つの向きで調べる点の数
 const CLIMB := 0.4  ## 隣の点との高さの差が、これより大きければ、そこで止まる m
 const PROBE := 1.0
-const FLAMES := 34
+const FLAMES := 46
 const SPREAD_TIME := 0.4  ## 燃え広がる秒
 const FADE_TIME := 0.45
 const SCORCH_TIME := 1.6  ## 消えた後、焦げが残る秒
@@ -266,8 +266,8 @@ func _make_flames() -> MeshInstance3D:
 		var far := _reach[spoke] * share * 0.95
 		var at := Vector3(cos(angle), 0.0, sin(angle)) * far
 		at.y = _get_height(spoke, far / _radius * STEPS)
-		var tall := random.randf_range(0.5, 0.85) * lerpf(1.1, 0.75, share)
-		var size := Vector2(tall * random.randf_range(0.62, 0.8), tall)
+		var tall := random.randf_range(0.65, 1.3) * lerpf(1.1, 0.8, share)
+		var size := Vector2(tall * random.randf_range(0.5, 0.68), tall)
 		var kind := Color(share, random.randf(), 0.0)
 		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
 			tool.set_color(kind)

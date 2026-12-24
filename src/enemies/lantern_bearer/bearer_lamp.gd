@@ -37,6 +37,7 @@ var _light: FireLight
 func setup(anim: AnimDriver) -> void:
 	for node: Node in anim.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
+		mesh.layers = FireLight.HOLDER_LAYER
 		for surface: int in mesh.mesh.get_surface_count():
 			var base := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 			if base == null or not HEAT.has(base.resource_name):

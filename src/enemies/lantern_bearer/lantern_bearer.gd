@@ -21,6 +21,7 @@ func _ready() -> void:
 	_lamp.setup(get_anim())
 	_measure_grip()
 	_shell.hide()
+	_warm_trail()
 
 
 func reset_to_spawn() -> void:
@@ -107,3 +108,13 @@ func _measure_grip() -> void:
 	var skeleton := get_anim().get_skeleton()
 	var rest := skeleton.get_bone_global_rest(skeleton.find_bone(HAND))
 	_grip = rest.affine_inverse() * (_shell as MeshInstance3D).get_aabb().get_center()
+
+
+## 提灯の振りの軌跡は、火の色にする。
+func _warm_trail() -> void:
+	var trail := WeaponTrail.find_on($Hitboxes/lantern as Hitbox)
+	if trail != null:
+		var look := trail.material_override.duplicate() as ShaderMaterial
+		look.set_shader_parameter(&"tint", FireLight.FIRE)
+		look.set_shader_parameter(&"opacity", 0.5)
+		trail.material_override = look

@@ -4,6 +4,7 @@ extends OmniLight3D
 
 const GROUP := &"fire_light"
 const FIRE := Color("#FF9440")  ## 提灯の火（art.md 1 章）
+const HOLDER_LAYER := 1 << 18  ## 灯の持ち主を描く層（19）。ここだけに置いた体は、火の光の影を落とさない
 
 var strength: float = 0.0
 var casts: bool = false  ## 近ければ影を落としてよいか（提灯だけ）
@@ -14,6 +15,7 @@ func _init() -> void:
 	light_color = FIRE
 	light_energy = 0.0
 	shadow_enabled = false
+	shadow_caster_mask = ~HOLDER_LAYER & 0xFFFFF  # 灯は提灯の中にある。持ち主の影を数えると、光がほとんど外へ出ない
 	visible = false
 	add_to_group(GROUP)
 

@@ -2,8 +2,8 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, blend_premul_alpha;
 // 火だまりの床: 燃える油と、消えた後の焦げ。面の形は FirePool が床に沿って作る。UV = 中心からの位置（円の端で長さ 1）、COLOR.r = その向きの端までの割合。
 
-uniform vec3 hot : source_color = vec3(1.0, 0.45, 0.12);
-uniform float energy = 1.1;
+uniform vec3 hot : source_color = vec3(1.0, 0.3, 0.05);
+uniform float energy = 0.62;
 instance uniform float spread = 1.0;
 instance uniform float life = 1.0;
 instance uniform float scorch = 0.0; // 焦げの濃さ 0〜1
@@ -27,7 +27,7 @@ void fragment() {
 	float inside = 1.0 - smoothstep(spread - 0.1, spread, reach);
 	float rim = smoothstep(spread - 0.24, spread - 0.07, reach) * inside;
 	float flow = noise(p * 1.6 + vec2(TIME * 0.6, -TIME * 0.45)) * 0.6 + noise(p * 3.1 - vec2(TIME * 0.9)) * 0.4;
-	float glow = clamp(smoothstep(0.36, 0.72, flow) * 0.75 + rim, 0.0, 1.0) * inside * life;
+	float glow = clamp(smoothstep(0.42, 0.8, flow) * 0.7 + rim * 0.75, 0.0, 1.0) * inside * life;
 	float dark = inside * (0.35 + 0.4 * n) * max(scorch, life * 0.8);
 	ALBEDO = hot * energy * glow;
 	ALPHA = clamp(dark + glow * 0.5, 0.0, 1.0);

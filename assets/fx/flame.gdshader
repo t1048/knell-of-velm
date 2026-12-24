@@ -3,10 +3,10 @@ render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never, skip_ve
 // 火だまりの炎。1 枚の板が炎 1 つで、縦に立ったままカメラを向く。面の形は FirePool が作る。
 // VERTEX = 炎の根もと、UV = 板の中の位置（y は 0 が根もと）、UV2 = 幅と高さ m、COLOR.r = 中心からの遠さ、COLOR.g = 種。
 
-uniform vec3 core : source_color = vec3(1.0, 0.69, 0.44);
-uniform vec3 body : source_color = vec3(1.0, 0.48, 0.15);
-uniform vec3 tip : source_color = vec3(0.85, 0.2, 0.04);
-uniform float energy = 1.5;
+uniform vec3 core : source_color = vec3(1.0, 0.56, 0.16);
+uniform vec3 body : source_color = vec3(1.0, 0.36, 0.07);
+uniform vec3 tip : source_color = vec3(0.7, 0.12, 0.02);
+uniform float energy = 1.25;
 instance uniform float spread = 1.0; // どこまで燃え広がったか 0〜1
 instance uniform float life = 1.0; // 火の勢い 0〜1
 varying float seed;
@@ -40,16 +40,17 @@ void vertex() {
 void fragment() {
 	float x = UV.x * 2.0 - 1.0;
 	float y = UV.y;
-	float n = noise(vec2(x * 1.7 + seed, y * 2.6 - TIME * 2.4 + seed));
-	float m = noise(vec2(x * 3.6 - seed, y * 5.0 - TIME * 3.7));
-	x += (n - 0.5) * 0.9 * y;
-	float wide = pow(1.0 - y, 0.75) * (0.55 + 0.45 * smoothstep(0.0, 0.2, y));
-	float d = abs(x) / max(wide, 0.02) + (m - 0.45) * 0.55 * y;
-	float shape = 1.0 - smoothstep(0.78, 0.95, d);
-	// 3 色の段。中ほどが明るく、先へ向かって暗い赤になる。
-	float heat = (1.0 - d) * 1.1 + (0.45 - y) * 0.9;
-	vec3 color = mix(tip, body, smoothstep(-0.05, 0.12, heat));
-	color = mix(color, core, smoothstep(0.5, 0.68, heat));
+	float n = noise(vec2(x * 1.4 + seed, y * 2.2 - TIME * 2.6 + seed));
+	float m = noise(vec2(x * 3.2 - seed, y * 4.4 - TIME * 4.1));
+	x += (n - 0.5) * 1.5 * y;
+	// 根もとは細く、下から 1/4 で膨らみ、先で切れ切れになる。
+	float wide = pow(1.0 - y, 1.15) * smoothstep(-0.5, 0.2, y) * 0.95;
+	float d = abs(x) / max(wide, 0.02) + (m - 0.4) * (0.3 + 1.3 * y);
+	float shape = 1.0 - smoothstep(0.7, 1.0, d);
+	// 3 色の段。根もとの真ん中だけが明るく、縁と先へ向かって暗い赤になる。
+	float heat = (1.0 - d) * 0.8 + (0.3 - y) * 0.9;
+	vec3 color = mix(tip, body, smoothstep(-0.1, 0.2, heat));
+	color = mix(color, core, smoothstep(0.62, 1.0, heat));
 	ALBEDO = color * energy;
-	ALPHA = shape * smoothstep(0.0, 0.06, y) * smoothstep(0.02, 0.3, grown) * 0.92 * smoothstep(0.5, 1.4, -VERTEX.z);
+	ALPHA = shape * smoothstep(0.0, 0.38, y) * smoothstep(0.02, 0.3, grown) * mix(0.9, 0.5, y) * smoothstep(0.5, 1.4, -VERTEX.z);
 }

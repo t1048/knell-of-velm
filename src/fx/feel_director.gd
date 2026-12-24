@@ -56,6 +56,9 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 		Defs.Outcome.KILLED when result.target is Player:
 			# 揺れと振動は、この後すぐの player_died が 1 回だけ出す。
 			_play(&"hurt_heavy", at, _spray(hit, attacker), false)
+		Defs.Outcome.HIT when result.target is Player and hit.damage_type == Defs.DamageType.FIRE \
+				and hit.poise_damage <= 0.0:
+			_play(&"burn", at, Vector3.UP, felt)
 		Defs.Outcome.HIT when result.target is Player:
 			_play(&"hurt_heavy" if result.poise_broken else &"hurt_light", at, _spray(hit, attacker), felt)
 		Defs.Outcome.KILLED:

@@ -10,13 +10,41 @@ const LANE_TIME := 8  ## 玉の道を調べ直す間隔 刻み
 const LANE_STEPS := 5
 const LANE_WIDTH := 0.6  ## 仲間がこれより近くを塞いでいれば投げない m
 const LANE_END := 0.5  ## 相手の手前は調べない m
-const HAND_HEIGHT := 1.78
+const HAND := Vector3(0.19, 1.78, 0.64)  ## 玉を放す所。体の中心から 右・高さ・前 m
+const LANE_SIDES: Array[float] = [-0.22, 0.22]  ## 玉の太さの分、道の両側を調べる m
 const CORNERED_REACH := 3.4  ## 下がれないとき、これより近い相手には、踏み込んで提灯を振る m
 const OFF_MESH := 1.5  ## 相手がナビの面からこれより離れていれば、灯鐘の部屋などにいる m
+const STARTLE := Vector2(4.8, 6.5)  ## x より近くへ踏み込まれると、待たずに火を撒く。y より離れると、また驚く m
+const STARTLE_WAIT := 0.12
 
 var _lane_open: bool = true
 var _lane_tick: int = -LANE_TIME
 var _cornered: bool = false
+var _pressed: bool = false  ## 踏み込まれている間
+
+
+func reset() -> void:
+	super()
+	_pressed = false
+
+
+func think(delta: float) -> void:
+	super(delta)
+	if not _enemy.is_aggro():
+		return
+	var distance := get_distance()
+	if not _pressed and distance < STARTLE.x and _unseen <= 0.0:
+		_pressed = true
+		_startle()
+	elif distance > STARTLE.y:
+		_pressed = false
+
+
+## 投げている間に踏み込まれていたら、投げ終えてすぐ撒く。
+func rest() -> void:
+	super()
+	if _pressed:
+		_startle()
 
 
 ## 下がる先が無い（BearerChase が決める）。
@@ -59,8 +87,15 @@ func _draw(distance: float, angle_deg: float) -> MoveData:
 			continue
 		var reach := CORNERED_REACH if id == SWING and _cornered else move.range.y
 		if distance >= move.range.x and distance <= reach * REACH_SHARE and _suits(id):
+			if id == POUR and _pressed:
+				return move
 			ready.append(move)
 	return _pick(ready)
+
+
+func _startle() -> void:
+	if _cooldowns.get(POUR, 0.0) <= 0.0:
+		_wait = minf(_wait, STARTLE_WAIT)
 
 
 func _suits(id: StringName) -> bool:
@@ -93,19 +128,23 @@ func _check_lane() -> bool:
 	if target == null:
 		return false
 	var special := _enemy.get_enemy_data().special
-	var from := _enemy.global_position + Vector3.UP * HAND_HEIGHT
+	var way := get_direction()
+	var right := way.cross(Vector3.UP)
+	var chest := _enemy.global_position + Vector3.UP * HAND.y
+	var from := chest + way * HAND.z + right * HAND.x
 	var to := target.get_lock_point()
 	var speed: float = special[&"fire_speed"]
 	var fall: float = special[&"fire_gravity"]
 	var velocity := Projectile.solve_arc(from, to, speed, fall)
 	var seconds := maxf(Vector2(to.x - from.x, to.z - from.z).length() - LANE_END, 0.0) / speed
 	var space := _enemy.get_world_3d().direct_space_state
-	var last := from
-	for step: int in range(1, LANE_STEPS + 1):
-		var time := seconds * step / LANE_STEPS
-		var at := from + velocity * time + Vector3.DOWN * 0.5 * fall * time * time
-		if not space.intersect_ray(PhysicsRayQueryParameters3D.create(last, at, Projectile.WALL)).is_empty():
-			return false
-		last = at
+	for side: float in LANE_SIDES:
+		var last := chest
+		for step: int in LANE_STEPS + 1:
+			var time := seconds * step / LANE_STEPS
+			var at := from + right * side + velocity * time + Vector3.DOWN * 0.5 * fall * time * time
+			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(last, at, Projectile.WALL)).is_empty():
+				return false
+			last = at
 	var director := _enemy.get_director()
 	return director == null or not director.blocks_lane(_enemy, target.global_position, LANE_WIDTH)

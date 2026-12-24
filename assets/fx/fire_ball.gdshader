@@ -6,10 +6,10 @@ instance uniform vec3 flight = vec3(0.0); // 進む速さ m/s
 instance uniform float life = 1.0;
 uniform float size = 0.3; // 炎の半径 m
 uniform float tail = 0.11; // 速さの何秒ぶん尾を引くか
-uniform vec3 core : source_color = vec3(1.0, 0.69, 0.44);
-uniform vec3 body : source_color = vec3(1.0, 0.48, 0.15);
+uniform vec3 core : source_color = vec3(1.0, 0.64, 0.3);
+uniform vec3 body : source_color = vec3(1.0, 0.4, 0.09);
 uniform vec3 tip : source_color = vec3(0.85, 0.2, 0.04);
-uniform float energy = 1.6;
+uniform float energy = 1.4;
 varying vec2 at;
 varying float back;
 
