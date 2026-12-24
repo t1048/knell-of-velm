@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/camera/camera_rig.gd" id="1_rig"]
+[ext_resource type="Script" path="res://src/camera/lock_on_controller.gd" id="2_lock"]
+
+[node name="CameraRig" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1_rig")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 2.6, 4.2)
+current = true
+fov = 65.0
+
+[node name="LockOn" type="Node" parent="."]
+script = ExtResource("2_lock")
