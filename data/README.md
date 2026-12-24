@@ -111,7 +111,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - `hitbox` は体のシーンの `Hitboxes` の下のノード名。主人公は `weapon`。民は `hand_r`（右手）と `hands`（両手）。飛び道具や輪だけの技には書かない。
 - 主人公の `next` は、`cancel_attack` 以降に軽攻撃を押したときの技。連撃の最後・強・走り・回避後は 1 段目に戻る。強攻撃は、どの技からも武器の `heavy` へつながる。
 - 鐘技の `active` は `[[発動, 発動]]`。響撃は衝撃波を出す時刻、清鐘は強化が始まる時刻。威力・範囲・強化の値は `bell_arts.json`。
-- `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。
+- `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
 - `sway` に書けるのは `root`・`end`・`stiffness`・`drag`・`gravity`・`radius`。Blender が出す `<ID>_clips.json` の `limit` は写さない。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
 

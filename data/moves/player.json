@@ -4,7 +4,7 @@
   "clips": {
     "idle": { "length": 3.0, "loop": true },
     "walk_f": { "length": 1.05, "loop": true, "speed": 1.8 },
-    "run_f": { "length": 0.7, "loop": true, "speed": 4.6 },
+    "run_f": { "length": 0.7, "loop": true, "speed": 4.6, "events": [[0.0, "foot", "L"], [0.35, "foot", "R"]] },
     "run_b": { "length": 0.75, "loop": true, "speed": 3.4 },
     "run_l": { "length": 0.72, "loop": true, "speed": 4.0 },
     "run_r": { "length": 0.72, "loop": true, "speed": 4.0 },
@@ -207,5 +207,19 @@
       "cancel_attack": 1.1, "cancel_dodge": 1.1, "cancel_move": 1.1,
       "events": [[0.7, "sfx", "art_clear"]]
     }
-  }
+  },
+  "sway": [
+    { "root": "ChestBell1", "end": "ChestBell1", "stiffness": 0.6, "drag": 0.15, "gravity": 1.0 },
+    { "root": "CloakA_1", "end": "CloakA_3", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0 },
+    { "root": "CloakB_1", "end": "CloakB_3", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0 },
+    { "root": "CloakC_1", "end": "CloakC_3", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0 },
+    { "root": "CloakD_1", "end": "CloakD_3", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0 },
+    { "root": "CloakE_1", "end": "CloakE_3", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0 },
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtL_1", "end": "SkirtL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBL_1", "end": "SkirtBL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBR_1", "end": "SkirtBR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtR_1", "end": "SkirtR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 }
+  ]
 }

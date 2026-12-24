@@ -792,7 +792,7 @@ signal ending_started(ending_id: StringName)
   "format": 1,
   "character": "player",
   "clips": {
-    "run_f": { "length": 0.70, "loop": true, "speed": 4.6 },
+    "run_f": { "length": 0.70, "loop": true, "speed": 4.6, "events": [[0.0, "foot", "L"], [0.35, "foot", "R"]] },
     "sword_light_1": { "length": 0.95, "loop": false }
   },
   "moves": {
@@ -822,6 +822,7 @@ signal ending_started(ending_id: StringName)
 ```
 
 - 時刻はすべてクリップの先頭からの秒。`active` は判定の `[開始, 終了]` の並び。開始と終了が同じなら「その瞬間に飛び道具や輪を出す」。
+- `events` は `[秒, 名前, 値]` の並び。`moves` にも `clips` にも書ける（移動の足音などは `clips`）。ループでは 1 周ごとに出る。技では両方が出るので、同じ物を 2 か所に書かない。
 - `speed` はそのクリップが滑らない移動速度（m/s）。`play_loop` の `speed_scale` = 実際の速さ ÷ `speed`。
 - 溜められる技は `"hold_at"`（止める時刻）、`"hold_max"`（最長）、`"charged_mult"`、`"charged_poise"` を足す。
 - 敵の技は `mult` の代わりに `damage`、行動の選び方として `"range": [最小, 最大]`、`"weight_ai"`、`"cooldown"`、`"angle"` を足す。受け流せるのが一部だけの技は `"parryable": [false, true]` のように判定の順に書く。
@@ -835,7 +836,7 @@ signal ending_started(ending_id: StringName)
 ```gdscript
 # DataDB
 func get_move(character: StringName, move_id: StringName) -> MoveData      # 無ければ null と push_error
-func get_clips(character: StringName) -> Dictionary                        # 名前 → {"length","loop","speed"}
+func get_clips(character: StringName) -> Dictionary                        # 名前 → {"length","loop","speed","events"}
 func get_sway(character: StringName) -> Array                             # 12.1 の sway。無ければ空
 func get_player() -> PlayerTuning                                          # data/player.json
 func get_weapon(id: StringName) -> WeaponData
@@ -947,7 +948,7 @@ func get_dialogue(id: StringName) -> Dictionary
 | 灯持ち `lantern_bearer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L | `atk_throw` 1.6、`atk_pour` 1.9、`atk_swing` 1.3 | 12 |
 | 鐘割り `bell_breaker` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2 | `atk_slam` 2.5、`atk_sweep` 2.2、`atk_stomp` 1.7、`atk_toll` 2.4 | 11 |
 | 渡し守ガルム `garum` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `oar_sweep` 2.05、`oar_slam` 2.4、`oar_combo` 2.75、`oar_thrust` 1.75、`row_charge` 2.9、`splash_wave` 2.1、`oar_shove` 1.3 | 16 |
-| 塩の聖女イゼル `izel` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `salt_dash` 1.95、`blade_triple` 2.8、`salt_spikes` 1.85、`salt_ring` 2.4、`salt_shards` 1.8、`retreat_cut` 1.15、`dash_chain` 4.2 | 16 |
+| 塩の聖女イゼル `izel` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `salt_dash` 1.95、`blade_triple` 2.8、`salt_spikes` 1.85、`salt_ring` 2.4、`salt_shards` 1.8、`retreat_cut` 1.25、`dash_chain` 4.2 | 16 |
 | 沈王オルドレン `oldren` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 6、`phase_change` 6 | `king_double` 2.35、`king_overhead` 2.45、`king_thrust` 1.9、`king_leap` 2.7、`king_backcut` 1.55、`bell_toll` 3.6、`toll_slam` 2.9、`tide_sweep` 2.6、`king_frenzy` 4.4 | 19 |
 | 岸守のエダ `eda` | `idle` 4L、`talk` 3L | — | 2 |
 | 鋳掛けのトルク `tolk` | `work` 2L、`talk` 3L | — | 2 |

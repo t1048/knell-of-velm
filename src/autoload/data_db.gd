@@ -9,7 +9,7 @@ const PLAYER := &"player"
 const SHIELD := &"keeper_shield"
 const NPCS: Array[StringName] = [&"eda", &"tolk", &"pilgrim"]  ## 敵でもボスでもなく、クリップだけを持つ
 const FORMAT := 1
-const CLIP_KEYS: Array[String] = ["length", "loop", "speed"]
+const CLIP_KEYS: Array[String] = ["length", "loop", "speed", "events"]
 const SWAY_NAMES: Array[String] = ["root", "end"]
 const SWAY_NUMBERS: Array[String] = ["stiffness", "drag", "gravity", "radius"]
 const SHOP_KEYS: Array[String] = ["item", "price", "stock"]
@@ -26,7 +26,7 @@ var _items: Dictionary[StringName, ItemData] = {}
 var _shop: Array[Dictionary] = []
 var _texts: Dictionary[StringName, String] = {}
 var _dialogues: Dictionary[StringName, Dictionary] = {}
-var _clips: Dictionary[StringName, Dictionary] = {}  ## キャラクター → 名前 → {"length","loop","speed"}
+var _clips: Dictionary[StringName, Dictionary] = {}  ## キャラクター → 名前 → {"length","loop","speed","events"}
 var _moves: Dictionary[StringName, Dictionary] = {}  ## キャラクター → 技 ID → MoveData
 var _sways: Dictionary[StringName, Array] = {}
 var _pending: Array[String] = []  ## まだ無いファイル
@@ -61,7 +61,8 @@ func get_move(character: StringName, move_id: StringName) -> MoveData:
 	return move
 
 
-## 名前 → {"length","loop","speed"}。speed は移動のクリップだけにある。
+## 名前 → {"length","loop","speed","events"}。speed は移動のクリップだけにある。
+## events は {"time","name","value"} の並び。無ければ空。
 func get_clips(character: StringName) -> Dictionary:
 	if not _clips.has(character):
 		_missing("クリップ", character)
@@ -294,6 +295,10 @@ func _read_clips(path: String, rows: Dictionary) -> Dictionary:
 		if clip.has("speed") and (not _is_number(clip["speed"]) or float(clip["speed"]) <= 0.0):
 			_error(path, where + ".speed", "0 より大きい数でない: %s" % clip["speed"])
 			clip.erase("speed")
+		clip["events"] = MoveData.parse_events("%s: %s" % [path, where], clip.get("events", []))
+		for event: Dictionary in clip["events"]:
+			if event["time"] < 0.0 or event["time"] > float(clip["length"]):
+				_error(path, where + ".events", "時刻が 0〜%s 秒（クリップの長さ）に収まらない: %s" % [clip["length"], event["time"]])
 		clips[StringName(id)] = clip
 	return clips
 

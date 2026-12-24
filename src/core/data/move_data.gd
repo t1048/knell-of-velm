@@ -122,7 +122,7 @@ func _apply(key: String, value: Variant) -> void:
 			for row: PackedFloat64Array in _rows(key, value, 3):
 				armor.append(Vector3(row[0], row[1], row[2]))
 		"events":
-			_read_events(value)
+			events = parse_events(_where, value)
 		_:
 			push_error("%s: 知らないキー %s" % [_where, key])
 
@@ -164,18 +164,21 @@ func _per_window(key: String, value: Variant) -> Array[bool]:
 	return flags
 
 
-func _read_events(value: Variant) -> void:
+## [[秒, 名前, 値], …] を読む。技とクリップ（DataDB）で同じ形。
+static func parse_events(where: String, value: Variant) -> Array[Dictionary]:
+	var parsed: Array[Dictionary] = []
 	if not value is Array:
-		_bad("events", value)
-		return
+		push_error("%s: events の値が正しくない: %s" % [where, value])
+		return parsed
 	for item: Variant in value as Array:
 		var row: Array = item if item is Array else []
 		if row.size() == 3 and (row[0] is float or row[0] is int):
-			events.append({
+			parsed.append({
 				"time": float(row[0]), "name": StringName(str(row[1])), "value": str(row[2]),
 			})
 		else:
-			_bad("events", item)
+			push_error("%s: events の値が正しくない: %s" % [where, item])
+	return parsed
 
 
 func _bad(key: String, value: Variant) -> void:
