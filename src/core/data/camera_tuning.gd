@@ -35,11 +35,11 @@ var probe_radius: float = 0.25  ## 後ろを探る球の半径 m
 var min_distance: float = 0.9  ## これより近づくときは、下がる代わりに頭の上へ逃がす m
 var return_delay: float = 0.15  ## 壁が離れてから戻り始めるまで。階段や柱の並びで前後に揺れないため
 var return_time: float = 0.35  ## 戻り終わるまで
-var foresee_time: float = 0.15  ## これだけ先の壁を見て、前もって近づき始める
+var foresee_time: float = 0.3  ## これだけ先の壁を見て、前もって近づき始める
 var near_rise: float = 0.42  ## 頭の上へ逃がす高さの上限 m
 var near_tilt: float = 24.0  ## そのとき見下ろす角度
 var fade_distance: Vector2 = Vector2(0.7, 1.3)  ## 主人公が、x でいちばん薄く、y で元の濃さ
-var fade_alpha: float = 0.35  ## いちばん薄いときの濃さ
+var fade_alpha: float = 0.5  ## いちばん薄いときの濃さ
 
 ## 揺れ。strength 1 のときの大きさ
 var shake_angle: float = 2.5
@@ -51,7 +51,9 @@ var lock_distance: float = 4.6
 var lock_boss_fov: float = 68.0
 var lock_height_ratio: float = 0.35  ## 注視点の高さを相手へ寄せる割合。0.35 = 主人公寄り 65%
 var lock_height_shift: float = 1.0  ## 寄せる量の上限 m
-var lock_pitch: float = -16.0  ## 相手が同じ高さのとき
+var lock_height: float = 2.2  ## 注視点の、足元からの高さ m。高くして、相手の足もとを主人公の兜の上に見せる
+var lock_pitch: float = -22.0  ## 相手が同じ高さのとき
+var lock_low_pitch: float = -16.0  ## 天井が低く、上げられない所での lock_pitch。高さは height になる
 var lock_pitch_ratio: float = 0.5  ## 相手を見上げる・見下ろす角度の、どれだけカメラを傾けるか
 var lock_pitch_limit: Vector2 = Vector2(-35.0, 35.0)
 var lock_turn_time: float = 0.15

@@ -274,7 +274,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `min_distance` | 数 | これより近づくときは、下がる代わりに頭の上へ逃がす m |
 | `return_delay` | 数 | 壁が離れてから戻り始めるまで。階段や柱の並びで前後に揺れないため |
 | `return_time` | 数 | 戻り終わるまで |
-| `foresee_time` | 数 | これだけ先の壁を見て、前もって近づき始める |
+| `foresee_time` | 数 | これだけ先の壁を見て、前もって近づき始める 秒 |
 | `near_rise` | 数 | 頭の上へ逃がす高さの上限 m |
 | `near_tilt` | 数 | そのとき見下ろす角度 |
 | `fade_distance` | [a, b] | 主人公が、x でいちばん薄く、y で元の濃さ |
@@ -286,7 +286,9 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `lock_boss_fov` | 数 | 相手がボスのときの縦の視野角 |
 | `lock_height_ratio` | 数 | 注視点の高さを相手へ寄せる割合。0.35 = 主人公寄り 65% |
 | `lock_height_shift` | 数 | 寄せる量の上限 m |
-| `lock_pitch` | 数 | 相手が同じ高さのとき |
+| `lock_height` | 数 | ロックオン中の、注視点の足元からの高さ m |
+| `lock_pitch` | 数 | 相手が同じ高さのときの上下の角度 |
+| `lock_low_pitch` | 数 | 天井が低くて上げられない所での `lock_pitch`。そこでは高さも `height` になる |
 | `lock_pitch_ratio` | 数 | 相手を見上げる・見下ろす角度の、どれだけカメラを傾けるか |
 | `lock_pitch_limit` | [a, b] | ロックオン中の上下の限度 [見下ろす, 見上げる] |
 | `lock_turn_time` | 数 | 相手へ向き直るときのならす強さ 秒 |

@@ -10,6 +10,8 @@ const SIDE_ROOM := 0.8  ## 致命で回り込む側に、欲しい距離のこ�
 const SIDE_KEEP := deg_to_rad(8.0)  ## 真後ろからこの角度までは、剣を持つ右側へ回り込む
 const LEAN_MAX := deg_to_rad(110.0)  ## これより大きく回り込むことになるなら、その側は使わない
 const LEAN_WIDE := deg_to_rad(105.0)  ## 斜め後ろに壁があるときは、真横より少し前まで回り込む
+const LOCK_BACK := 3.0  ## ロックオン中、天井の高さを調べる、主人公の後ろの距離 m
+const RISE_TIME := 0.2  ## 天井に合わせて上げ下げする、ならす強さ 秒
 const PITCH_NEAR := 2.0  ## 相手がこれより近くても、上下の角度はこの距離のものとして計算する m
 
 var _target: Player
@@ -21,6 +23,7 @@ var _z := CameraSpring.new()
 var _height := CameraSpring.new()  ## 注視点の、足元からの高さ
 var _range := CameraSpring.new()  ## 壁がないときの距離
 var _fov := CameraSpring.new()
+var _rise := CameraSpring.new()  ## ロックオン中に高い構えにする割合。天井が低い所と致命の間は 0
 var _pivot: Vector3  ## 前のフレームの注視点
 var _idle: float = 0.0  ## 視点に触っていない秒
 var _auto: float = 0.0  ## 背後へ回る今の速さ 度/秒
@@ -80,6 +83,7 @@ func snap_behind() -> void:
 	_range.jump(_tuning.distance)
 	_fov.jump(_tuning.fov)
 	_closeup = Vector3.ZERO
+	_rise.jump(1.0)
 	_lean.jump(0.0)
 	_shift.jump(0.0)
 	if not _overriding:
@@ -202,7 +206,7 @@ func _aim_home(delta: float) -> void:
 		_homing = false
 
 
-## 主人公と相手の両方が画面に入る向き。近い相手や、背後へ回った相手へは、ゆっくり向き直る。
+## 主人公と相手の両方が画面に入る向き。真後ろの少し高い所から見て、相手の胸から足もとを兜と肩で隠さない。近い相手や、背後へ回った相手へは、ゆっくり向き直る。
 func _aim_at_foe(foe: ActorBase, body: Vector3, delta: float) -> void:
 	_homing = false
 	_idle = 0.0
@@ -214,13 +218,26 @@ func _aim_at_foe(foe: ActorBase, body: Vector3, delta: float) -> void:
 	_yaw.follow_angle(_get_yaw(flat), _tuning.lock_turn_time, delta,
 			lerpf(deg_to_rad(_tuning.lock_near_speed), limit, near))
 	var slope := rad_to_deg(atan2(gap.y, maxf(flat.length(), PITCH_NEAR)))
-	var pitch := clampf(_tuning.lock_pitch + slope * _tuning.lock_pitch_ratio,
+	var boss := foe as BossBase
+	var reach := _get_boss_distance(boss) if boss != null else _tuning.lock_distance
+	_rise.follow(_get_rise(body, reach), RISE_TIME, delta)
+	var pitch := clampf(lerpf(_tuning.lock_low_pitch, _tuning.lock_pitch, _rise.value) + slope * _tuning.lock_pitch_ratio,
 			_tuning.lock_pitch_limit.x, _tuning.lock_pitch_limit.y)
 	_pitch.follow(deg_to_rad(pitch), _tuning.lock_turn_time, delta, limit)
-	var boss := foe as BossBase
 	var shift := clampf(gap.y * _tuning.lock_height_ratio, -_tuning.lock_height_shift, _tuning.lock_height_shift)
-	_frame(_get_boss_distance(boss) if boss != null else _tuning.lock_distance, _tuning.height + shift,
+	_frame(reach, lerpf(_tuning.height, _tuning.lock_height, _rise.value) + shift,
 			_tuning.lock_boss_fov if boss != null else _tuning.fov, delta)
+
+
+## 高い構えにできる割合。低い構えのカメラの高さで 0、高い構えの高さまで天井が空いていれば 1。
+func _get_rise(body: Vector3, reach: float) -> float:
+	if _closeup != Vector3.ZERO:
+		return 0.0
+	var low := reach * sin(deg_to_rad(-_tuning.lock_low_pitch))
+	var high := _tuning.lock_height - _tuning.height + reach * sin(deg_to_rad(-_tuning.lock_pitch))
+	var room := _boom.get_headroom(get_world_3d().direct_space_state, body + Vector3.UP * _tuning.height,
+			Basis(Vector3.UP, _yaw.value).z * LOCK_BACK, high)
+	return clampf((room - low) / maxf(high - low, 0.01), 0.0, 1.0)
 
 
 func _get_boss_distance(boss: BossBase) -> float:
@@ -275,7 +292,7 @@ func _place(body: Vector3, turn: float, delta: float) -> void:
 	_pivot = pivot
 	var view := Basis.from_euler(Vector3(_pitch.value, _yaw.value + _lean.value, 0.0))
 	var pose := _boom.update(get_world_3d().direct_space_state, body + Vector3.UP * _tuning.height, pivot, view,
-			_range.value, drift, turn, delta)
+			_range.value, drift, _target.velocity if delta > 0.0 else Vector3.ZERO, turn, delta)
 	var fov := _fov.value
 	if _overriding and not is_instance_valid(_override):
 		set_override(null)  # 演出の点が先に消えた

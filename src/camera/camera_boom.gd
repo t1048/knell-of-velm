@@ -2,10 +2,11 @@ class_name CameraBoom
 extends RefCounted
 ## カメラを支える腕。注視点から後ろへ球で探り、壁・柱・天井の手前に置く（combat.md 10 章）。
 ## 遮る物（レイヤー world）があれば即座に縮み、無くなれば少し待ってからゆっくり伸びる。
-## 今の動きのまま foresee_time の間に当たる壁には、前もって縮み始める（柱を横切るときに画面が飛ばない）。
+## 今の動きのまま foresee_time の間に当たる壁には、前もって縮み始める（角や門を曲がるときに画面が飛ばない）。
+## 向きを変えた直後は注視点の動きが遅れるので、体の今の速さで進み、見る向きがこのまま止まる場合も見る。
 
 const WALL_MASK := 0b1
-const FORESEE_STEPS := 3
+const FORESEE_STEPS := 6
 const MOVING := 0.05  ## これより遅い動きでは先を見ない（m/s、rad/s）
 
 var _tuning: CameraTuning
@@ -30,15 +31,15 @@ func reset() -> void:
 
 
 ## カメラの姿勢を返す。anchor は体の中の必ず空いている点、pivot は注視点、view は見る向き、reach は望む距離。
-## drift は注視点の速度 m/s、turn は見る向きの横の回転 rad/s。
+## drift は注視点の速度 m/s、heading は体の速度 m/s、turn は見る向きの横の回転 rad/s。
 func update(space: PhysicsDirectSpaceState3D, anchor: Vector3, pivot: Vector3, view: Basis, reach: float,
-		drift: Vector3, turn: float, delta: float) -> Transform3D:
+		drift: Vector3, heading: Vector3, turn: float, delta: float) -> Transform3D:
 	_space = space
 	pivot = _slide(anchor, pivot)
 	var limit := reach * _sweep(pivot, pivot + view.z * reach)
 	var pull := 0.0
 	if _length.value <= reach:
-		pull = _foresee(pivot, view.z, reach, drift, turn)
+		pull = maxf(_foresee(pivot, view.z, reach, drift, turn), _foresee(pivot, view.z, reach, heading, 0.0))
 	_wait += delta
 	if pull > 0.0:
 		_length.jump(maxf(minf(limit, _length.value - pull * delta), 0.0))
@@ -50,6 +51,14 @@ func update(space: PhysicsDirectSpaceState3D, anchor: Vector3, pivot: Vector3, v
 	elif _wait >= _tuning.return_delay:
 		_length.follow(limit, _tuning.return_time / CameraSpring.SETTLE, delta)
 	return _lift(pivot, view)
+
+
+## body から up だけ真上と、back だけ後ろの真上に、球が上がれる高さのうち低いほう m。天井の低い所で、カメラを上げすぎないため。
+func get_headroom(space: PhysicsDirectSpaceState3D, body: Vector3, back: Vector3, up: float) -> float:
+	_space = space
+	var behind := _slide(body, body + back)
+	var rise := Vector3.UP * up
+	return up * minf(_sweep(body, body + rise), _sweep(behind, behind + rise))
 
 
 ## 先の時刻に腕が届く長さを見て、間に合うように縮む速さ m/s。当たらなければ 0。
