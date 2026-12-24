@@ -446,7 +446,7 @@ func is_aggro() -> bool
 func start_move(move_id: StringName) -> bool           # 技を 1 つ始める
 func get_enemy_data() -> EnemyData
 func get_echo_reward() -> int
-func get_state() -> StringName                         # combat.md 12 章の状態の名前
+func get_state() -> StringName                         # combat.md 12 章の状態の名前（盾で防いだ反動は guard_hit）
 func is_staggered() -> bool                            # 正面の致命を受ける姿勢（崩れ・受け流された後）
 func kill() -> void                                    # 落下など、命中でない死
 func can_rest() -> bool                                # 休ませてよいか（気づいていない、または倒れ切った）
@@ -474,6 +474,7 @@ class_name EnemySpawn extends Marker3D                 # 区域のシーンに�
 @export var spawn_id: StringName                       # 例 &"a.spawn.folk_01"
 @export var start_dormant: bool = false
 @export var patrol_path: NodePath                      # Path3D か、Marker3D を子に並べたノード
+@export var outfit: int = -1                           # 着せ方の番号。-1 なら種類に任せる。兵は 0 = 番兵、1 = 近衛（区域 D）
 @export var region_scale_id: StringName                # 空なら、置いた区域の倍率
 func spawn(into: Node3D) -> EnemyBase
 func reset() -> void
@@ -481,7 +482,7 @@ func reset() -> void
 
 種類の違いは `data/enemies.json` と `data/moves/<ID>.json` で表す。専用のコードが要るのは灯持ち（火の玉・火だまり）と鐘割り（輪の攻撃）だけ。シーンは `src/enemies/<ID>/<ID>.tscn`（`src/enemies/enemy.tscn` を継ぐ。足し方は [data/README.md](../../data/README.md)）。
 
-- 子の部品: `Brain`（判断）、`Senses`（感知）、`Motor`（道の探索・段・縁・落下）、`Combat`（技の判定）、`Looks`（色と部品・足の運び）。状態は `src/enemies/states/`。
+- 子の部品: `Brain`（判断）、`Senses`（感知）、`Motor`（道の探索・段・縁・落下）、`Combat`（技の判定）、`Guard`（盾。`guard_chance` が 0 なら何もしない）、`Looks`（色と部品・足の運び）。状態は `src/enemies/states/`。
 - `EnemyDirector` は `LevelRoot` の直下に置く。敵は親をたどって見つける。無ければ、順番なしで攻める。
 - 判定の開始と終わりが同じ技は、`EnemyCombat.fired(move, index, hit)` で知らせる。火の玉と輪はこれを聞いて出す。
 - `EnemySpawn` はグループ `resettable`。`reset()` で、倒した敵も同じ姿で戻る（作り直さない）。
@@ -1069,7 +1070,7 @@ signal ending_started(ending_id: StringName)
 - `events` は `[秒, 名前, 値]` の並び。`moves` にも `clips` にも書ける（移動の足音などは `clips`）。ループでは 1 周ごとに出る。技では両方が出るので、同じ物を 2 か所に書かない。
 - `speed` はそのクリップが滑らない移動速度（m/s）。`play_loop` の `speed_scale` = 実際の速さ ÷ `speed`。
 - 溜められる技は `"hold_at"`（止める時刻）、`"hold_max"`（最長）、`"charged_mult"`、`"charged_poise"` を足す。
-- 敵の技は `mult` の代わりに `damage`、行動の選び方として `"range": [最小, 最大]`、`"weight_ai"`、`"cooldown"`、`"angle"` を足す。受け流せるのが一部だけの技は `"parryable": [false, true]` のように判定の順に書く。
+- 敵の技は `mult` の代わりに `damage`、行動の選び方として `"range": [最小, 最大]`、`"weight_ai"`、`"weight_guarded"`（相手が盾を構え続けているとき）、`"cooldown"`、`"angle"` を足す。盾を持つ敵は、盾が体を隠す区間 `"guard": [[開始, 終了]]`。受け流せるのが一部だけの技は `"parryable": [false, true]` のように判定の順に書く。
 - 省略できるキー: `"damage_type"`（`physical`・`resonance`・`fire`。既定 `physical`）、`"evadable"`（既定 true。火だまりのような場だけ false）。`guardable` も `parryable` と同じく、判定の順の並びで書ける。`weight` は `light`・`heavy`・`knockdown`。
 - `lunge` は `[開始, 終了, 進む距離 m]`、`armor` は `[[開始, 終了, 踏ん張りの量]]`、`angle` は正面からの片側の度（既定 180）。必須のキーは `clip` と `active` だけ。`MoveData` では `[a, b]` を `Vector2`、`[a, b, c]` を `Vector3`、`guardable` と `parryable` を判定と同じ数の `Array[bool]` で持つ（`is_guardable(番号)`・`is_parryable(番号)` で読む）。
 - **Blender 側**は同じファイルの `length` と `active` を読み、打撃の姿勢を `active` の開始〜終了に合わせてキーを打つ。時刻を Blender のスクリプトに直接書かない。
