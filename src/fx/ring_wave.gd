@@ -24,15 +24,18 @@ const CELLS := Vector2i(8, 96)
 const REACH := 0.35  ## 相手を先に絞るときの余裕 m
 const MAX_TARGETS := 32
 const FADE := 0.18  ## 広がり切った輪・壁に当たった輪が消える秒
+const BRIDGE := 0.25  ## 隣の区切りと、床の光をつなぐ高さの差の上限 m
 const LIFT := 0.05  ## 床の光を床から浮かせる m
 const TAIL := 2.4  ## 輪の後ろに残る光の長さ。厚みに対する倍率
 const FLASH_TIME := 0.4
+const ENERGY := 1.5
 
 @export var form := Form.FLOOR
 @export_range(1.0, 180.0) var arc: float = 180.0  ## 広がり。前（縦の輪では真上）からの片側の度。180 で 1 周
 @export var hit_span := Vector2(0.0, INF)  ## 当たる区間。中心からの距離 m の始まりと終わり
 @export var ignores_walls: bool = false  ## 壁を抜けて進む（大鐘の衝撃波など）
 @export var tint := Color.TRANSPARENT  ## 光の色。透明なら、敵の防げない攻撃は赤橙、ほかは響きの青
+@export var glow: float = 1.0  ## 光の強さの倍率
 @export var flash: float = 2.5  ## 出た瞬間に中心で光る強さ。0 なら光らない
 
 var _hit: HitData  ## 雛形。null なら当たらない（見た目だけ）
@@ -276,6 +279,7 @@ func _make_look() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = load(SHADER)
 	material.set_shader_parameter(&"tint", color)
+	material.set_shader_parameter(&"energy", ENERGY * glow)
 	material.set_shader_parameter(&"width", 2.0 * deg_to_rad(arc) * _max)
 	_strip = ImmediateMesh.new()
 	var shown := MeshInstance3D.new()
@@ -305,31 +309,45 @@ func _process(delta: float) -> void:
 		return
 	_strip.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for index: int in _cells.size():
-		var cell := _cells[index]
-		if cell.fade > 0.0:
-			_draw_cell(index, minf(front, cell.stop), life * cell.fade)
+		if _cells[index].fade > 0.0:
+			_draw_cell(index, front, life)
 	_strip.surface_end()
 
 
 ## 立つ幕（kind 0）と、床に残る光（kind 1）。縦の輪では、幕が前後に、光が輪の面の中に出る。
+## 壁に着いた区切りでは、幕は壁で止まって消え、床の光は隣とそろったまま、壁の手前の分だけが残る。
 func _draw_cell(index: int, front: float, life: float) -> void:
 	var cell := _cells[index]
+	var near := minf(front, cell.stop)
 	var tail := minf(_thickness * TAIL, front)
 	var sides: Array[Cell] = [_get_neighbor(index - 1, cell), _get_neighbor(index + 1, cell)]
-	var rows: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
-	for side: int in 2:
-		for back: float in [0.0, 0.5, 1.0]:
-			var distance := front - tail * back
-			var height := (cell.get_height(distance) + sides[side].get_height(distance)) * 0.5
-			rows[side].append(_get_point(cell.edges[side], distance, height))
-	var base := _axis * (LIFT if form == Form.FLOOR else 0.0)
+	var foot := _get_row(cell, sides, near)
 	var tall := _axis * _height * (1.0 if form == Form.FLOOR else 0.5)
-	_add_quad(cell, [rows[0][0], rows[1][0], rows[0][0] + tall, rows[1][0] + tall], Vector2(0.0, 1.0), 0.0, life)
+	_add_quad(cell, foot, [foot[0] + tall, foot[1] + tall], Vector2(0.0, 1.0), 0.0, life * cell.fade)
 	if form == Form.UPRIGHT:
-		_add_quad(cell, [rows[0][0], rows[1][0], rows[0][0] - tall, rows[1][0] - tall], Vector2(0.0, 1.0), 0.0, life)
-	for part: int in 2:
-		_add_quad(cell, [rows[0][part] + base, rows[1][part] + base, rows[0][part + 1] + base, rows[1][part + 1] + base],
-				Vector2(part, part + 1) * 0.5, 1.0, life)
+		_add_quad(cell, foot, [foot[0] - tall, foot[1] - tall], Vector2(0.0, 1.0), 0.0, life * cell.fade)
+	var far := front - tail
+	if near <= far:
+		return
+	var lift := _axis * (LIFT if form == Form.FLOOR else 0.0)
+	var middle := (near + far) * 0.5
+	var rows: Array[Array] = []
+	for distance: float in [near, middle, far]:
+		var row := _get_row(cell, sides, distance)
+		rows.append([row[0] + lift, row[1] + lift])
+	var first := (front - near) / tail
+	_add_quad(cell, rows[0], rows[1], Vector2(first, (front - middle) / tail), 1.0, life)
+	_add_quad(cell, rows[1], rows[2], Vector2((front - middle) / tail, 1.0), 1.0, life)
+
+
+## 区切りの両端の点。隣との高さが近ければつなぐ。
+func _get_row(cell: Cell, sides: Array[Cell], distance: float) -> Array:
+	var row := []
+	for side: int in 2:
+		var own := cell.get_height(distance)
+		var other := sides[side].get_height(distance)
+		row.append(_get_point(cell.edges[side], distance, (own + other) * 0.5 if absf(own - other) < BRIDGE else own))
+	return row
 
 
 ## 隣も進んでいれば、床の高さをつなぐ相手。1 周の輪では端どうしが隣。
@@ -340,12 +358,12 @@ func _get_neighbor(index: int, cell: Cell) -> Cell:
 	return other if other.stop == cell.stop else cell
 
 
-## corners: 近い辺の左右、遠い辺の左右。UV = 輪に沿った位置、辺から辺への割合。UV2.x = kind。COLOR.r = 端の薄れ。
-func _add_quad(cell: Cell, corners: Array[Vector3], rows: Vector2, kind: float, life: float) -> void:
+## near と far は、近い辺と遠い辺の左右。UV = 輪に沿った位置、rows の値。UV2.x = kind。COLOR.r = 端の薄れ。
+func _add_quad(cell: Cell, near: Array, far: Array, rows: Vector2, kind: float, life: float) -> void:
 	for corner: int in [0, 1, 2, 2, 1, 3]:
 		var along := cell.share[corner % 2]
 		var edge := 1.0 if arc >= 180.0 else smoothstep(0.0, 0.18, minf(along, 1.0 - along))
 		_strip.surface_set_color(Color(edge, 0.0, 0.0, life))
 		_strip.surface_set_uv(Vector2(along, rows[corner / 2]))
 		_strip.surface_set_uv2(Vector2(kind, 0.0))
-		_strip.surface_add_vertex(corners[corner])
+		_strip.surface_add_vertex(near[corner] if corner < 2 else far[corner - 2])

@@ -4,6 +4,7 @@ extends Node
 ## 動きと、いつ何へ移れるかは states/bell_art.gd。ゲージは技が効いた瞬間に減るので、その前に止められたら減らない（澄み水と同じ）。
 ## ゲージと清鐘は保存しない。復帰・灯鐘の移動・続きから・休息では、ゲージが満ちて清鐘は終わる。歩いて区域を移っても変わらない。
 
+const WAVE_GLOW := 2.4  ## 響撃の波の明るさ。前へ離れていくので、明るい床でも見えるように強くする
 const RISE := 0.35  ## 清鐘の光が満ちる秒
 const FALL := 0.5  ## 切れるときに消える秒
 const BLINK := 0.5  ## 切れる前に明滅する 1 回の秒
@@ -143,6 +144,7 @@ func _send_wave() -> void:
 	hit.hit_stop = _move.hit_stop
 	var wave := _add_ring()
 	wave.arc = _art.angle
+	wave.glow = WAVE_GLOW
 	wave.start(hit, _art.range, _art.speed, _art.height, _art.thickness)
 
 
