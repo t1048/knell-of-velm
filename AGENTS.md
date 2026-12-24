@@ -85,6 +85,8 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - `freeze()` は体だけ。`Engine.time_scale` を触らない（音と UI まで止まる）。
 - `--quit` は取り込みをしない。メインシーンがない状態で `--quit` すると終わらない。`--quit-after` を使う。
 - PowerShell のログは `*>` で保存する。`>` では ERROR が入らない。スクリプトへの引数は `'--'` を引用符で囲む。
+- 列挙の名前に Godot のクラス名（`Window` など）を使うと読み込めない。
+- 使い捨ての確認シーンは、構文エラーだと自分の時間制限まで届かず、ロックを持ったまま残る。必ず `--quit-after <フレーム数>` を付ける。`--fixed-fps 60` も付けると、実時間を待たずに終わる。
 - JSON の数は小数で返る。個数やレベルは `int()` で受ける。
 - 終了の前に `AudioManager.stop_all()`。再生したまま終わるとリークのエラーが出る。
 - プロジェクトのルートに置いた画像は Godot が取り込む。画像は `docs/screenshots/`（`.gdignore` あり。CORE-1 が置く）へ。

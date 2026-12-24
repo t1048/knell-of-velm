@@ -243,7 +243,24 @@ func on_parried(by: ActorBase) -> void
 func get_critical_kind(attacker: ActorBase) -> Defs.CriticalKind
 func begin_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void
 func get_anim() -> AnimDriver
+func end_hitboxes() -> void               # 出している判定を全部止める
+# 状態が physics_update の中で呼ぶ。速度を決めるだけで、move_and_slide は土台が後で 1 回呼ぶ
+func move_toward_velocity(wanted: Vector3, acceleration: float, deceleration: float, delta: float) -> void
+func apply_gravity(gravity: float, max_fall_speed: float, delta: float) -> void
+func apply_lunge(delta: float, toward: ActorBase = null, keep: float = 0.0) -> void   # 技の前進。相手の keep m 手前で止まる
+# 子クラスが上書きして答える（状態から毎回計算する。フラグの消し忘れを作らない）
+func _think(delta: float) -> void         # 入力か思考
+func _is_untouchable() -> bool            # 演出・致命の間。結果は NONE
+func _is_invulnerable() -> bool           # 回避の無敵
+func _get_parry_angle() -> float          # 受付中なら片側の度、外なら負
+func _get_guard() -> ShieldData           # 構えていなければ null
+func _mitigate(hit: HitData) -> float     # 自分の軽減・弱点・背後の倍率
 ```
+
+- `_ready` と `_physics_process` を上書きするときは `super` を呼ぶ。
+- `died` は、命中が原因なら `hit_received` と `Events.hit_landed` の後に出る。落下などで `Health` が 0 になったときも出る。
+- `NONE` の命中は、止めも知らせも起こさない。`EVADED` は止めずに知らせだけ出す。
+- `freeze` の秒は、いちばん近い物理の刻みに丸める（0.06 秒 = 4 刻み）。
 
 子ノードの名前は固定: `Health`、`Stamina`（プレイヤーだけ）、`Poise`、`Hurtbox`、`Hitboxes`、`StateMachine`、`Visual`（`AnimDriver`。この下に `.glb`）、`Collision`。
 
@@ -275,7 +292,9 @@ func allows(to: StringName) -> bool       # 今この状態から抜けてよい
 ```gdscript
 class_name AnimDriver extends Node3D
 signal action_event(event_name: StringName, value: String)   # 9.2 の events
-signal action_finished(clip: StringName)
+signal action_finished(clip: StringName)                     # JSON の length まで進んだ。姿勢は最後のまま止まる
+signal active_started(index: int)                            # 判定の開始（active の番号）。姿勢はその時刻のもの
+signal active_ended(index: int)                              # 判定の終了。途中で別の動きに変わっても必ず出る
 func setup(character_id: StringName) -> void
 func play_loop(clip: StringName, speed_scale: float = 1.0, blend: float = 0.15) -> void
 func play_action(move: MoveData, blend: float = 0.08) -> void
@@ -283,16 +302,21 @@ func play_clip(clip: StringName, blend: float = 0.10) -> void     # 技でない
 func set_upper_body(clip: StringName, weight: float) -> void      # ガードなどを上半身へ重ねる
 func hold(active: bool) -> void                                    # 溜めの姿勢で止める
 func set_frozen(frozen: bool) -> void
-func get_time() -> float                                           # 今の技の経過秒
+func get_time() -> float                                           # 今の技の経過秒。ループでは 1 周の中の秒
+func get_lunge_step(delta: float) -> float                         # この刻みで技が進む距離。ActorBase.apply_lunge が使う
 func has_clip(clip: StringName) -> bool
 func attach_weapon(slot: StringName, scene: PackedScene) -> void  # &"WeaponR" か &"WeaponL"
 func get_skeleton() -> Skeleton3D
 ```
 
-- `AnimationMixer.callback_mode_process` は PHYSICS にする（判定と姿勢を同じフレームにそろえる）。
+- 時計は `AnimDriver` が持ち、物理の刻みごとに「姿勢 → 上半身の重ね → 揺れ → 知らせ」の順で 1 回進める（`callback_mode_process` は MANUAL）。判定と姿勢が必ず同じ刻みになり、描画の fps に左右されない。
+- 判定は、`active_started` で `Hitbox.begin`、`active_ended` で `Hitbox.end` を呼ぶ。`Hitbox` は同じ刻みの最後に調べる。
+- `hold(true)` は、技の `hold_at` で時計を止める。早めに呼んでよい。振り始めた後は効かない。
+- `play_loop` を毎フレーム呼んでよい（同じクリップなら速さだけ変わる）。`speed` を持つクリップどうしは、足の運びの位置をそろえて切り替わる。
+- `Visual` の Y 180 度回転は `setup` が入れる。`.glb` が下に無ければ `assets/characters/<ID>/<ID>.glb` を置く。
 - ループの有無は `.glb` やクリップ名でなく `data/moves/<ID>.json` の `clips` で決め、`setup` が `loop_mode` を設定する。
-- 無いクリップを求められたら `push_error` を 1 回出し、`idle` を続ける。落ちない。
-- 揺れ骨は `SpringBoneSimulator3D` で動かす。`AnimDriver` が `data/moves/<ID>.json` の `sway`（12.1）を読んで設定する。
+- 無いクリップを求められたら `push_error` を 1 回出し、`idle` を続ける。時計・判定・終わりの知らせは JSON のとおりに進む。落ちない。
+- 揺れ骨の**正はクリップに焼いた動き**。`AnimDriver` は、クリップが知らない分（体の向き直り、ループ中の走り出しと止まり）だけを、`sway`（12.1）の列ごとの振り子で足す（15 度まで、体の側へはほとんど動かさない、水平より上へは足さない）。`SpringBoneSimulator3D` は、焼いた骨の動きにも反応して二重に揺れるので使わない。
 
 ### 4.7 調べられる物
 
@@ -912,7 +936,7 @@ func get_dialogue(id: StringName) -> Dictionary
 
 - 名前は Godot の `SkeletonProfileHumanoid` に合わせる: `Hips` `Spine` `Chest` `UpperChest` `Neck` `Head`、`LeftShoulder` `LeftUpperArm` `LeftLowerArm` `LeftHand`、`LeftUpperLeg` `LeftLowerLeg` `LeftFoot` `LeftToes`（右は `Right…`）。指は使うものだけ `LeftIndexProximal` などの正式な名前で足す。
 - 足す骨: `WeaponR`（`RightHand` の子）、`WeaponL`（`LeftHand` の子。盾・提灯）、揺れ骨 `<列の名前><番号>`（番号は根元から 1, 2…。例 `SkirtFR_1`、`SkirtFR_2`、`ChestBell1`）。指の骨と `Root` は `tools/blender/kov/rig.py`（A0）のとおり。
-- 揺れ骨の列は名前では探さず、`data/moves/<ID>.json` に `"sway": [{ "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0, "radius": 0.03 }]` の形で並べる。クリップを作る CHR の行が書く。
+- 揺れ骨の列は名前では探さず、`data/moves/<ID>.json` に `"sway": [{ "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.0, "drag": 0.4, "gravity": 1.0, "radius": 0.03 }]` の形で並べる。クリップを作る CHR の行が書く。`stiffness` は戻りの強さ、`drag` は揺れの収まりやすさ（0〜1）、`gravity` は重さ。`radius` は今は使わない（体との衝突は Blender で計算済み）。
 - **武器の `.glb`**: 原点 = 握りの中心、刃先 = +Y、刃の向き（切る側）= +Z。`WeaponR` の骨の +Y が刃先、+Z が拳の先（切る側）になる。盾は原点 = 握り、上 = +Y、表 = +Z（`WeaponL` の +Z は手の甲の側）。
 - 主人公の身長 1.8 m。敵の体格は [combat.md](combat.md) の表。骨の名前は全員同じ、長さは体格ごとに違ってよい。
 
