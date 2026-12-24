@@ -427,9 +427,9 @@
 | BOS-5 | オルドレンの 2 段階目（鐘の衝撃波・拍に合わせる） | A | src/bosses/oldren/、data/ | BOS-4、CHR-23 | G | 進行中 |
 | KIT-5 | 区域 D の背景部品（大鐘・歯車・玉座・階段） | B | tools/blender/world/、assets/world/d_tower/ | KIT-4 | B | 済 |
 | WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 済 |
-| WLD-15a | 区域 D の配置: 敵・拾い物・巡礼・音 | A | src/world/levels/d_tower/ | WLD-14、WLD-12 | G | 進行中 |
+| WLD-15a | 区域 D の配置: 敵・拾い物・巡礼・音 | A | src/world/levels/d_tower/ | WLD-14、WLD-12 | G | 済 |
 | WLD-15b | 区域 D の沈王の戦いの場（霧・大鐘・印） | A | src/world/levels/d_tower/ | WLD-15a、BOS-5 | G | 未 |
-| WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15a | G | 未 |
+| WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15a | G | 進行中 |
 | AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
 | AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 済 |
 | END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 進行中 |
