@@ -711,7 +711,7 @@ AUD-2 が最初に `kos/foley.py` を作る: `whoosh`（動く帯域の雑音）
 | PL | 作業ボードの AUD を 11 章の 12 行に分ける（spec.md 5 章は PL だけが直す）。4 音目を結末まで鳴らさない規則（1.2）を、物語の設計にも伝える |
 | 済（AUD-1） | `AudioStreamSynchronized` の OGG 2 本は、繰り返しても標本 1 つもずれない（3 秒の輪、ずれ 0、1 周の長さ 132,300 標本ちょうど）。`Room` は 6.4 の形に変えた |
 | 済（AUD-1） | 戦いの層は、0.25 秒ごとに `enemy` グループの `is_aggro()` を見て決める。新しいシグナルは要らない。受け流しの 3 音（3.1）、曲の休み（2.4）、遠い鐘（5.1）も `AudioManager` の中だけで持つ |
-| PLY（清鐘） | 効果の始まりに `AudioManager.set_hit_chime(true)`、終わりに `false`。命中に `hit_clear` が重なる |
+| PLY（清鐘） | 効果の始まりに `AudioManager.set_hit_chime(true)`、終わりに `false`。命中に `hit_clear` が重なる。**`art_shockwave`・`art_clear` は、AUD-2b が作るまで `data/sounds.json` で `parry`・`charge_ready` のファイルを代わりに鳴らしている** |
 | AUD-3〜 | `data/music.json` を作れば、`title`・区域・ボスの曲と環境音はコードを変えずに鳴る。無い間は、1 回だけ警告して無音 |
 | UI-3 | 死亡の知らせで `play_ui(&"ui_death")`。曲を切るのと環境音を下げるのは `AudioManager` が済ませている |
 | 火だまりなど輪の音 | `AudioManager.start_loop(ID, 付ける物)`。物が消えれば止まる |

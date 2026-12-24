@@ -118,6 +118,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - `Array[float]` の変数へ `[a, b] if 条件 else [b, a]` を入れると、型の無い配列になって実行時に落ちる。`if` を分けて書く。
 - 同じ区域への `Game.go_to` は、区域を作り直さない。扉や拾い物が保存から戻るかは、題へ戻るか別の起動で確かめる。
 
+- 確認の場面が構文エラーになると、`--quit-after` が大きいほど長くロックを握り、ほかのワーカーを待たせる。起動した側でログを見張り、`Parse Error` か 100 秒で自分のプロセスを止める。
+- `_tmp*` のフォルダに `class_name` の付いた写しを置かない。ほかのワーカーの実行が `Could not parse global class` で落ちる。
+- `ImmediateMesh` は、頂点を 1 つも足さずに `surface_end` を呼ぶと ERROR になる。描く物があるかを先に見る。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

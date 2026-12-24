@@ -164,6 +164,7 @@ var guardable: bool = true
 var parryable: bool = false
 var evadable: bool = true
 var hit_stop: float = 0.06
+var stops_attacker: bool = true   # 当たった瞬間に攻撃側も止まるか。輪は 2 体目から false
 
 class_name HitResult extends RefCounted
 var outcome: Defs.Outcome
@@ -183,6 +184,8 @@ signal touched(target: Hurtbox, position: Vector3)
 func begin(hit: HitData) -> void          # 判定の開始。当てた相手の記録を消す
 func end() -> void
 func is_active() -> bool
+static func is_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, target: Hurtbox) -> bool   # 間に壁があるか。輪も使う
+static func get_target_mask(attacker: ActorBase) -> int
 
 class_name Hurtbox extends Area3D
 signal hit_taken(hit: HitData, result: HitResult)
@@ -389,18 +392,20 @@ func sample(time: float) -> float
 class_name Player extends ActorBase
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
-signal action_denied(reason: StringName)               # 押した行動が今は出せない。1 回の押しに 1 回。&"stamina"・&"heal"
+signal action_denied(reason: StringName)               # 押した行動が今は出せない。1 回の押しに 1 回。&"stamina"・&"heal"・&"resonance"・&"art"（替える鐘技が無い）
+signal art_rung(art: StringName)                       # 鐘技が効いた瞬間。手応えは feel.json の同じ名前の行
 signal charge_ready                                    # 強攻撃が十分に溜まった瞬間（刃の光と音）
 func spawn_at(at: Transform3D) -> void                 # 位置・体力・状態を初期化
 func refresh_from_state() -> void                      # GameState の能力・武器・回復数を読み直す
 func set_control_enabled(enabled: bool) -> void
 func play_scripted(clip: StringName) -> void           # 終わるまで await できる
-func restore() -> void                                 # 休息。体力・スタミナ・体幹を満たす
+func restore() -> void                                 # 休息。体力・スタミナ・体幹・共鳴を満たし、清鐘を終える
 func is_kneeling() -> bool                             # 灯鐘を打った後、ひざまずいて待っているか
 func stand_up() -> void                                # 立つ。立ち終わるまで await できる。待っていなければ何も起きない
 func get_weapon() -> WeaponData
 func get_resonance() -> float                          # 鐘技に使うゲージ 0〜100
 func add_resonance(amount: float) -> void
+func get_clear_left() -> float                         # 清鐘の残り 秒。効いていなければ 0
 func can_critical(target: ActorBase) -> bool            # 今軽攻撃を押せば、致命か背後攻撃が出るか
 func get_nearest_interactable() -> Interactable        # 無ければ null
 func get_safe_ground() -> SafeGround                   # 最後に立っていた安全な床
@@ -419,7 +424,7 @@ func is_sprint_held() -> bool
 func is_heavy_held() -> bool
 ```
 
-中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerDefense`（盾の構え、受けた攻撃への反応の選び方）、`PlayerItems`（澄み水の効き目、武器の持ち替え）、`PlayerReach`（調べる物の選び方）、`PlayerVisual`（武器・盾・小瓶の見せ方、上半身の重ね）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
+中の部品（公開しない）: `PlayerMotor`（移動と重力）、`PlayerCombat`（攻撃・判定・消費）、`PlayerDefense`（盾の構え、受けた攻撃への反応の選び方）、`PlayerItems`（澄み水の効き目、武器の持ち替え）、`PlayerArts`（共鳴ゲージ・響撃・清鐘）、`PlayerReach`（調べる物の選び方）、`PlayerVisual`（武器・盾・小瓶の見せ方、上半身の重ね）、`states/*.gd`（状態は [combat.md](combat.md) の遷移表と同じ名前）。
 
 - シーンは `src/player/player.tscn`。`GameState` に書くのは回復数・武器の選択・残響だけで、必ず `GameState` の関数を通す。
 - 押しっぱなしの移動は、イベントでなく物理フレームごとの `Input.get_vector` で読む。
@@ -507,9 +512,6 @@ func is_cleared() -> bool
 func reset() -> void                                   # 休息・復帰。倒したボスは戻さない
 func get_boss() -> BossBase                            # 居なければ null
 
-class_name RingWave extends Node3D                     # 広がる輪の攻撃（鐘割り・イゼル・オルドレン・響撃で共用）
-signal finished
-func start(hit: HitData, max_radius: float, speed: float, height: float, thickness: float) -> void
 ```
 
 - 固有の技は `src/bosses/<ID>/<ID>_moves.gd` に置く。段階の切り替え・技の重み・待ち時間は `data/bosses.json`。
@@ -843,7 +845,34 @@ func warn_flash(actor: ActorBase, seconds: float) -> void   # 防げない攻撃
 func spawn_sized(id: StringName, position: Vector3, direction: Vector3, size: float) -> void
 func detach(to: Node3D) -> void                             # to についている効果を消す
 func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（カプセル）に軌跡を付ける。敵は ENM が呼ぶ
+
+class_name RingWave extends Node3D                          # 広がる輪の攻撃（響撃・鐘割り・ボスで共用）。src/fx/ring_wave.gd
+signal finished
+enum Form { FLOOR, UPRIGHT }                                # 床を伝う／前を向いた面の中を縦に広がる
+var form: Form = Form.FLOOR                                 # 下の値は start の前に決める
+var arc: float = 180.0                                      # 広がり。前（縦では真上）からの片側の度
+var hit_span: Vector2                                       # 当たる区間。中心からの距離 m の始まりと終わり
+var ignores_walls: bool = false
+var tint: Color                                             # 透明なら自動: 敵の防げない輪は赤橙、ほかは響きの青
+var glow: float = 1.0
+var flash: float = 2.5                                      # 出た瞬間の中心の光
+func start(hit: HitData, max_radius: float, speed: float, height: float, thickness: float) -> void   # hit が null なら見た目だけ
+func fade_out() -> void
+func get_front() -> float
 ```
+
+`RingWave` の使い方（敵とボスは `EnemyCombat.fired` で受け取った `hit` を渡す）:
+
+```gdscript
+var ring := RingWave.new()
+level.add_child(ring)                    # 撃った者の子にしない（一緒に動いてしまう）
+ring.global_position = 床の上の中心        # 向き（−Z が前）は arc を絞るときと、縦の輪のときに決める
+ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
+```
+
+- 広がり切る、全部が壁に当たる、撃った者が倒れるか消える、のどれかで自分で消える。ボスの輪は、足したときにグループ `boss_shot`（`BossBase.SHOT_GROUP`）へ入れると、段階の変わり目で消える。
+- 床の輪は 0.5 m までの段と坂に沿い、壁（レイヤー 1）に着いた区切りはそこで止まる。見えている輪と当たる所は同じ。
+- `hit` の `position`・`direction`・`stops_attacker` は、相手ごとに輪が入れる。
 
 `id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shield_mark`、`shockwave`、`art_clear_aura`、`ember`、`fire_pool`、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
 
