@@ -32,7 +32,7 @@ func _ready() -> void:
 	_lamp.light_energy = 0.0
 	super()
 	_salt.setup(self, _blades)
-	vanish_time = 0.5
+	vanish_time = 0.12  # 像は同じ形・同じ所に置かれる。長く薄れさせると、衣の中の脚が透ける
 	vanish_sink = 0.0
 
 
@@ -166,3 +166,4 @@ func _soften() -> void:
 ## 体が像に入れ替わる所に、塩がひと降りする（BossArena が像を置く）。
 func begin_vanish(_seconds: float) -> void:
 	Fx.spawn_sized(BLADE_DUST, global_position + Vector3.UP * 1.9, Vector3.UP, 1.4)
+	Fx.spawn_sized(&"salt_burst", global_position + Vector3.UP * 1.2, Vector3.UP, 2.2)

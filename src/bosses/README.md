@@ -2,12 +2,12 @@
 
 ボス 1 体は「データ + シーン 1 つ + そのボスだけの技のコード」でできる。戦いの始まりと終わり・段階・技の選び方・合図・体力の棒は、ここの部品が受け持つ。約束（署名）は [architecture.md](../../docs/design/architecture.md) 5.3、数値と規則は [combat.md](../../docs/design/combat.md) 14 章。
 
-手本はガルム（`garum/`）。石の床で試す場は `--level=sample_boss`（`sample_boss/sample_arena.tscn` の `BossArena` の `boss_id` を替えて使う。今はガルム。最後のボスができたら、フォルダと `data/regions.json` の行を消す）。
+手本はガルム（`garum/`。弾と水）とイゼル（`izel/`。両手の刃、何度も進む突進、像を残す撃破）。石の床で試す場は `'--' --level=sample_boss`。`--boss=garum` を足すとボスを選べる（書かなければイゼル。最後のボスができたら、フォルダと `data/regions.json` の行を消す）。
 
 | ファイル | 受け持ち |
 |---|---|
 | `boss.tscn`・`boss_base.gd` | ボスの体。段階、受け流し、防げない技の合図、場の外へ出ないこと |
-| `boss_brain.gd`・`states/` | 技の選び方、間合いの取り方 |
+| `boss_brain.gd`・`states/` | 技の選び方、間合いの取り方。`states/boss_attack.gd` は技の途中の前進と向き直り（下の「突進」） |
 | `boss_arena.gd` | 闘技場。霧・登場・開始・敗北・撃破・相打ち・印・残響 |
 | `boss_scene_player.gd` | 演出（カメラと合図） |
 | `boss_glow.gd` | 武器の一部を赤橙に光らせる |
@@ -26,7 +26,8 @@
    - 弾・輪・波は、判定の開始と終わりが同じ技にして、`get_combat().fired(move, index, hit)` で出す。輪は `RingWave`（`src/fx/ring_wave.gd`）。
    - 出した物は必ず `add_to_group(BossBase.SHOT_GROUP)`。段階の変わり目と撃破で消える。
    - まっすぐ飛ぶ物の手本は `garum/water_arc.gd`（柱で防げる・無敵で抜けられる）。水しぶきと水の輪は `garum/garum_water.gd`。
-   - 体が消えるときに足す物は `begin_vanish(秒)`。
+   - 判定に時間の幅がある輪は、`hitbox` を書かない。`fired` が判定の始まりに出て、光は判定の終わりまで続く（手本はイゼルの `salt_ring`）。
+   - 体が消えるときに足す物は `begin_vanish(秒)`。消える秒と沈む深さは `vanish_time`・`vanish_sink`（既定 2.2 秒・0.35 m）。
    - 演出の合図のうち、下の表に無い名前は `play_cue(名前, 値)` に来る。使うなら上書きする。
 5. **撃破の知らせ**: `data/text/ui.json` に `banner_boss_garum`。
 6. **置く**: 区域の `Zones` に下の「闘技場」。
@@ -50,7 +51,7 @@
 |---|---|---|---|
 | 原点・`radius` | (23, −0.6, 69)・13 | (−22, −12, 50)・14 | (0, 21, −57)・15 |
 | `fence` | いいえ（岩と舟で塞いである） | いいえ | はい |
-| `keeps_corpse`・`relic` | いいえ・なし（水に崩れる） | いいえ・`statue_choir` | はい・なし（結末の画面に映る） |
+| `keeps_corpse`・`relic` | いいえ・なし（水に崩れる） | いいえ・`izel/izel_statue.tscn`（部品 `statue_choir` の 13 人目） | はい・なし（結末の画面に映る） |
 
 - 場にはナビの面が要る。柱の所は、部屋の表の部品が抜く。
 - 敵の場面は、区域を読むときに一緒に読まれる（`LevelRoot.get_actor_scenes`）。
@@ -115,19 +116,32 @@
 }
 ```
 
-- 点は `[右, 上, 前]` m。`of` の足元から測る: `boss`（前 = ボスの正面）、`player`（前 = 主人公の正面）、`view`（ボスから、前 = 始まりのカメラの側。撃破に使う）。
+- 点は `[右, 上, 前]` m。`of` の足元から測る: `boss`（前 = ボスの正面）、`player`（前 = 主人公の正面）、`view`（ボスから、前 = 始まりのカメラの側。撃破に使う）。`player` だけは、その `shot` の始まりで測り直す（登場の間は歩いているため）。
 - `eye_to`・`look_to` を書くと、次の `shot` までゆっくり動く。`blend` が 0 なら切り替わる。間に壁があれば、手前へ寄る。
 - 登場の `seconds` は、`clip` の長さに合わせる。
 - **音は、クリップの `events` に書いた物が鳴る。** `cues` に同じ音を書かない。
 
 | 合図 | 値 |
 |---|---|
-| `sfx`・`sfx_player` | 音の ID。ボスから・主人公の胸から（小鐘が揺れる） |
+| `sfx`・`sfx_player` | 音の ID。ボスから・主人公の胸から |
 | `shake` | `強さ,秒` |
 | `fx` | `効果の ID,大きさ`。ボスの足元 |
 | `banner` | 撃破の知らせ |
 | `open` | 霧が消える |
 | `vanish` | 体が消え始める（`keeps_corpse` が false のとき）。書かなければ、演出の終わりから |
+
+## 突進（`states/boss_attack.gd`）
+
+| 書く所 | 値 | 意味 |
+|---|---|---|
+| 技の `lunge` | `[開始, 終了, 距離]` | 1 回目の前進 |
+| 技の `events` の `dash` | `"距離 m,秒"` | 2 回目からの前進 |
+| 技の `events` の `aim` | `on`・`off` | 技の途中で向き直ってよい間 |
+| `bosses.json` の `special` の `charge_keep` | m | 突進（前進 3 m 以上）が、進む線の上の相手の手前で止まる距離。体の中心どうし。書かなければ、敵と同じ止まり方（0.75 m） |
+| 同じく `aim_turn` | 度/秒 | `aim` の間の速さ。書かなければ `turn_speed` |
+
+- `charge_keep` は、体の半径の和（主人公は 0.35 m）より大きく、刃が前を通る所より近くにする。イゼルは 0.8〜1.4 m のどれでも当たった。
+- どれも書いていないボス（ガルム）は、敵の技と同じに動く。
 
 ## 防げない技・受け流せる技の合図
 

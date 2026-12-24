@@ -65,7 +65,7 @@
       "track_until": 0.33, "lunge": [0.52, 0.88, -2.2],
       "damage": 85.0, "poise": 26.0, "guard_stamina": 24.0,
       "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.05,
-      "range": [0.0, 2.4], "angle": 60.0, "weight_ai": 0.0, "cooldown": 0.0,
+      "range": [0.0, 2.2], "angle": 60.0, "weight_ai": 0.0, "cooldown": 0.0,
       "events": [[0.0, "sfx", "izel_blade_voice"], [0.43, "sfx", "swing_salt"], [0.86, "foot", "R"], [0.94, "foot", "L"]]
     },
     "dash_chain": {

@@ -293,6 +293,9 @@ func _place_relic() -> void:
 	var thing := relic.instantiate() as Node3D
 	thing.transform = global_transform.affine_inverse() * (_boss.global_transform if _boss != null else _get_spot(boss_start))
 	add_child(thing)
+	if _boss != null:  # 消えていく体を、同じ所に置いた物の当たりが横へ押し出さないように
+		for body: Node in thing.find_children("*", "PhysicsBody3D", true, false):
+			_boss.add_collision_exception_with(body)
 
 
 func _make_plain_defeat() -> BossSceneData:
