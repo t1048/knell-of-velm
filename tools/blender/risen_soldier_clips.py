@@ -82,7 +82,7 @@ def build(only=None):
         "strafe_r": lambda: shared.gait(g, n("strafe_r"), v("strafe_r"), "strafe_r", heading=-90, hip_yaw=-34, swing=(.012, .004)),
         "guard_idle": lambda: shared.idle(g, n("guard_idle"), "guard_idle"),
         "guard_hit": lambda: guard_hit(n("guard_hit")),
-        "hit_light": lambda: shared_hits.hit_light(m, n("hit_light")),
+        "hit_light": lambda: shared_hits.hit_light(m.but(weight=.80), n("hit_light")),          # 盾に隠れても分かるよう、大きめに
         "stagger": lambda: shared_hits.stagger(m, n("stagger")),
         "crit_victim_front": lambda: shared_hits.crit_victim(m, n("crit_victim_front")),
         "crit_victim_back": lambda: shared_hits.crit_victim(m, n("crit_victim_back"), back=True),

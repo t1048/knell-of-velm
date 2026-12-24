@@ -1,5 +1,5 @@
 extends RefCounted
-## character_preview.gd の --mode=moves。大きい相手の技を、data/moves/<ID>.json の時刻と前進のとおりに進めて撮る。
+## character_preview.gd の --mode=moves。敵とボスの技を、data/moves/<ID>.json の時刻と前進のとおりに進めて撮る。
 ##   godot_<ID>_tells.png   予備動作の見分け。主人公の背中越しに、全部の技の「止まる」瞬間。上 = 岸の光、下 = 白黒の輪郭
 ##   godot_<ID>_move_<技>.png  8 つの瞬間 (始め・振りかぶり・止まる・判定の始め・中・終わり・余韻・戻り) を正面と横から。判定の形を赤い線で重ねる
 ##   godot_<ID>_<クリップ>.png  移動・崩れ・登場・撃破のコマ並び
@@ -17,6 +17,7 @@ var _hero: Node3D
 var _moves: Dictionary = {}
 var _lines := ImmediateMesh.new()
 var _shapes: Dictionary = {}
+var _k: float = 1.0  # 撮る距離と高さの倍率。大きい相手 = 1、人の大きさ = 0.55
 
 
 func run(preview: Preview) -> void:
@@ -24,6 +25,8 @@ func run(preview: Preview) -> void:
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/moves/%s.json" % _p.character))
 	_moves = table["moves"]
 	_shapes = _p.info.get("hitbox", {})
+	var skeleton := _p.get_skeleton()
+	_k = 1.0 if skeleton.get_bone_global_rest(skeleton.find_bone(&"Head")).origin.y > 1.9 else 0.55
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _lines
 	var red := StandardMaterial3D.new()
@@ -58,8 +61,8 @@ func _strip_move(id: String, move: Dictionary) -> void:
 			_at(id, move, time)
 			_draw_shape(move, time)
 			_glow(_is_lit(move, time))
-			var middle := _p.get_body().position * 0.5 + Vector3(0, 1.6, -0.9 if azimuth > 45.0 else 0.0)
-			_p.look(azimuth, 0.6, 12.0 if move["lunge"][2] < 3.0 else 17.0, middle)
+			var middle := _p.get_body().position * 0.5 + Vector3(0, 1.6 * _k, -0.9 * _k if azimuth > 45.0 else 0.0)
+			_p.look(azimuth, 0.6 * _k, (12.0 if move["lunge"][2] < 3.0 else 17.0) * _k, middle)
 			shots.append(await _p.shot(Vector2i(440, 380)))
 	_p.save(shots, 4, "godot_%s_move_%s.png" % [_p.character, id])
 	_glow(false)
@@ -70,7 +73,8 @@ func _strip_clip(clip: String) -> void:
 	_lines.clear_surfaces()
 	var info: Dictionary = _p.info["clips"][clip]
 	var times: Array = STILLS.get(clip, [])
-	if times.is_empty():
+	if times.is_empty() or float(times[-1]) > float(info["length"]) + 0.001:
+		times = []
 		var count := 8 if info["loop"] else 10
 		for i: int in count:
 			times.append(float(info["length"]) * i / (count if info["loop"] else count - 1))
@@ -78,7 +82,7 @@ func _strip_clip(clip: String) -> void:
 	for azimuth: float in [15.0, 80.0]:
 		for time: float in times:
 			_p.pose(clip, time)
-			_p.look(azimuth, 0.4, 9.5, Vector3(0, 1.75, 0))
+			_p.look(azimuth, 0.4, 9.5 * _k, Vector3(0, 1.75 * _k, 0))
 			shots.append(await _p.shot(Vector2i(400, 400)))
 	_p.save(shots, times.size() / 2, "godot_%s_%s.png" % [_p.character, clip])
 
@@ -107,7 +111,7 @@ func _tells() -> void:
 				if not dark:
 					_glow(_is_lit(move, time))
 			_hero.position = Vector3(0.45, 0, -gap)
-			_p.look(0.0, 0.7, gap + 4.2, Vector3(0, 1.7, 0))
+			_p.look(0.0, 0.7, gap + 4.2 * maxf(_k, 0.7), Vector3(0, 1.7 * maxf(_k, 0.7), 0))
 			shots.append(await _p.shot(Vector2i(560, 400)))
 			if not dark:
 				_glow(false)

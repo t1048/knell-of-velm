@@ -15,7 +15,8 @@ extends Node3D
 ##   --mode=herd          6 体を、始まりと速さ (±10%) をずらして並べ、群れで同じ動きに見えないかを撮る (looks のあるキャラクターだけ)
 ##   --mode=props         主人公の道具と演出のクリップを、実物の鐘・扉・梃子・綱と並べて撮る。--clips=rest,rope などで場面を選ぶ (player_props.gd)
 ##   --mode=boss          大きい相手 (ボス) を、主人公と並べた大きさ、霧の浅瀬の 10 m と 25 m、握りの拡大で撮る (boss_stage.gd)
-##   --mode=moves         大きい相手の技を、data の時刻と前進のとおりに撮る: 構えの見分け、技ごとのコマ並び、移動・崩れ・登場・撃破 (boss_moves.gd)
+##   --mode=layer         歩き・横歩き・後ろ歩きに、盾の構えを上半身だけ重ねて撮る (upper_layer.gd)
+##   --mode=moves         敵とボスの技を、data の時刻と前進のとおりに撮る: 構えの見分け、技ごとのコマ並び、移動・崩れ・登場・撃破 (boss_moves.gd)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
@@ -93,6 +94,8 @@ func _ready() -> void:
 		await (load("res://tools/preview/boss_stage.gd") as GDScript).new().run(self)
 	elif _mode == "moves":
 		await (load("res://tools/preview/boss_moves.gd") as GDScript).new().run(self)
+	elif _mode == "layer":
+		await (load("res://tools/preview/upper_layer.gd") as GDScript).new().run(self)
 	elif _mode == "props":
 		await (load("res://tools/preview/player_props.gd") as GDScript).new().run(self)
 	elif _mode == "herd":
@@ -215,6 +218,11 @@ func _load_character() -> bool:
 
 static func _names(text: String) -> PackedStringArray:
 	return PackedStringArray() if text == "none" else text.split(",", false)
+
+
+## 引数で選んだ姿を、別に置いた同じキャラクターへ着せる。
+func dress_as(model: Node) -> void:
+	_dress_from_arguments(model)
 
 
 func _dress_from_arguments(model: Node) -> bool:

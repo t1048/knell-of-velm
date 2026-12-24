@@ -134,8 +134,10 @@ def crit_victim(m, L, back=False, name=None):
             grab.pop(n)
         reach["R"] = down["R"]
     if m.upright:                                          # 盾の手は刃をつかまない。盾が横へ開いたまま下がる
-        for n in ("handL", "shield", "elbowL"):
-            grab.pop(n)
+        wide = np.array([.50, -.14 if back else .16, -.36]) * m.arm / .71      # 主人公の腕と刃に当たらない、体の左の外
+        t0, t1 = (.44, .58) if back else (0, .36)
+        for n, v in (("handL", wide), ("shield", (1, .10, .10)), ("elbowL", (.5, 1, -.3))):
+            grab[n] = [(0, None), *([(t0, None)] if back else []), (t1, v), (1.24, v), (1.50, None), (L, None)]
         reach["L"] = down["L"]
     return act(m, name or ("crit_victim_back" if back else "crit_victim_front"), L, body, grab, hang=hang, reach=reach,
                loose=[(0, .3), (.45, .3), (.56, .7), (.72, .3), (1.10, .2), (1.30, .8), (1.7, .6), (1.95, 0), (L, 0)], relax=False, weight=1.5, events={"stab": STAB, "pull": PULL})
