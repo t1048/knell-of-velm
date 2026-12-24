@@ -269,7 +269,7 @@
 
 ## 5. 作業ボード
 
-全 **125 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
+全 **126 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
 
 - **区分**: A = 遊ぶ人に影響するコード、B = 道具・制作物、C = 文書、審 = 審査、遊 = ディレクターのプレイ。
 - **線**: G = Godot を使う、B = Blender を使う、音 = Python で音を作る、文 = 文書と審査。**同時に動かすのは 2 本まで。違う線どうしで組む**（基本は G と、B か音か文）。同じ線どうしは、ロックや同じフォルダの取り合いになるので並べない。
@@ -308,12 +308,12 @@
 | PLY-2 | 攻撃（連撃・強・溜め・走り・回避後、先行入力、打ち消し、スタミナ） | A | src/player/ | PLY-1 | G | 済 |
 | CHR-3 | 主人公の被弾 4・致命 2・回復 1 のクリップ | B | tools/blender/、assets/characters/player/ | CHR-2 | B | 済 |
 | CHR-4 | 潮起きの民のモデル | B | tools/blender/、assets/characters/risen_folk/ | A0 | B | 済 |
-| CHR-5 | 通常敵で共用する動きの生成関数と、民のクリップ 13 | B | tools/blender/、assets/characters/risen_folk/ | CHR-4、CORE-7 | B | 進行中 |
-| ENM-1 | 敵の基礎（感知・行動選択・同時に攻める数・復活）と民 | A | src/enemies/ | CORE-8、CHR-5 | G | 未 |
+| CHR-5 | 通常敵で共用する動きの生成関数と、民のクリップ 13 | B | tools/blender/、assets/characters/risen_folk/ | CHR-4、CORE-7 | B | 済 |
+| ENM-1 | 敵の基礎（感知・行動選択・同時に攻める数・復活）と民 | A | src/enemies/ | CORE-8、CHR-5 | G | 進行中 |
 | PLY-3 | ガード・受け流し・被弾・死亡 | A | src/player/ | PLY-2、CHR-3 | G | 済 |
 | CAM-2 | ロックオンと左右の切替 | A | src/camera/lock_on* | CAM-1、PLY-1 | G | 済 |
 | PLY-4 | 体幹の崩れ・致命・背後攻撃（双方の位置合わせ） | A | src/player/、src/core/ | PLY-3、ENM-1 | G | 未 |
-| UI-1 | HUD の戦闘部分（体力・スタミナ・ゲージ・回復数・ロックオンの印） | A | src/ui/hud/ | CORE-6、DOC-3 | G | 進行中 |
+| UI-1 | HUD の戦闘部分（体力・スタミナ・ゲージ・回復数・ロックオンの印） | A | src/ui/hud/ | CORE-6、DOC-3 | G | 済 |
 | AUD-1 | 音の再生の仕組み（バス・プール・曲の切替・無い ID の扱い） | A | src/autoload/audio_manager.gd、src/audio/ | CORE-6、DOC-4 | G | 未 |
 | AUD-2 | 戦いの効果音と `kos/foley.py`、`sounds.json` の始まり（27 ID・55 本） | B | tools/audio/、assets/audio/sfx/、data/sounds.json | DOC-4 | 音 | 進行中 |
 | AUD-2b | 足音・体・鐘技・民の音（25 ID・60 本） | B | 同上 | AUD-2 | 音 | 未 |
@@ -321,20 +321,21 @@
 | REV-1 | M1 の審査（コードを読む。1 回） | 審 | （所見だけ） | PLY-4、CAM-2、UI-1、AUD-1、FX-1 | 文 | 未 |
 | PLAY-1 | **ディレクターのプレイ 1**: 1 部屋の戦闘 | 遊 | — | REV-1、AUD-2、WLD-1 | 人 | 未 |
 
-#### M2 区域 A を最初から最後まで（39 行）
+#### M2 区域 A を最初から最後まで（40 行）
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
 | REL-1 | 書き出しの早い確認（テンプレートの導入は承認後。今のゲームを exe にして開く） | B | export_presets.cfg | CORE-6 | G | 未 |
-| INP-1 | 触った機器の判別・ボタンの絵・切断で自動ポーズ・振動 | A | src/autoload/input_device.gd、assets/ui/glyphs/ | CORE-6 | G | 進行中 |
+| INP-1 | 触った機器の判別・ボタンの絵・切断で自動ポーズ・振動 | A | src/autoload/input_device.gd、assets/ui/glyphs/ | CORE-6 | G | 済 |
 | INP-2 | 設定の保存と適用・割り当ての変更 | A | src/autoload/settings.gd | INP-1 | G | 未 |
 | SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 未 |
 | SAV-2 | セーブ 3 枠（書く順・予備・壊れたファイル・版） | A | src/autoload/save_manager.gd、src/save/ | SAV-1 | G | 未 |
 | SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 未 |
 | WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 未 |
-| KIT-1 | 共通の背景部品と設備（石壁・床・階段・柱・扉・灯鐘・霧の壁・落ちた残響） | B | tools/blender/world/、assets/world/common/ | DOC-3 | B | 未 |
-| WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1 | G | 未 |
-| WLD-4 | 拾い物・扉・近道・環境の領域 | A | src/world/objects/（拾い物・扉） | SAV-1、WLD-2、KIT-1 | G | 未 |
+| KIT-1a | 材質と、共通の建物の部品 17（石壁・床・階段・柱・扉・丸天井） | B | tools/blender/world/、assets/world/ | DOC-3 | B | 進行中 |
+| KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 未 |
+| WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1b | G | 未 |
+| WLD-4 | 拾い物・扉・近道・環境の領域 | A | src/world/objects/（拾い物・扉） | SAV-1、WLD-2、KIT-1b | G | 未 |
 | GAM-1 | 進行の流れ（開始・続き・死亡・復帰・休息・移動・ポーズ） | A | src/autoload/game.gd | SAV-2、WLD-3 | G | 未 |
 | CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 未 |
 | PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 未 |
@@ -354,7 +355,7 @@
 | CHR-11 | NPC 3 人のモデル | B | tools/blender/、assets/characters/（eda・tolk・pilgrim） | CHR-5 | B | 未 |
 | CHR-12 | NPC のクリップ 6 | B | 同上 | CHR-11 | B | 未 |
 | NPC-1 | 会話の仕組みとエダ（レベルアップ） | A | src/npc/、data/text/dialogue.json | UI-3、UI-4、CHR-12 | G | 未 |
-| KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1 | B | 未 |
+| KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 未 |
 | WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 未 |
 | WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 未 |
 | WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 未 |
