@@ -422,7 +422,7 @@ A で 1 つ上がる。上がった数が 0.3 秒光り、波紋が出る。足�
 
 ## 7. ボタンの絵
 
-**絵は 45 枚**（`assets/ui/glyphs/<ID>.png`、128 × 128 px、透明）。INP-1 が Python（Pillow）の線と円だけで描く。4 倍の大きさで描いて縮め、縁をなめらかにする。
+**絵は 45 枚**（`assets/ui/glyphs/<ID>.png`、128 × 128 px、透明。キーの枠だけは幅が違い、`key_2` は 192、`key_3` は 320 px）。`tools/ui/make_glyphs.py` が線と円だけで描く。4 倍の大きさで描いて縮め、縁をなめらかにする。
 
 | 組 | 数 | ID |
 |---|---|---|
@@ -437,12 +437,14 @@ A で 1 つ上がる。上がった数が 0.3 秒光り、波紋が出る。足�
 - 肩のボタン（LB・L1）は横長の板、引き金（LT・L2）は下が尖った板。スティックは円に L・R、押し込みは下向きの三角を足す。
 - 記号の文字（A・B・X・Y・L・R・T・1・2・3）は線分で自作し、書体の形を画像にして配らない。
 - **キーボードは枠だけが絵**。文字は `get_glyph_text` の短い名前を `SystemFont` で重ねる。1 文字は `key_1`（幅 1）、`Esc`・`Tab` は `key_2`（1.5）、`Space`・`Shift`・`Enter` は `key_3`（2.5）。割り当てを変えても、どのキーでも出せる。
-- `get_glyph` はキーの時に枠の絵を返し、`GlyphLabel` が文字を重ねる。絵が無いボタンは `unknown` と文字。
+- `get_glyph` はキーの時に枠の絵を返す。組み合わせと重ねる文字は `InputDevice.get_glyph_parts` が左から順に返し、`GlyphIcon`（`src/ui/parts/`）がそのまま描く。文の中に差し込む `GlyphLabel` は UI-3。
+- まとめて 1 つに見せる組がある: `move` `look` `lock_switch` `weapon_switch` `ui_move`（`{move}` のように使える）。
+-絵が無いボタンは `unknown` と文字。
 - 大きさ: 文の中は文字の 1.4 倍（34 px の文なら 48 px）、操作の帯は 40 px。前後に 6 px 空ける。
 - 組み合わせ（Shift + 左クリック）は、2 つの絵の間に「+」。長押しは絵の下に短い線を引き、「長押し」と書く。
 - PlayStation では、決定が ×、戻るが ○（位置で決める。`JOY_BUTTON_A` が下のボタン）。
 
-**道具の絵は 13 枚**（`assets/ui/items/<ID>.png`、128 × 128）: `keeper_sword` `cleaver` `long_spear` `royal_sword` `keeper_shield` `art_shockwave` `art_clear` `bell_shard` `echo_small` `echo_large` `clear_vessel` `note` `vial`。武器と盾は `.glb` を横から写した白い影絵、ほかは線で描く。
+**道具の絵は 13 枚**（`assets/ui/items/<ID>.png`、128 × 128。`tools/ui/make_items.py` が作り、武器の `.glb` が増えたら動かし直す）: `keeper_sword` `cleaver` `long_spear` `royal_sword` `keeper_shield` `art_shockwave` `art_clear` `bell_shard` `echo_small` `echo_large` `clear_vessel` `note` `vial`。武器と盾は `.glb` を横から写した白い影絵、ほかは線で描く。
 
 ## 8. 画面の音の合図
 

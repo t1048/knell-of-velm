@@ -28,7 +28,7 @@
 | `moves/<ID>.json` | `character`、`clips`、`moves`、`sway` | `character` はファイル名と同じ ID。`moves` と `sway` は省略できる | `MoveData` |
 | `items.json`（まだ無い） | `items` | ID → 行 | `ItemData` |
 | `shop.json`（まだ無い） | `shop` | `[{ "item": ID, "price": 整数, "stock": 整数 }, …]`。並びが画面の順 | 辞書 |
-| `text/ui.json`、`text/notes.json`（まだ無い） | `text`、`notes` | キー → 文。2 つのファイルで同じキーは使えない | 文字 |
+| `text/ui.json`、`text/notes.json`（`notes` はまだ無い） | `text`、`notes` | キー → 文。2 つのファイルで同じキーは使えない | 文字 |
 | `text/dialogue.json`（まだ無い） | `dialogue` | ID → 会話 1 つ `{ }`。中の形は NPC-1 が決める | 辞書 |
 
 「まだ無い」ファイルは、この形で作れば `DataDB` がそのまま読む。

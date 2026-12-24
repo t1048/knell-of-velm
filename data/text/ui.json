@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "text": {
+    "pad_lost_title": "コントローラーが外れました",
+    "pad_lost_retry": "つなぎ直して、どれかを押す",
+    "pad_lost_keyboard": "キーボードで続けるなら Enter",
+    "glyph_mouse_left": "左クリック",
+    "glyph_mouse_right": "右クリック",
+    "glyph_mouse_middle": "中クリック",
+    "glyph_mouse_move": "マウス",
+    "glyph_mouse_lr": "マウスの左右",
+    "glyph_mouse_wheel_up": "ホイール上",
+    "glyph_mouse_wheel_down": "ホイール下",
+    "glyph_mouse_x1": "サイド 1",
+    "glyph_mouse_x2": "サイド 2"
+  }
+}

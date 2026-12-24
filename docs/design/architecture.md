@@ -522,6 +522,7 @@ signal bindings_changed
 func get_kind() -> Kind
 func get_glyph(action: StringName) -> Texture2D
 func get_glyph_text(action: StringName) -> String      # 絵が無いときの文字
+func get_glyph_parts(action: StringName) -> Array[GlyphMap.Part]   # 組み合わせも含む、左からの絵と重ねる文字
 func rebind(action: StringName, event: InputEvent) -> StringName   # ぶつかった相手の名前。無ければ &""
 func reset_bindings() -> void
 func vibrate(weak: float, strong: float, seconds: float) -> void   # 設定の強さを掛ける。強い振動の途中の弱い振動は出さない
