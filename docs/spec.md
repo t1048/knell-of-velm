@@ -431,10 +431,11 @@
 | WLD-15b | 区域 D の沈王の戦いの場（霧・大鐘・印） | A | src/world/levels/d_tower/ | WLD-15a、BOS-5 | G | 未 |
 | WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15a | G | 未 |
 | AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
-| AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 進行中 |
-| END-1 | 結末 2 種の演出と制作の表示 | A | src/ui/ending/、src/world/objects/final_choice* | WLD-15b、UI-3、AUD-8 | G | 未 |
-| REV-4 | M4 の審査 | 審 | （所見だけ） | END-1、WLD-16 | 文 | 未 |
-| GATE-3 | 区切り 3（区域 D・結末）の確認だけ | 審 | docs/test-report.md | END-1 | G | 未 |
+| AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 済 |
+| END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 進行中 |
+| END-1b | 結末「沈黙」と、結末を選ぶ物 | A | src/ui/ending/、src/world/objects/final_choice* | END-1a、WLD-15b | G | 未 |
+| REV-4 | M4 の審査 | 審 | （所見だけ） | END-1b、WLD-16 | 文 | 未 |
+| GATE-3 | 区切り 3（区域 D・結末）の確認だけ | 審 | docs/test-report.md | END-1b | G | 未 |
 | FIX-4 | GATE-3 と REV-4 の所見をまとめて直す | A | 所見の場所 | GATE-3、REV-4 | G | 未 |
 | PLAY-4 | **ディレクターのプレイ 4**: 大鐘楼から結末 2 種 | 遊 | — | REV-4 | 人 | 未 |
 
