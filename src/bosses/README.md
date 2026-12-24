@@ -1,0 +1,134 @@
+# ボスの作り方
+
+ボス 1 体は「データ + シーン 1 つ + そのボスだけの技のコード」でできる。戦いの始まりと終わり・段階・技の選び方・合図・体力の棒は、ここの部品が受け持つ。約束（署名）は [architecture.md](../../docs/design/architecture.md) 5.3、数値と規則は [combat.md](../../docs/design/combat.md) 14 章。
+
+動いている見本は `--level=sample_boss`（`sample_boss/`。**ガルムができたら消してよい**: フォルダと、`data/regions.json` の `sample_boss` の行）。
+
+| ファイル | 受け持ち |
+|---|---|
+| `boss.tscn`・`boss_base.gd` | ボスの体。段階、受け流し、防げない技の合図、場の外へ出ないこと |
+| `boss_brain.gd`・`states/` | 技の選び方、間合いの取り方 |
+| `boss_arena.gd` | 闘技場。霧・登場・開始・敗北・撃破・相打ち・印・残響 |
+| `boss_scene_player.gd` | 演出（カメラと合図） |
+| `boss_glow.gd` | 武器の一部を赤橙に光らせる |
+| `src/ui/hud/boss_bar.gd`・`skip_hint.gd` | 体力の棒・演出を飛ばす印 |
+
+## 1 体足す手順（例 `garum`）
+
+1. **技とクリップ**: `data/moves/garum.json`。CHR の行が作る。`idle`・`walk_f`・`run_f`・`stagger`・`crit_victim_front`・`death` は必ず要る。`strafe_l`・`strafe_r` があれば、間合いを保つ間に横へ歩く。`hit_light` は要らない（ひるまない）。
+2. **`data/bosses.json`** の行。キーは [data/README.md](../../data/README.md) の `BossData`。`rules`（相手の動きへの答え）と `intro`・`defeat`（演出）は下の章。
+3. **シーン** `src/bosses/garum/garum.tscn`。`boss.tscn` を継いだシーンにする。手本は `sample_boss/sample_boss.tscn`（ガルムの体と判定の形がそのまま入っている）。足すのは:
+   - 根の `actor_id` と `lock_height`。
+   - `Collision` と `Hurtbox/Shape` の形。`Collision` のカプセルの半径が、場の縁で止まる位置にもなる。
+   - `Hitboxes` の下に、技の `hitbox` と同じ名前の `Hitbox`。
+   - 光らせる物があれば、`Glow` の名前で `BossGlow` を置き、`materials` に素材の名前（`<ID>_clips.json` の `glow`）を入れる。いつ光るかは書かなくてよい。
+4. **固有の技** `garum_moves.gd`。`BossBase` を継いで、シーンの根に付ける。
+   - 弾・輪・波は、判定の開始と終わりが同じ技にして、`get_combat().fired(move, index, hit)` で出す。輪は `RingWave`（`src/fx/ring_wave.gd`）。
+   - 出した物は必ず `add_to_group(BossBase.SHOT_GROUP)`。段階の変わり目と撃破で消える。
+   - 演出の合図のうち、下の表に無い名前は `play_cue(名前, 値)` に来る。使うなら上書きする。
+5. **撃破の知らせ**: `data/text/ui.json` に `banner_boss_garum`。
+6. **置く**: 区域の `Zones` に下の「闘技場」。
+
+## 闘技場を置く
+
+`Zones` に `Node3D` を足し、`boss_arena.gd` を付ける。**原点は、場の中心の床の高さ**。
+
+| 値 | 中身 |
+|---|---|
+| `boss_id`・`defeat_flag` | `garum`・`a.boss.garum` |
+| `entry_gate`・`exit_gate` | `Interactables` の `FogGate`。`exit_gate` は、置くだけで通れなくなる（`passable` は闘技場が切る） |
+| `player_start` | 登場の間に歩いて行く所の印。−Z がボスの向き |
+| `boss_start` | ボスの立つ所の印。−Z が前 |
+| `radius` | 場の半径 m。ボスはこの円から出ない |
+| `fence` | 戦いの間だけ、縁を見えない壁で囲む。主人公も出られない。胸壁や、円でない部屋で入れる |
+| `keeps_corpse` | 倒した体を残すか。残すと、入り直しても倒れた姿で居る |
+| `relic` | 体が消えた所に残す物（場面） |
+
+| | ガルム | イゼル | オルドレン |
+|---|---|---|---|
+| 原点・`radius` | (23, −0.6, 69)・13 | (−22, −12, 50)・14 | (0, 21, −57)・15 |
+| `fence` | いいえ（岩と舟で塞いである） | いいえ | はい |
+| `keeps_corpse`・`relic` | いいえ・なし（水に崩れる） | いいえ・`statue_choir` | はい・なし（結末の画面に映る） |
+
+- 場にはナビの面が要る。柱の所は、部屋の表の部品が抜く。
+- 敵の場面は、区域を読むときに一緒に読まれる（`LevelRoot.get_actor_scenes`）。
+- `EnemySpawn` でボスを置かない。`BossArena` が置く。
+
+## 流れ
+
+| 場面 | 起きること |
+|---|---|
+| 待つ | ボスは登場の始まりの姿で止まる。攻撃もロックオンも受け付けない。気づかない |
+| 入る | 霧が閉じる → 登場（操作は止まり、主人公は `player_start` へ歩く）→ `boss_started` |
+| 2 回目から | 登場なし。構えたボスと、すぐ始まる。覚えるのはゲームを閉じるまで |
+| 倒れた | `boss_ended(false)`。ボスは技を振り終えて、始めの場所へ歩いて戻る。体力と霧が戻るのは、暗転の中の `reset()` |
+| 倒した | 同じフレームで印・残響・`boss_ended(true)`（保存が続く）→ 撃破の演出（操作は奪わない）→ 霧が両方消える |
+| 相打ち | 撃破になる。残響は手元に入り、霧は復帰した時に消えている |
+
+- 演出は、決定の長押し 0.8 秒で飛ばせる。
+- 段階の変わり目の `scene` は、初めて見る時だけ操作を止める。2 回目からは、動ける間にボスだけが変わる（ボスはその間、攻撃を受けない）。
+- ボスは落ちても、場の外へ出ても死なない。始めの場所へ戻る。
+
+## 段階（`phases`）
+
+| 書き方 | 始まり | 体力の棒 |
+|---|---|---|
+| `health` と `poise` | 前の段階の体力が尽きた時。1 発でどれだけ減らしても、飛び越えない | 割れて、中央から満ち直す。使い切った数だけ小さな鐘が下に出る |
+| `start_below` 0.5 | 前の段階の体力が半分以下になった時。体力は続き | その位置に、始めから刻みが出る |
+
+`clip` を書くと、その動きの間は攻撃を受けない。速さ・向き直り・間合い・カメラの距離は、書いた物だけが変わる。技を 1 つ足すだけなら、段階でなく `unlock_below` を使う。
+
+## 技の選び方
+
+次の順で決まる。前の技が終わると `wait` 秒待つ。
+
+1. **答え（`rules`）**: 条件がそろうと、待ちを飛ばす（前の技の終わりから 0.25 秒は空ける）。
+2. **抽選**: 今の間合いで届く技から、重み（段階の `weights`、無ければ技の `weight_ai`）で引く。直前の技は `repeat_weight`（0.4）倍、2 つ前は 0.7 倍。**同じ技は 2 回まで。**
+3. 届く技が無ければ、どれかを決めて寄る。阻まれて 0.8 秒進めなければ、いちばん長い技をその場で出す。
+
+`weights` を 0 にした技は抽選に出ず、答えでだけ出る。**答えの技も、その段階の `moves` に入れる。**
+
+| `on` | 条件 | 使う値 |
+|---|---|---|
+| `far` | `distance` m より離れて `hold` 秒 | 寄りながら出す |
+| `close` | `distance` m より近くに `hold` 秒 | 同上。少し離れても、続いた秒は 1 秒に 2 秒ずつしか減らない |
+| `behind` | `distance` m より近く、正面から `angle` 度より外に `hold` 秒 | 今届く技だけ |
+| `chain` | `after_move` を振り終えた | 今届く技だけ。止められたときは出さない |
+| `drink` | 澄み水を飲み始めた | 書かなくても、`punish_chance`・`punish_delay` で全部のボスに付く |
+
+どれも `moves`・`chance`・`below`（段階の体力の割合）・`phase`・`rest`（次に使うまでの秒）を付けられる。
+
+調べるときは `BossBrain.move_started(技, 決め方)` を聞く。決め方は `pick`・`far`・`close`・`behind`・`drink`・`chain`・`blocked`。
+
+## 演出（`intro`・`defeat`・段階の `scene`）
+
+```json
+"intro": {
+  "clip": "intro", "seconds": 5.0, "camera_until": 4.5, "blend_out": 0.7,
+  "shots": [
+    { "at": 0.0, "eye": [1.6, 0.9, 12.0], "eye_to": [1.2, 0.8, 10.4], "look": [0.2, 2.4, 0.0], "fov": 40 },
+    { "at": 1.1, "eye": [3.2, 0.5, 5.0], "look": [0.2, 1.1, 0.4], "fov": 46 }
+  ],
+  "cues": [[1.4, "fx", "splash,2.4"], [1.4, "shake", "0.35,0.35"]]
+}
+```
+
+- 点は `[右, 上, 前]` m。`of` の足元から測る: `boss`（前 = ボスの正面）、`player`（前 = 主人公の正面）、`view`（ボスから、前 = 始まりのカメラの側。撃破に使う）。
+- `eye_to`・`look_to` を書くと、次の `shot` までゆっくり動く。`blend` が 0 なら切り替わる。間に壁があれば、手前へ寄る。
+- 登場の `seconds` は、`clip` の長さに合わせる。
+- **音は、クリップの `events` に書いた物が鳴る。** `cues` に同じ音を書かない。
+
+| 合図 | 値 |
+|---|---|
+| `sfx`・`sfx_player` | 音の ID。ボスから・主人公の胸から（小鐘が揺れる） |
+| `shake` | `強さ,秒` |
+| `fx` | `効果の ID,大きさ`。ボスの足元 |
+| `banner` | 撃破の知らせ |
+| `open` | 霧が消える |
+
+## 防げない技・受け流せる技の合図
+
+`guardable` と `parryable` の値だけで決まる。`events` には書かない。
+
+- 防げない判定: 予備動作の始まり（2 撃目以降なら前の判定の終わり）に `Fx.warn_flash`（光と唸り）。`Glow` があれば、判定が終わるまで武器が光る。
+- 受け流せる判定: 0.30 秒前に `cue_parry`。判定ごと。

@@ -316,6 +316,7 @@ func set_frozen(frozen: bool) -> void
 func get_time() -> float                                           # 今の技の経過秒。ループでは 1 周の中の秒
 func get_lunge_step(delta: float) -> float                         # この刻みで技が進む距離。ActorBase.apply_lunge が使う
 func has_clip(clip: StringName) -> bool
+func hold_pose(clip: StringName, time: float) -> void              # その秒の姿勢で止める。知らせは出さない
 func attach_weapon(slot: StringName, scene: PackedScene) -> void  # &"WeaponR" か &"WeaponL"
 func get_skeleton() -> Skeleton3D
 ```
@@ -486,18 +487,25 @@ func reset() -> void
 ```gdscript
 class_name BossBase extends EnemyBase
 signal phase_changed(phase: int)
-func start_fight(player: Player) -> void               # 登場の演出 → 戦闘
-func abort_fight() -> void                             # プレイヤーの死亡。最初の状態へ
-func get_phase() -> int
-func get_boss_data() -> BossData
+signal act_finished                                    # 演出の動きが終わりの姿勢まで来た
+func start_fight(player: Player) -> void               # 戦いを始める。登場は BossArena が先に流す
+func abort_fight() -> void                             # プレイヤーの死亡。技を振り終えて、始めの場所へ歩いて戻る。体力などが戻るのは reset_to_spawn
+func get_phase() -> int                                # 1 から
+func get_boss_data() -> BossData                       # 体ごとの写し。段階が変わると、速さや技が書き替わる
+func get_health_ratio() -> float                       # 今の段階の始まりの体力に対する割合
+func play_cue(cue_name: StringName, value: String) -> void   # 演出の合図のうち、そのボスだけの物。固有のコードが上書きする
 
 class_name BossArena extends Node3D                    # 区域のシーンに置く
 @export var boss_id: StringName
 @export var defeat_flag: StringName                    # 例 &"a.boss.garum"
 @export var entry_gate: NodePath                       # 入ると閉じる霧
+@export var exit_gate: NodePath                        # 倒すまで通れない霧
 @export var player_start: NodePath                     # 霧をくぐった後の立ち位置
+@export var boss_start: NodePath                       # ボスの立つ所
+@export var radius: float                              # 場の半径。ボスはこの外へ出ない
 func is_cleared() -> bool
-func reset() -> void
+func reset() -> void                                   # 休息・復帰。倒したボスは戻さない
+func get_boss() -> BossBase                            # 居なければ null
 
 class_name RingWave extends Node3D                     # 広がる輪の攻撃（鐘割り・イゼル・オルドレン・響撃で共用）
 signal finished
@@ -506,6 +514,9 @@ func start(hit: HitData, max_radius: float, speed: float, height: float, thickne
 
 - 固有の技は `src/bosses/<ID>/<ID>_moves.gd` に置く。段階の切り替え・技の重み・待ち時間は `data/bosses.json`。
 - `Events.boss_started`、`boss_phase_changed`、`boss_ended` を `BossArena` が出す。体力の棒と曲はそれを聞いて動く。
+- ボスは、`EnemyBase` の部品のうち判断（`BossBrain`）と `chase`・`recover` を替え、`wait`（戦いの前）と `act`（演出）を足した物。シーンは `src/bosses/boss.tscn` を継ぐ。足し方・闘技場の置き方・演出の書き方は [src/bosses/README.md](../../src/bosses/README.md)。
+- 出した弾・輪・波は、グループ `boss_shot` に入れる（撃破と段階の変わり目で消える）。
+- 演出で主人公を歩かせるのは `Player.walk_scripted(to: Transform3D)`。操作を戻すのは `set_control_enabled(true)`。
 
 ### 5.4 カメラ（`src/camera/`、担当 CAM）
 
@@ -950,7 +961,7 @@ signal ending_started(ending_id: StringName)
 
 **休息**: 調べるボタン → 主人公が `strike_bell` で打つ → 0.70 秒に `RestBell.interact` → `Game.rest_at`（`set_scripted(true)`。`set_control_enabled(false)` は使わない。姿勢が待機に戻るため）→ `GameState.set_last_bell`（初回だけ `bell_lit` が出る）・`refill` → 体力・ゲージ全快（`Player.restore`）→ `reset_actors` → `request_autosave` → ひざまずいたら（`Player.is_kneeling`）画面 `rest`（`params` の `bell` に灯鐘の ID）→ 画面が全部閉じたら、`Game` が自分で `finish_rest`（`await Player.stand_up()` → `set_scripted(false)`）。打った後は、立ち終わるまで攻撃を受けない。画面 `rest` のファイルがまだ無い間は、1.2 秒ひざまずいて立つ。
 
-**ボス**: 霧に入る → `BossArena` が壁を閉じる → `start_fight` → `boss_started`（曲・体力の棒）→ 撃破なら `set_flag(defeat_flag)`・残響・`boss_ended(true)`・壁を開く・保存。プレイヤーが死ねば `abort_fight`・`boss_ended(false)`。
+**ボス**: 霧に入る → `BossArena` が霧を閉じる → 登場（2 回目からは無し）→ `start_fight` → `boss_started`（曲・体力の棒）→ 撃破なら、同じフレームで `set_flag(defeat_flag)`・残響・`boss_ended(true)`（保存が続く）→ 撃破の演出 → 4.5 秒後に霧が消える。プレイヤーが死ねば `abort_fight`・`boss_ended(false)`、復帰の `reset_actors` でボスと霧が戻る。相打ちは撃破になる（[combat.md](combat.md) 14 章）。
 
 **ポーズ**: 止められるのは `PLAYING` の間だけ。会話・休息・死亡・暗転の間は、Start も窓から離れることも何も起こさない。止まるのは `World` と効果と世界の音、止まらないのは画面と曲・環境音（−8 dB、こもらせる）。窓から離れると画面 `pause` が開く。休息や死亡の途中で離れたら、遊びに戻った所で開く。
 

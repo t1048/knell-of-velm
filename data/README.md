@@ -461,13 +461,50 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `parry_poise` | 数 | 既定 0.4 | 受け流されて減る体幹。最大に対する割合 |
 | `punish_chance` | 数 | 既定 0.3 | 澄み水を飲み始めたときに技を選ぶ確率 |
 | `punish_delay` | 数 | 既定 0.35 | そのときの遅れ。秒 |
+| `repeat_weight` | 数 | 既定 0.4 | 直前と同じ技の重みに掛ける |
+| `rules` | [答え, …] | 既定 空 | 相手の動きへの答え。`BossRuleData` |
+| `intro`・`defeat` | 演出 | 既定 なし | 登場と撃破。`BossSceneData` |
+
+## BossRuleData — `bosses.json` の `rules` の 1 項目
+
+意味と使い方は [src/bosses/README.md](../src/bosses/README.md)「技の選び方」。
+
+| キー | 形 | 必須／既定 | 意味 |
+|---|---|---|---|
+| `on` | 名前 | 必須 | `far`・`close`・`behind`・`drink`・`chain` |
+| `distance` | 数 | 既定 0 | 距離 m |
+| `angle` | 数 | 既定 110 | `behind` の、正面からの片側の度 |
+| `hold` | 数 | 既定 0 | 条件が続く秒。`drink` では、飲み始めてからの遅れ |
+| `moves` | [ID, …] | 既定 空 | 出す技。空なら、今届く技のどれか |
+| `chance` | 数 | 既定 1.0 | 条件がそろうたびに 1 回引く確率 |
+| `below` | 数 | 既定 1.0 | 段階の体力の割合がこれ以下のときだけ |
+| `phase` | 整数 | 既定 0 | この段階だけ。0 なら全部 |
+| `rest` | 数 | 既定 0 | 次に使うまでの秒 |
+| `after_move` | ID | 既定 空 | `chain` の、前の技 |
+
+## BossSceneData — `bosses.json` の `intro`・`defeat`・段階の `scene`
+
+カメラの点の測り方と合図の一覧は [src/bosses/README.md](../src/bosses/README.md)「演出」。
+
+| キー | 形 | 必須／既定 | 意味 |
+|---|---|---|---|
+| `seconds` | 数 | 必須 | 演出の長さ |
+| `clip` | 名前 | 既定 空 | 登場の動き。段階では `phases` の `clip`、撃破では `death` が動く |
+| `shots` | [{…}, …] | 既定 空 | カメラ。`at`・`of`・`eye`・`eye_to`・`look`・`look_to`・`fov`・`blend` |
+| `cues` | [[秒, 名前, 値], …] | 既定 空 | 合図 |
+| `camera_until` | 数 | 既定 演出の終わり | カメラを返す秒 |
+| `blend_out` | 数 | 既定 0.6 | 返すのに掛ける秒 |
 
 ## BossPhaseData — `bosses.json` の `phases` の 1 項目
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|
-| `health` | 数 | 必須 | この段階の体力 |
-| `poise` | 数 | 必須 | 体幹 |
+| `health` | 数 | `start_below` が無ければ必須 | この段階の体力 |
+| `poise` | 数 | 同上 | 体幹。無ければ前の段階のまま |
+| `start_below` | 数 | 既定 0 | 前の段階の体力の割合がこれ以下になったら、その続きの体力で始まる |
+| `clip` | 名前 | 既定 空 | 変わり目の動き。その間は攻撃を受けない |
+| `scene` | 演出 | 既定 なし | 変わり目の演出 |
+| `walk_speed`・`run_speed`・`turn_speed`・`keep_distance` | 数・[a, b] | 既定 前の段階のまま | 移動と間合い |
 | `moves` | [ID, …] | 必須 | この段階で使う技 ID |
 | `unlock_below` | {ID: 数} | 既定 空 | 技 ID → この段階の体力の割合がこれ以下で使う |
 | `weights` | {ID: 数} | 既定 空 | 技 ID → 抽選の重み。書かなければ技の weight_ai |
@@ -520,7 +557,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | 敵・ボス | 名前と意味 |
 |---|---|
 | `lantern_bearer` | `fire_speed` 火の玉の速さ m/s、`fire_homing` 追尾 度/秒、`pool_radius` 火だまりの半径 m、`pool_time` 残る秒、`pool_interval` ダメージの間隔 秒 |
-| `garum` | `wave_speed` 掬い波の速さ m/s、`shove_after` 懐にいる秒がこれ以上で `oar_shove`、`combo_slam_below` 体力の割合がこれ以下で `oar_combo` に `oar_slam` をつなぐ、`combo_slam_chance` その確率 |
+| `garum` | `wave_speed` 掬い波の速さ m/s |
 | `izel` | `spike_rows` 塩柱の列、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒 |
 | `oldren` | `toll_speed` 輪の速さ m/s、`toll_thickness` 輪の厚み m、`toll_beat` 鐘の拍 秒、`toll_double_below` 2 段階目の体力の割合がこれ以下で輪 2 本、`toll_double_interval` 2 本の間隔 秒、`slam_ring_radius` `toll_slam` の輪の半径 m、`slam_ring_delay` 輪が出るまでの遅れ 秒 |
 
