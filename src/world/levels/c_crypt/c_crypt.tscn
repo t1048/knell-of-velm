@@ -14,6 +14,17 @@
 [ext_resource type="Script" path="res://src/world/objects/kill_zone.gd" id="12_kill_zone"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="13_enemy_director"]
 [ext_resource type="Script" path="res://src/world/level_root.gd" id="14_level_root"]
+[ext_resource type="Script" path="res://src/enemies/enemy_spawn.gd" id="40_spawn"]
+[ext_resource type="PackedScene" path="res://src/world/objects/pickup.tscn" id="41_pickup"]
+[ext_resource type="PackedScene" path="res://src/world/objects/inscription.tscn" id="42_read"]
+[ext_resource type="Script" path="res://src/world/objects/shown_item.gd" id="43_shown"]
+[ext_resource type="PackedScene" path="res://assets/characters/weapons/long_spear.glb" id="44_long_spear"]
+[ext_resource type="PackedScene" path="res://assets/characters/weapons/royal_sword.glb" id="45_royal_sword"]
+[ext_resource type="Script" path="res://src/world/objects/sound_spot.gd" id="46_sound"]
+[ext_resource type="PackedScene" path="res://src/world/objects/fog_gate.tscn" id="47_fog"]
+[ext_resource type="PackedScene" path="res://src/world/objects/salt_pillar.tscn" id="48_salt_pillar"]
+[ext_resource type="Script" path="res://src/bosses/boss_arena.gd" id="49_arena"]
+[ext_resource type="PackedScene" path="res://src/bosses/izel/izel_statue.tscn" id="50_izel_statue"]
 
 [sub_resource type="Environment" id="Environment"]
 background_mode = 1
@@ -62,26 +73,80 @@ region_id = &"c_crypt"
 
 [node name="Geometry" parent="." instance=ExtResource("2_c_crypt_geometry")]
 
-
 [node name="Props" type="Node3D" parent="."]
 
-
 [node name="i" type="Node3D" parent="Props"]
-
 
 [node name="GraveWall" parent="Props/i" instance=ExtResource("3_break_wall")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -64, -12, 22)
 flag_id = &"c.secret.royal_grave"
 kit = ExtResource("1_c_crypt_kit")
 
-[node name="Lights" type="Node3D" parent="."]
+[node name="k" type="Node3D" parent="Props"]
 
+[node name="Pillar1" parent="Props/k" instance=ExtResource("48_salt_pillar")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -13.307, -12, 52.329)
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="Pillar2" parent="Props/k" instance=ExtResource("48_salt_pillar")]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, -19.671, -12, 58.693)
+look = 1
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="Pillar3" parent="Props/k" instance=ExtResource("48_salt_pillar")]
+transform = Transform3D(-0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, -0.819152, -28.364, -12, 56.364)
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="Pillar4" parent="Props/k" instance=ExtResource("48_salt_pillar")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -30.693, -12, 47.671)
+look = 1
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="Pillar5" parent="Props/k" instance=ExtResource("48_salt_pillar")]
+transform = Transform3D(-0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.939693, -24.329, -12, 41.307)
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="Pillar6" parent="Props/k" instance=ExtResource("48_salt_pillar")]
+transform = Transform3D(0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.34202, -15.636, -12, 43.636)
+look = 1
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="c" type="Node3D" parent="Props"]
+
+[node name="Drip" type="Marker3D" parent="Props/c"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, -5, 8)
+script = ExtResource("46_sound")
+sound = &"amb_drip"
+wait = Vector2(2.2, 4.5)
+
+[node name="b" type="Node3D" parent="Props"]
+
+[node name="SaltCrack" type="Marker3D" parent="Props/b"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -6, 11.5)
+script = ExtResource("46_sound")
+sound = &"amb_salt"
+wait = Vector2(9, 20)
+
+[node name="QuarryDrip" type="Marker3D" parent="Props/i"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -8, 8)
+script = ExtResource("46_sound")
+sound = &"amb_drip"
+wait = Vector2(3, 7)
+
+[node name="e" type="Node3D" parent="Props"]
+
+[node name="ChoirMoan" type="Marker3D" parent="Props/e"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, -8, 33.5)
+script = ExtResource("46_sound")
+sound = &"amb_moan"
+wait = Vector2(28, 50)
+
+[node name="Lights" type="Node3D" parent="."]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Lights"]
 environment = SubResource("Environment")
 
 [node name="b_stair" type="Node3D" parent="Lights"]
-
 
 [node name="High" type="OmniLight3D" parent="Lights/b_stair"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -2, 15)
@@ -94,7 +159,6 @@ distance_fade_length = 8.0
 
 [node name="d" type="Node3D" parent="Lights"]
 
-
 [node name="Valley" type="OmniLight3D" parent="Lights/d"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -5.5, 16)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
@@ -105,7 +169,6 @@ distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="e" type="Node3D" parent="Lights"]
-
 
 [node name="Choir" type="OmniLight3D" parent="Lights/e"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, -7.5, 30)
@@ -118,7 +181,6 @@ distance_fade_length = 8.0
 
 [node name="f" type="Node3D" parent="Lights"]
 
-
 [node name="Fog" type="OmniLight3D" parent="Lights/f"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -7.5, 32.5)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
@@ -129,7 +191,6 @@ distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="g" type="Node3D" parent="Lights"]
-
 
 [node name="Low" type="OmniLight3D" parent="Lights/g"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -9.8, 25)
@@ -142,7 +203,6 @@ distance_fade_length = 8.0
 
 [node name="g3" type="Node3D" parent="Lights"]
 
-
 [node name="Middle" type="OmniLight3D" parent="Lights/g3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -6.8, 25)
 light_color = Color(0.6627, 0.7373, 0.7608, 1)
@@ -153,7 +213,6 @@ distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="g5" type="Node3D" parent="Lights"]
-
 
 [node name="High" type="OmniLight3D" parent="Lights/g5"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, -3.8, 25)
@@ -166,7 +225,6 @@ distance_fade_length = 8.0
 
 [node name="h" type="Node3D" parent="Lights"]
 
-
 [node name="Spear" type="OmniLight3D" parent="Lights/h"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -6.9, -10.25)
 light_color = Color(0.6627, 0.8941, 0.9412, 1)
@@ -177,7 +235,6 @@ distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="i" type="Node3D" parent="Lights"]
-
 
 [node name="Vessel" type="OmniLight3D" parent="Lights/i"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, -10.6, 12)
@@ -190,7 +247,6 @@ distance_fade_length = 8.0
 
 [node name="j" type="Node3D" parent="Lights"]
 
-
 [node name="Sword" type="OmniLight3D" parent="Lights/j"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -10.4, 31.5)
 light_color = Color(0.6627, 0.8941, 0.9412, 1)
@@ -201,7 +257,6 @@ distance_fade_begin = 22.0
 distance_fade_length = 8.0
 
 [node name="k" type="Node3D" parent="Lights"]
-
 
 [node name="High1" type="OmniLight3D" parent="Lights/k"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -4.6, 56.5)
@@ -232,7 +287,6 @@ distance_fade_length = 8.0
 
 [node name="l" type="Node3D" parent="Lights"]
 
-
 [node name="Stair" type="OmniLight3D" parent="Lights/l"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51, -7.4, 50)
 light_color = Color(0.7882, 0.8471, 0.8706, 1)
@@ -247,9 +301,215 @@ navigation_mesh = ExtResource("4_c_crypt_nav")
 
 [node name="Spawns" type="Node3D" parent="."]
 
+[node name="Lancer01" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, -9, 15)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_01"
+outfit = 0
+
+[node name="Lantern01" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6, -9, 8)
+script = ExtResource("40_spawn")
+enemy_id = &"lantern_bearer"
+spawn_id = &"c.spawn.lantern_01"
+patrol_path = NodePath("../Lantern01Walk")
+outfit = 1
+
+[node name="Lantern01Walk" type="Node3D" parent="Spawns"]
+
+[node name="P1" type="Marker3D" parent="Spawns/Lantern01Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -9, 8)
+
+[node name="P2" type="Marker3D" parent="Spawns/Lantern01Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.75, -9, 14)
+
+[node name="Lantern02" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -18, -9, 18)
+script = ExtResource("40_spawn")
+enemy_id = &"lantern_bearer"
+spawn_id = &"c.spawn.lantern_02"
+patrol_path = NodePath("../Lantern02Walk")
+outfit = 1
+
+[node name="Lantern02Walk" type="Node3D" parent="Spawns"]
+
+[node name="P1" type="Marker3D" parent="Spawns/Lantern02Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -9, 18)
+
+[node name="P2" type="Marker3D" parent="Spawns/Lantern02Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, -9, 10)
+
+[node name="Folk01" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, -9, 18)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_01"
+outfit = 2
+
+[node name="Folk02" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, -9, 14)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_02"
+outfit = 3
+
+[node name="Folk03" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, -9, 6)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_03"
+start_dormant = true
+outfit = 3
+
+[node name="Folk04" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, -9, 8)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_04"
+start_dormant = true
+outfit = 2
+
+[node name="Folk05" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, -9, 19)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_05"
+start_dormant = true
+outfit = 4
+
+[node name="Lancer02" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -21, -9, 12)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_02"
+outfit = 0
+
+[node name="Lancer03" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13, -9, -6)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_03"
+outfit = 0
+
+[node name="Folk06" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.25, -9, -3.25)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_06"
+start_dormant = true
+outfit = 3
+
+[node name="Lancer04" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34, -9, 6)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_04"
+patrol_path = NodePath("../Lancer04Walk")
+outfit = 0
+
+[node name="Lancer04Walk" type="Node3D" parent="Spawns"]
+
+[node name="P1" type="Marker3D" parent="Spawns/Lancer04Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, -9, 6)
+
+[node name="P2" type="Marker3D" parent="Spawns/Lancer04Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, -9, 4)
+
+[node name="Lancer05" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, -9, 4)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_05"
+patrol_path = NodePath("../Lancer05Walk")
+outfit = 0
+
+[node name="Lancer05Walk" type="Node3D" parent="Spawns"]
+
+[node name="P1" type="Marker3D" parent="Spawns/Lancer05Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, -9, 4)
+
+[node name="P2" type="Marker3D" parent="Spawns/Lancer05Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.75, -9, 5.75)
+
+[node name="Lantern03" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -47, -9, 6)
+script = ExtResource("40_spawn")
+enemy_id = &"lantern_bearer"
+spawn_id = &"c.spawn.lantern_03"
+outfit = 1
+
+[node name="Folk07" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -12, 12)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_07"
+outfit = 2
+
+[node name="Folk08" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, -12, 12)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"c.spawn.folk_08"
+outfit = 4
+
+[node name="Breaker01" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35, -12, 18)
+script = ExtResource("40_spawn")
+enemy_id = &"bell_breaker"
+spawn_id = &"c.spawn.breaker_01"
+patrol_path = NodePath("../Breaker01Walk")
+
+[node name="Breaker01Walk" type="Node3D" parent="Spawns"]
+
+[node name="P1" type="Marker3D" parent="Spawns/Breaker01Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -12, 18)
+
+[node name="P2" type="Marker3D" parent="Spawns/Breaker01Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.25, -12, 16.5)
+
+[node name="Lancer06" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, -12, 20)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_06"
+outfit = 0
+
+[node name="Breaker02" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, -12, 12)
+script = ExtResource("40_spawn")
+enemy_id = &"bell_breaker"
+spawn_id = &"c.spawn.breaker_02"
+
+[node name="Lancer07" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, -12, 30)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_07"
+outfit = 0
+
+[node name="Lancer08" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -11.7, 33)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_08"
+outfit = 0
+
+[node name="Lancer09" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.75, -12, 27.75)
+script = ExtResource("40_spawn")
+enemy_id = &"salt_lancer"
+spawn_id = &"c.spawn.lancer_09"
+outfit = 0
+
+[node name="Lantern04" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -47, -11.7, 34)
+script = ExtResource("40_spawn")
+enemy_id = &"lantern_bearer"
+spawn_id = &"c.spawn.lantern_04"
+outfit = 1
 
 [node name="Interactables" type="Node3D" parent="."]
-
 
 [node name="RestBellC1" parent="Interactables" instance=ExtResource("5_rest_bell")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30, -6, 14)
@@ -271,14 +531,120 @@ npc_id = &"pilgrim"
 place = &"c_f"
 hidden_parts = PackedStringArray("Pot", "Blanket")
 
-[node name="Zones" type="Node3D" parent="."]
+[node name="PickupEcho01" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -9, 11)
+item_id = &"echo_small"
+flag_id = &"c.pickup.echo_01"
 
+[node name="PickupShard01" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, -9, 4)
+item_id = &"bell_shard"
+flag_id = &"c.pickup.shard_01"
+
+[node name="PickupEcho02" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9, 21)
+item_id = &"echo_small"
+flag_id = &"c.pickup.echo_02"
+look_offset = Vector3(0.6, 0.5, -0.75)
+
+[node name="PickupLongSpear" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -9, -11)
+item_id = &"long_spear"
+flag_id = &"c.pickup.long_spear"
+look_offset = Vector3(0, 1.2, -0.5)
+
+[node name="PickupNote01" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, -9, -10)
+item_id = &"note_c1"
+flag_id = &"c.pickup.note_01"
+look_offset = Vector3(0, 1.25, -0.7)
+
+[node name="PickupShard02" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, -9, 2)
+item_id = &"bell_shard"
+flag_id = &"c.pickup.shard_02"
+
+[node name="PickupEcho03" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, -12, 22)
+item_id = &"echo_small"
+flag_id = &"c.pickup.echo_03"
+look_offset = Vector3(-0.9, 0.8, -0.5)
+
+[node name="PickupVessel01" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, -12, 12)
+item_id = &"clear_vessel"
+flag_id = &"c.pickup.vessel_01"
+look_offset = Vector3(-1, 1.2, 0)
+
+[node name="PickupEcho04" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, -12, 20)
+item_id = &"echo_large"
+flag_id = &"c.pickup.echo_04"
+
+[node name="PickupRoyalSword" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -12, 32)
+item_id = &"royal_sword"
+flag_id = &"c.pickup.royal_sword"
+look_offset = Vector3(0.55, 0.1, 0.3)
+
+[node name="PickupNote02" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, -12, 30)
+item_id = &"note_c2"
+flag_id = &"c.pickup.note_02"
+look_offset = Vector3(0.95, 0.78, 0)
+
+[node name="PickupShard03" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, -12, 26)
+item_id = &"bell_shard"
+count = 2
+flag_id = &"c.pickup.shard_03"
+
+[node name="PickupShardIzel" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -12, 50)
+item_id = &"bell_shard"
+count = 3
+flag_id = &"c.pickup.shard_izel"
+
+[node name="PickupEcho05" parent="Interactables" instance=ExtResource("41_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, -12, 55)
+item_id = &"echo_large"
+flag_id = &"c.pickup.echo_05"
+
+[node name="LongSpearShown" type="Node3D" parent="Interactables"]
+transform = Transform3D(0.939693, -0.34202, 0, 0.34202, 0.939693, 0, 0, 0, 1, -12.13, -8.64292, -11.42)
+script = ExtResource("43_shown")
+part = ExtResource("44_long_spear")
+flag_id = &"c.pickup.long_spear"
+
+[node name="RoyalSwordShown" type="Node3D" parent="Interactables"]
+transform = Transform3D(0, 0.139173, 0.990268, 0, -0.990268, 0.139173, 1, 0, 0, -64.1531, -10.7107, 32.35)
+script = ExtResource("43_shown")
+part = ExtResource("45_royal_sword")
+flag_id = &"c.pickup.royal_sword"
+
+[node name="ReadGate" parent="Interactables" instance=ExtResource("42_read")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -6, 12)
+flag_id = &"c.read.gate"
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="ReadChoir" parent="Interactables" instance=ExtResource("42_read")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, -11.7, 35)
+flag_id = &"c.read.choir"
+kit = ExtResource("1_c_crypt_kit")
+
+[node name="FogIn" parent="Interactables" instance=ExtResource("47_fog")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, -12, 36)
+flag_id = &"c.boss.izel"
+
+[node name="FogOut" parent="Interactables" instance=ExtResource("47_fog")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -36, -12, 50)
+flag_id = &"c.boss.izel"
+
+[node name="Zones" type="Node3D" parent="."]
 
 [node name="G3" parent="Zones" instance=ExtResource("9_g3")]
 
-
 [node name="G4" parent="Zones" instance=ExtResource("10_g4")]
-
 
 [node name="Crypt" type="Area3D" parent="Zones"]
 editor_description = "境の通路 G3・G4 の中を含めない（通路の響きが消える）"
@@ -316,8 +682,20 @@ script = ExtResource("12_kill_zone")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, -25, 27)
 shape = SubResource("Shape_7")
 
-[node name="Markers" type="Node3D" parent="."]
+[node name="BossArena" type="Node3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -12, 50)
+script = ExtResource("49_arena")
+boss_id = &"izel"
+defeat_flag = &"c.boss.izel"
+entry_gate = NodePath("../../Interactables/FogIn")
+exit_gate = NodePath("../../Interactables/FogOut")
+player_start = NodePath("../../Markers/izel_player_start")
+boss_start = NodePath("../../Markers/izel")
+radius = 14.0
+keeps_corpse = false
+relic = ExtResource("50_izel_statue")
 
+[node name="Markers" type="Node3D" parent="."]
 
 [node name="gate_g3" type="Marker3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26, -6, 9.5)
@@ -341,7 +719,7 @@ transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -6, 12)
 
 [node name="read_choir" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, -11.7, 35)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, -11.7, 35)
 
 [node name="izel" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -12, 50)
@@ -356,16 +734,16 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, -12, 36)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -36, -12, 50)
 
 [node name="amb_salt" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.25, -6, 11.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -6, 11.5)
 
 [node name="amb_drip" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.25, -5, 12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, -5, 8)
 
 [node name="amb_moan" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, -8, 33.5)
 
 [node name="amb_quarry_drip" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -64, -8, 8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -64, -8, 8)
 
 [node name="amb_chapel" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -5, 50)
@@ -416,13 +794,13 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20, -9, 8)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22, -9, 19)
 
 [node name="spawn_lancer_02" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -21, -9, 12)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, -21, -9, 12)
 
 [node name="spawn_lancer_03" type="Marker3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13, -9, -6)
 
 [node name="spawn_folk_06" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, -9, -2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.25, -9, -3.25)
 
 [node name="spawn_lancer_04" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34, -9, 6)
@@ -455,7 +833,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, -12, 30)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -11.7, 33)
 
 [node name="spawn_lancer_09" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -12, 27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.75, -12, 27.75)
 
 [node name="spawn_lantern_04" type="Marker3D" parent="Markers"]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -47, -11.7, 34)

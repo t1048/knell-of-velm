@@ -12,7 +12,7 @@
   "ambience": {
     "shore": {"wind": "shore_wind", "water": "shore_water", "far_bell": true, "shots": [["amb_creak_wood", 9, 20], ["amb_rope", 15, 30]]},
     "town": {"wind": "town_wind", "water": "town_water", "far_bell": true, "shots": [["amb_shutter", 12, 25], ["amb_drip", 3, 8], ["amb_creak_wood", 15, 30]]},
-    "crypt": {"wind": "crypt_wind", "water": "crypt_water", "shots": [["amb_drip", 4, 11], ["amb_salt", 10, 25], ["amb_moan", 40, 80]]},
+    "crypt": {"wind": "crypt_wind", "water": "crypt_water", "low_bell": [24, 42], "shots": [["amb_drip", 4, 11], ["amb_salt", 10, 25], ["amb_moan", 40, 80]]},
     "tower": {"wind": "tower_wind", "water": "tower_water", "shots": [["amb_gear", 14, 30], ["amb_creak_iron", 10, 22], ["amb_moan", 60, 100]]},
     "passage": {"wind": "passage_wind", "water": "passage_water", "last_bell": [13, 22], "shots": [["amb_drip", 3, 7]]}
   }

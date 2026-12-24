@@ -5,6 +5,7 @@ extends Node
 const FAR_BELL := &"amb_far_bell"  ## 変化の a・b・c が D・F・E♭
 const TOLLS: Array[StringName] = [&"a.bell.rung", &"b.bell.rung", &"c.bell.rung"]  ## 打つ順は A → B → C
 const LAST_FIRST := 2.5  ## 通路に入ってから、直前の鐘の余韻が初めて届くまで 秒
+const LOW_BELL := Vector2(-5.0, 0.5)  ## 壁越しの低い響き: 遠い鐘からの大きさの差 dB と、再生の速さ（半分で 1 オクターブ下、長さ 2 倍）
 const HEIGHT := Vector2(1.0, 4.0)  ## 時々鳴る音を置く、主人公からの高さ m
 
 var _library: SoundLibrary
@@ -17,6 +18,7 @@ var _waits: Array[float] = []  ## shots ごとの、次に鳴るまでの秒
 var _far_wait: float = 0.0
 var _far_next: int = -1  ## 続けて鳴らす遠い鐘の番号。鳴らしていなければ -1
 var _last_wait: float = 0.0
+var _low_wait: float = 0.0
 var _hush: float = 0.0
 
 
@@ -69,6 +71,7 @@ func _process(delta: float) -> void:
 	_step_shots(delta)
 	_step_far_bell(delta)
 	_step_last_bell(delta)
+	_step_low_bell(delta)
 
 
 ## 無い ID なら false。そのときも前の環境音は消える。
@@ -98,6 +101,7 @@ func play(id: StringName, fade: float) -> bool:
 		_waits.append(_between(shot["wait"]))
 	_far_wait = _next_far_wait()
 	_last_wait = LAST_FIRST
+	_low_wait = _library.mix.victory_hush
 	return bed.players[0].stream != null or bed.players[1].stream != null
 
 
@@ -164,13 +168,26 @@ func _step_last_bell(delta: float) -> void:
 		_place(FAR_BELL, rung - 1)
 
 
+## 墓所の鐘が戻った後だけ、石の中に低い響きが残る。遠い鐘 E♭ を 1 オクターブ下げて使う。
+func _step_low_bell(delta: float) -> void:
+	var waits := _library.get_ambience(_id).low_bell
+	if waits == Vector2.ZERO or not GameState.has_flag(TOLLS[-1]):
+		return
+	_low_wait -= delta
+	if _low_wait > 0.0:
+		return
+	_low_wait = _between(waits)
+	if not _quiet and _hush <= 0.0:
+		_place(FAR_BELL, TOLLS.size() - 1, LOW_BELL.x, LOW_BELL.y)
+
+
 ## 主人公から少し離れた、適当な向きに置く。
-func _place(id: StringName, pick: int) -> void:
+func _place(id: StringName, pick: int, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	var player := Game.get_player()
 	if player == null:
 		return
 	var away := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * _between(_library.mix.shot_distance)
-	_sfx.play_at(id, player.global_position + away + Vector3.UP * _between(HEIGHT), 0.0, 1.0, pick)
+	_sfx.play_at(id, player.global_position + away + Vector3.UP * _between(HEIGHT), volume_db, pitch, pick)
 
 
 func _count_tolls() -> int:
