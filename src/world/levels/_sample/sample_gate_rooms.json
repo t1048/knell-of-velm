@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "rooms": {
+    "west": {
+      "x": [20, 32], "z": [6, 10], "y": 0, "height": 6, "side": "a",
+      "ceiling": "vault_4",
+      "walls": { "e": "none" },
+      "openings": [["w", 8, "arch_4"]]
+    },
+    "corner": {
+      "x": [32, 36], "z": [6, 10], "y": 0, "height": 6,
+      "ceiling": "vault_4",
+      "walls": { "w": "none", "s": "none" }
+    },
+    "south": {
+      "x": [32, 36], "z": [10, 22], "y": 0, "height": 6, "side": "b",
+      "ceiling": "vault_4",
+      "walls": { "n": "none" },
+      "openings": [["s", 34, "arch_4"]]
+    }
+  }
+}

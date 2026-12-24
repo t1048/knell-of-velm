@@ -10,18 +10,10 @@ const REFILL_SECONDS := 8.0  ## 全員倒してから戻るまで
 
 
 func _ready() -> void:
+	super()
 	($Zones/Pit as Area3D).body_entered.connect(_on_pit_entered)
 	Events.player_died.connect(_on_player_died)
-	Events.enemy_died.connect(_on_enemy_died)
-	for node: Node in _spawns.get_children():
-		if node is EnemySpawn:
-			(node as EnemySpawn).spawn.call_deferred(_spawns)
-
-
-func reset_actors() -> void:
-	for node: Node in _spawns.get_children():
-		if node is EnemySpawn:
-			(node as EnemySpawn).reset()
+	Events.enemy_died.connect(_refill_when_empty)
 
 
 # STUB: WLD-3 … KillZone ができたら置き換える。
@@ -39,7 +31,7 @@ func _on_player_died(_position: Vector3) -> void:
 		player.spawn_at(get_marker(&"start"))
 
 
-func _on_enemy_died(_enemy: EnemyBase, _echoes: int) -> void:
+func _refill_when_empty(_enemy: EnemyBase, _echoes: int) -> void:
 	if _count_alive() > 0:
 		return
 	await get_tree().create_timer(REFILL_SECONDS, false, true).timeout

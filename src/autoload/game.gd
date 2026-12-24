@@ -1,6 +1,6 @@
 extends Node
 ## 進行の流れ（architecture.md 3.3・8.2）。タイトル・開始・死亡・休息・移動・結末・ポーズ。
-# STUB: GAM-1 … 今はタイトルの表示、ポーズと演出の切り替え、debug の直接起動だけ。
+# STUB: GAM-1 … 今はタイトルの表示、ポーズと演出の切り替え、区域と灯鐘への移動、debug の直接起動だけ。
 
 @warning_ignore_start("unused_parameter")
 
@@ -8,11 +8,11 @@ signal mode_changed(mode: Mode)
 
 enum Mode { TITLE, LOADING, PLAYING, PAUSED, SCRIPTED, DEAD, ENDING }
 
-const LEVEL_ARG := "--level="
+const LEVEL_ARG := "--level="  ## 区域の ID か test_room。debug ビルドだけ
+const SPOT_ARG := "--at="  ## 始める所。Markers の下の名前か、灯鐘の ID。書かなければ区域の開始点
 const PLAYER_SCENE := "res://src/player/player.tscn"
-const TEST_ROOM := &"test_room"
-const TEST_ROOM_SCENE := "res://src/main/test_room.tscn"
-const TEST_START := &"start"  ## test_room の Markers の下の名前
+const START := &"start"  ## 開始点の印の、いつもの名前
+const FADE_SECONDS := 0.4
 
 var _mode := Mode.TITLE
 var _main: Node
@@ -26,7 +26,7 @@ func _init() -> void:
 ## main.gd が起動時に 1 回呼ぶ。ここからタイトルか、--level の区域へ進む。
 func register_main(main: Node) -> void:
 	_main = main
-	var level_id := _get_debug_level()
+	var level_id := _get_debug_arg(LEVEL_ARG)
 	if level_id == &"":
 		return_to_title()
 	else:
@@ -93,8 +93,13 @@ func finish_rest() -> void:
 	pass
 
 
+## 灯鐘の移動。暗転して、その灯鐘の前に立つ。
 func travel_to(bell_id: StringName) -> void:
-	pass
+	var region_id := ProgressData.find_region(bell_id)
+	if region_id == &"":
+		push_error("Game: data/regions.json に無い灯鐘: " + bell_id)
+		return
+	await go_to(region_id, bell_id)
 
 
 ## &"knell"（弔鐘）か &"silence"（沈黙）。
@@ -119,45 +124,61 @@ func _get_part(path: NodePath) -> Node:
 	return _main.get_node_or_null(path) if is_instance_valid(_main) else null
 
 
-func _get_debug_level() -> StringName:
+## 暗転して、区域 region_id の spot_id（灯鐘の ID か Markers の名前）に主人公を置く。await できる。
+## 灯鐘の移動・復帰・続きから・はじめるの共通の道。敵は戻る。開けなければタイトルへ。
+func go_to(region_id: StringName, spot_id: StringName) -> void:
+	if _mode == Mode.LOADING:
+		return
+	_set_mode(Mode.LOADING)
+	@warning_ignore("redundant_await")
+	await get_ui().fade_out(FADE_SECONDS)
+	var placed: bool = await _place_player(region_id, spot_id)
+	if not placed:
+		return_to_title()
+	@warning_ignore("redundant_await")
+	await get_ui().fade_in(FADE_SECONDS)
+	if placed:
+		_set_mode(Mode.PLAYING)
+
+
+## 区域を開き、床と敵がそろってから立たせる。その間、体は止めておく（床の無い所で落ちない）。
+func _place_player(region_id: StringName, spot_id: StringName) -> bool:
+	var actors := _get_part(^"World/Actors")
+	await get_tree().process_frame  # 体の _physics_process の途中で止めない
+	actors.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_loader().enter_region(region_id)
+	actors.process_mode = Node.PROCESS_MODE_INHERIT
+	var level := get_loader().get_current()
+	if level == null or level.region_id != region_id:
+		return false
+	var fresh := _player == null
+	if fresh:
+		_player = _instantiate(PLAYER_SCENE) as Player
+		actors.add_child(_player)
+	_player.spawn_at(level.find_free_spot(level.get_spawn_point(spot_id)))
+	if fresh:
+		get_camera().setup(_player)
+	get_camera().snap_behind()
+	return true
+
+
+func _get_debug_arg(prefix: String) -> StringName:
 	if OS.is_debug_build():
 		for arg: String in OS.get_cmdline_user_args():
-			if arg.begins_with(LEVEL_ARG):
-				return StringName(arg.trim_prefix(LEVEL_ARG))
+			if arg.begins_with(prefix):
+				return StringName(arg.trim_prefix(prefix))
 	return &""
 
 
-## タイトルを飛ばして区域を直接開く。主人公のシーンがあれば開始点に置く。
+## タイトルを飛ばして区域を直接開く。始める所: --at → 区域の開始点 → 最初の灯鐘 → 印 start。
 func _start_debug_level(level_id: StringName) -> void:
-	_set_mode(Mode.LOADING)
-	@warning_ignore("redundant_await")
-	await get_loader().enter_region(level_id)
-	var level := get_loader().get_current()
-	if level == null and level_id == TEST_ROOM:
-		level = _add_test_room()
-	if level == null:
-		push_warning("Game: --level の区域が開けない: " + level_id)
-	_player = _add_player(level)
-	if _player != null:
-		get_camera().setup(_player)
-		get_camera().snap_behind()
-	_set_mode(Mode.PLAYING)
-
-
-# STUB: WLD-2 … LevelLoader が test_room を開けるようになったら消す。
-func _add_test_room() -> LevelRoot:
-	var level := _instantiate(TEST_ROOM_SCENE) as LevelRoot
-	if level != null:
-		_get_part(^"World/Levels").add_child(level)
-	return level
-
-
-func _add_player(level: LevelRoot) -> Player:
-	var player := _instantiate(PLAYER_SCENE) as Player
-	if player != null:
-		_get_part(^"World/Actors").add_child(player)
-		player.spawn_at(Transform3D.IDENTITY if level == null else level.get_marker(TEST_START))
-	return player
+	var spot := _get_debug_arg(SPOT_ARG)
+	if spot == &"" and DataDB.get_ids(&"region").has(level_id):
+		var region := DataDB.get_region(level_id)
+		spot = region.start_marker
+		if spot == &"" and not region.bells.is_empty():
+			spot = region.bells.keys()[0]
+	await go_to(level_id, spot if spot != &"" else START)
 
 
 ## シーンがまだ無ければ null。

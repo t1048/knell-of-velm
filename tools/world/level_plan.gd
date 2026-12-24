@@ -1,0 +1,459 @@
+extends RefCounted
+## 部屋の表（<区域>_rooms.json）を、部品 1 個ずつの置き方と、当たりの箱に直す。build_level.gd が使う。
+## 表の書き方は src/world/levels/README.md。座標は区域のワールド座標（x は東、z は南）。
+
+const PARTS_FILE := "res://assets/world/parts.json"
+const COURSE := 3.0  ## 壁の 1 段の高さ
+const FLOOR_THICK := 0.3
+const OPENINGS: Dictionary[String, Vector2] = {"arch_2": Vector2(4, 3), "arch_4": Vector2(6, 6)}  ## 口のある壁の幅と高さ
+## 辺の名前: [壁の表が部屋の内を向く角度]
+const SIDES: Dictionary[String, float] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}
+const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "walls",
+	"openings", "parts", "sees", "nav", "side", "salt", "wet"]
+const OPTION_KEYS: Array[String] = ["variant", "tall", "scale", "salt", "wet", "light", "repeat", "tilt"]
+
+
+class Room:
+	var id: StringName
+	var box: AABB
+	var sees: PackedStringArray = []
+	var side: StringName
+	var nav: bool = true
+	var places: Dictionary[String, PackedFloat32Array] = {}  ## メッシュの名前 → PartBatch.places
+	var part_of: Dictionary[String, String] = {}  ## メッシュの名前 → 部品の ID
+	var solids: Array[Dictionary] = []  ## {"shape": Shape3D, "at": Transform3D, "layer": int, "surface": String}
+	var walls: Array[Dictionary] = []  ## 遮る箱 {"size": Vector3, "at": Transform3D}
+
+
+var errors: PackedStringArray = []
+var rooms: Array[Room] = []
+var parts: Dictionary = {}
+var kit: String = ""
+var draw: Vector2 = Vector2(110, 45)  ## 描く限度 m。x = 建物、y = 小物
+var count: int = 0
+
+var _where: String = ""
+var _shapes: Dictionary[String, Shape3D] = {}
+
+
+func read(path: String) -> bool:
+	parts = JSON.parse_string(FileAccess.get_file_as_string(PARTS_FILE))
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not table is Dictionary or not (table as Dictionary).has("rooms"):
+		errors.append("%s が読めない" % path)
+		return false
+	kit = table.get("kit", "")
+	if table.has("draw"):
+		draw = Vector2(table["draw"][0], table["draw"][1])
+	for id: String in table["rooms"]:
+		_where = id
+		_read_room(id, table["rooms"][id])
+	_link_neighbours()
+	return errors.is_empty()
+
+
+func _read_room(id: String, row: Dictionary) -> void:
+	for key: String in row:
+		if not ROOM_KEYS.has(key):
+			_fail("知らないキー " + key)
+	if not row.has("x") or not row.has("z"):
+		_fail("x と z が要る")
+		return
+	var room := Room.new()
+	room.id = StringName(id)
+	var y: float = row.get("y", 0.0)
+	var height: float = row.get("height", 6.0)
+	var x := Vector2(row["x"][0], row["x"][1])
+	var z := Vector2(row["z"][0], row["z"][1])
+	for value: float in [x.x, x.y, z.x, z.y]:
+		if fposmod(value, 2.0) != 0.0:
+			_fail("部屋の端 %s が 2 m の格子に無い" % value)
+	if x.y <= x.x or z.y <= z.x:
+		_fail("x・z は [小さいほう, 大きいほう]")
+		return
+	room.box = AABB(Vector3(x.x, y - 1.0, z.x), Vector3(x.y - x.x, height + 1.0, z.y - z.x))
+	room.sees = PackedStringArray(row.get("sees", []) as Array)
+	room.side = StringName(str(row.get("side", "")))
+	room.nav = row.get("nav", true)
+	rooms.append(room)
+	var look := {"salt": row.get("salt", null), "wet": row.get("wet", null)}
+	var surface: String = row.get("surface", "stone")
+	if row.get("floor", "stone") != "none":
+		_lay_floor(room, y, row.get("holes", []), surface, look)
+	_lay_ceiling(room, y, height, row, look)
+	_build_walls(room, y, height, row, look)
+	for part: Array in row.get("parts", []):
+		_put_row(room, y, part, look)
+
+
+# --- 床と天井 ---
+
+func _lay_floor(room: Room, y: float, holes: Array, surface: String, look: Dictionary) -> void:
+	var cells := _get_cells(room, holes)
+	for rect: Rect2i in _merge(cells):
+		_add_box(room, Vector3(rect.size.x * 2.0, FLOOR_THICK, rect.size.y * 2.0),
+				Vector3(rect.get_center().x, 0, rect.get_center().y), y - FLOOR_THICK / 2.0, 1, surface, rect)
+	var left := cells.duplicate()
+	for cell: Vector2i in cells:
+		if not left.has(cell):
+			continue
+		var block: Array[Vector2i] = [cell, cell + Vector2i(1, 0), cell + Vector2i(0, 1), cell + Vector2i(1, 1)]
+		if block.all(func(other: Vector2i) -> bool: return left.has(other)):
+			for other: Vector2i in block:
+				left.erase(other)
+			put(room, "floor_4", Vector3(cell.x * 2 + 2, y, cell.y * 2 + 2), 0.0, look)
+		else:
+			left.erase(cell)
+			put(room, "floor_2", Vector3(cell.x * 2 + 1, y, cell.y * 2 + 1), 0.0, look)
+
+
+## 天井: 書かなければ空。"vault_4" は丸天井（4 m の倍数の部屋だけ）、"flat" は平らな石。
+func _lay_ceiling(room: Room, y: float, height: float, row: Dictionary, look: Dictionary) -> void:
+	var kind: String = row.get("ceiling", "none")
+	if kind == "none":
+		return
+	var start := room.box.position
+	var size := room.box.size
+	if kind == "vault_4":
+		var at: float = y + float(row.get("ceiling_at", height - 1.0))
+		if fposmod(size.x, 4.0) != 0.0 or fposmod(size.z, 4.0) != 0.0:
+			_fail("vault_4 の天井は、幅も奥行も 4 m の倍数の部屋だけ。ほかは flat")
+			return
+		for i: int in int(size.x / 4.0):
+			for j: int in int(size.z / 4.0):
+				var center := Vector3(start.x + i * 4 + 2, at, start.z + j * 4 + 2)
+				put(room, "vault_4", center, 90.0 * floorf(pick(center, 2.0) * 4.0), look)
+		_add_box(room, Vector3(size.x, 0.3, size.z), Vector3(start.x + size.x / 2, 0, start.z + size.z / 2), at + 0.85, 1, "stone")
+	elif kind == "flat":
+		var at: float = y + float(row.get("ceiling_at", height))
+		for cell: Vector2i in _get_cells(room, []):
+			if posmod(cell.x - int(start.x / 2), 2) == 0 and posmod(cell.y - int(start.z / 2), 2) == 0 \
+					and cell.x * 2 + 4 <= start.x + size.x and cell.y * 2 + 4 <= start.z + size.z:
+				put(room, "floor_4", Vector3(cell.x * 2 + 2, at, cell.y * 2 + 2), 0.0, look.merged({"tilt": 180.0}))
+			elif cell.x * 2 + 4 > start.x + size.x and posmod(cell.x - int(start.x / 2), 2) == 0 \
+					or cell.y * 2 + 4 > start.z + size.z and posmod(cell.y - int(start.z / 2), 2) == 0:
+				put(room, "floor_2", Vector3(cell.x * 2 + 1, at, cell.y * 2 + 1), 0.0, look.merged({"tilt": 180.0}))
+		_add_box(room, Vector3(size.x, 0.3, size.z), Vector3(start.x + size.x / 2, 0, start.z + size.z / 2), at + 0.15, 1, "stone")
+	else:
+		_fail("ceiling は vault_4・flat・none: " + kind)
+
+
+func _get_cells(room: Room, holes: Array) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var from := Vector2i(roundi(room.box.position.x / 2), roundi(room.box.position.z / 2))
+	var to := Vector2i(roundi(room.box.end.x / 2), roundi(room.box.end.z / 2))
+	for j: int in range(from.y, to.y):
+		for i: int in range(from.x, to.x):
+			var at := Vector2(i * 2 + 1, j * 2 + 1)
+			if not holes.any(func(h: Array) -> bool: return at.x > h[0] and at.x < h[2] and at.y > h[1] and at.y < h[3]):
+				cells.append(Vector2i(i, j))
+	return cells
+
+
+## 床のます目を、できるだけ大きい四角にまとめる。
+func _merge(cells: Array[Vector2i]) -> Array[Rect2i]:
+	var left: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in cells:
+		left[cell] = true
+	var rects: Array[Rect2i] = []
+	for cell: Vector2i in cells:
+		if not left.has(cell):
+			continue
+		var size := Vector2i(1, 1)
+		while left.has(cell + Vector2i(size.x, 0)):
+			size.x += 1
+		while range(size.x).all(func(i: int) -> bool: return left.has(cell + Vector2i(i, size.y))):
+			size.y += 1
+		for j: int in size.y:
+			for i: int in size.x:
+				left.erase(cell + Vector2i(i, j))
+		rects.append(Rect2i(cell, size))
+	return rects
+
+
+# --- 壁と口 ---
+
+func _build_walls(room: Room, y: float, height: float, row: Dictionary, look: Dictionary) -> void:
+	var walls: Dictionary = row.get("walls", {})
+	for side: String in walls:
+		if not SIDES.has(side):
+			_fail("walls の辺は n・s・w・e: " + side)
+	for opening: Array in row.get("openings", []):
+		if opening.size() < 3 or not SIDES.has(opening[0]):
+			_fail("openings は [辺, 中心, 部品, {…}]: %s" % [opening])
+			return
+	for side: String in SIDES:
+		var kind: String = walls.get(side, "wall")
+		var along_x := side == "n" or side == "s"
+		var from := room.box.position.x if along_x else room.box.position.z
+		var to := room.box.end.x if along_x else room.box.end.z
+		var cuts: Array[Dictionary] = []
+		for opening: Array in row.get("openings", []):
+			if opening[0] == side:
+				cuts.append(_read_opening(opening, from, to, height))
+		if kind == "none":
+			if not cuts.is_empty():
+				_fail("壁の無い辺 %s に口がある" % side)
+			continue
+		cuts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["from"] < b["from"])
+		var at := from
+		for cut: Dictionary in cuts:
+			if cut["from"] < at:
+				_fail("辺 %s の口が重なる" % side)
+				return
+			_fill(room, side, kind, at, cut["from"], y, y + height, look)
+			_fill(room, side, kind, cut["from"], cut["to"], y, y + cut["up"], look)
+			if cut["part"] != "gap":
+				put_solid(room, cut["part"], _on_side(room, side, (cut["from"] + cut["to"]) / 2, y + cut["up"]), SIDES[side], look)
+			_fill(room, side, kind, cut["from"], cut["to"], y + cut["up"] + cut["height"], y + height, look)
+			at = cut["to"]
+		_fill(room, side, kind, at, to, y, y + height, look)
+
+
+func _read_opening(row: Array, from: float, to: float, height: float) -> Dictionary:
+	var options: Dictionary = row[3] if row.size() > 3 else {}
+	var part: String = row[2]
+	var size: Vector2 = OPENINGS.get(part, Vector2(options.get("width", 4.0), options.get("height", height)))
+	if part != "gap" and not OPENINGS.has(part):
+		_fail("口の部品は arch_2・arch_4・gap: " + part)
+	var up: float = options.get("up", 0.0)
+	var half := size.x / 2
+	if part == "arch_4" and (fposmod(row[1] - half - from, 2.0) != 0.0 or row[1] - half < from or row[1] + half > to):
+		half = 2.0  # 両わきの 1 m は壁より厚いので、壁をその中へ差し込める
+	var cut := {"part": part, "from": float(row[1]) - half, "to": float(row[1]) + half, "up": up, "height": size.y}
+	if cut["from"] < from or cut["to"] > to:
+		_fail("口 %s が壁からはみ出す（%s〜%s、壁は %s〜%s）" % [part, cut["from"], cut["to"], from, to])
+	if fposmod(cut["from"] - from, 2.0) != 0.0:
+		_fail("口 %s の中心 %s だと、壁が 2 m の格子に合わない（1 m ずらす）" % [part, row[1]])
+	if up + size.y > height:
+		_fail("口 %s が壁より高い" % part)
+	return cut
+
+
+## 壁の四角 1 つ。見た目は部品を並べ、当たりは箱 1 つ。
+func _fill(room: Room, side: String, kind: String, from: float, to: float, low: float, high: float, look: Dictionary) -> void:
+	if to - from < 0.01 or high - low < 0.01:
+		return
+	var yaw := SIDES[side]
+	if kind == "parapet":
+		var at := from + 1.0
+		while at < to:
+			put(room, "parapet_2", _on_side(room, side, at, low), yaw + 180.0, look)
+			at += 2.0
+		_add_wall_box(room, side, from, to, low, low + 1.1, 0.3, 2)
+		return
+	if kind == "broken":
+		var at := from
+		var flip := false
+		while at + 4.0 <= to:
+			put_solid(room, "wall_broken_4", _on_side(room, side, at + 2.0, low), yaw + (180.0 if flip else 0.0), look)
+			flip = not flip
+			at += 4.0
+		if at < to:
+			put_solid(room, "wall_2", _on_side(room, side, at + 1.0, low), yaw, look)
+		return
+	if kind != "wall":
+		_fail("walls は wall・broken・parapet・none: " + kind)
+		return
+	if fposmod(high - low, COURSE) != 0.0:
+		_fail("壁の高さ %s が 3 m の倍数でない" % (high - low))
+		return
+	var bottom := low
+	while bottom < high - 0.01:
+		var tall := 6.0 if high - bottom >= 6.0 else 3.0
+		var at := from
+		while at + 4.0 <= to:
+			var top := look.merged({"top": bottom + tall >= high})
+			put(room, "wall_4h" if tall == 6.0 else "wall_4", _on_side(room, side, at + 2.0, bottom), yaw, top)
+			at += 4.0
+		if at < to:
+			for step: int in int(tall / COURSE):
+				put(room, "wall_2", _on_side(room, side, at + 1.0, bottom + step * COURSE), yaw, look)
+		bottom += tall
+	_add_wall_box(room, side, from, to, low, high, 0.6 if high - low >= 6.0 else 0.5, 1)
+
+
+func _on_side(room: Room, side: String, along: float, y: float) -> Vector3:
+	match side:
+		"n": return Vector3(along, y, room.box.position.z)
+		"s": return Vector3(along, y, room.box.end.z)
+		"w": return Vector3(room.box.position.x, y, along)
+	return Vector3(room.box.end.x, y, along)
+
+
+func _add_wall_box(room: Room, side: String, from: float, to: float, low: float, high: float, thick: float, layer: int) -> void:
+	var center := _on_side(room, side, (from + to) / 2, (low + high) / 2)
+	var at := Transform3D(Basis(Vector3.UP, deg_to_rad(SIDES[side])), center)
+	var size := Vector3(to - from, high - low, thick)
+	room.solids.append({"shape": _box(size), "at": at, "layer": layer, "surface": "stone"})
+	if layer == 1:
+		room.walls.append({"size": size, "at": at})
+
+
+# --- 部品 1 個 ---
+
+## [部品, x, 床からの高さ, z, 向き 度, {…}]
+func _put_row(room: Room, y: float, row: Array, look: Dictionary) -> void:
+	if row.size() < 4 or not parts.has(row[0]):
+		_fail("部品の行 %s が読めない（[部品, x, 高さ, z, 向き, {…}]）" % [row])
+		return
+	var options: Dictionary = row[5] if row.size() > 5 else {}
+	for key: String in options:
+		if not OPTION_KEYS.has(key):
+			_fail("%s の知らないキー %s" % [row[0], key])
+	var repeat: Array = options.get("repeat", [0, 0, 1])
+	for index: int in int(repeat[2]):
+		var at := Vector3(row[1] + index * repeat[0], y + row[2], row[3] + index * repeat[1])
+		put_solid(room, row[0], at, row[4] if row.size() > 4 else 0.0, look.merged(options, true))
+
+
+## 見た目と、parts.json の当たり。
+func put_solid(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary = {}) -> void:
+	var place := put(room, part, at, yaw, options)
+	if place.is_empty():
+		return
+	var mesh: String = place["mesh"]
+	for row: Dictionary in parts[part]["collision"]:
+		if row.get("optional", false) or (row.get("not_for", []) as Array).has(mesh) \
+				or row.has("only_for") and not (row["only_for"] as Array).has(mesh):
+			continue
+		var where: Transform3D = place["at"]
+		var scale := where.basis.get_scale()
+		var o: Array = row.get("at", [0, 0, 0])
+		var solid := {"at": Transform3D(where.basis.orthonormalized(), where * Vector3(o[0], o[1], o[2])),
+			"layer": 0, "surface": parts[part]["surface"], "shape": _read_shape(row, scale)}
+		for layer: float in row["layers"]:
+			solid["layer"] |= 1 << (int(layer) - 1)
+		room.solids.append(solid)
+
+
+## 部品を 1 つ並べる。形違いを書かなければ位置から決める。戻り値は選んだメッシュと置いた所。
+func put(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary = {}) -> Dictionary:
+	var kinds: Array[String] = []
+	for mesh_name: String in parts[part]["meshes"]:
+		if mesh_name.length() == part.length() + 2:  # <部品>_a・_b … だけ
+			kinds.append(mesh_name)
+	if kinds.is_empty():
+		_fail("%s は動く部品か仕掛け。表でなく、区域のシーンに置く" % part)
+		return {}
+	for value: float in [at.x, at.y, at.z]:
+		if absf(value * 4.0 - roundf(value * 4.0)) > 0.001:
+			_fail("%s の位置 %s が 0.25 m の倍数でない（模様が切れる）" % [part, at])
+			return {}
+	var variant: int = options.get("variant", -1)
+	if variant < 0:
+		var closed: Array = parts[part].get("open_top_only", [])
+		if options.get("top", false) and pick(at, 6.0) < 0.25 and not closed.is_empty():
+			variant = kinds.find(closed[0])
+		else:
+			var usable := kinds.filter(func(kind: String) -> bool: return not closed.has(kind))
+			variant = kinds.find(usable[int(pick(at, 1.0) * usable.size())])
+		if part == "floor_2" or part == "parapet_2":
+			variant = 0
+	if variant >= kinds.size():
+		_fail("%s の形違いは 0〜%d" % [part, kinds.size() - 1])
+		return {}
+	if part == "floor_4":
+		yaw = 90.0 * floorf(pick(at, 2.0) * 4.0)
+	var chosen := kinds[variant]
+	var turn := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, deg_to_rad(options.get("tilt", 0.0)))
+	var size: float = options.get("scale", 1.0)
+	var place := Transform3D(turn * Basis.from_scale(Vector3(size, size * float(options.get("tall", 1.0)), size)), at)
+	var data := Color(_choose(options, "salt", 0.30 + 0.45 * pick(at, 3.0)), _choose(options, "wet", 0.30 + 0.45 * pick(at, 4.0)),
+			_choose(options, "light", 0.42 + 0.16 * pick(at, 5.0)), 0.0)
+	_add_place(room, part, chosen, place, data)
+	if (parts[part]["meshes"] as Array).has(chosen + "_marks"):
+		_add_place(room, part, chosen + "_marks", place, data)
+	count += 1
+	return {"mesh": chosen, "at": place}
+
+
+func _add_place(room: Room, part: String, mesh: String, at: Transform3D, data: Color) -> void:
+	if not room.places.has(mesh):
+		room.places[mesh] = PackedFloat32Array()
+		room.part_of[mesh] = part
+	var b := at.basis
+	var o := at.origin
+	room.places[mesh].append_array(PackedFloat32Array([
+		b.x.x, b.y.x, b.z.x, o.x, b.x.y, b.y.y, b.z.y, o.y, b.x.z, b.y.z, b.z.z, o.z, data.r, data.g, data.b, data.a]))
+
+
+## tools/preview/kit_preview.gd と同じ決め方。0〜1。
+static func pick(at: Vector3, salt: float) -> float:
+	var s: float = sin(at.x * 12.9898 + at.y * 37.719 + at.z * 78.233 + salt * 43.17) * 43758.5453
+	return s - floorf(s)
+
+
+func _choose(options: Dictionary, key: String, otherwise: float) -> float:
+	var value: Variant = options.get(key, null)
+	return otherwise if value == null else float(value)
+
+
+# --- 当たりの形 ---
+
+func _add_box(room: Room, size: Vector3, center: Vector3, y: float, layer: int, surface: String, rect: Rect2i = Rect2i()) -> void:
+	var at := Vector3(center.x, y, center.z)
+	if rect.has_area():  # ます目 → m
+		at = Vector3(rect.position.x * 2.0 + rect.size.x, y, rect.position.y * 2.0 + rect.size.y)
+	room.solids.append({"shape": _box(size), "at": Transform3D(Basis.IDENTITY, at), "layer": layer, "surface": surface})
+	room.walls.append({"size": size, "at": Transform3D(Basis.IDENTITY, at)})
+
+
+func _box(size: Vector3) -> BoxShape3D:
+	var key := "box %s" % size.snappedf(0.001)
+	if not _shapes.has(key):
+		var box := BoxShape3D.new()
+		box.size = size
+		_shapes[key] = box
+	return _shapes[key] as BoxShape3D
+
+
+func _read_shape(row: Dictionary, scale: Vector3) -> Shape3D:
+	if row["shape"] == "box":
+		var s: Array = row["size"]
+		return _box(Vector3(s[0], s[1], s[2]) * scale)
+	var key := "%s %s" % [row, scale.snappedf(0.001)]
+	if _shapes.has(key):
+		return _shapes[key]
+	if row["shape"] == "cylinder":
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = float(row["radius"]) * scale.x
+		cylinder.height = float(row["height"]) * scale.y
+		_shapes[key] = cylinder
+	else:
+		var hull := ConvexPolygonShape3D.new()
+		var points := PackedVector3Array()
+		for p: Array in row["points"]:
+			points.append(Vector3(p[0], p[1], p[2]) * scale)
+		hull.points = points
+		_shapes[key] = hull
+	return _shapes[key]
+
+
+# --- 部屋どうし ---
+
+## 隣り合う部屋はいつも一緒に見せる（境の壁は片方の部屋だけが持つため）。sees は、書いた側からも書かれた側からも効く。
+func _link_neighbours() -> void:
+	var ids := PackedStringArray()
+	for room: Room in rooms:
+		ids.append(room.id)
+	var links: Dictionary[StringName, Dictionary] = {}
+	for room: Room in rooms:
+		links[room.id] = {String(room.id): true}
+	for room: Room in rooms:
+		for other: Room in rooms:
+			if other != room and room.box.grow(0.5).intersects(other.box):
+				links[room.id][String(other.id)] = true
+		for other_id: String in room.sees:
+			if not ids.has(other_id):
+				_where = room.id
+				_fail("sees の部屋 %s が無い" % other_id)
+				continue
+			links[room.id][other_id] = true
+			links[StringName(other_id)][String(room.id)] = true
+	for room: Room in rooms:
+		room.sees = PackedStringArray(links[room.id].keys())
+
+
+func _fail(message: String) -> void:
+	errors.append("部屋 %s: %s" % [_where, message])

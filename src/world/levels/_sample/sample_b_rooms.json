@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "kit": "res://src/world/levels/_sample/sample_b_kit.tres",
+  "draw": [80, 35],
+  "rooms": {
+    "court": {
+      "x": [20, 48], "z": [22, 46], "y": 0, "height": 6,
+      "walls": { "e": "broken" },
+      "openings": [
+        ["n", 34, "gap", { "width": 4 }],
+        ["s", 34, "arch_4"]
+      ],
+      "parts": [
+        ["pillar_6", 26, 0, 28, 0, { "repeat": [0, 6, 3] }],
+        ["pillar_6", 42, 0, 28, 0, { "repeat": [0, 6, 3] }],
+        ["rubble_2", 45, 0, 25, 70],
+        ["rubble_2", 23, 0, 43, 10]
+      ]
+    },
+    "vault": {
+      "x": [24, 44], "z": [46, 58], "y": 0, "height": 6,
+      "ceiling": "vault_4", "nav": false,
+      "walls": { "n": "none" },
+      "parts": [["pillar_6", 28, 0, 52, 0, { "tall": 0.835, "repeat": [12, 0, 2] }]]
+    }
+  }
+}

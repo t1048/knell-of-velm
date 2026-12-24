@@ -1,0 +1,101 @@
+class_name RegionGateDoor
+extends Node3D
+## 境の通路の端の扉。RegionGate が開け閉めする。見た目は部品（door_2・door_4 など）の .glb をそのまま使う。
+## 開いている間は当たりが無い。扉は人から離れる側へ開くので、開くときに押されない。
+
+const OPEN_DEGREES := 82.0  ## 通路の壁より、葉の先が少し内側に残る角度
+const THICKNESS := 0.3
+const BODY_MASK := 0b1100  ## 主人公と敵の体
+
+@export var part: PackedScene  ## 名前が _door・_door_l・_door_r で終わるメッシュを持つ .glb
+@export var open_seconds: float = 0.8
+@export var close_seconds: float = 0.6
+@export var sound: StringName = &"door_stone"
+
+var _leaves: Array[Node3D] = []
+var _turns: Array[float] = []  ## 葉ごとの回る向き。1 か -1
+var _shape: CollisionShape3D
+var _wanted: bool = false
+var _amount: float = 0.0  ## 0 = 閉、1 = 開
+var _side: float = 1.0  ## 開く側。1 なら扉の −Z の側
+
+
+func _ready() -> void:
+	var look := part.instantiate()
+	add_child(look)
+	var box := AABB()
+	for node: Node in look.find_children("*_door*", "MeshInstance3D", true, false):
+		var leaf := node as MeshInstance3D
+		_leaves.append(leaf)
+		_turns.append(-1.0 if leaf.name.ends_with("_r") else 1.0)
+		var place := leaf.transform * leaf.get_aabb()
+		box = place if box.size == Vector3.ZERO else box.merge(place)
+	var body := StaticBody3D.new()
+	body.set_meta(&"surface", &"wood")
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(box.size.x + 0.1, box.size.y, THICKNESS)
+	_shape = CollisionShape3D.new()
+	_shape.shape = shape
+	_shape.position = Vector3(box.get_center().x, box.get_center().y, 0.0)
+	body.add_child(_shape)
+	add_child(body)
+	set_physics_process(false)
+
+
+## from は開ける人の位置。人から離れる側へ開く。
+func open(from: Vector3) -> void:
+	if _wanted:
+		return
+	if _amount <= 0.0:
+		_side = 1.0 if to_local(from).z >= 0.0 else -1.0
+		AudioManager.play_sfx_at(sound, global_position)
+	_wanted = true
+	_shape.disabled = true
+	set_physics_process(true)
+
+
+## 間に誰かがいる間は待つ。
+func close() -> void:
+	_wanted = false
+	set_physics_process(_amount > 0.0)
+
+
+## 動きも音も無しで、すぐその形にする。
+func snap(opened: bool) -> void:
+	_wanted = opened
+	_amount = 1.0 if opened else 0.0
+	_pose()
+	_shape.disabled = opened
+	set_physics_process(false)
+
+
+func is_shut() -> bool:
+	return _amount <= 0.0 and not _wanted
+
+
+func get_amount() -> float:
+	return _amount
+
+
+func _physics_process(delta: float) -> void:
+	if not _wanted and _amount >= 1.0 and _is_occupied():
+		return
+	_amount = move_toward(_amount, 1.0 if _wanted else 0.0, delta / (open_seconds if _wanted else close_seconds))
+	_pose()
+	if _amount == (1.0 if _wanted else 0.0):
+		_shape.disabled = _wanted
+		set_physics_process(false)
+
+
+func _pose() -> void:
+	var angle := deg_to_rad(OPEN_DEGREES) * smoothstep(0.0, 1.0, _amount) * _side
+	for index: int in _leaves.size():
+		_leaves[index].rotation.y = angle * _turns[index]
+
+
+func _is_occupied() -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _shape.shape
+	query.transform = _shape.global_transform
+	query.collision_mask = BODY_MASK
+	return not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()

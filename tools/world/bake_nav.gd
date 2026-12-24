@@ -31,6 +31,16 @@ func _run() -> void:
 	level.free()
 	root.add_child(geometry)
 	await physics_frame
+	var mesh := bake(geometry)
+	var error := ResourceSaver.save(mesh, out)
+	print("bake_nav: 多角形 %d、頂点 %d、保存 %s → %s" % [
+		mesh.get_polygon_count(), mesh.get_vertices().size(), error_string(error), out])
+	geometry.free()
+	quit(0 if error == OK and mesh.get_polygon_count() > 0 else 1)
+
+
+## 木に入っている geometry の下の、衝突の形から作る。build_level.gd も使う。
+static func bake(geometry: Node) -> NavigationMesh:
 	var mesh := NavigationMesh.new()
 	mesh.cell_size = CELL.x
 	mesh.cell_height = CELL.y
@@ -43,11 +53,7 @@ func _run() -> void:
 	var source := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(mesh, source, geometry)
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
-	var error := ResourceSaver.save(mesh, out)
-	print("bake_nav: 多角形 %d、頂点 %d、保存 %s → %s" % [
-		mesh.get_polygon_count(), mesh.get_vertices().size(), error_string(error), out])
-	geometry.free()
-	quit(0 if error == OK and mesh.get_polygon_count() > 0 else 1)
+	return mesh
 
 
 func _get_arg(prefix: String) -> String:

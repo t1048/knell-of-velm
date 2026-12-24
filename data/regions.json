@@ -25,6 +25,19 @@
       "music": "tower", "ambience": "tower",
       "health_mult": 1.9, "attack_mult": 1.6, "echo_mult": 3.0,
       "bells": { "bell_d1": "大鐘楼" }
+    },
+    "sample_a": {
+      "name": "見本の岸（後で消す）", "scene": "res://src/world/levels/_sample/sample_a.tscn",
+      "music": "shore", "ambience": "shore",
+      "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
+      "start_marker": "start",
+      "bells": { "bell_s1": "見本の岸" }
+    },
+    "sample_b": {
+      "name": "見本の街（後で消す）", "scene": "res://src/world/levels/_sample/sample_b.tscn",
+      "music": "town", "ambience": "town",
+      "health_mult": 1.0, "attack_mult": 1.0, "echo_mult": 1.0,
+      "bells": { "bell_s2": "見本の街" }
     }
   }
 }

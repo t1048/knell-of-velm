@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "draw": [110, 45],
+  "rooms": {
+    "yard": {
+      "x": [-20, 20], "z": [-8, 28], "y": 0, "height": 6,
+      "walls": { "s": "broken" },
+      "openings": [
+        ["n", 0, "arch_4"],
+        ["w", 4, "arch_4"],
+        ["e", 8, "gap", { "width": 4 }]
+      ],
+      "parts": [
+        ["pillar_6", -8, 0, -2, 0, { "repeat": [0, 8, 4] }],
+        ["pillar_6", 8, 0, -2, 0, { "repeat": [0, 8, 4] }],
+        ["parapet_2", -13, 0, 16, 180, { "repeat": [2, 0, 4] }],
+        ["parapet_2", 7, 0, 16, 180, { "repeat": [2, 0, 4] }],
+        ["rubble_2", 17, 0, 24, 30],
+        ["rubble_2", -17, 0, 25, 100],
+        ["rubble_2", 16, 0, -5, 200],
+        ["rubble_2", -4, 0, 26, 260],
+        ["rock_4", -17, 0, 19, 40, { "scale": 0.8 }],
+        ["rock_4", 15, 0, 19, 160, { "scale": 0.8 }],
+        ["parapet_2", -13, 0, 21, 180, { "repeat": [2, 0, 4] }],
+        ["parapet_2", 7, 0, 21, 180, { "repeat": [2, 0, 4] }],
+        ["rubble_2", -17, 0, 10, 320, { "repeat": [34, 4, 2] }],
+        ["rubble_2", -12, 0, -6, 10, { "repeat": [24, 0, 2] }],
+        ["rock_4", -16, 0, -4, 80, { "scale": 0.7 }],
+        ["read_slab", 0, 0, 18, 0, { "variant": 0 }]
+      ]
+    },
+    "hall": {
+      "x": [-8, 8], "z": [-24, -8], "y": 0, "height": 6,
+      "ceiling": "vault_4", "salt": 0.7,
+      "walls": { "s": "none" },
+      "openings": [["n", 0, "arch_2"]],
+      "parts": [
+        ["pillar_6", -4, 0, -20, 0, { "tall": 0.835, "repeat": [0, 8, 2] }],
+        ["pillar_6", 4, 0, -20, 0, { "tall": 0.835, "repeat": [0, 8, 2] }]
+      ]
+    },
+    "cell": {
+      "x": [-4, 4], "z": [-32, -24], "y": 0, "height": 3,
+      "ceiling": "flat", "salt": 0.8,
+      "walls": { "s": "none" },
+      "parts": [["rubble_2", 2.5, 0, -30.5, 60]]
+    },
+    "steps": {
+      "x": [-26, -20], "z": [2, 6], "y": 0, "height": 9,
+      "floor": "none",
+      "walls": { "e": "none", "w": "none" },
+      "parts": [["stair_4", -23, 0, 4, 90]]
+    },
+    "terrace": {
+      "x": [-38, -26], "z": [-6, 14], "y": 3, "height": 6,
+      "walls": { "w": "parapet", "s": "parapet", "n": "broken" },
+      "openings": [["e", 4, "gap", { "width": 4 }]],
+      "parts": [
+        ["pillar_6", -36, 0, 0, 0, { "repeat": [0, 8, 2] }],
+        ["rubble_2", -28, 0, 12, 20]
+      ],
+      "sees": ["yard"]
+    }
+  }
+}

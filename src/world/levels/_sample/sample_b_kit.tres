@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/world/shared/kit.gdshader" id="1"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/world/shared/kit_color.jpg" id="2"]
+[ext_resource type="CompressedTexture2DArray" path="res://assets/world/shared/kit_surf.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/world/shared/kit_overlay.png" id="4"]
+
+[resource]
+resource_name = "sample_b_kit"
+shader = ExtResource("1")
+shader_parameter/kit_color = ExtResource("2")
+shader_parameter/kit_surf = ExtResource("3")
+shader_parameter/kit_overlay = ExtResource("4")
+shader_parameter/wet = 0.8
+shader_parameter/salt = 0.15
+shader_parameter/moss = 0.4
+shader_parameter/tide_top = -100.0
