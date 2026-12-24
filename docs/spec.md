@@ -269,7 +269,7 @@
 
 ## 5. 作業ボード
 
-全 **138 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
+全 **139 行**（依存に循環はない。いちばん長い依存の列は 29 段）。1 行 = 1 依頼 = 1 目的・変更 10 ファイル以内（`.uid`・`.import` は数えない）・1 時間以内。越えそうなら始める前に PL が分ける。
 
 - **区分**: A = 遊ぶ人に影響するコード、B = 道具・制作物、C = 文書、審 = 審査、遊 = ディレクターのプレイ。
 - **線**: G = Godot を使う、B = Blender を使う、音 = Python で音を作る、文 = 文書と審査。**同時に動かすのは 2 本まで。違う線どうしで組む**（基本は G と、B か音か文）。同じ線どうしは、ロックや同じフォルダの取り合いになるので並べない。
@@ -369,10 +369,10 @@
 | GATE-1b | 同 後半: 死亡・成長・保存・世界・美術・音・重さ | 審 | 同上 | GATE-1a | G | 済 |
 | FIX-2a | 区切り 1 のまとめ直し: 主人公・敵・画面 | A | src/player/、src/enemies/、src/bosses/、src/fx/、src/ui/ | GATE-1a、GATE-1b、REV-2 | G | 済 |
 | FIX-2b | 同: 世界とカメラ | A | src/world/、src/camera/、src/save/safe_ground.gd | 同上 | G | 済 |
-| FIX-2c | 試遊前の確認で見つけたカメラの 2 件（小舟の際の跳び、撃破の直後に岩の中を通る）と重さ | A | src/camera/、data/camera.json | FIX-2b | G | 進行中 |
+| FIX-2c | 試遊前の確認で見つけたカメラの 2 件（小舟の際の跳び、撃破の直後に岩の中を通る）と重さ | A | src/camera/、data/camera.json | FIX-2b | G | 済 |
 | PLAY-2 | **ディレクターのプレイ 2**: タイトルからガルム撃破まで | 遊 | — | REV-2、AUD-4、AUD-4b、AUD-4c | 人 | 進行中 |
 
-#### M3 区域 B と C（32 行）
+#### M3 区域 B と C（33 行）
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
@@ -401,10 +401,11 @@
 | AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 済 |
 | CHR-19 | 塩の聖女イゼルのモデル | B | tools/blender/、assets/characters/izel/ | CHR-10 | B | 済 |
 | CHR-20 | イゼルのクリップ 16 | B | 同上 | CHR-19 | B | 済 |
-| BOS-3 | イゼルの技 7 つ | A | src/bosses/izel/、data/ | BOS-2、PLY-6、FX-2、CHR-20 | G | 未 |
+| BOS-3a | イゼル 前半: 体・刃の技 4・登場と撃破 | A | src/bosses/izel/、data/ | BOS-2、PLY-6、CHR-20 | G | 進行中 |
+| BOS-3b | イゼル 後半: 塩柱・輪・塩片の効果と、壊れる柱 | A | 同上、src/fx/ | BOS-3a、KIT-4 | G | 未 |
 | KIT-4 | 区域 C の背景部品（塩の柱・棺・聖堂） | B | tools/blender/world/、assets/world/c_crypt/ | KIT-3 | B | 進行中 |
 | WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 未 |
-| WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3 | G | 未 |
+| WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 未 |
 | WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 未 |
 | REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 未 |
 | GATE-2 | 区切り 2（区域 B・C）の確認だけ | 審 | docs/test-report.md | WLD-13 | G | 未 |
@@ -418,7 +419,7 @@
 | CHR-21 | 沈王オルドレンのモデル | B | tools/blender/、assets/characters/oldren/ | CHR-20 | B | 未 |
 | CHR-22 | オルドレンの共通の動き 9 と 1 段階目の技 5 | B | 同上 | CHR-21 | B | 未 |
 | CHR-23 | オルドレンの 2 段階目の技 4 と段階の切り替え 1 | B | 同上 | CHR-22 | B | 未 |
-| BOS-4 | オルドレンの 1 段階目 | A | src/bosses/oldren/、data/ | BOS-3、CHR-22 | G | 未 |
+| BOS-4 | オルドレンの 1 段階目 | A | src/bosses/oldren/、data/ | BOS-3b、CHR-22 | G | 未 |
 | BOS-5 | オルドレンの 2 段階目（鐘の衝撃波・拍に合わせる） | A | src/bosses/oldren/、data/ | BOS-4、CHR-23 | G | 未 |
 | KIT-5 | 区域 D の背景部品（大鐘・歯車・玉座・階段） | B | tools/blender/world/、assets/world/d_tower/ | KIT-4 | B | 未 |
 | WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 未 |
