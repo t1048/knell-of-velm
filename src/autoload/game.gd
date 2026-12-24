@@ -298,30 +298,37 @@ func _clear_world() -> void:
 	get_loader().unload()
 	_debug_start = []
 	if _player != null:
-		_player.get_parent().remove_child(_player)
-		_player.queue_free()
+		_player.free()  # 後回しにすると、同じフレームでカメラが木に無い体を追う
 		_player = null
 
 
 ## 区域を開き、床と敵がそろってから立たせる。その間、体は止めておく（床の無い所で落ちない）。
+## 止めた体を戻すと、物理は初めの 1 刻みだけ、元の場所にあるものとして数える。その間は層を外す（外さないと、落下死の領域がもう一度殺す）。
 func _place_player(region_id: StringName, spot_id: StringName) -> bool:
 	var actors := _get_part(^"World/Actors")
 	await get_tree().process_frame  # 体の _physics_process の途中で止めない
 	actors.process_mode = Node.PROCESS_MODE_DISABLED
 	await get_loader().enter_region(region_id)
-	actors.process_mode = Node.PROCESS_MODE_INHERIT
 	var level := get_loader().get_current()
-	if level == null or level.region_id != region_id:
-		return false
-	var fresh := _player == null
-	if fresh:
-		_player = _instantiate(PLAYER_SCENE) as Player
-		actors.add_child(_player)
-	_player.spawn_at(level.find_free_spot(level.get_spawn_point(spot_id)))
-	if fresh:
-		get_camera().setup(_player)
-	get_camera().snap_behind()
-	return true
+	var opened := level != null and level.region_id == region_id
+	if opened:
+		var fresh := _player == null
+		if fresh:
+			_player = _instantiate(PLAYER_SCENE) as Player
+			actors.add_child(_player)
+		_player.spawn_at(level.find_free_spot(level.get_spawn_point(spot_id)))
+		if fresh:
+			get_camera().setup(_player)
+		get_camera().snap_behind()
+		if not fresh:
+			var layer := _player.collision_layer
+			_player.collision_layer = 0
+			actors.process_mode = Node.PROCESS_MODE_INHERIT
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			_player.collision_layer = layer
+	actors.process_mode = Node.PROCESS_MODE_INHERIT
+	return opened
 
 
 func _get_debug_arg(prefix: String) -> StringName:

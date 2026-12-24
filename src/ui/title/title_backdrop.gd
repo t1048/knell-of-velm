@@ -86,6 +86,8 @@ func _exit_tree() -> void:
 	for path: String in _waiting:
 		ResourceLoader.load_threaded_get(path)
 	_waiting.clear()
+	if not _built:
+		_camera.free()  # まだ木に入れていない
 
 
 func _process(delta: float) -> void:
