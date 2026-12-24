@@ -20,7 +20,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 from kos import core, tune  # noqa: E402
 
 CUES = {"garum": ["garum_sweep_voice", "garum_combo_voice", "garum_slam_voice", "garum_thrust_voice", "garum_scoop_voice",
-                  "garum_shove_voice", "garum_voice", "cue_unguardable", "cue_parry"]}
+                  "garum_shove_voice", "garum_voice", "cue_unguardable", "cue_parry"],
+        "foes": ["folk_windup", "soldier_windup", "lancer_windup", "bearer_windup", "breaker_windup", "fire_throw", "fire_pour",
+                 "swing_lantern", "lancer_charge", "swing_giant", "breaker_toll"]}
+# 相手にする曲と、一緒に鳴る環境音。通常敵の曲（town・crypt）は AUD-5 が作るので、それまでは岸の戦いの層で測る
+BEDS = {"garum": ("boss", ""), "foes": ("shore", "shore")}
 SIZE, HOP = 4096, 1024  # 93 ミリ秒の窓を 23 ミリ秒ずつ
 EDGES = 80 * 2 ** (np.arange(0, 20) / 3)  # 80 Hz〜6.5 kHz
 STEP = 0.25
@@ -54,20 +58,37 @@ def gaps(cue: np.ndarray, bed: np.ndarray) -> np.ndarray:
     return np.sort(diff, axis=1)[:, -3:].mean(axis=1) + PLACE
 
 
-def main() -> int:
-    songs = json.loads(tune.TABLE.read_text(encoding="utf-8"))["music"]["boss"]
+def ambience(name: str, size: int) -> np.ndarray:
+    """環境音の風と水を、曲の長さまで繰り返して足した物。"""
+    if not name:
+        return np.zeros((size, 2))
+    entry = json.loads(tune.TABLE.read_text(encoding="utf-8"))["ambience"][name]
+    parts = [tune.measured(tune.ROOT / f"assets/audio/ambience/{entry[k]}.ogg") for k in ("wind", "water")]
+    return sum(np.resize(x, (size, 2)) for x in parts)
+
+
+def measure(group: str) -> None:
+    song, place = BEDS[group]
+    songs = json.loads(tune.TABLE.read_text(encoding="utf-8"))["music"][song]
     layers = {stem: tune.measured(tune.MUSIC / f"{stem}.ogg") for stem in songs["stems"]}
+    air = ambience(place, len(next(iter(layers.values()))))
     sounds = json.loads((tune.ROOT / "data/sounds.json").read_text(encoding="utf-8"))["sounds"]
     print("| 合図 | " + " | ".join(f"層 {i}: 真ん中／悪い 1 割" for i in range(len(songs["layers"]))) + " | 鳴ると曲が下がる dB |")
     print("|---|" + "---|" * (len(songs["layers"]) + 1))
-    beds = [bands(sum(layers[stem] * core.gain(db) for stem, db in zip(songs["stems"], row) if db > -60)) for row in songs["layers"]]
+    beds = [bands(air + sum(layers[stem] * core.gain(db) for stem, db in zip(songs["stems"], row) if db > -60)) for row in songs["layers"]]
     worst = 99.0
-    for name in CUES["garum"]:
+    for name in CUES[group]:
         cue = bands(sf.read(tune.ROOT / f"assets/audio/sfx/{sounds[name]['files'][0]}.wav")[0])
         cells = [(np.median(g), np.quantile(g, 0.1)) for g in (gaps(cue, bed) for bed in beds)]
         worst = min(worst, *(low for _m, low in cells[:2]))
         print(f"| `{name}` | " + " | ".join(f"{m:+.0f}／{low:+.0f}" for m, low in cells) + f" | {sounds[name].get('duck', [0])[0]} |")
     print(f"いちばん悪い値 {worst:+.1f} dB")
+
+
+def main() -> int:
+    for group in sys.argv[1:] or CUES:
+        print(f"\n{group}: 曲 {BEDS[group][0]}、環境音 {BEDS[group][1] or 'なし'}")
+        measure(group)
     return 0
 
 

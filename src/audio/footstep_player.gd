@@ -12,7 +12,7 @@ const GEAR := &"step_gear"  ## 主人公。真鍮の鳴りはここだけにあ�
 const BOOT := &"step_boot"
 const GIANT := &"step_giant"
 const WADE := &"step_wade"  ## 大型が浅瀬を割る。step_water の代わり
-const FEET: Dictionary[StringName, StringName] = {&"folk": &"step_bare"}  ## データの voice → 足。無ければ革靴
+const FEET: Dictionary[StringName, StringName] = {&"folk": &"step_bare", &"bearer": &"step_robe"}  ## データの voice → 足。無ければ革靴
 
 var _actor: ActorBase
 

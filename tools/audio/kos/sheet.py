@@ -154,7 +154,7 @@ def audition(names: list[str], table: dict[str, Row], made: dict[str, np.ndarray
     lines, pieces, at = ["| 時刻 | 音 | 場面 |", "|---|---|---|"], [np.zeros((core.samples(0.3), 2))], 0.3
     for name in names:
         for file in table[name].files():
-            x = core.stereo(made[file])
+            x = core.stereo(np.concatenate([made[file]] * 2) if table[name].loop else made[file])  # 輪は 2 周。継ぎ目を聴く
             lines.append(f"| {int(at // 60)}:{at % 60:05.2f} | `{file}` | {table[name].scene} |")
             pause = np.zeros((core.samples(0.25 if file != table[name].files()[-1] else gap), 2))
             pieces += [x, pause]
