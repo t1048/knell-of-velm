@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://src/camera/camera_rig.tscn" id="2_camera"]
+[ext_resource type="Script" path="res://src/world/level_loader.gd" id="3_loader"]
+[ext_resource type="PackedScene" path="res://src/ui/ui_root.tscn" id="4_ui"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")
@@ -12,9 +15,9 @@ process_mode = 1
 
 [node name="Actors" type="Node3D" parent="World"]
 
-[node name="CameraRig" type="Node3D" parent="World"]
+[node name="CameraRig" parent="World" instance=ExtResource("2_camera")]
 
 [node name="LevelLoader" type="Node" parent="World"]
+script = ExtResource("3_loader")
 
-[node name="UiRoot" type="CanvasLayer" parent="."]
-process_mode = 3
+[node name="UiRoot" parent="." instance=ExtResource("4_ui")]

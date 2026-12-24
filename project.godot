@@ -25,6 +25,10 @@ DataDB="*res://src/autoload/data_db.gd"
 Settings="*res://src/autoload/settings.gd"
 InputDevice="*res://src/autoload/input_device.gd"
 GameState="*res://src/autoload/game_state.gd"
+SaveManager="*res://src/autoload/save_manager.gd"
+AudioManager="*res://src/autoload/audio_manager.gd"
+Fx="*res://src/autoload/fx.gd"
+Game="*res://src/autoload/game.gd"
 
 [display]
 
