@@ -34,7 +34,7 @@ func _process(delta: float) -> void:
 	if player != null and player.is_alive():
 		var surface := _find_surface(player, player.global_position)
 		if surface.is_finite():
-			Fx.spawn_sized(RIPPLE, surface, Vector3.UP, 0.75)
+			Fx.spawn_sized(RIPPLE, surface, Vector3.UP, 0.6)
 
 
 func _on_node_added(node: Node) -> void:

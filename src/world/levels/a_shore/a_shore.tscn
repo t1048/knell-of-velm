@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://src/npc/hearth.tscn" id="39_hearth"]
 [ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_sky.tres" id="50_sky"]
 [ext_resource type="Script" path="res://src/world/mist_sheet.gd" id="51_mist"]
+[ext_resource type="Script" path="res://src/world/moon_pool.gd" id="52_pool"]
 
 [sub_resource type="Sky" id="Sky"]
 sky_material = ExtResource("50_sky")
@@ -232,7 +233,7 @@ distance_fade_begin = 30.0
 [node name="MoonOnBell" type="SpotLight3D" parent="Lights/e"]
 transform = Transform3D(0.766044, 0.430109, -0.477684, 0, 0.743145, 0.669131, 0.642788, -0.512584, 0.569282, -12.509, 17.721, 40.524)
 light_color = Color(0.8667, 0.898, 0.9098, 1)
-light_energy = 26.0
+light_energy = 15.0
 light_specular = 0.3
 spot_range = 32.0
 spot_attenuation = 0.6
@@ -240,6 +241,8 @@ spot_angle = 11.0
 spot_angle_attenuation = 1.6
 distance_fade_enabled = true
 distance_fade_begin = 60.0
+script = ExtResource("52_pool")
+bell_id = &"bell_a1"
 
 [node name="n" type="Node3D" parent="Lights"]
 
