@@ -125,13 +125,51 @@ func end_hitboxes() -> void:
 			(child as Hitbox).end()
 
 
-# STUB: PLY-4 … 致命と背後攻撃の条件・位置合わせ。今は安全な既定値を返す。
+# --- 致命と背後攻撃（combat.md 7 章）。条件は受ける側が答える ---
+
+## 今 attacker が軽攻撃を押せば出る致命。位置を合わせられない場所なら NONE。
 func get_critical_kind(_attacker: ActorBase) -> Defs.CriticalKind:
 	return Defs.CriticalKind.NONE
 
 
+## 2 体が立つ所。合わせられなければ null。
+func find_critical_stage(_attacker: ActorBase, _kind: Defs.CriticalKind) -> CriticalStage:
+	return null
+
+
+## 致命を受け始める。刺さる・抜ける・倒れる・起きるは、受けた側が自分で進める。
 func begin_critical(_attacker: ActorBase, _kind: Defs.CriticalKind, _damage: float) -> void:
 	pass
+
+
+## 致命を入れている、または受けている間か。この間は双方とも攻撃を受けない。
+func is_in_critical() -> bool:
+	return false
+
+
+## 刃が刺さり切った瞬間に 1 回。双方を止めて知らせる。倒れても died は出さない（刃が抜けたときに、呼んだ側が出す）。
+func _take_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void:
+	var hit := HitData.new()
+	hit.attacker = attacker
+	hit.damage = damage
+	hit.direction = attacker.get_facing()
+	_receiving = true
+	_lose_health(_mitigate(hit), HitResult.new())
+	_receiving = false
+	_stop_both(attacker, DataDB.get_feel(&"critical").stop)
+	Events.critical_landed.emit(attacker, self, kind)
+
+
+## 刃が抜けた瞬間に 1 回。
+func _release_critical(attacker: ActorBase, kind: Defs.CriticalKind) -> void:
+	_stop_both(attacker, DataDB.get_feel(&"critical_pull").stop)
+	Events.critical_pulled.emit(attacker, self, kind)
+
+
+## 刻みの終わりに、同時に止める。処理の順が違う 2 体で、止まる刻みの数がずれないようにする。
+func _stop_both(attacker: ActorBase, seconds: float) -> void:
+	attacker.freeze.call_deferred(seconds)
+	freeze.call_deferred(seconds)
 
 
 # --- 向きと移動。状態が physics_update の中で呼ぶ（move_and_slide は土台が後で 1 回だけ呼ぶ） ---

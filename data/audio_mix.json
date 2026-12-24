@@ -8,7 +8,7 @@
     "wall_db": -6, "wall_cutoff": 1500, "cue_offscreen_db": 3,
     "under_hurt_db": -4, "under_break_db": -6, "crowd_db": -4,
     "enemy_step_db": -6, "enemy_step_pitch": 0.9, "giant_height": 2.0,
-    "parry_chain_time": 12, "echo_delay": 0.25, "pull_delay": 0.7,
+    "parry_chain_time": 12, "echo_delay": 0.25, "pull_delay": 0.75,
     "shot_distance": [8, 20],
     "far_bells": [[60, 110], [70, 120], [80, 140]], "far_bell_step": 2.4, "far_bell_hush": 6
   },

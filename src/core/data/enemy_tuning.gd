@@ -6,7 +6,7 @@ const REQUIRED: Array[String] = [
 	"attack_limit", "attack_gap", "offscreen_wait", "approach_range", "approach_time", "wait_ring", "spread_angle",
 	"alert_time", "notice_sight", "notice_hear", "notice_close", "see_interval", "memory_time", "search_time",
 	"return_notice", "ledge_distance", "charge_distance", "separation", "acceleration", "deceleration",
-	"push_light", "push_heavy", "pace_spread", "voice_interval", "rest_range",
+	"push_light", "push_heavy", "critical_down", "pace_spread", "voice_interval", "rest_range",
 ]
 
 # 同時に攻める数（EnemyDirector）
@@ -36,6 +36,7 @@ var acceleration: float = 9.0  ## m/s²
 var deceleration: float = 14.0  ## m/s²
 var push_light: Vector2 = Vector2(0.25, 0.14)  ## ひるみで押される [距離 m, 秒]
 var push_heavy: Vector2 = Vector2(0.6, 0.25)  ## 重い攻撃・崩れ・死亡
+var critical_down: float = 1.0  ## 致命に耐えた敵が、倒れてから起き始めるまでの秒
 var pace_spread: float = 0.1  ## 個体ごとの速さの違い。0.1 = ±10%
 
 var voice_interval: Vector2 = Vector2(6.0, 12.0)  ## 気づいていない敵の気配の音の間隔 秒

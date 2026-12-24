@@ -50,6 +50,12 @@
     "lock_near": [0.6, 1.8],
     "lock_near_speed": 100.0,
 
+    "critical_distance": 3.0,
+    "critical_fov": 56.0,
+    "critical_angle": 50.0,
+    "critical_shift": 0.45,
+    "critical_time": 0.28,
+
     "lock_range": 18.0,
     "lock_angle": 40.0,
     "lock_center_weight": 0.7,

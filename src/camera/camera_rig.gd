@@ -6,6 +6,9 @@ extends Node3D
 const AUTO_EASE := 0.5  ## 背後へ回る速さが上限に届くまでの秒
 const AUTO_SLOW := 27.0  ## 背後まで残りこの角度から、回る速さを落とす 度
 const HOME := deg_to_rad(0.5)  ## 背後へ戻し終えたとみなす残りの角度
+const SIDE_ROOM := 0.8  ## 致命で回り込む側に、欲しい距離のこの割合まで壁が無いこと
+const SIDE_KEEP := deg_to_rad(8.0)  ## 真後ろからこの角度までは、剣を持つ右側へ回り込む
+const LEAN_MAX := deg_to_rad(75.0)  ## これより大きく回り込むことになるなら、向きは変えずに寄るだけ
 const PITCH_NEAR := 2.0  ## 相手がこれより近くても、上下の角度はこの距離のものとして計算する m
 
 var _target: Player
@@ -25,6 +28,11 @@ var _home_yaw: float = 0.0
 var _faded: bool = false
 var _override: Node3D
 var _overriding: bool = false
+var _closeup: Vector3  ## 致命の間の、主人公から相手への向き。ZERO なら普段どおり
+var _side: float = 0.0  ## 回り込む側。1 = 右、-1 = 左、0 = 回り込まない
+var _lean := CameraSpring.new()  ## 回り込んだ角度。操作の向き（_yaw）には足さない
+var _shift := CameraSpring.new()  ## 注視点を相手の側へ寄せた距離
+var _shift_way: Vector3
 var _blend_from: Transform3D
 var _blend_fov: float = 0.0
 var _blend_time: float = 0.0
@@ -70,6 +78,9 @@ func snap_behind() -> void:
 	_height.jump(_tuning.height)
 	_range.jump(_tuning.distance)
 	_fov.jump(_tuning.fov)
+	_closeup = Vector3.ZERO
+	_lean.jump(0.0)
+	_shift.jump(0.0)
 	_boom.reset()
 	_pivot = Vector3(body.x, body.y + _tuning.height, body.z)
 	_place(body, 0.0, 0.0)
@@ -85,6 +96,23 @@ func recenter() -> void:
 ## strength は 0〜1。
 func shake(strength: float, seconds: float) -> void:
 	_shake.start(strength, seconds)
+
+
+## 致命の間、少し寄って斜めへ回り込み、刃と相手が見えるようにする。axis は主人公から相手への向き。ZERO で戻す。
+## 操作の向き（get_flat_basis）は変えない。この間はロックオンの相手を替えない。
+func set_closeup(axis: Vector3) -> void:
+	_closeup = axis
+	if axis == Vector3.ZERO:
+		return
+	_shift_way = axis
+	var seen := angle_difference(_get_yaw(axis), _yaw.value)
+	var first := 1.0 if seen > -SIDE_KEEP else -1.0
+	_side = 0.0
+	for side: float in [first, -first]:
+		var angle := _get_lean_angle(seen, side)
+		if absf(angle - seen) <= LEAN_MAX and _has_room(_get_yaw(axis) + angle):
+			_side = side
+			return
 
 
 ## 演出。point の位置と向きへ、blend 秒で移る（Camera3D なら視野角も）。null で戻す。
@@ -113,17 +141,19 @@ func _process(delta: float) -> void:
 		_lock.toggle()
 	elif _input.get_flick() != 0:
 		_lock.cycle(_input.get_flick())
-	_lock.update(delta)
+	if _closeup == Vector3.ZERO:
+		_lock.update(delta)
 	var body := _target.get_global_transform_interpolated().origin
 	var foe := _lock.get_target()
-	var yaw := _yaw.value
+	var yaw := _yaw.value + _lean.value
 	if foe != null:
 		_aim_at_foe(foe, body, delta)
 	elif _homing:
 		_aim_home(delta)
 	else:
 		_aim_free(delta)
-	var turn := angle_difference(yaw, _yaw.value) / delta if delta > 0.0 else 0.0
+	_lean_in(delta)
+	var turn := angle_difference(yaw, _yaw.value + _lean.value) / delta if delta > 0.0 else 0.0
 	_x.follow_within(body.x, _tuning.follow_time, _tuning.follow_max, delta)
 	_ground.follow_within(body.y, _tuning.rise_time, _tuning.rise_max, delta)
 	_z.follow_within(body.z, _tuning.follow_time, _tuning.follow_max, delta)
@@ -195,7 +225,34 @@ func _get_boss_distance(boss: BossBase) -> float:
 	return data.phases[clampi(boss.get_phase(), 1, data.phases.size()) - 1].camera_distance
 
 
+## 致命の間の回り込みと寄り。終わると 0 へ戻る。
+func _lean_in(delta: float) -> void:
+	var goal := 0.0
+	if _closeup != Vector3.ZERO and _side != 0.0:
+		var seen := angle_difference(_get_yaw(_closeup), _yaw.value)
+		goal = _get_lean_angle(seen, _side) - seen
+	_lean.follow(goal, _tuning.critical_time, delta)
+	_shift.follow(_tuning.critical_shift if _closeup != Vector3.ZERO else 0.0, _tuning.critical_time, delta)
+
+
+## 2 体の軸から見た、致命の間のカメラの角度。seen は今の角度。真後ろと真正面を避け、横にいれば変えない。
+func _get_lean_angle(seen: float, side: float) -> float:
+	var away := deg_to_rad(_tuning.critical_angle)
+	return clampf(seen * side, away, PI - away) * side
+
+
+## 主人公から、その角度のカメラの側に、壁が無いか。
+func _has_room(yaw: float) -> bool:
+	var from := _target.global_position + Vector3.UP * _tuning.height
+	var to := from + Basis(Vector3.UP, yaw).z * _tuning.critical_distance * SIDE_ROOM
+	return get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(from, to, CameraBoom.WALL_MASK)).is_empty()
+
+
 func _frame(distance: float, height: float, fov: float, delta: float) -> void:
+	if _closeup != Vector3.ZERO:
+		distance = _tuning.critical_distance
+		fov = _tuning.critical_fov
 	_range.follow(distance, _tuning.range_time, delta)
 	_height.follow(height, _tuning.range_time, delta)
 	_fov.follow(fov, _tuning.range_time, delta)
@@ -209,10 +266,10 @@ func _get_yaw(direction: Vector3) -> float:
 # --- 置く ---
 
 func _place(body: Vector3, turn: float, delta: float) -> void:
-	var pivot := Vector3(_x.value, _ground.value + _height.value, _z.value)
+	var pivot := Vector3(_x.value, _ground.value + _height.value, _z.value) + _shift_way * _shift.value
 	var drift := (pivot - _pivot) / delta if delta > 0.0 else Vector3.ZERO
 	_pivot = pivot
-	var view := Basis.from_euler(Vector3(_pitch.value, _yaw.value, 0.0))
+	var view := Basis.from_euler(Vector3(_pitch.value, _yaw.value + _lean.value, 0.0))
 	var pose := _boom.update(get_world_3d().direct_space_state, body + Vector3.UP * _tuning.height, pivot, view,
 			_range.value, drift, turn, delta)
 	var fov := _fov.value

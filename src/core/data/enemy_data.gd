@@ -38,6 +38,7 @@ var voice: StringName  ## 声の音 ID の頭。folk なら folk_alert と folk_
 var guard_chance: float = 0.0  ## 正面の軽攻撃を防ぐ確率。盾を持つ敵だけ
 var flinches: bool = true  ## 軽い攻撃でひるむか
 var critical_range: float = 1.9  ## 正面の致命が届く距離 m
+var critical_gap: Vector2 = Vector2(1.1, 0.9)  ## 致命の間の、2 体の体の中心の間 m。x = 正面、y = 背後
 var can_backstab: bool = true  ## 背後攻撃を受けるか
 var back_mult: float = 1.0  ## 背後からの通常攻撃の倍率
 var hit_fx: StringName = &"splash"  ## 当たったときの効果。塩の敵は salt_burst

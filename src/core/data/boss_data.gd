@@ -18,6 +18,7 @@ var punish_delay: float = 0.35  ## そのときの遅れ。秒
 func _init() -> void:
 	# ボスに共通の既定値（combat.md 7 章）。
 	critical_range = 2.6
+	critical_gap.x = 1.6
 	can_backstab = false
 	back_mult = 1.2
 

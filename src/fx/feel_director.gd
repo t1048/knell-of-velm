@@ -22,7 +22,8 @@ func _ready() -> void:
 	Events.player_spawned.connect(_on_player_spawned)
 	Events.player_died.connect(_on_player_died)
 	Events.hit_landed.connect(_on_hit_landed)
-	Events.critical_landed.connect(_on_critical_landed)
+	Events.critical_landed.connect(_on_critical.bind(&"critical", 1.0))
+	Events.critical_pulled.connect(_on_critical.bind(&"critical_pull", -1.0))
 
 
 func _on_player_spawned(player: Player) -> void:
@@ -67,8 +68,10 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 						_spray(hit, attacker), felt)
 
 
-func _on_critical_landed(attacker: ActorBase, target: ActorBase, _kind: Defs.CriticalKind) -> void:
-	_play(&"critical", target.get_lock_point(), attacker.get_facing() + Vector3.UP * 0.5,
+## 刺さった・抜けた。way は散る向き: 1 = 刃の進む向き、-1 = 引く向き。
+func _on_critical(attacker: ActorBase, target: ActorBase, _critical: Defs.CriticalKind, kind: StringName,
+		way: float) -> void:
+	_play(kind, target.get_lock_point(), attacker.get_facing() * way + Vector3.UP * 0.5,
 			attacker is Player or target is Player)
 
 

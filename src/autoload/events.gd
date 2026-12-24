@@ -6,7 +6,8 @@ extends Node
 signal player_spawned(player: Player)
 signal player_died(position: Vector3)
 signal hit_landed(hit: HitData, result: HitResult)
-signal critical_landed(attacker: ActorBase, target: ActorBase, kind: Defs.CriticalKind)
+signal critical_landed(attacker: ActorBase, target: ActorBase, kind: Defs.CriticalKind)  ## 刺さり切った
+signal critical_pulled(attacker: ActorBase, target: ActorBase, kind: Defs.CriticalKind)  ## 刃が抜けた
 signal enemy_died(enemy: EnemyBase, echoes: int)
 signal boss_started(boss: BossBase)
 signal boss_phase_changed(boss: BossBase, phase: int)

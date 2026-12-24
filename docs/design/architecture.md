@@ -245,7 +245,9 @@ func freeze(seconds: float) -> void       # 動きとアニメーションだけ
 func is_frozen() -> bool
 func on_parried(by: ActorBase) -> void
 func get_critical_kind(attacker: ActorBase) -> Defs.CriticalKind
-func begin_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void
+func find_critical_stage(attacker: ActorBase, kind: Defs.CriticalKind) -> CriticalStage   # 2 体が立つ所。合わせられなければ null
+func begin_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void  # この先は受けた側が自分で進める
+func is_in_critical() -> bool                          # 入れている、または受けている間。双方とも攻撃を受けない
 func get_anim() -> AnimDriver
 func end_hitboxes() -> void               # 出している判定を全部止める
 # 状態が physics_update の中で呼ぶ。速度を決めるだけで、move_and_slide は土台が後で 1 回呼ぶ
@@ -353,6 +355,7 @@ func play_scripted(clip: StringName) -> void           # 終わるまで await �
 func get_weapon() -> WeaponData
 func get_resonance() -> float                          # 鐘技に使うゲージ 0〜100
 func add_resonance(amount: float) -> void
+func can_critical(target: ActorBase) -> bool            # 今軽攻撃を押せば、致命か背後攻撃が出るか
 func get_nearest_interactable() -> Interactable        # 無ければ null
 func get_state() -> StringName
 func get_move_speed() -> float
@@ -801,7 +804,8 @@ func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（
 signal player_spawned(player: Player)
 signal player_died(position: Vector3)
 signal hit_landed(hit: HitData, result: HitResult)
-signal critical_landed(attacker: ActorBase, target: ActorBase, kind: Defs.CriticalKind)
+signal critical_landed(attacker: ActorBase, target: ActorBase, kind: Defs.CriticalKind)   # 刺さり切った。hit_landed は出ない
+signal critical_pulled(attacker: ActorBase, target: ActorBase, kind: Defs.CriticalKind)   # 刃が抜けた
 signal enemy_died(enemy: EnemyBase, echoes: int)
 signal boss_started(boss: BossBase)
 signal boss_phase_changed(boss: BossBase, phase: int)

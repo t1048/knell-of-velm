@@ -14,6 +14,7 @@ signal charge_ready  ## 強攻撃が十分に溜まった瞬間
 const MOVE := &"move"
 const DODGE := &"dodge"
 const ATTACK := &"attack"
+const CRITICAL := &"critical"
 const PARRY := &"parry"
 const GUARD_HIT := &"guard_hit"
 const GUARD_BREAK := &"guard_break"
@@ -67,7 +68,11 @@ func _think(delta: float) -> void:
 
 
 func _is_untouchable() -> bool:
-	return get_state() == SCRIPTED
+	return get_state() == SCRIPTED or is_in_critical()
+
+
+func is_in_critical() -> bool:
+	return get_state() == CRITICAL
 
 
 func _is_invulnerable() -> bool:
@@ -243,15 +248,34 @@ func try_parry() -> bool:
 	return _machine.request(PARRY)
 
 
+## 今 target に致命か背後攻撃を出せるか。ロックオンの印の絵と、軽攻撃を押したときの判断が、同じ答えを使う。
+func can_critical(target: ActorBase) -> bool:
+	return is_alive() and not is_in_critical() and _motor.is_grounded() \
+			and target.get_critical_kind(self) != Defs.CriticalKind.NONE
+
+
 ## 先行入力に軽・強攻撃があれば、同じ条件で攻撃へ移る。どの技になるかは PlayerCombat が決める。
+## 軽攻撃は、致命を出せる相手がいれば致命になる。致命はスタミナを使わない。
 func try_attack() -> bool:
 	var intent := _input.peek_intent()
+	if intent == PlayerInput.Intent.LIGHT and _state.allows(ATTACK) and _try_critical():
+		return true
 	if intent != PlayerInput.Intent.LIGHT and intent != PlayerInput.Intent.HEAVY or not _can_begin(ATTACK):
 		return false
 	_input.consume_intent()
 	var move := _combat.choose(intent)
 	var hold := intent == PlayerInput.Intent.HEAVY and _input.is_heavy_held()
 	return move != null and _machine.request(ATTACK, {"move": move, "hold": hold})
+
+
+func _try_critical() -> bool:
+	var target := _combat.find_critical()
+	if target == null:
+		return false
+	var stage := target.find_critical_stage(self, target.get_critical_kind(self))
+	_input.consume_intent()
+	_machine.force(CRITICAL, {"target": target, "stage": stage})
+	return true
 
 
 ## 続けて転がったか（無敵が縮む）。

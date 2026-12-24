@@ -177,7 +177,11 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `parry_cancel` | 数 | 失敗のとき、次へ移れる時刻 |
 | `parry_success_cancel` | 数 | 成功のとき、攻撃できる時刻 |
 | `critical_angle` | 数 | 正面の致命が出る角度。相手の正面からの片側の度 |
+| `critical_face_angle` | 数 | ロックオンしていない相手に致命が出る、主人公の正面からの片側の度 |
+| `critical_height` | 数 | 2 体の足元の高さの差がこれを超えると出ない m |
+| `critical_align_time` | 数 | 位置と向きを合わせ終わる時刻。刃が入る 0.48 秒より前にする |
 | `critical_hit_time` | 数 | crit_front と crit_back で刺さる時刻 |
+| `critical_pull_time` | 数 | 同じく、刃先が体から抜ける時刻。抜く音は `audio_mix.json` の `pull_delay`（刺さってからの秒。停止の秒を含む） |
 | `backstab_angle` | 数 | 相手の真後ろからの片側の度 |
 | `backstab_range` | 数 | 背後攻撃が届く距離 m |
 | `hurt_cancel_dodge` | 数 | 軽いよろけから回避できる時刻 |
@@ -240,6 +244,11 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `lock_turn_speed` | 数 | 相手へ向き直る速さの上限 度/秒 |
 | `lock_near` | [a, b] | 相手が x まで近いと `lock_near_speed`、y から先は `lock_turn_speed` まで m |
 | `lock_near_speed` | 数 | 近い相手へ向き直る速さの上限 度/秒 |
+| `critical_distance` | 数 | 致命の間の、注視点からの距離 m |
+| `critical_fov` | 数 | 致命の間の、縦の視野角 |
+| `critical_angle` | 数 | 真後ろと真正面からこの角度の中にいれば、横へ回り込む |
+| `critical_shift` | 数 | 致命の間、注視点を相手の側へ寄せる m |
+| `critical_time` | 数 | 寄るとき・戻るときの、ならす強さ 秒 |
 | `lock_range` | 数 | ロックオンできる距離 m |
 | `lock_angle` | 数 | 画面の中央からの角度 |
 | `lock_center_weight` | 数 | 選ぶ点数のうち、画面の中央に近いことの割合。残りは距離の近さ |
@@ -375,6 +384,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `guard_chance` | 数 | 既定 0.0 | 正面の軽攻撃を防ぐ確率。盾を持つ敵だけ |
 | `flinches` | 真偽 | 既定 true | 軽い攻撃でひるむか |
 | `critical_range` | 数 | 既定 1.9 | 正面の致命が届く距離 m |
+| `critical_gap` | [a, b] | 既定 [1.1, 0.9] | 致命の間の、2 体の体の中心の間 m。a = 正面、b = 背後 |
 | `can_backstab` | 真偽 | 既定 true | 背後攻撃を受けるか |
 | `back_mult` | 数 | 既定 1.0 | 背後からの通常攻撃の倍率 |
 | `hit_fx` | ID | 既定 "splash" | 当たったときの効果。塩の敵は salt_burst |
@@ -408,13 +418,14 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `deceleration` | 数 | m/s² |
 | `push_light` | [a, b] | ひるみで押される [距離 m, 秒] |
 | `push_heavy` | [a, b] | 重い攻撃・崩れ・死亡 |
+| `critical_down` | 数 | 致命に耐えた敵が、倒れてから起き始めるまでの秒 |
 | `pace_spread` | 数 | 個体ごとの速さの違い。0.1 = ±10% |
 | `voice_interval` | [a, b] | 気づいていない敵の気配の音の間隔 秒 |
 | `rest_range` | [a, b] | 気づいていない敵は、主人公が y より遠いと休み、x より近いと起きる m |
 
 ## BossData — `data/bosses.json` のボス 1 体
 
-`EnemyData` のキーも全部使える。ただし `health`・`poise`・`moves`・`wait` は `phases` の中に書く。既定が違うのは `critical_range` 2.6、`can_backstab` false、`back_mult` 1.2。必須は `name`、`walk_speed`、`run_speed`、`height`、`echoes`、`phases`。
+`EnemyData` のキーも全部使える。ただし `health`・`poise`・`moves`・`wait` は `phases` の中に書く。既定が違うのは `critical_range` 2.6、`critical_gap` [1.6, 0.9]、`can_backstab` false、`back_mult` 1.2。必須は `name`、`walk_speed`、`run_speed`、`height`、`echoes`、`phases`。
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|
@@ -438,7 +449,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## FeelData — `data/feel.json` の 1 種類
 
-種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical` `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。
+種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|

@@ -52,7 +52,11 @@
     "parry_cancel": 0.55,
     "parry_success_cancel": 0.3,
     "critical_angle": 45.0,
+    "critical_face_angle": 60.0,
+    "critical_height": 0.3,
+    "critical_align_time": 0.3,
     "critical_hit_time": 0.55,
+    "critical_pull_time": 1.24,
     "backstab_angle": 50.0,
     "backstab_range": 1.4,
 

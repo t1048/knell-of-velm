@@ -136,6 +136,31 @@ func find_target(wish: Vector3) -> ActorBase:
 	return best
 
 
+## 致命か背後攻撃を出せる相手。ロックオン中の相手が先。その相手に出せなければ、いちばん正面に近い相手。
+func find_critical() -> ActorBase:
+	var locked := _player.get_lock_target()
+	if locked != null and _player.can_critical(locked):
+		return locked
+	var best: ActorBase = null
+	var best_angle := deg_to_rad(_tuning.critical_face_angle)
+	for node: Node in get_tree().get_nodes_in_group(LOCKABLE):
+		var other := node as ActorBase
+		if other == null or other == locked:
+			continue
+		var gap := other.global_position - _player.global_position
+		gap.y = 0.0
+		if _player.get_facing().angle_to(gap) <= best_angle and _player.can_critical(other):
+			best = other
+			best_angle = _player.get_facing().angle_to(gap)
+	return best
+
+
+## 相手の軽減の前。
+func get_critical_damage(kind: Defs.CriticalKind) -> float:
+	var share := DataDB.get_growth().backstab_mult if kind == Defs.CriticalKind.BACK else 1.0
+	return get_power() * _weapon.critical * share
+
+
 ## 武器の攻撃力（combat.md 1 章）。
 func get_power() -> float:
 	return GameState.get_attack_power(_weapon.id)

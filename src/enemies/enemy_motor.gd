@@ -139,6 +139,13 @@ func start_shove(direction: Vector3, push: Vector2) -> void:
 	_shove_length = push.y
 
 
+## 決まった速度で動く（致命の位置合わせ）。
+func glide(velocity: Vector3, delta: float) -> void:
+	_body.velocity.x = velocity.x
+	_body.velocity.z = velocity.z
+	_finish(delta)
+
+
 func shove(delta: float) -> void:
 	if _shove_time >= _shove_length:
 		_drive(Vector3.ZERO, delta)

@@ -59,6 +59,13 @@ var lock_turn_speed: float = 240.0  ## 相手へ向き直る速さの上限 度/
 var lock_near: Vector2 = Vector2(0.6, 1.8)  ## 相手が x まで近いと lock_near_speed、y から先は lock_turn_speed まで m
 var lock_near_speed: float = 100.0  ## 近い相手へ向き直る速さの上限 度/秒
 
+## 致命の間
+var critical_distance: float = 3.0  ## 注視点からの距離 m
+var critical_fov: float = 56.0
+var critical_angle: float = 50.0  ## 真後ろと真正面からこの角度の中にいれば、横へ回り込んで刃を見せる
+var critical_shift: float = 0.45  ## 注視点を相手の側へ寄せる m
+var critical_time: float = 0.28  ## 寄るとき・戻るときの、ならす強さ 秒
+
 ## 相手の選び方と、外れる規則
 var lock_range: float = 18.0
 var lock_angle: float = 40.0  ## 画面の中央からの角度

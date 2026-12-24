@@ -17,11 +17,15 @@ var _next: int = 0  ## 次に、休ませるかを調べる敵
 
 func _ready() -> void:
 	Events.hit_landed.connect(_on_hit_landed)
+	Events.critical_landed.connect(_on_critical_landed)
 	_match_map()
 
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	var player := Game.get_player()
+	if player != null and player.is_in_critical():
+		_last_start = _clock  # 致命の間と、その後の attack_gap 秒は、誰も技を始めない
 	if not _enemies.is_empty():
 		_next = (_next + 1) % _enemies.size()
 		_update_rest(_enemies[_next])
@@ -128,10 +132,18 @@ func get_awake_count() -> int:
 ## 戦いの音。走りと同じ距離まで届く。壁越しは半分。
 func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 	var player := Game.get_player()
-	if player == null or not player.is_alive() or hit.attacker != player and result.target != player:
-		return
+	if player != null and player.is_alive() and (hit.attacker == player or result.target == player):
+		_spread_noise(player, result.target)
+
+
+func _on_critical_landed(attacker: ActorBase, target: ActorBase, _kind: Defs.CriticalKind) -> void:
+	if attacker is Player:
+		_spread_noise(attacker as Player, target)
+
+
+func _spread_noise(player: Player, target: ActorBase) -> void:
 	for enemy: EnemyBase in _enemies:
-		if enemy == result.target or not _can_listen(enemy):
+		if enemy == target or not _can_listen(enemy):
 			continue
 		var reach := enemy.get_enemy_data().hear_run
 		var distance := enemy.global_position.distance_to(player.global_position)

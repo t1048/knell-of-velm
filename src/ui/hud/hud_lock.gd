@@ -1,7 +1,7 @@
 class_name HudLock
 extends Control
 ## ロックオンの印（docs/design/ui.md 5.2）。外の輪の残りが相手の体力、内の輪が相手の体幹。
-## 相手が崩れると、輪が 4 つに割れて開き、右に軽攻撃の絵が出る。
+## 相手が崩れると、輪が 4 つに割れて開く。右の軽攻撃の絵は、今押せば致命か背後攻撃が出るときだけ出る。
 
 const RADIUS := 24.0  ## 直径 52 px の輪の、線の中央
 const WIDTH := 4.0
@@ -24,6 +24,7 @@ var _lost: float = 1.0
 var _lost_wait: float = 0.0
 var _poise: float = 1.0
 var _open: float = 0.0
+var _prompt: float = 0.0  ## 軽攻撃の絵の濃さ
 var _icon := GlyphIcon.new()
 
 
@@ -53,8 +54,8 @@ func advance(hidden_now: bool, delta: float) -> void:
 		_read(delta)
 	modulate.a = move_toward(modulate.a, 1.0 if shown else 0.0, delta / FADE)
 	visible = modulate.a > 0.0
-	_icon.visible = _open > 0.0
-	_icon.modulate.a = _open
+	_icon.visible = _prompt > 0.0
+	_icon.modulate.a = _prompt
 	_icon.position = _at + Vector2(RADIUS + OPEN_GAP + 14.0, -ICON_HEIGHT * 0.5)
 	queue_redraw()
 
@@ -68,6 +69,7 @@ func _begin(target: ActorBase, at: Vector2) -> void:
 	_ratio = _get_ratio(target.get_node_or_null(^"Health") as Health)
 	_lost = _ratio
 	_open = 0.0
+	_prompt = 0.0
 
 
 func _read(delta: float) -> void:
@@ -83,6 +85,9 @@ func _read(delta: float) -> void:
 	if poise != null and poise.get_maximum() > 0.0:
 		_poise = poise.get_current() / poise.get_maximum()
 	_open = move_toward(_open, 1.0 if _poise <= 0.0 else 0.0, delta / OPEN_TIME)
+	var player := Game.get_player()
+	var ready := player != null and player.can_critical(_target)
+	_prompt = move_toward(_prompt, 1.0 if ready else 0.0, delta / FADE)
 
 
 func _get_ratio(health: Health) -> float:

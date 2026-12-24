@@ -17,6 +17,8 @@ const ATTACK := &"attack"
 const RECOVER := &"recover"
 const HURT := &"hurt"
 const STAGGER := &"stagger"  ## 体幹の崩れと、受け流された後
+const CRITICAL := &"critical"  ## 致命を受けている
+const DOWN := &"down"  ## 致命に耐えて倒れている・起き上がる
 const SEARCH := &"search"
 const RETURN := &"return"
 const DEATH := &"death"
@@ -24,6 +26,7 @@ const DEATH := &"death"
 const LOCKABLE := &"lockable"
 const CORPSE_MASK := 0b11  ## 倒れた体が触れるのは床だけ: world と world_low
 const BACK_ANGLE := 60.0  ## 攻撃の向きと自分の前の差がこれ以内なら、背後から受けた。度
+const NO_BACKSTAB: Array[StringName] = [ATTACK, ALERT, HURT, DORMANT, WAKE, DOWN]  ## 背後攻撃が出ない状態
 const CUE_UNGUARDABLE := &"cue_unguardable"
 
 @export var region_scale_id: StringName  ## data/regions.json の倍率。空なら等倍
@@ -290,6 +293,66 @@ func _mitigate(hit: HitData) -> float:
 		cut = _data.cut_fire
 	var from_back := rad_to_deg(get_facing().angle_to(hit.direction)) <= BACK_ANGLE
 	return hit.damage * (1.0 - cut) * (_data.back_mult if from_back else 1.0)
+
+
+# --- 致命と背後攻撃（combat.md 7 章） ---
+
+func is_in_critical() -> bool:
+	return get_state() == CRITICAL
+
+
+func _is_untouchable() -> bool:
+	return is_in_critical()
+
+
+## 距離と角度だけで決まる分を先に見て、当てはまるときだけ、2 体が立つ所を調べる。
+func get_critical_kind(attacker: ActorBase) -> Defs.CriticalKind:
+	if not is_alive() or is_in_critical() or is_resting() or not _motor.is_grounded():
+		return Defs.CriticalKind.NONE
+	var tuning := DataDB.get_player()
+	var gap := attacker.global_position - global_position
+	gap.y = 0.0
+	var angle := rad_to_deg(get_facing().angle_to(gap)) if gap.length_squared() > 0.0001 else 0.0
+	var kind := Defs.CriticalKind.NONE
+	if is_staggered() and gap.length() <= _data.critical_range and angle <= tuning.critical_angle:
+		kind = Defs.CriticalKind.FRONT
+	elif _data.can_backstab and gap.length() <= tuning.backstab_range and 180.0 - angle <= tuning.backstab_angle \
+			and not NO_BACKSTAB.has(get_state()):
+		kind = Defs.CriticalKind.BACK
+	if kind != Defs.CriticalKind.NONE and find_critical_stage(attacker, kind) == null:
+		return Defs.CriticalKind.NONE
+	return kind
+
+
+func find_critical_stage(attacker: ActorBase, kind: Defs.CriticalKind) -> CriticalStage:
+	return CriticalStage.find(attacker, self, kind,
+			_data.critical_gap.x if kind == Defs.CriticalKind.FRONT else _data.critical_gap.y)
+
+
+func begin_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void:
+	var stage := find_critical_stage(attacker, kind)
+	if stage != null and is_alive():
+		_machine.force(CRITICAL, {"attacker": attacker, "kind": kind, "damage": damage, "stage": stage})
+
+
+## 刃が刺さり切った。
+func take_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void:
+	_take_critical(attacker, kind, damage)
+	if is_alive():
+		_brain.notice(attacker, &"hit")
+
+
+## 刃が抜けた。attacker は、もういなければ null。体力が尽きていれば、ここで倒れる。
+func release_critical(attacker: ActorBase, kind: Defs.CriticalKind) -> void:
+	if attacker != null:
+		_release_critical(attacker, kind)
+	if not is_alive():
+		_motor.start_shove(Vector3.ZERO, Vector2.ZERO)
+		died.emit(self)
+
+
+func restore_collision() -> void:
+	collision_mask = _mask
 
 
 func _on_hit_received(hit: HitData, result: HitResult) -> void:

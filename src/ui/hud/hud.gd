@@ -40,6 +40,7 @@ func _ready() -> void:
 	UiStyle.place(_echoes, HudEchoes.RECT, Vector2(1.0, 0.0))
 	Events.player_spawned.connect(_on_player_spawned)
 	Events.hit_landed.connect(_on_hit_landed)
+	Events.critical_landed.connect(_on_critical_landed)
 	Events.boss_started.connect(func(_who: BossBase) -> void: _boss = true)
 	Events.boss_ended.connect(func(_id: StringName, _won: bool) -> void: _boss = false)
 	Events.echoes_changed.connect(_on_echoes_changed)
@@ -145,6 +146,12 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 		_fight = FIGHT_HOLD
 	if mine and result.damage_dealt > 0.0:
 		_foes.note_hit(result.target, result.damage_dealt)
+
+
+func _on_critical_landed(attacker: ActorBase, target: ActorBase, _kind: Defs.CriticalKind) -> void:
+	if attacker is Player:
+		_fight = FIGHT_HOLD
+		_foes.note_hit(target, 0.0)
 
 
 func _on_echoes_changed(total: int, delta: int) -> void:

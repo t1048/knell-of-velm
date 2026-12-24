@@ -55,13 +55,17 @@ var combo_reset: float = 0.8  ## 空くと 1 段目から
 var charge_min: float = 0.4  ## これ以上溜めると charged_mult と charged_poise が効く
 var lock_stop_distance: float = 0.9  ## ロックオン中の前進が止まる、相手の手前 m
 
-## 受け流しと致命（正面の致命が届く距離は EnemyData.critical_range）
+## 受け流しと致命（正面の致命が届く距離は EnemyData.critical_range、2 体の間合いは EnemyData.critical_gap）
 var parry_window: Vector2 = Vector2(0.08, 0.28)
 var parry_angle: float = 60.0
 var parry_cancel: float = 0.55  ## 失敗のとき、次へ移れる時刻
 var parry_success_cancel: float = 0.3  ## 成功のとき、攻撃できる時刻
 var critical_angle: float = 45.0
+var critical_face_angle: float = 60.0  ## ロックオンしていない相手は、主人公の正面からこの片側の度までに出る
+var critical_height: float = 0.3  ## 2 体の足元の高さの差がこれを超えると出ない m
+var critical_align_time: float = 0.3  ## 位置と向きを合わせ終わる時刻
 var critical_hit_time: float = 0.55  ## crit_front と crit_back で刺さる時刻
+var critical_pull_time: float = 1.24  ## 同じく、刃先が体から抜ける時刻
 var backstab_angle: float = 50.0  ## 相手の真後ろからの片側の度
 var backstab_range: float = 1.4
 

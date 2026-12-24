@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://src/player/states/guard_break.gd" id="22_guard_break"]
 [ext_resource type="Script" path="res://src/player/states/hurt.gd" id="23_hurt"]
 [ext_resource type="Script" path="res://src/player/states/death.gd" id="24_death"]
+[ext_resource type="Script" path="res://src/player/states/critical.gd" id="25_critical"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
@@ -97,6 +98,9 @@ script = ExtResource("12_dodge")
 
 [node name="attack" type="Node" parent="StateMachine"]
 script = ExtResource("17_attack")
+
+[node name="critical" type="Node" parent="StateMachine"]
+script = ExtResource("25_critical")
 
 [node name="parry" type="Node" parent="StateMachine"]
 script = ExtResource("20_parry")
