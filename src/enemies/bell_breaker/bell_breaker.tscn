@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://src/enemies/bell_breaker/bell_breaker.gd" id="2_breaker"]
+[ext_resource type="Script" path="res://src/enemies/bell_breaker/breaker_brain.gd" id="3_brain"]
+[ext_resource type="Script" path="res://src/enemies/bell_breaker/breaker_attack.gd" id="4_attack"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="5_hitbox"]
+[ext_resource type="Script" path="res://src/bosses/boss_glow.gd" id="6_glow"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.45
+height = 2.4
+
+[sub_resource type="CapsuleShape3D" id="Capsule_hurt"]
+radius = 0.55
+height = 2.4
+
+[sub_resource type="CapsuleShape3D" id="Capsule_maul"]
+radius = 0.3
+height = 1.2
+
+[node name="BellBreaker" instance=ExtResource("1_enemy")]
+script = ExtResource("2_breaker")
+actor_id = &"bell_breaker"
+lock_height = 1.6
+
+[node name="Collision" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("Capsule_body")
+
+[node name="Shape" parent="Hurtbox" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+shape = SubResource("Capsule_hurt")
+
+[node name="maul" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+editor_description = "槌の頭と、その手前の柄。値は tools/blender/bell_breaker_attacks.py の HITBOX と同じ。懐（1.55 m より近く）には届かない"
+script = ExtResource("5_hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+shape = SubResource("Capsule_maul")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="Brain" parent="." index="5"]
+script = ExtResource("3_brain")
+
+[node name="attack" parent="StateMachine" index="7"]
+script = ExtResource("4_attack")
+
+[node name="Glow" type="Node" parent="."]
+script = ExtResource("6_glow")
+materials = Array[StringName]([&"bell_crack"])

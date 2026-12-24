@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://src/main/test_room.gd" id="1_room"]
 [ext_resource type="Script" path="res://src/main/test_dark.gd" id="1_dark"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="2_director"]
-[ext_resource type="PackedScene" path="res://src/main/lock_dummy.tscn" id="3_dummy"]
 [ext_resource type="Script" path="res://src/enemies/enemy_spawn.gd" id="4_spawn"]
 [ext_resource type="NavigationMesh" path="res://src/main/test_room_nav.tres" id="5_nav"]
 [ext_resource type="PackedScene" path="res://src/world/objects/inscription.tscn" id="s_slab"]
@@ -111,12 +110,6 @@ size = Vector3(8, 1, 8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8x1x8"]
 size = Vector3(8, 1, 8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_1x10x34"]
-size = Vector3(1, 10, 34)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_1x10x34"]
-size = Vector3(1, 10, 34)
 
 [sub_resource type="BoxMesh" id="BoxMesh_28x10x1"]
 size = Vector3(28, 10, 1)
@@ -310,6 +303,126 @@ size = Vector3(20, 6, 20)
 [sub_resource type="PlaneMesh" id="PlaneMesh_basin"]
 size = Vector2(20, 4)
 
+[sub_resource type="BoxMesh" id="BoxMesh_g_WallWestNorth"]
+size = Vector3(1, 10, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_WallWestNorth"]
+size = Vector3(1, 10, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_WallWestSouth"]
+size = Vector3(1, 10, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_WallWestSouth"]
+size = Vector3(1, 10, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_WallWestOver"]
+size = Vector3(1, 4.2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_WallWestOver"]
+size = Vector3(1, 4.2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantPassage"]
+size = Vector3(7, 1, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantPassage"]
+size = Vector3(7, 1, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantPassageN"]
+size = Vector3(5, 6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantPassageN"]
+size = Vector3(5, 6, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantPassageS"]
+size = Vector3(5, 6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantPassageS"]
+size = Vector3(5, 6, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantPassageRoof"]
+size = Vector3(5, 0.6, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantPassageRoof"]
+size = Vector3(5, 0.6, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantFloor"]
+size = Vector3(17, 1, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantFloor"]
+size = Vector3(17, 1, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantWest"]
+size = Vector3(1, 9, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantWest"]
+size = Vector3(1, 9, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantNorth"]
+size = Vector3(18, 9, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantNorth"]
+size = Vector3(18, 9, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantSouth"]
+size = Vector3(18, 9, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantSouth"]
+size = Vector3(18, 9, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantEastNorth"]
+size = Vector3(1, 9, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantEastNorth"]
+size = Vector3(1, 9, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantEastSouth"]
+size = Vector3(1, 9, 7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantEastSouth"]
+size = Vector3(1, 9, 7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantEastOver"]
+size = Vector3(1, 3.2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantEastOver"]
+size = Vector3(1, 3.2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantLowRoof"]
+size = Vector3(5, 0.6, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantLowRoof"]
+size = Vector3(5, 0.6, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantStage"]
+size = Vector3(6, 1.6, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantStage"]
+size = Vector3(6, 1.6, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantStair1"]
+size = Vector3(4, 0.32, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantStair1"]
+size = Vector3(4, 0.32, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantStair2"]
+size = Vector3(4, 0.64, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantStair2"]
+size = Vector3(4, 0.64, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantStair3"]
+size = Vector3(4, 0.96, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantStair3"]
+size = Vector3(4, 0.96, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g_GiantStair4"]
+size = Vector3(4, 1.28, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g_GiantStair4"]
+size = Vector3(4, 1.28, 0.45)
+
 [node name="TestRoom" type="Node3D"]
 script = ExtResource("1_room")
 region_id = &"test_room"
@@ -424,17 +537,245 @@ material_override = SubResource("ShaderMaterial_steep")
 [node name="Shape" type="CollisionShape3D" parent="Geometry/PitBottom"]
 shape = SubResource("BoxShape3D_8x1x8")
 
-[node name="WallWest" type="StaticBody3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 4, -8)
+[node name="WallWestNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 4, -11)
 collision_mask = 0
 metadata/surface = &"stone"
 
-[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWest"]
-mesh = SubResource("BoxMesh_1x10x34")
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWestNorth"]
+mesh = SubResource("BoxMesh_g_WallWestNorth")
 material_override = SubResource("ShaderMaterial_wall")
 
-[node name="Shape" type="CollisionShape3D" parent="Geometry/WallWest"]
-shape = SubResource("BoxShape3D_1x10x34")
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallWestNorth"]
+shape = SubResource("BoxShape3D_g_WallWestNorth")
+
+[node name="WallWestSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 4, 8)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWestSouth"]
+mesh = SubResource("BoxMesh_g_WallWestSouth")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallWestSouth"]
+shape = SubResource("BoxShape3D_g_WallWestSouth")
+
+[node name="WallWestOver" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 6.9, 5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/WallWestOver"]
+mesh = SubResource("BoxMesh_g_WallWestOver")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/WallWestOver"]
+shape = SubResource("BoxShape3D_g_WallWestOver")
+
+[node name="GiantPassage" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -0.5, 5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantPassage"]
+mesh = SubResource("BoxMesh_g_GiantPassage")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantPassage"]
+shape = SubResource("BoxShape3D_g_GiantPassage")
+
+[node name="GiantPassageN" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 2.5, 2.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantPassageN"]
+mesh = SubResource("BoxMesh_g_GiantPassageN")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantPassageN"]
+shape = SubResource("BoxShape3D_g_GiantPassageN")
+
+[node name="GiantPassageS" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 2.5, 7.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantPassageS"]
+mesh = SubResource("BoxMesh_g_GiantPassageS")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantPassageS"]
+shape = SubResource("BoxShape3D_g_GiantPassageS")
+
+[node name="GiantPassageRoof" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 5.1, 5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantPassageRoof"]
+mesh = SubResource("BoxMesh_g_GiantPassageRoof")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantPassageRoof"]
+shape = SubResource("BoxShape3D_g_GiantPassageRoof")
+
+[node name="GiantFloor" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, -0.5, 5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantFloor"]
+mesh = SubResource("BoxMesh_g_GiantFloor")
+material_override = SubResource("ShaderMaterial_floor")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantFloor"]
+shape = SubResource("BoxShape3D_g_GiantFloor")
+
+[node name="GiantWest" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 3.5, 5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantWest"]
+mesh = SubResource("BoxMesh_g_GiantWest")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantWest"]
+shape = SubResource("BoxShape3D_g_GiantWest")
+
+[node name="GiantNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 3.5, -4.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantNorth"]
+mesh = SubResource("BoxMesh_g_GiantNorth")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantNorth"]
+shape = SubResource("BoxShape3D_g_GiantNorth")
+
+[node name="GiantSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 3.5, 14.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantSouth"]
+mesh = SubResource("BoxMesh_g_GiantSouth")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantSouth"]
+shape = SubResource("BoxShape3D_g_GiantSouth")
+
+[node name="GiantEastNorth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 3.5, -0.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantEastNorth"]
+mesh = SubResource("BoxMesh_g_GiantEastNorth")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantEastNorth"]
+shape = SubResource("BoxShape3D_g_GiantEastNorth")
+
+[node name="GiantEastSouth" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 3.5, 10.5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantEastSouth"]
+mesh = SubResource("BoxMesh_g_GiantEastSouth")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantEastSouth"]
+shape = SubResource("BoxShape3D_g_GiantEastSouth")
+
+[node name="GiantEastOver" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.5, 6.4, 5)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantEastOver"]
+mesh = SubResource("BoxMesh_g_GiantEastOver")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantEastOver"]
+shape = SubResource("BoxShape3D_g_GiantEastOver")
+
+[node name="GiantLowRoof" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 3.6, 0)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantLowRoof"]
+mesh = SubResource("BoxMesh_g_GiantLowRoof")
+material_override = SubResource("ShaderMaterial_wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantLowRoof"]
+shape = SubResource("BoxShape3D_g_GiantLowRoof")
+
+[node name="GiantStage" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.8, 11)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantStage"]
+mesh = SubResource("BoxMesh_g_GiantStage")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantStage"]
+shape = SubResource("BoxShape3D_g_GiantStage")
+
+[node name="GiantStair1" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.16, 6.425)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantStair1"]
+mesh = SubResource("BoxMesh_g_GiantStair1")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantStair1"]
+shape = SubResource("BoxShape3D_g_GiantStair1")
+
+[node name="GiantStair2" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.32, 6.875)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantStair2"]
+mesh = SubResource("BoxMesh_g_GiantStair2")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantStair2"]
+shape = SubResource("BoxShape3D_g_GiantStair2")
+
+[node name="GiantStair3" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.48, 7.325)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantStair3"]
+mesh = SubResource("BoxMesh_g_GiantStair3")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantStair3"]
+shape = SubResource("BoxShape3D_g_GiantStair3")
+
+[node name="GiantStair4" type="StaticBody3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.64, 7.775)
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Mesh" type="MeshInstance3D" parent="Geometry/GiantStair4"]
+mesh = SubResource("BoxMesh_g_GiantStair4")
+material_override = SubResource("ShaderMaterial_step")
+
+[node name="Shape" type="CollisionShape3D" parent="Geometry/GiantStair4"]
+shape = SubResource("BoxShape3D_g_GiantStair4")
 
 [node name="WallEastNorth" type="StaticBody3D" parent="Geometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 4, -19.5)
@@ -882,12 +1223,12 @@ script = ExtResource("4_spawn")
 enemy_id = &"lantern_bearer"
 spawn_id = &"test.spawn.lantern_01"
 
-[node name="LockDummies" type="Node3D" parent="."]
-editor_description = "防げない攻撃（赤橙の光）を確かめるための仮の相手。防げない技を持つ敵（ENM-5）が来たら消す"
-
-[node name="Still" parent="LockDummies" instance=ExtResource("3_dummy")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -8.5, 0, 5)
-attacks = true
+[node name="Breaker1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 0, 5)
+script = ExtResource("4_spawn")
+enemy_id = &"bell_breaker"
+spawn_id = &"test.spawn.breaker_01"
+region_scale_id = &"a_shore"
 
 [node name="Interactables" type="Node3D" parent="."]
 editor_description = "使える物の見本。綱（Rope）だけが仮。本物ができたら、それと src/main/samples/ を消す"

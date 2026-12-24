@@ -36,7 +36,7 @@
       "track_until": 0.55,
       "damage": 90.0, "poise": 45.0, "guard_stamina": 35.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.06,
-      "range": [0.0, 2.2], "angle": 180.0, "weight_ai": 0.9, "cooldown": 3.0,
+      "range": [0.0, 2.2], "angle": 180.0, "weight_ai": 0.9, "cooldown": 2.5,
       "events": [[0.0, "sfx", "breaker_windup"], [0.7, "strike", "foot"], [0.7, "sfx", "slam_ground"], [1.5, "foot", "L"]]
     },
     "atk_toll": {
@@ -44,7 +44,7 @@
       "track_until": 0.9,
       "damage": 60.0, "damage_type": "resonance", "poise": 90.0, "guard_stamina": 0.0,
       "guardable": false, "parryable": false, "weight": "heavy", "hit_stop": 0.05,
-      "range": [0.0, 5.0], "angle": 180.0, "weight_ai": 0.5, "cooldown": 9.0,
+      "range": [0.0, 5.4], "angle": 180.0, "weight_ai": 0.5, "cooldown": 9.0,
       "events": [[0.0, "sfx", "breaker_windup"], [0.05, "glow", "on"], [1.2, "strike", "bell"], [1.2, "sfx", "breaker_toll"], [1.4, "glow", "off"]]
     }
   },

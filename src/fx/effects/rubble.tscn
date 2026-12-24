@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/fx/fx_effect.gd" id="effect"]
+[ext_resource type="Shader" path="res://assets/fx/burst.gdshader" id="burst"]
+[ext_resource type="Shader" path="res://assets/fx/burst_draw.gdshader" id="burst_draw"]
+
+[sub_resource type="ShaderMaterial" id="move"]
+render_priority = 0
+shader = ExtResource("burst")
+shader_parameter/speed = Vector2(2.2, 5.0)
+shader_parameter/spread = 82.0
+shader_parameter/radius = 0.4
+shader_parameter/gravity = 7.0
+shader_parameter/drag = 2.6
+shader_parameter/life = Vector2(0.5, 1.0)
+shader_parameter/size = Vector2(0.03, 0.08)
+shader_parameter/grow = 1.8
+shader_parameter/puff_share = 0.55
+shader_parameter/puff_size = Vector2(0.5, 0.95)
+shader_parameter/puff_speed = 0.55
+shader_parameter/puff_gravity = -0.03
+
+[sub_resource type="ShaderMaterial" id="draw"]
+render_priority = 0
+shader = ExtResource("burst_draw")
+shader_parameter/tint = Color(0.62, 0.69, 0.7, 1)
+shader_parameter/tint_end = Color(0.4, 0.48, 0.51, 1)
+shader_parameter/energy = 0.9
+shader_parameter/opacity = 0.5
+shader_parameter/puff_opacity = 0.42
+shader_parameter/softness = 0.5
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("draw")
+
+[node name="Rubble" type="Node3D"]
+script = ExtResource("effect")
+pool_size = 2
+seconds = 1.05
+
+[node name="Burst" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+interpolate = false
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+process_material = SubResource("move")
+draw_pass_1 = SubResource("quad")
