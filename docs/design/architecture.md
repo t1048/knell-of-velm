@@ -567,14 +567,24 @@ func set_music_layer(layer: int, fade: float = 1.0) -> void                # 沈
 func set_ambience(id: StringName, fade: float = 2.0) -> void
 func duck_music(db: float, seconds: float) -> void                         # 鐘の音を立てる
 func stop_all() -> void                                                    # 終了前に必ず呼ぶ
+func start_loop(id: StringName, owner_node: Node3D) -> void                # owner_node に付いて鳴り続ける
+func stop_loop(id: StringName, owner_node: Node3D) -> void
+func set_hit_chime(active: bool) -> void                                   # 清鐘の間、命中に澄んだ音を重ねる
+
+class_name AmbienceZone extends Area3D                 # 部屋の響き・屋内・環境音と曲の切り替え
+@export var room: StringName                           # data/audio_mix.json の rooms
+@export var indoor: bool
+@export var changes_place: bool                        # true なら下の 2 つに替える
+@export var ambience: StringName
+@export var music: StringName
 
 class_name FootstepPlayer extends Node3D               # AnimDriver の events から鳴らす
 func step(foot: StringName) -> void                    # 足元の Surface を調べて選ぶ
 ```
 
-- バス: `Master` → `Music`・`SFX`・`Ambience`・`UI`。ID と実ファイルの対応は `data/sounds.json` と `data/music.json`。
+- バス: `Master` → `Music`・`SFX`（→ `Room`。3D の音と響き）・`Ambience`・`UI`。ID と実ファイルの対応は `data/sounds.json` と `data/music.json`、混ぜ方の値は `data/audio_mix.json`。この 3 つは `DataDB` でなく `src/audio/sound_library.gd` が読む。
 - 無い ID は `push_warning` を 1 回だけ出し、無音で続ける（音の完成を待たずに製造できる）。
-- 命中・受け流し・灯鐘の音は、`AudioManager` が `Events` を聞いて鳴らす。武器の振りと足音は `AnimDriver.action_event` から鳴らす。
+- 命中・受け流し・灯鐘の音は、`AudioManager` が `Events` を聞いて鳴らす。武器の振りと足音は `AnimDriver.action_event` から鳴らす（主人公の全部と敵の足音は `AudioManager` が自動でつなぐ。敵の振り・声は `EnemyBase`）。
 
 ### 5.8 セーブと進行（`src/autoload/`・`src/save/`、担当 SAV）
 
@@ -664,7 +674,7 @@ func set_open(open: bool, instant: bool) -> void
 class_name EchoPool extends Interactable               # 響き溜まり
 class_name KillZone extends Area3D                     # 落下死
 class_name RegionGate extends Node3D                   # 区域の境（11 章）
-class_name AmbienceZone extends Area3D                 # 区域名の表示・環境音・曲の切り替え
+# AmbienceZone は 5.7
 class_name FinalChoice extends Interactable            # 結末
 @export var ending_id: StringName
 ```
@@ -842,7 +852,7 @@ signal ending_started(ending_id: StringName)
 | `data/regions.json` | 区域の倍率・曲・シーンのパス | CORE-7 が作り WLD が更新 |
 | `data/items.json`、`data/shop.json` | 道具の名前・説明、売り物 | DOC-2 の内容を SAV-3 が入れる |
 | `data/text/ui.json`、`dialogue.json`、`notes.json` | 文言 | DOC-2 の内容を UI・NPC が入れる |
-| `data/sounds.json`、`data/music.json` | 音の ID とファイル | AUD |
+| `data/sounds.json`、`data/music.json`、`data/audio_mix.json` | 音の ID とファイル、混ぜ方の値 | AUD |
 
 ### 9.2 技の時刻の持ち方
 

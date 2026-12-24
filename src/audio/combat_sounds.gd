@@ -129,10 +129,11 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 			_play_on(target, &"hurt_heavy" if heavy else &"hurt_light")
 			AudioManager.play_sfx_at(&"hit_light", at, mix.under_hurt_db)
 		Defs.Outcome.HIT, Defs.Outcome.KILLED:
-			AudioManager.play_sfx_at(_contact(hit, target), at, mix.under_break_db if result.just_broken else 0.0)
+			var broke := result.just_broken and result.outcome == Defs.Outcome.HIT
+			AudioManager.play_sfx_at(_contact(hit, target), at, mix.under_break_db if broke else 0.0)
 			if _chime and hit.attacker is Player:
 				AudioManager.play_sfx_at(&"hit_clear", at)
-			if result.just_broken and result.outcome == Defs.Outcome.HIT:
+			if broke:
 				_play_on(target, &"poise_break")
 			if result.outcome == Defs.Outcome.KILLED and not target is EnemyBase:
 				_play_down(target)  # EnemyBase は enemy_died で鳴らす
