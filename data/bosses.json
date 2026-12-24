@@ -13,7 +13,7 @@
         { "on": "far", "distance": 6.0, "hold": 2.0, "moves": ["row_charge", "oar_thrust", "splash_wave"], "rest": 4.0 },
         { "on": "drink", "hold": 0.35, "moves": ["oar_shove"], "chance": 0.7 },
         { "on": "chain", "after_move": "oar_shove", "moves": ["row_away"], "chance": 0.75 },
-        { "on": "chain", "after_move": "oar_shove", "moves": ["oar_sweep", "oar_combo"], "chance": 0.9 },
+        { "on": "chain", "after_move": "oar_shove", "moves": ["oar_sweep", "oar_combo"], "chance": 1.0 },
         { "on": "chain", "after_move": "oar_combo", "moves": ["oar_slam"], "chance": 0.5, "phase": 2 }
       ],
       "intro": {
@@ -34,7 +34,7 @@
       },
       "phases": [
         {
-          "health": 3800, "poise": 280, "wait": [0.5, 1.2],
+          "health": 3800, "poise": 300, "wait": [0.5, 1.2],
           "moves": ["oar_sweep", "oar_slam", "oar_combo", "oar_thrust", "row_charge", "splash_wave", "oar_shove", "row_away"],
           "weights": { "oar_shove": 0, "row_away": 0 }
         },

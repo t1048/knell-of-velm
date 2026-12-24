@@ -79,7 +79,7 @@
     "oar_shove": {
       "clip": "oar_shove", "active": [[0.45, 0.57]], "hitbox": "butt",
       "track_until": 0.33, "lunge": [0.41, 0.57, 0.2],
-      "damage": 90.0, "poise": 60.0, "guard_stamina": 60.0,
+      "damage": 110.0, "poise": 60.0, "guard_stamina": 60.0,
       "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.05,
       "range": [0.0, 1.8], "angle": 60.0, "weight_ai": 0.6, "cooldown": 4.0,
       "events": [[0.0, "sfx", "garum_voice"], [0.42, "sfx", "swing_oar"], [0.53, "foot", "L"], [0.78, "foot", "R"], [1.09, "foot", "L"]]
