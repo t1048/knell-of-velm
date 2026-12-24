@@ -19,7 +19,9 @@ raw = open(os.path.join(DIR, ID + ".glb"), "rb").read()
 n = struct.unpack_from("<I", raw, 12)[0]
 doc, blob = json.loads(raw[20:20 + n]), raw[28 + n:]
 info = json.load(open(os.path.join(DIR, ID + "_clips.json"), encoding="utf8"))
-want = json.load(open(os.path.join(ROOT, "data", "moves", ID + ".json"), encoding="utf8"))["clips"]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kov.clips import times  # noqa: E402
+want = times(ID)["clips"]          # data/moves/<ID>.json。無い相手は moves_fallback.json の控え
 nodes = doc["nodes"]
 BAKE = float(re.search(r"animation/fps=(\d+)", open(os.path.join(DIR, ID + ".glb.import"), encoding="utf8").read()).group(1))
 parent = {c: i for i, nd in enumerate(nodes) for c in nd.get("children", [])}

@@ -21,6 +21,7 @@ func run(preview: Preview) -> void:
 	var first: String = (_p.info["clips"] as Dictionary).keys()[0]
 	_p.pose(first, 0.0)
 	_shore_light()
+	_report_grip(first)
 	if _wants("views"):
 		await _views()
 	if _wants("close"):
@@ -32,6 +33,18 @@ func run(preview: Preview) -> void:
 		await _scale()
 	if _wants("mist"):
 		await _mist()
+
+
+## 両手武器の確かめ: 左の握りの中心が、柄の軸 (WeaponR の +Y) から何 mm 離れ、右の握りから何 m の所にあるか。
+func _report_grip(first: String) -> void:
+	var length: float = float(_p.info["clips"][first]["length"])
+	var line: String = ""
+	for i: int in 15:
+		_p.pose(first, length * i / 14.0)
+		var at: Vector3 = _bone(&"WeaponL") - _bone(&"WeaponR")
+		var shaft: Vector3 = (_bone(&"WeaponR", Vector3.UP) - _bone(&"WeaponR")).normalized()
+		line += " %.1fs:%.1fmm@%.2fm" % [length * i / 14.0, (at - shaft * at.dot(shaft)).length() * 1000.0, at.dot(shaft)]
+	print("REPORT 左手と柄", line)
 
 
 func _wants(part: String) -> bool:
@@ -124,6 +137,9 @@ func _mist() -> void:
 	mat.uv1_scale = Vector3(40, 40, 1)
 	water.material_override = mat
 	_p.add_child(water)
+	var bed := StandardMaterial3D.new()
+	bed.albedo_color = Color(0.09, 0.10, 0.10)
+	_p.floor_mesh.material_override = bed
 	_p.set_fov(PLAY_FOV)
 	var hero: Node3D = _stand("player", Vector3.ZERO, 0.0, ["keeper_sword", "keeper_shield"])
 	var shots: Array[Image] = []
@@ -131,7 +147,7 @@ func _mist() -> void:
 		if look == 1:
 			_p.environment.fog_light_color = Color("#3E545C")
 			_p.environment.fog_depth_begin = 3.0
-			_p.environment.fog_depth_end = 34.0
+			_p.environment.fog_depth_end = 52.0
 			_p.environment.fog_depth_curve = 0.9
 			_p.environment.background_color = Color("#3E545C")
 			_p.environment.fog_density = 0.97
@@ -171,7 +187,8 @@ func _glow(lit: bool) -> void:
 				hot = base.duplicate() as BaseMaterial3D
 				hot.emission_enabled = true
 				hot.emission = DANGER
-				hot.emission_energy_multiplier = 1.6
+				hot.emission_energy_multiplier = 0.9
+				hot.albedo_color = Color(0.25, 0.25, 0.25)
 			mesh.set_surface_override_material(i, hot)
 
 

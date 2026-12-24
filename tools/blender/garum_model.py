@@ -1,6 +1,6 @@
 """渡し守ガルムの形。街から岸へ死者を運んだ渡し守。舟を失い、折れた舳先を背負って立っている。
 
-体 (Body) と大櫂 (Oar) の 2 つのメッシュ。大櫂は骨 WeaponR に付いていて、水かきだけ別の面 (素材 oar_glow)。
+体 (Body)・頭の笠と布 (Cowl)・大櫂 (Oar) の 3 つのメッシュ。画像は 1 組。大櫂は骨 WeaponR に付いていて、水かきだけ別の面 (素材 oar_glow)。
 体を起こした高さは笠の頂で約 2.65 m、背を丸めた構えで約 2.5 m。舳先の先はその上へ出る。大櫂は 4.5 m。
 """
 from functools import partial
@@ -22,7 +22,7 @@ OAR_TIP, OAR_BUTT = 3.20, -1.30       # 右手の握りから、水かきの先�
 EXTRA = {
     "coat": (cloth, dict(dark=(.012, .030, .036), light=(.046, .088, .096), wet_dark=.5, salt=.75, rough=1.0, weave=.012)),
     "coat_in": (cloth, dict(dark=(.010, .020, .024), light=(.030, .050, .056), wet_dark=.5, rough=1.0)),
-    "trousers_g": (cloth, dict(dark=(.012, .018, .021), light=(.036, .050, .055), wet_dark=.5, salt=.6, rough=1.0)),
+    "trousers_g": (cloth, dict(dark=(.016, .026, .030), light=(.056, .078, .082), wet_dark=.5, salt=.6, rough=1.0)),
     "veil": (cloth, dict(dark=(.105, .130, .126), light=(.330, .372, .352), wet_dark=.30, salt=.4, rough=1.0)),
     "wraps": (cloth, dict(dark=(.075, .090, .086), light=(.225, .250, .232), wet_dark=.42, salt=.5, rough=1.0)),
     "hide": (leather, dict(dark=(.022, .028, .028), light=(.072, .088, .084), rough=.46, stitch=False)),
@@ -85,7 +85,7 @@ def torso():
     ts = np.array([1.24, 1.32, 1.40, 1.46, 1.53, 1.60, 1.67, 1.74, 1.81, 1.88, 1.95, 2.02, 2.08, 2.13, 2.18, 2.23])
     a, z = np.meshgrid(ths, ts)
     lap = .016 * ((a > -70) & (a < 11)) * smoothstep(-70, -30, a)                       # 前の合わせ
-    f = .013 * np.sin(z * 38 + 1.8 * np.sin(np.radians(a) + .4) + 2.0 * noise2(a / 60, z * 3, 5)) * (.35 + bump(z, 1.62, .14)) + .010 * fbm(a / 50 + 9, z * 4, 3)
+    f = .021 * np.sin(z * 30 + 1.8 * np.sin(np.radians(a) + .4) + 2.0 * noise2(a / 60, z * 3, 5)) * (.35 + bump(z, 1.62, .14)) + .010 * fbm(a / 50 + 9, z * 4, 3)
     P = grid_at(TORSO, ths, ts, f + lap - .05 * smoothstep(1.33, 1.24, z))
     out = [sheet(P, "coat", True, flip=B._grid_flip(P), name="coat").weight(trunk).tint(wet=soak())]
     # 立てた襟
@@ -112,12 +112,12 @@ COL_TH = [30, 90, 150, 210, 270, 330]
 
 def skirts(rig):
     """外套の裾 (前が開く) と、革の前掛け。どちらも揺れる。"""
-    top, low = 1.40, .56
+    top, low = 1.40, .50
     for n, th in zip(COLS, COL_TH):
         d = np.array([np.sin(np.radians(th)), -np.cos(np.radians(th)), 0])
         p0 = TORSO.at(th, top, .035)
         rig.add_chain(n, "Hips", [p0 + d * .21 * f**.8 + UP * ((low - top) * f) for f in (0, .5, 1)], z=d, stiff=6.0, damp=4.6, grav=12.5, r=.04, inertia=.18, limit=80 if n[5] == "F" else 66, fold=40, lap=1)
-    coat = B.panel(rig, "coat", 15, 345, TORSO, 1.42, .60, COLS, COL_TH, [0, .5, 1], .210, 11, 57, 14, amp=.036, off=.030, seed=5, th=.010, inner_mat="coat_in", wet=False, ragged=.36, inner="strip", name="coat_skirt", strip=.3)
+    coat = B.panel(rig, "coat", 15, 345, TORSO, 1.42, .52, COLS, COL_TH, [0, .5, 1], .210, 11, 57, 14, amp=.036, off=.030, seed=5, th=.010, inner_mat="coat_in", wet=False, ragged=.36, inner="strip", name="coat_skirt", strip=.3)
     ap = B.panel(rig, "apron", -40, 40, TORSO, 1.41, .80, ["SkirtFR_", "SkirtFL_"], [-30, 30], [0, .5, 1], .055, 2, 11, 9, amp=.010, off=.020, seed=9, th=.010, wet=False, ragged=.07, inner="strip", name="apron", strip=.3)
     return [coat.tint(wet=soak(1.45, .55, .15)), ap.tint(wet=soak(1.4, .6, .2))]
 
@@ -210,7 +210,7 @@ def mino():
 
 
 # ---------------------------------------------------------------- 背負った舳先
-HULL_O, HULL_A = np.array([-.13, .225, 1.12]), norm([.27, .10, 1])
+HULL_O, HULL_A = np.array([-.235, .225, 1.14]), norm([.44, .10, 1])
 HULL_X = ortho(LEFT, HULL_A)
 HULL_N = ortho([0, 1, 0], HULL_A)
 HULL_L = 1.95
@@ -253,7 +253,7 @@ def prow(rig):
     out[0].dens = [1.0 if i < n_out else .6 for i in range(len(out[0].F))]
     # 竜骨から舳先の柱へ続く太い材。先は内へ巻いて終わる
     loc = lambda x, y, z: HULL_O + HULL_X * x + HULL_N * y + HULL_A * z
-    keel = [loc(.015, .425, -.36), loc(.004, .425, -.20)] + [hull_at(1, 0, v, .018) for v in (0, .2, .4, .56, .70, .81, .90, .965)] + [loc(0, y, HULL_L + z) for y, z in ((-.195, .10), (-.265, .23), (-.300, .35), (-.285, .45), (-.225, .505), (-.165, .475), (-.165, .425))]
+    keel = [loc(.015, .425, -.36), loc(.004, .425, -.20)] + [hull_at(1, 0, v, .018) for v in (0, .2, .4, .56, .70, .81, .90, .965)] + [loc(0, y, HULL_L + z) for y, z in ((-.195, .11), (-.270, .27), (-.315, .43), (-.305, .56), (-.235, .635), (-.155, .605), (-.150, .535))]
     keel = np.array(keel)
     r = np.array([.012, .034, .040, .040, .040, .040, .042, .044, .046, .048, .050, .050, .048, .045, .041, .036, .026])
     tan = norm(np.gradient(keel, axis=0))
@@ -383,16 +383,16 @@ def limbs(rig):
     right = [arm(.60, .104, .07, 7, 9), sheet(skin[:3], "drowned", True, flip=B._grid_flip(skin), name="arm").weight(arm_w), hand,
              thick(wrapg, .008, "wraps", True, flip=B._grid_flip(wrapg), name="wraps").weight(arm_w).tint(wet=.35)] + bands([(.16, .012), (.22, .010), (.60, -.014), (.90, .006), (.96, -.004)], "cord_g", .009, 1.0, .017)
     # 脚と、膝までの長靴
-    tr = B.limb_grid(pl, [(0, .135, .135, .140), (.15, .138, .140, .140), (.35, .122, .124, .126), (.52, .104, .104, .106), (.60, .100, .100, .112), (.72, .09, .09, .10)], lin(0, .72, 11), 12, disp=B.wrinkles(.014, [(.46, .10), (.62, .10), (.1, .1)], 3))
+    tr = B.limb_grid(pl, [(0, .145, .145, .150), (.15, .158, .160, .160), (.35, .152, .154, .156), (.48, .142, .142, .140), (.56, .146, .140, .152), (.62, .120, .116, .126), (.70, .09, .09, .10)], lin(0, .70, 13), 12, disp=B.wrinkles(.022, [(.46, .10), (.58, .08), (.1, .1)], 3))
     trs = sheet(tr, "trousers_g", True, flip=B._grid_flip(tr), name="trousers").weight(leg_w).tint(wet=soak(1.3, .4, .3))
     mini = Rig(Build(**{k: getattr(BUILD, k) / K for k in BUILD.__dataclass_fields__}))
-    bt = B.boot(mini, "boot_g", "boot_g", top=.34, width=1.10, nu=12, rows=11)
+    bt = B.boot(mini, "boot_g", "boot_g", top=.33, width=1.26, nu=12, rows=11)
     o0, o1 = mini["LeftFoot"].head, rig["LeftFoot"].head
     bt.V = (bt.V - o0) * K + o1 + [0, 0, o0[2] * K - o1[2]]
     bt.tint(wet=.9)
     kn, an = rig["LeftLowerLeg"].head, rig["LeftFoot"].head
     straps_ = []
-    for h, tilt, rr in ((.36, .02, .112), (.17, -.02, .090)):
+    for h, tilt, rr in ((.35, .02, .116), (.17, -.02, .093)):
         c = an + (kn - an) * h / (kn - an)[2]
         t = np.linspace(0, 2 * np.pi, 13)
         q = np.stack([c[0] + np.sin(t) * rr, c[1] + .006 - np.cos(t) * rr * 1.10, c[2] + tilt * np.cos(t)], 1)
@@ -547,5 +547,5 @@ def held_oar(rig):
 def build_parts():
     rig = Rig(BUILD)
     rig.girth = 1.55
-    body = torso() + skirts(rig) + head(rig) + mino() + prow(rig) + straps() + limbs(rig) + belongings(rig)
-    return rig, {"Body": body, "Oar": held_oar(rig)}
+    body = torso() + skirts(rig) + mino() + prow(rig) + straps() + limbs(rig) + belongings(rig)
+    return rig, {"Body": body, "Cowl": head(rig), "Oar": held_oar(rig)}      # Cowl を分けるのは、顔の布の影を胸へ焼き込まないため (焼く間は 4 m 離れる)

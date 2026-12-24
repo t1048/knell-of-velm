@@ -34,7 +34,7 @@ def idle(L):
         base = np.asarray(s[key], float)
         return lambda t: base + np.outer(np.sin(2 * w * t - lag), breath) + np.outer(np.sin(w * t - lag), slow) + np.outer(o(t), reach) + np.outer(g(t), low)
     keys = lambda *ks: [(a * u, v) for a, v in ks]
-    palm = [(.27, -.66, -.34), (.27, -.70, -.32)]
+    palm = (.40, -.78, -.36)
     return shared.act(m, "idle", L, dict(
         hips=wave("hips", (0, 0, -.009 * k), (.012 * k, 0, 0), (.012, -.020, -.008), (0, .012, -.020)),
         hips_rot=wave("hips_rot", (.8, 0, 0), (0, .8, .8), (1.5, -4, 1), (1, 1, 0), .3),
@@ -46,8 +46,9 @@ def idle(L):
     ), dict(
         handR=keys((0, m.hold["handR"]), (1.3, m.hold["handR"]), (2.4, (-.42, -.50, -.27)), (3.6, (-.42, -.49, -.30)), (4.7, m.hold["handR"]), (5.6, m.hold["handR"])),
         blade=keys((0, m.hold["blade"]), (1.3, m.hold["blade"]), (2.4, norm([-.76, -.04, .57])), (3.6, norm([-.76, -.03, .54])), (4.8, m.hold["blade"]), (5.6, m.hold["blade"])),
-        handL=keys((0, m.hold["handL"]), (1.5, m.hold["handL"]), (2.45, palm[1]), (3.0, palm[1]), (3.4, (.27, -.62, -.38)), (4.3, m.hold["handL"]), (5.6, m.hold["handL"])),
-        shield=keys((0, (.6, -.6, -.5)), (1.4, (.6, -.6, -.5)), (2.3, (.10, .12, -1)), (3.4, (.15, .05, -1)), (4.3, (.6, -.6, -.5)), (5.6, (.6, -.6, -.5))),
+        handL=keys((0, m.hold["handL"]), (1.5, m.hold["handL"]), (2.45, palm), (3.0, palm), (3.4, (.36, -.66, -.44)), (4.3, m.hold["handL"]), (5.6, m.hold["handL"])),
+        shield=keys((0, (.6, -.6, -.5)), (1.4, (.6, -.6, -.5)), (2.3, (.10, .20, -1)), (3.4, (.15, .10, -1)), (4.3, (.6, -.6, -.5)), (5.6, (.6, -.6, -.5))),
+        elbowL=keys((0, m.hold["elbowL"]), (1.4, m.hold["elbowL"]), (2.4, (.7, .5, -.9)), (3.4, (.7, .5, -.9)), (4.4, m.hold["elbowL"]), (5.6, m.hold["elbowL"])),
     ), loop=True, events={"offer": [round(2.45 * u, 3), round(3.05 * u, 3)]})
 
 

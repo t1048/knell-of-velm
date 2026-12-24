@@ -42,11 +42,6 @@
       "limit": 80
     },
     {
-      "root": "Veil_1",
-      "end": "Veil_2",
-      "limit": 80
-    },
-    {
       "root": "Moor_1",
       "end": "Moor_3",
       "limit": 100
@@ -62,6 +57,11 @@
       "limit": 90
     },
     {
+      "root": "Veil_1",
+      "end": "Veil_2",
+      "limit": 80
+    },
+    {
       "root": "Tail_1",
       "end": "Tail_2",
       "limit": 178
@@ -69,6 +69,7 @@
   ],
   "body": "Body",
   "parts": [
+    "Cowl",
     "Oar"
   ],
   "glow": [

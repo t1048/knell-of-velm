@@ -326,6 +326,7 @@ func look(azimuth: float, height: float, distance: float, target: Vector3) -> vo
 	var a: float = deg_to_rad(azimuth)
 	_camera.position = target + Vector3(-sin(a) * distance, height, -cos(a) * distance)
 	_camera.look_at(target)
+	_camera.reset_physics_interpolation()          # しないと、前の位置から動いている途中が写る
 
 
 func shot(size: Vector2i) -> Image:
