@@ -40,8 +40,8 @@ func show_pieces(names: Array[StringName]) -> void:
 ## 月の当たる側と当たらない側の色も、霧の色から作る（art.md 4 章の区域 A・B の値に近い）。
 func set_haze(color: Color) -> void:
 	_material.set_shader_parameter(&"haze", color)
-	_material.set_shader_parameter(&"lit", Color(color.r + 0.1, color.g + 0.1, color.b + 0.1))
-	_material.set_shader_parameter(&"shade", Color(color.r * 0.42, color.g * 0.42, color.b * 0.45))
+	_material.set_shader_parameter(&"lit", Color(color.r * 1.12, color.g * 1.12, color.b * 1.12))
+	_material.set_shader_parameter(&"shade", Color(color.r * 0.36, color.g * 0.38, color.b * 0.42))
 
 
 func _build(row: Array) -> MeshInstance3D:

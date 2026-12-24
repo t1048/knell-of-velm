@@ -19,6 +19,10 @@ uniform float salt : hint_range(0.0, 1.0) = 0.3;
 uniform float moss : hint_range(0.0, 1.0) = 0.4;
 uniform float tide_top = 0.9;      // 潮の線のワールドの高さ m。使わない区域は -100
 uniform vec3 stone_tint : source_color = vec3(1.0);
+uniform float floor_tone = 1.0;                              // 石の床だけに掛ける明るさ。壁との差を保って床を落とす
+uniform float puddle : hint_range(0.0, 1.0) = 0.0;           // 石の床の、空を映す水たまりの広さ
+uniform float cloud_shade : hint_range(0.0, 1.0) = 0.0;      // 流れる雲の影の濃さ（屋根のある区域は 0）
+uniform float water_y = -100.0;                              // 海面の高さ m。砂がこの近くだけ濡れて照る。使わない区域は -100
 
 group_uniforms look;
 uniform vec3 salt_color : source_color = vec3(0.788, 0.820, 0.808);
@@ -102,14 +106,22 @@ void fragment() {
 	vec4 near = texture(kit_overlay, v_plane * v_grain);      // 塩と苔の細かい縁
 
 	bool is_stone = v_layer < 1.5 || v_layer > 1.5 && v_layer < 2.5 || v_layer > 3.5 && v_layer < 5.5;
+	bool is_sand = v_layer > 2.5 && v_layer < 3.5;
 	bool is_floor = v_layer > 0.5 && v_layer < 1.5;                          // 床は主人公の後ろに来るので、明暗の幅を狭める
 	float vary = is_floor ? stone_vary * 0.65 : (is_stone ? stone_vary : stone_vary * 0.35);
 	color *= (1.0 + (v_stone - 0.5) * 2.0 * vary) * (is_floor ? 0.92 + 0.22 * wide.r : 0.82 + 0.36 * wide.r) * (0.70 + 0.60 * v_inst.z);
 	if (is_stone) {
 		color *= mix(vec3(0.985, 1.0, 1.015), vec3(1.02, 1.0, 0.965), fract(v_stone * 7.31)) * stone_tint;
 	}
+	if (is_floor) {
+		color *= floor_tone;
+	}
 	if (fract(v_layer) > 0.1) {
 		color *= dye;
+	}
+	if (cloud_shade > 0.0) {
+		vec4 sky = texture(kit_overlay, v_world.xz / 96.0 + vec2(0.0042, 0.0026) * TIME);
+		color *= 1.0 - cloud_shade * smoothstep(0.42, 0.72, sky.r * 0.8 + sky.b * 0.2);
 	}
 	float occ = COLOR.r;
 	color *= mix(0.30, 1.0, occ) * (1.0 + 0.30 * COLOR.a * (0.4 + near.a));   // 擦れた角は明るい
@@ -126,9 +138,14 @@ void fragment() {
 
 	// 濡れ: 暗く、照りが出る。上向きの面はむらに沿って水がたまる
 	float pool = smoothstep(0.52, 0.72, wide.b * 0.55 + near.b * 0.30 + damp * 0.38) * mix(0.35, 1.0, up);
-	float soaked = clamp(max(pool * wet, below * 0.85), 0.0, 1.0) * (v_layer > 6.5 && v_layer < 8.5 ? 0.4 : 1.0);
+	float mirror = is_floor ? puddle * smoothstep(0.80 - 0.42 * puddle, 0.98 - 0.36 * puddle, wide.b * 0.72 + near.b * 0.16 + (1.0 - occ) * 0.25) * step(0.7, up) : 0.0;
+	if (is_sand && water_y > -50.0) {
+		below = 0.30 * below + 0.85 * (1.0 - smoothstep(water_y + 0.12, water_y + 0.42, v_world.y + (wide.g - 0.5) * 0.16));
+	}
+	float soaked = clamp(max(max(pool * wet, below * 0.85), mirror), 0.0, 1.0) * (v_layer > 6.5 && v_layer < 8.5 ? 0.4 : 1.0);
 	color *= mix(1.0, 0.66, soaked);
 	rough = mix(rough, 0.30, soaked * 0.80);
+	rough = mix(rough, 0.07, mirror);
 
 	// 塩: 付きやすい所と潮の線に、粉を吹いた白い縁
 	float line = smoothstep(0.17, 0.0, abs(v_world.y + (wide.g - 0.5) * 0.25 - tide_top - 0.05));
@@ -144,9 +161,9 @@ void fragment() {
 	ALBEDO = color;
 	ROUGHNESS = rough;
 	METALLIC = (v_layer > 6.5 && v_layer < 7.5 ? 0.8 : (v_layer > 7.5 && v_layer < 8.5 ? 0.9 : 0.0)) * (1.0 - white) * (1.0 - green);
-	SPECULAR = 0.40;
+	SPECULAR = is_sand && v_world.y < water_y - 0.04 ? 0.0 : 0.40;      // 水の底は照らない（照るのは水面）
 	NORMAL_MAP = vec3(surf.rg, 1.0);
-	NORMAL_MAP_DEPTH = normal_depth * (1.0 - 0.45 * white);
+	NORMAL_MAP_DEPTH = normal_depth * (1.0 - 0.45 * white) * (1.0 - 0.92 * mirror);
 	AO = mix(0.25, 1.0, occ);
 	AO_LIGHT_AFFECT = 0.25;
 }

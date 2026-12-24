@@ -8,6 +8,7 @@ extends Node
 const PATH := "res://src/fx/effects/%s.tscn"
 const IDS: Array[StringName] = [
 	&"spark", &"splash", &"salt_burst", &"dust", &"parry_ring", &"shield_mark", &"warn",
+	&"ripple", &"wade",
 ]
 const WARN := &"warn"
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 			add_child(effect)
 		_pools[id] = pool
 	add_child(FeelDirector.new())
+	add_child(WaterFeet.new())
 
 
 func spawn(id: StringName, position: Vector3, direction: Vector3 = Vector3.UP) -> void:

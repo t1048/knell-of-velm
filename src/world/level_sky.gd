@@ -8,7 +8,7 @@ extends Node3D
 const BLENDED: Array[StringName] = [
 	&"background_energy_multiplier", &"ambient_light_color", &"ambient_light_energy", &"tonemap_exposure",
 	&"fog_light_color", &"fog_light_energy", &"fog_density", &"fog_depth_begin", &"fog_depth_end", &"fog_depth_curve",
-	&"fog_height", &"fog_height_density", &"fog_sky_affect", &"glow_intensity",
+	&"fog_height", &"fog_height_density", &"fog_sky_affect", &"fog_sun_scatter", &"fog_aerial_perspective", &"glow_intensity",
 ]
 
 
@@ -18,9 +18,11 @@ class Lamp:
 	var color_to: Color
 	var energy_from: float
 	var energy_to: float
+	var reach: float  ## 区域のシーンに書いた、影を描く距離 m（画質「中」の値）
 
 
 var far := FarScenery.new()
+var quality := LevelQuality.new(self)
 
 var _world := WorldEnvironment.new()
 var _from: Dictionary[StringName, Variant] = {}
@@ -35,6 +37,7 @@ func _ready() -> void:
 	far.name = "Far"
 	add_child(far)
 	add_child(_world)
+	add_child(quality)
 	set_process(false)
 
 
@@ -53,6 +56,8 @@ func take_from(level: LevelRoot, seconds: float) -> void:
 			blend_to(environment, seconds)
 	_swap_lights(lights, seconds)
 	far.show_pieces(level.far)
+	quality.prepare(level)
+	apply_quality(LevelQuality.get_row())
 
 
 ## 区域の中で空気を変えるとき（大鐘楼の屋内と外など）にも使える。
@@ -76,6 +81,20 @@ func blend_to(environment: Environment, seconds: float) -> void:
 	_start(seconds)
 
 
+## 画質の行（LevelQuality.ROWS）を、今の月と空気へ入れる。
+func apply_quality(row: Dictionary) -> void:
+	for lamp: Lamp in _lamps:
+		lamp.light.directional_shadow_max_distance = lamp.reach * float(row["moon_reach"])
+		lamp.light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if row["splits"] == 1 \
+				else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	var air := _world.environment
+	if air != null:
+		air.glow_enabled = row["glow"]
+		air.ssao_enabled = row["ssao"]
+		air.ssao_radius = LevelQuality.SSAO_RADIUS
+		air.ssao_intensity = LevelQuality.SSAO_INTENSITY
+
+
 func _swap_lights(next: Array[DirectionalLight3D], seconds: float) -> void:
 	var before: Array[DirectionalLight3D] = []
 	for lamp: Lamp in _lamps:
@@ -86,6 +105,7 @@ func _swap_lights(next: Array[DirectionalLight3D], seconds: float) -> void:
 		lamp.light = next[index]
 		lamp.color_to = lamp.light.light_color
 		lamp.energy_to = lamp.light.light_energy
+		lamp.reach = lamp.light.directional_shadow_max_distance
 		lamp.color_from = before[index].light_color if index < before.size() else lamp.color_to
 		lamp.energy_from = before[index].light_energy if index < before.size() else 0.0
 		_lamps.append(lamp)

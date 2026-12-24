@@ -5,11 +5,15 @@ extends RefCounted
 ##   get_layer(inside: Vector2, normal) … kit.gdshader の面の番号（2 = 岩、3 = 砂）
 ## 表: "ground": {"script": …, "x": [..], "z": [..], "fine": [[x0, z0, x1, z1], …], "solid": [[部屋, 材質, x0, z0, x1, z1], …],
 ##      "sea": 海面の y, "sea_material": …, "shallow": [[x0, z0, x1, z1], …], "shallow_material": …}
+## 水の頂点の UV2.x に、そこの水の深さ m を焼き込む（water.gdshaderinc）。岸の近く（Shore）は細かいます目で、shallow_material で透ける。
 ## ふつうは 2 m、fine の中は 1 m のます目。端の数はすべて偶数。
 
 const COARSE := 2
 const TILE := 24  ## この大きさごとに 1 つのメッシュ。見えない所を描かないため
 const FAR := 420.0
+const DEEP := 1.0  ## これより深い所と、地面の外は、不透明な海（Sea）だけにする m
+const RUN_UP := 0.24  ## 海面よりこれだけ高い砂まで、寄せる波の膜を敷く m
+const SKIN := 0.015  ## 波の膜を砂から浮かせる m
 const SMOOTH_LAYER := 3  ## 砂はなめらか、岩は 1 面ずつ陰影を付ける
 
 var _script: GDScript
@@ -40,8 +44,9 @@ func build(kit: Material) -> Node3D:
 				root.add_child(mesh)
 	if _row.has("sea"):
 		root.add_child(_make_sea())
-	if _row.has("shallow"):
-		root.add_child(_make_shallow())
+		var shore := _make_shore()
+		if shore != null:
+			root.add_child(shore)
 	return root
 
 
@@ -137,7 +142,7 @@ func _get_smooth_normal(at: Vector3, middle: Vector2) -> Vector3:
 			_get_height(at.x, at.z - e, middle) - _get_height(at.x, at.z + e, middle)).normalized()
 
 
-## 海: 地面が海面より下がる所と、地面の外だけ。境の通路や地下の区域の中に水面を出さないため。
+## 沖の海: 岸の近くを除いた、地面が海面より下がる所と、地面の外。境の通路や地下の区域の中に水面を出さないため。
 func _make_sea() -> MeshInstance3D:
 	var y: float = _row["sea"]
 	var x0: float = _row["x"][0]
@@ -149,44 +154,91 @@ func _make_sea() -> MeshInstance3D:
 	for z: int in range(int(z0), int(z1), COARSE):
 		var from := INF
 		for x: int in range(int(x0), int(x1) + 1, COARSE):
-			var wet := x < int(x1) and _is_wet(x, z, y)
+			var wet := x < int(x1) and _is_wet(x, z, y) and not _is_shore(x, z, y)
 			if wet and from == INF:
 				from = x
 			elif not wet and from < INF:
 				rects.append(Rect2(from, z, x - from, COARSE))
 				from = INF
-	return _make_water("Sea", rects, y, _row["sea_material"])
+	var tool := _begin_water(_row["sea_material"])
+	for r: Rect2 in rects:
+		for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, r.position, r.end, Vector2(r.position.x, r.end.y)]:
+			_add_water(tool, Vector3(corner.x, y, corner.y), DEEP * 2.0)
+	return _end_water(tool, "Sea")
+
+
+## 波打ちぎわと浅瀬。深さの違いが見えるように、地面と同じます目で張る。砂の上へは、寄せる波の膜として少し乗り上げる。
+func _make_shore() -> MeshInstance3D:
+	var y: float = _row["sea"]
+	var tool := _begin_water(_row["shallow_material"])
+	var count := 0
+	for z: int in range(int(_row["z"][0]), int(_row["z"][1]), COARSE):
+		for x: int in range(int(_row["x"][0]), int(_row["x"][1]), COARSE):
+			if not _is_shore(x, z, y):
+				continue
+			var size := 1 if _is_fine(x, z) else COARSE
+			for i: int in range(0, COARSE, size):
+				for j: int in range(0, COARSE, size):
+					count += _add_shore_cell(tool, x + i, z + j, size, y)
+	return _end_water(tool, "Shore") if count > 0 else null
+
+
+func _add_shore_cell(tool: SurfaceTool, x: int, z: int, size: int, y: float) -> int:
+	var middle := Vector2(x + size / 2.0, z + size / 2.0)
+	var corners: Array[Vector3] = [_get_corner(x, z, middle, size), _get_corner(x + size, z, middle, size),
+		_get_corner(x, z + size, middle, size), _get_corner(x + size, z + size, middle, size)]
+	if corners.all(func(at: Vector3) -> bool: return at.y > y + RUN_UP):
+		return 0
+	# 折れ目は地面と同じ向き（_add_cell）
+	var order := [0, 1, 3, 0, 3, 2] if absf(corners[0].y - corners[3].y) < absf(corners[1].y - corners[2].y) else [0, 1, 2, 1, 3, 2]
+	for index: int in order:
+		var at := corners[index]
+		_add_water(tool, Vector3(at.x, maxf(y, at.y + SKIN), at.z), y - at.y)
+	return 1
+
+
+## 岸の近くか: 浅瀬（shallow）の中か、角のどれかが DEEP より浅い水。
+func _is_shore(x: int, z: int, y: float) -> bool:
+	var middle := Vector2(x + 1, z + 1)
+	if (_row.get("shallow", []) as Array).any(func(r: Array) -> bool:
+			return middle.x > r[0] and middle.x < r[2] and middle.y > r[1] and middle.y < r[3]):
+		return true
+	var low := INF
+	var high := -INF
+	for corner: Vector2i in [Vector2i(x, z), Vector2i(x + 2, z), Vector2i(x, z + 2), Vector2i(x + 2, z + 2)]:
+		var height := _get_height(corner.x, corner.y, middle)
+		low = minf(low, height)
+		high = maxf(high, height)
+	return low < y + RUN_UP and high > y - DEEP and (low < y + 0.05 or _get_land_layer(middle) == SMOOTH_LAYER)
+
+
+func _get_land_layer(middle: Vector2) -> int:
+	return _script.call(&"get_layer", middle, Vector3.UP)
 
 
 func _is_wet(x: int, z: int, y: float) -> bool:
 	var middle := Vector2(x + 1, z + 1)
-	if (_row.get("shallow", []) as Array).any(func(r: Array) -> bool:
-			return middle.x > r[0] and middle.x < r[2] and middle.y > r[1] and middle.y < r[3]):
-		return false
 	for corner: Vector2i in [Vector2i(x, z), Vector2i(x + 2, z), Vector2i(x, z + 2), Vector2i(x + 2, z + 2)]:
 		if _get_height(corner.x, corner.y, middle) < y + 0.05:
 			return true
 	return false
 
 
-func _make_shallow() -> MeshInstance3D:
-	var rects: Array[Rect2] = []
-	for r: Array in _row["shallow"]:
-		rects.append(Rect2(r[0], r[1], r[2] - r[0], r[3] - r[1]))
-	return _make_water("Shallow", rects, _row["sea"], _row["shallow_material"])
-
-
-func _make_water(name: String, rects: Array[Rect2], y: float, material: String) -> MeshInstance3D:
+func _begin_water(material: String) -> SurfaceTool:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for r: Rect2 in rects:
-		for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, r.position, r.end, Vector2(r.position.x, r.end.y)]:
-			tool.set_normal(Vector3.UP)
-			tool.set_tangent(Plane(1, 0, 0, 1))
-			tool.set_uv(corner / 4.0)
-			tool.add_vertex(Vector3(corner.x, y, corner.y))
-	tool.index()
 	tool.set_material(load(material) as Material)
+	return tool
+
+
+func _add_water(tool: SurfaceTool, at: Vector3, depth: float) -> void:
+	tool.set_normal(Vector3.UP)
+	tool.set_uv2(Vector2(depth, 0.0))
+	tool.add_vertex(at)
+
+
+func _end_water(tool: SurfaceTool, name: String) -> MeshInstance3D:
+	tool.index()
 	var node := MeshInstance3D.new()
 	node.name = name
 	node.mesh = tool.commit()
