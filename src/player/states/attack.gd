@@ -1,6 +1,6 @@
 extends PlayerState
 ## 攻撃 1 振り（combat.md 5・6・8 章）。連撃の次の段は、この状態へ入り直す。
-## 予備動作と判定の間は打ち消せない。例外は、溜めて止まっている間の回避だけ。
+## 予備動作と判定の間は打ち消せない。例外は、溜めて止まっている間の回避と落下だけ。
 ## params: move … MoveData。hold … 強攻撃を押し続けているか（溜め）。
 
 const TIME_EPSILON := 0.0001
@@ -39,7 +39,7 @@ func allows(to: StringName) -> bool:
 		return _reached(_move.cancel_attack)
 	if to == Player.MOVE and not player.get_input().is_guard_held():
 		return _reached(_move.cancel_move)
-	return _reached(_move.cancel_dodge) or to == Player.DODGE and _is_stopped()
+	return _reached(_move.cancel_dodge) or to in [Player.DODGE, Player.FALL] and _is_stopped()
 
 
 func physics_update(delta: float) -> void:

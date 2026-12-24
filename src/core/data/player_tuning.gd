@@ -24,7 +24,7 @@ var gravity: float = 22.0  ## m/s²
 var max_fall_speed: float = 30.0  ## 下向きの速さの上限。正の数
 var step_height: float = 0.35  ## 自動で上る段差 m
 var slope_angle: float = 46.0  ## 歩ける坂の上限。度
-var fall_delay: float = 0.12  ## 足が離れてから fall になるまで
+var fall_delay: float = 0.12  ## 足が離れてからこの秒までは地上の扱い。過ぎると fall になり、行動を始められない
 var fall_height: Vector2 = Vector2(5.0, 14.0)  ## x = ダメージと land が始まる高さ m、y = 超えたら死亡
 var fall_damage: Vector2 = Vector2(0.1, 0.9)  ## fall_height の x と y での、最大体力に対する割合
 

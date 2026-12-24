@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 func _think(delta: float) -> void:
 	_roll_rest += delta
 	_combat.tick(delta)
-	if _state != null:
+	if _state != null and not _try_fall():
 		_state.decide()
 
 
@@ -289,9 +289,15 @@ func note_roll_end() -> void:
 
 # --- 中身 ---
 
-## スタミナを使う行動へ移れるか。スタミナだけが足りないときは知らせ、先行入力は残す（戻ればすぐ出る）。
+## 足場がなくなっていて、今の動きを打ち消せる時刻なら、落下へ移る。それまでは動きを続けながら落ちる。
+func _try_fall() -> bool:
+	return _motor.is_airborne() and get_state() != FALL and _machine.request(FALL)
+
+
+## 回避・攻撃・受け流しへ移れるか。空中では移れない。先行入力は残すので、着地してすぐなら出る。
+## スタミナだけが足りないときは知らせ、先行入力は残す（戻ればすぐ出る）。
 func _can_begin(to: StringName) -> bool:
-	if not _state.allows(to):
+	if _motor.is_airborne() or not _state.allows(to):
 		return false
 	if _stamina.can_start():
 		return true

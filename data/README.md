@@ -148,7 +148,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `max_fall_speed` | 数 | 下向きの速さの上限。正の数 |
 | `step_height` | 数 | 自動で上る段差 m |
 | `slope_angle` | 数 | 歩ける坂の上限。度 |
-| `fall_delay` | 数 | 足が離れてから fall になるまで |
+| `fall_delay` | 数 | 足が離れてからこの秒までは地上の扱い。過ぎると `fall` になり、行動を始められない |
 | `fall_height` | [a, b] | [ダメージと `land` が始まる高さ m, 超えたら死亡] |
 | `fall_damage` | [a, b] | 上の 2 つの高さでの、最大体力に対する割合 |
 | `dodge_invuln` | [a, b] | 転がりの無敵 [開始, 終了] |

@@ -71,6 +71,11 @@ func get_air_time() -> float:
 	return _air_time
 
 
+## 足場がないとみなすか。段差や坂で一瞬浮いただけ（fall_delay 秒まで）なら false。
+func is_airborne() -> bool:
+	return _air_time >= _tuning.fall_delay
+
+
 ## 歩き・走り。水平の速度を wanted へ近づける。止まるときは ZERO。
 func drive(wanted: Vector3, delta: float) -> void:
 	_body.move_toward_velocity(wanted, _tuning.acceleration, _tuning.deceleration, delta)
