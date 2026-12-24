@@ -85,10 +85,11 @@ def main() -> int:
     songs = set(re.findall(r"^\| `([a-z]+)` \|", section(audio, "### 2.2", "### 2.3"), re.M))
     regions = json.loads(read("data/regions.json"))["regions"].values()
     bosses = json.loads(read("data/bosses.json"))["bosses"].values()
-    need("曲の ID（データと全体設計 6.3）", {r["music"] for r in regions} | {b.get("music", "boss") for b in bosses}
-         | {"title", "ending"}, songs)
+    # 空の ID は「鳴らさない」の指定（検証用の部屋。architecture.md 5.7）なので、漏れに数えない
+    need("曲の ID（データと全体設計 6.3）", ({r["music"] for r in regions} | {b.get("music", "boss") for b in bosses}
+         | {"title", "ending"}) - {""}, songs)
     beds = set(re.findall(r"^\| `([a-z]+)`（", section(audio, "### 5.1", "### 5.2"), re.M))
-    need("環境音の ID", {r["ambience"] for r in regions}, beds)
+    need("環境音の ID", {r["ambience"] for r in regions} - {""}, beds)
     need("5.1 の時々鳴る音", re.findall(r"`(amb_[a-z_]+)`", section(audio, "### 5.1", "### 5.2")))
 
     owners = collections.Counter(r[-1] for r in rows)
