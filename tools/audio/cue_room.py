@@ -24,12 +24,13 @@ CUES = {"garum": ["garum_sweep_voice", "garum_combo_voice", "garum_slam_voice", 
         "foes": ["folk_windup", "soldier_windup", "lancer_windup", "bearer_windup", "breaker_windup", "fire_throw", "fire_pour",
                  "swing_lantern", "lancer_charge", "swing_giant", "breaker_toll"]}
 CUES["izel"] = ["izel_dash_voice", "izel_blade_voice", "izel_ground_voice", "izel_shard_voice", "salt_dash", "salt_shard", "cue_unguardable", "cue_parry"]
-CUES["oldren"] = ["oldren_quick_voice", "oldren_thrust_voice", "oldren_heavy_voice", "oldren_wide_voice", "swing_king", "tide_sweep", "cue_unguardable", "cue_parry"]
-CUES["town"] = CUES["crypt"] = [*CUES["foes"], "cue_unguardable", "cue_parry"]
+CUES["oldren"] = ["oldren_quick_voice", "oldren_thrust_voice", "oldren_heavy_voice", "oldren_wide_voice", "oldren_toll", "toll_slam", "swing_king", "tide_sweep", "cue_unguardable", "cue_parry"]
+CUES["town"] = CUES["crypt"] = CUES["tower"] = [*CUES["foes"], "cue_unguardable", "cue_parry"]
 # 相手にする曲と、一緒に鳴る環境音。環境音がまだ無い区域は、岸の環境音で代わりに測る（設計の大きさは岸の方が大きい）
-BEDS = {"garum": ("boss", ""), "izel": ("boss", ""), "oldren": ("boss", ""), "foes": ("shore", "shore"), "town": ("town", "town"), "crypt": ("crypt", "crypt")}
-# いちばん悪い値を出す層。イゼルの曲は層 2（music.json の by_boss）だけ。沈王は曲 oldren がまだ無いので、ボスの曲の全部の層で代わりに測る（AUD-7 の後に替える）
-WORST = {"izel": (2,), "oldren": (0, 1, 2)}
+BEDS = {"garum": ("boss", ""), "izel": ("boss", ""), "oldren": ("oldren", ""), "foes": ("shore", "shore"), "town": ("town", "town"), "crypt": ("crypt", "crypt"),
+        "tower": ("tower", "tower")}
+# いちばん悪い値を出す層。書いていない組は 0 と 1。イゼルの曲は層 2（music.json の by_boss）だけ
+WORST = {"izel": (2,)}
 SIZE, HOP = 4096, 1024  # 93 ミリ秒の窓を 23 ミリ秒ずつ
 EDGES = 80 * 2 ** (np.arange(0, 20) / 3)  # 80 Hz〜6.5 kHz
 STEP = 0.25

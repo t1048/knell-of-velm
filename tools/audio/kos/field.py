@@ -99,7 +99,7 @@ def finish(song: Song, render: Callable[[str], np.ndarray]) -> int:
     started, name = time.time(), song.name
     field_code = Path(__file__).read_text(encoding="utf-8").split("def finish")[0]
     files = {name: tune.MUSIC / f"{name}.ogg", f"{name}_fight": tune.MUSIC / f"{name}_fight.ogg", f"{name}_both": song.out / f"{name}_both.ogg"}
-    with ProcessPoolExecutor(3) as pool, ThreadPoolExecutor(4) as threads:  # 3 = 隣の作業と合わせてメモリが足りる数
+    with ProcessPoolExecutor(min(3, export.WORKERS)) as pool, ThreadPoolExecutor(4) as threads:  # 3 = 隣の作業と合わせてメモリが足りる数
         parts = tune.play(pool, render, name, {p: field_code + song.recipe(p) for p in (*song.gains, *song.fight_gains)})
         print(f"パート {time.time() - started:.0f} 秒", flush=True)
         calm, fight = tune.blend(parts, song.gains), tune.blend(parts, song.fight_gains)
@@ -108,6 +108,8 @@ def finish(song: Song, render: Callable[[str], np.ndarray]) -> int:
             fight = tune.dip(fight, low, high, db)
         calm = export.level_loud(tune.clear_cues(calm), song.lufs[0])
         fight = tune.fit_layer(calm, tune.clear_cues(fight), song.lufs[1])
+        hold = export.calm_peaks(calm + fight, -2.0)[:, None]  # 重ねた時に割れないよう、合計の山で決めた同じ倍率を両方に掛ける
+        calm, fight = calm * hold, fight * hold
         list(threads.map(export.write_ogg, [*files.values(), song.out / f"{name}.ogg"], (calm, fight, calm + fight, calm)))
         del calm, fight
         tune.save_row(name, {"stems": [name, f"{name}_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]})

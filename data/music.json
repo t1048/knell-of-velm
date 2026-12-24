@@ -5,7 +5,9 @@
     "shore": {"stems": ["shore", "shore_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]},
     "boss": {"stems": ["boss", "boss_drum", "boss_voice"], "layers": [[0, 0, -80], [-1, -1, -2], [0, -80, 0]], "by_boss": {"izel": 2}},
     "town": {"stems": ["town", "town_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]},
-    "crypt": {"stems": ["crypt", "crypt_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]}
+    "crypt": {"stems": ["crypt", "crypt_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]},
+    "tower": {"stems": ["tower", "tower_fight"], "layers": [[0, -80], [0, 0]], "rest": [8, 45, 6]},
+    "oldren": {"stems": ["oldren", "oldren_song", "oldren_toll"], "layers": [[0, 0, -80], [0, -12, 0]]}
   },
   "ambience": {
     "shore": {"wind": "shore_wind", "water": "shore_water", "far_bell": true, "shots": [["amb_creak_wood", 9, 20], ["amb_rope", 15, 30]]},
