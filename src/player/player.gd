@@ -1,34 +1,124 @@
 class_name Player
 extends ActorBase
 ## 主人公（architecture.md 5.1）。シーンは src/player/player.tscn。
-# STUB: PLY-1 … 今は動かず、安全な既定値を返す（武器は PLY-2、鐘技のゲージは PLY-6 が埋める）。
+## 1 刻みの順番: 入力 → 状態の判断（decide）→ 状態の動き → move_and_slide → 床と着地の判定。
+# STUB: PLY-5 … get_nearest_interactable。PLY-6 … 共鳴ゲージ。
 
 @warning_ignore_start("unused_parameter", "unused_signal")
 
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
 
+const MOVE := &"move"
+const DODGE := &"dodge"
+const FALL := &"fall"
+const LAND := &"land"
+const SCRIPTED := &"scripted"
+
 var _weapon := WeaponData.new()
+var _state: PlayerState
+var _control_enabled: bool = true
+var _roll_rest: float = INF  ## 最後の転がりが終わってからの秒
+
+@onready var _tuning := DataDB.get_player()
+@onready var _input := $Input as PlayerInput
+@onready var _motor := $Motor as PlayerMotor
+@onready var _looks := $Looks as PlayerVisual
+
+
+func _ready() -> void:
+	super()
+	_looks.setup(get_anim(), actor_id)
+	_motor.setup(self)
+	_motor.landed.connect(_on_landed)
+	_machine.transitioned.connect(_on_transitioned)
+	died.connect(_on_died)
+	refresh_from_state()
+	_machine.start()
+
+
+func _physics_process(delta: float) -> void:
+	var stopped := is_frozen()
+	_input.sample(delta, stopped)
+	super(delta)
+	if not stopped:
+		_motor.after_move(delta)
+
+
+func _think(delta: float) -> void:
+	_roll_rest += delta
+	if _state != null:
+		_state.decide()
+
+
+func _is_untouchable() -> bool:
+	return get_state() == SCRIPTED
+
+
+func _is_invulnerable() -> bool:
+	return _state != null and _state.is_invulnerable()
 
 
 ## 位置・体力・状態を初期化する。
 func spawn_at(at: Transform3D) -> void:
 	global_transform = at
+	_motor.reset()
+	_input.clear_buffer()
+	_health.setup(_health.get_maximum())
+	refresh_from_state()
+	_poise.restore_full()
+	_roll_rest = INF
+	_machine.force(MOVE if _control_enabled else SCRIPTED)
 	reset_physics_interpolation()
+	Events.player_spawned.emit(self)
 
 
-## GameState の能力・武器・回復数を読み直す。
+## GameState の能力・武器・回復数を読み直す。体力は今の値を保ち、スタミナと体幹は満ちる。
 func refresh_from_state() -> void:
-	pass
+	var growth := DataDB.get_growth()
+	var vitality := GameState.get_stat(Defs.Stat.VITALITY)
+	var endurance := GameState.get_stat(Defs.Stat.ENDURANCE)
+	var had_health := _health.get_maximum() > 0.0
+	_health.setup(growth.health_base + _grow(vitality, growth.health_per, growth.health_per_soft),
+			_health.get_current() if had_health else -1.0)
+	_stamina.regen_delay = growth.stamina_regen_delay
+	_stamina.empty_delay = growth.stamina_empty_delay
+	_stamina.setup(growth.stamina_base + _grow(endurance, growth.stamina_per, growth.stamina_per_soft),
+			growth.stamina_regen)
+	_poise.setup(growth.poise_base + growth.poise_per * (endurance - growth.stat_start),
+			growth.poise_regen_delay, growth.poise_regen)
+	var weapon := GameState.get_current_weapon()
+	_weapon = DataDB.get_weapon(weapon)
+	_looks.show_weapon(weapon)
 
 
+## false の間は scripted。会話・休息・演出で使う。
 func set_control_enabled(enabled: bool) -> void:
-	pass
+	_control_enabled = enabled
+	_input.clear_buffer()
+	if not enabled:
+		_machine.force(SCRIPTED)
+	else:
+		_leave_scripted()
 
 
-## 終わるまで await できる。
+## 終わるまで await できる。ループのクリップは、始めたらすぐ戻る。
 func play_scripted(clip: StringName) -> void:
-	pass
+	_machine.force(SCRIPTED, {"clip": clip})
+	if _looks.is_loop(clip):
+		return
+	var left := _looks.get_length(clip)
+	while left > 0.0 and is_inside_tree() and get_state() == SCRIPTED:
+		await get_tree().physics_frame
+		if not is_frozen() and can_process():
+			left -= get_physics_process_delta_time()
+	if _control_enabled:
+		_leave_scripted()
+
+
+## 落下死など、命中でない死。
+func kill() -> void:
+	_health.damage(_health.get_maximum())
 
 
 func get_weapon() -> WeaponData:
@@ -50,8 +140,102 @@ func get_nearest_interactable() -> Interactable:
 
 
 func get_state() -> StringName:
-	return &"move"
+	return _machine.get_current()
 
 
+## 水平の速さ m/s。
 func get_move_speed() -> float:
-	return 0.0
+	return Vector2(velocity.x, velocity.z).length()
+
+
+# --- 状態が使う ---
+
+func get_input() -> PlayerInput:
+	return _input
+
+
+func get_motor() -> PlayerMotor:
+	return _motor
+
+
+func get_looks() -> PlayerVisual:
+	return _looks
+
+
+func get_stamina() -> Stamina:
+	return _stamina
+
+
+## 移動の入力を、カメラから見たワールドの向きへ直したもの。長さは傾き（0〜1）。
+func get_wish() -> Vector3:
+	var move := _input.get_move()
+	var wish := Vector3(move.x, 0.0, move.y)
+	var camera := Game.get_camera()
+	return camera.get_flat_basis() * wish if camera != null else wish
+
+
+## ロックオン中の相手。無ければ null。
+func get_lock_target() -> ActorBase:
+	var camera := Game.get_camera()
+	if camera == null:
+		return null
+	var target := camera.get_lock_on().get_target()
+	return target if is_instance_valid(target) and target.is_alive() else null
+
+
+## 先行入力に回避があり、スタミナが 1 以上あれば回避へ移る。
+func try_dodge() -> bool:
+	if _input.peek_intent() != PlayerInput.Intent.DODGE or not _stamina.can_start():
+		return false
+	if not _machine.request(DODGE, {"direction": get_wish().normalized()}):
+		return false
+	_input.consume_intent()
+	return true
+
+
+## 続けて転がったか（無敵が縮む）。
+func is_roll_repeated() -> bool:
+	return _roll_rest < _tuning.dodge_repeat_time
+
+
+func note_roll_end() -> void:
+	_roll_rest = 0.0
+
+
+# --- 中身 ---
+
+## 能力が stat_start を超えた分の増え方。stat_soft からは緩やかになる（combat.md 1 章）。
+func _grow(stat: int, per: float, per_soft: float) -> float:
+	var growth := DataDB.get_growth()
+	return per * (mini(stat, growth.stat_soft) - growth.stat_start) + per_soft * maxi(stat - growth.stat_soft, 0)
+
+
+func _leave_scripted() -> void:
+	if get_state() == SCRIPTED and is_alive():
+		_machine.force(MOVE)
+
+
+func _on_transitioned(_from: StringName, to: StringName) -> void:
+	_state = _machine.get_node(NodePath(String(to))) as PlayerState
+	state_changed.emit(to)
+
+
+## 高さが fall_height.x 未満なら何も起きない（fall が自分で move へ戻る）。
+func _on_landed(height: float) -> void:
+	var limits := _tuning.fall_height
+	if height < limits.x or not is_alive():
+		return
+	if height > limits.y:
+		kill()
+		return
+	var ratio := remap(height, limits.x, limits.y, _tuning.fall_damage.x, _tuning.fall_damage.y)
+	_health.damage(ceilf(_health.get_maximum() * ratio))
+	_machine.force(LAND)
+
+
+# STUB: PLY-3 … death の状態と動き。今は、操作を受けない scripted で止まる。
+func _on_died(_actor: ActorBase) -> void:
+	_input.clear_buffer()
+	end_hitboxes()
+	_machine.force(SCRIPTED)
+	Events.player_died.emit(global_position)

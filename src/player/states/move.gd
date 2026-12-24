@@ -1,0 +1,81 @@
+extends PlayerState
+## 待機・歩き・走り・ダッシュ（combat.md 4・5 章）。ロックオン中は相手を向いて前後左右へ動く。
+
+const GAIT_MARGIN := 0.05  ## 走りから歩きへ戻る傾きを少し低くして、境で行き来しないようにする
+const AXIS_MARGIN := 1.15  ## ロックオン中の前後と左右も同じ
+const STALL_SPEED := 0.5  ## 壁に向かって進めないときは、足踏みせずに立つ m/s
+const STALL_TIME := 0.2
+
+var _running: bool = false
+var _sideways: bool = false
+var _spent: bool = false  ## ダッシュでスタミナが尽きた。ボタンを離すまで走りのまま
+var _stall: float = 0.0
+
+
+func enter(_from: StringName, _params: Dictionary) -> void:
+	_stall = 0.0
+
+
+func decide() -> void:
+	if player.try_dodge():
+		return
+	if player.get_motor().get_air_time() >= tuning.fall_delay:
+		machine.request(Player.FALL)
+
+
+func physics_update(delta: float) -> void:
+	var wish := player.get_wish()
+	var tilt := wish.length()
+	var target := player.get_lock_target()
+	var sprinting := _update_sprint(tilt, delta)
+	_running = tilt >= tuning.run_threshold - (GAIT_MARGIN if _running else 0.0)
+	var clip := &"sprint"
+	var speed := tuning.sprint_speed
+	if not sprinting:
+		clip = &"run_f" if _running else &"walk_f"
+		speed = tuning.run_speed if _running else tuning.walk_speed
+	var facing := wish
+	if target != null and not sprinting:
+		facing = target.global_position - player.global_position
+		facing.y = 0.0
+		if tilt > 0.0 and facing.length_squared() > 0.0001:
+			var strafe := _strafe(wish / tilt, facing.normalized())
+			if _running:
+				speed = strafe["speed"]
+			if _running or strafe["clip"] != &"run_f":
+				clip = strafe["clip"]
+	player.turn_toward(facing, tuning.turn_speed, delta)
+	player.get_motor().drive(wish.normalized() * speed, delta)
+	_animate(clip, tilt > 0.0, delta)
+
+
+func _update_sprint(tilt: float, delta: float) -> bool:
+	if not player.get_input().is_sprint_held():
+		_spent = false
+		return false
+	var stamina := player.get_stamina()
+	if tilt == 0.0 or _spent:
+		return false
+	_spent = not stamina.can_start() or not stamina.drain(tuning.sprint_stamina, delta)
+	return not _spent
+
+
+## 相手を向いたままの移動。前後と左右の速さを、向きに応じて楕円でつなぐ。
+func _strafe(direction: Vector3, forward: Vector3) -> Dictionary:
+	var ahead := direction.dot(forward)
+	var side := direction.dot(forward.cross(Vector3.UP))  # 右が正
+	_sideways = absf(side) * (AXIS_MARGIN if _sideways else 1.0 / AXIS_MARGIN) > absf(ahead)
+	var along := tuning.lock_forward_speed if ahead >= 0.0 else tuning.lock_back_speed
+	var speed := 1.0 / Vector2(ahead / along, side / tuning.lock_side_speed).length()
+	if _sideways:
+		return {"speed": speed, "clip": &"run_r" if side > 0.0 else &"run_l"}
+	return {"speed": speed, "clip": &"run_f" if ahead >= 0.0 else &"run_b"}
+
+
+func _animate(clip: StringName, moving: bool, delta: float) -> void:
+	var speed := player.get_move_speed()
+	_stall = _stall + delta if moving and speed < STALL_SPEED else 0.0
+	if moving and _stall < STALL_TIME:
+		player.get_looks().loop_stride(clip, speed)
+	else:
+		player.get_looks().loop(&"idle", 0.2)
