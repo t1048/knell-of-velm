@@ -198,7 +198,7 @@ def roll(stance, length, distance, travel, name="dodge_f", heading=0.0, tuck=Non
         shield=[(0, None), (.12 * k, tk["shield"]), (.36 * k, tk["shield"]), (length, None)],
         elbowR=[(0, None), (.14 * k, tk["elbowR"]), (.38 * k, tk["elbowR"]), (length, None)],
     ))
-    return Clip(name, length, ch, heading=heading, events={"distance": distance, "travel": travel}, note=f"移動 {distance} m (コードが進める)")
+    return Clip(name, length, ch, heading=heading, rate=60, events={"distance": distance, "travel": travel}, note=f"移動 {distance} m (コードが進める)")
 
 
 def roll_back(stance, length, distance, travel, name="dodge_b", tuck=None):
@@ -240,4 +240,4 @@ def roll_back(stance, length, distance, travel, name="dodge_b", tuck=None):
         shield=[(0, None), (.12 * k, tk["shield"]), (.34 * k, tk["shield"]), (length, None)],
         elbowR=[(0, None), (.14 * k, tk["elbowR"]), (.36 * k, tk["elbowR"]), (length, None)],
     ))
-    return Clip(name, length, ch, heading=180.0, events={"distance": distance, "travel": travel}, note=f"移動 {distance} m (コードが進める)")
+    return Clip(name, length, ch, heading=180.0, drag=.4, rate=60, events={"distance": distance, "travel": travel}, note=f"移動 {distance} m (コードが進める)")

@@ -11,11 +11,13 @@ class Clip:
     loop なら最後のコマ = 最初のコマ。speed は「その場で走る」クリップの移動速度 (風と台帳に使う)。
     heading は進む向き (度。0 = 前、90 = 左、-90 = 右、180 = 後ろ)。wind は布が受ける風 (m/s)。無ければ speed から決める。
     drag は、体の移動から布が受ける引きずりの倍率 (短い跳びで裾が上がりすぎるときに下げる)。gust は、はためきの強さ。
+    rate は 1 秒のキーの数。転がりのように 1 コマで体が大きく回るクリップは 60 にする (コマの間の布が乱れない)。
     events はゲームへ渡す時刻 (攻撃の判定など)。
     root の移動は、足を床に固定する計算と布の慣性にだけ使い、書き出すときに取り除く
     (体を進めるのはゲームのコード。architecture.md 12.2)。"""
 
-    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9):
+    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS):
+        self.rate = rate
         self.name, self.length, self.ch, self.loop, self.speed = name, length, channels, loop, speed
         self.events, self.note, self.heading, self.drag, self.gust = events or {}, note, heading, drag, gust
         self.dir = np.array([np.sin(np.radians(heading)), -np.cos(np.radians(heading)), 0.0])
@@ -23,12 +25,12 @@ class Clip:
 
     @property
     def frames(self):
-        return int(np.ceil(self.length * FPS - 1e-6)) + 1
+        return int(np.ceil(self.length * self.rate - 1e-6)) + 1
 
     @property
     def fps(self):
         """コマの間隔の逆数。長さが 1/30 秒で割り切れないクリップは、少し細かく刻んで長さを正確に合わせる。
-        Blender の中では 30 fps の整数コマに置き、書き出しの最後に時刻を直す (export.retime)。"""
+        Blender の中では整数コマに置き、書き出しの最後に時刻を直す (export.retime)。"""
         return (self.frames - 1) / self.length
 
     def sample(self, t):
@@ -99,7 +101,7 @@ class Sway:
         d = self._dist(self.rest[:, 1:], A, B)[0]
         self.capr = np.minimum(R[None, None] + self.r[..., None], d - .002)     # 基準で触れている所は、その距離を保つ
 
-        self.thigh_r = [np.minimum(.125, self._over_thigh(rest_G, s, self.rest[i, 1:])[0] - .002) for i, s in self.front]
+        self.thigh_r = [np.minimum(.095, self._over_thigh(rest_G, s, self.rest[i, 1:])[0] - .002) for i, s in self.front]
 
     @staticmethod
     def _over_thigh(G, side, x):
@@ -127,13 +129,13 @@ class Sway:
         H = np.stack([self.rig[p].head for p in self.par])
         return np.einsum("cij,ckj->cki", D, self.rest - H[:, None]) + P[:, None], D
 
-    def run(self, frames, wind=(0, 0, 0), loop=False, warm=30, fps=FPS, drag=1.0, gust=.9):
+    def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9):
         """frames: G の並び。返り値は節点の位置 (コマ, 列, 節, 3)。"""
         n = len(frames)
         if loop:
             seq = list(frames[:-1]) * 3 + [frames[-1]]
         else:
-            seq = [frames[0]] * warm + list(frames)
+            seq = [frames[0]] * (warm := int(warm * fps)) + list(frames)
         tg = [self.targets(g) for g in seq]
         caps = [self._caps(g)[:2] for g in seq]
         roots = [g["Root"][1] for g in seq]
@@ -163,11 +165,11 @@ class Sway:
                     w0 = 2 * np.pi * 2 / ((n - 1) / fps)    # ループ 1 回で 2 回波打つ (つなぎ目が合う)
                     acc = acc + (np.sin(w0 * tt + ph) * flap)[..., None] * np.array([.5, .8, .5])
                 new = x + v * dt + acc * dt * dt
-                prev = x
+                prev = x.copy()
                 new[:, 0] = q[:, 0]
                 A = caps[f - 1][0] * (1 - k) + caps[f][0] * k
                 B = caps[f - 1][1] * (1 - k) + caps[f][1] * k
-                roof = max(A[:, 2].max(), B[:, 2].max()) + .12        # 体のいちばん高い所
+                roof = max(A[:, 2].max(), B[:, 2].max()) + .12 * float(smoothstep(.2, .7, hips[f][1][2, 2]))        # 体のいちばん高い所
                 for _ in range(2):
                     for (i, j), d0 in zip(self.pairs, self.pd):
                         dv = new[j, 1:] - new[i, 1:]
@@ -193,12 +195,20 @@ class Sway:
                         below = np.clip((.20 - (new[..., 2] - hp[2])) / .20, 0, 1)
                         push = np.maximum(.150 * below - (new - hp) @ norm(hb[:, 1]), 0) * self.behind[:, None] * (below > 0)
                         new += push[..., None] * norm(hb[:, 1])
+                    stand = float(smoothstep(.2, .7, hb[2, 2]))         # 転がりの間は、前の腰布も後ろと同じ扱いにする
                     for (i, _), r0, (d0, n0), (d1, n1) in zip(self.front, self.thigh_r, plane[f - 1], plane[f]):
                         nn = norm(n0 * (1 - k) + n1 * k)
-                        new[i, 1:] += np.maximum(r0 - (new[i, 1:] @ nn + d0 * (1 - k) + d1 * k), 0)[:, None] * nn
+                        mv = np.maximum(r0 - (new[i, 1:] @ nn + d0 * (1 - k) + d1 * k), 0)[:, None] * nn * stand
+                        new[i, 1:] += mv
+                        prev[i, 1:] += mv                      # 押した分は勢いにしない (裾が跳ね上がるため)
+                        lat = norm(hips[f - 1][1][:, 0] * (1 - k) + hips[f][1][:, 0] * k)       # 横へは大きく流れない
+                        side = (new[i, 1:] - q[i, 1:]) @ lat
+                        new[i, 1:] -= (side - np.clip(side, -.05, .05))[:, None] * lat * stand
+                    tight = 1 - stand                                   # .309 = cos 72 度、.766 = cos 40 度
+                    bend = np.where(self.behind, self.cone1 * stand + .5 * tight, np.maximum(self.cone1, tight * .766))   # 外套は体の上でたためるように 60 度まで
                     ref = norm(np.einsum("cij,cj->ci", D, self.rest[:, 1] - self.rest[:, 0]))
                     for j in range(self.n):
-                        d = clamp_cone(norm(new[:, j + 1] - new[:, j]), ref, self.cone0 if j == 0 else self.cone1)
+                        d = clamp_cone(norm(new[:, j + 1] - new[:, j]), ref, np.maximum(self.cone0, tight * .309) if j == 0 else bend)
                         new[:, j + 1] = new[:, j] + d * self.len[:, j:j + 1]
                         ref = d
                         # 裾は付け根より上へ行かない (体が逆さのときは、体に付いた形の高さまで許すが、体のいちばん高い所は越えない)
@@ -207,7 +217,12 @@ class Sway:
                         if over.any():
                             new[over, j + 1, 2] = top[over]
                             new[over, j + 1] = new[over, j] + norm(new[over, j + 1] - new[over, j]) * self.len[over, j:j + 1]
-                            ref = norm(new[:, j + 1] - new[:, j])
+                        under = new[:, j + 1, 2] < .02                  # 床の下へも行かない。残りの長さは床に寝かせる
+                        if under.any():
+                            h = np.clip((.02 - new[under, j, 2]) / self.len[under, j], -.999, .999)
+                            fl = norm((new[under, j + 1] - new[under, j]) * [1, 1, 0] + [0, 1e-6, 0])
+                            new[under, j + 1] = new[under, j] + (fl * np.sqrt(1 - h**2)[:, None] + UP * h[:, None]) * self.len[under, j:j + 1]
+                        ref = norm(new[:, j + 1] - new[:, j])
                 x = new
             out.append(x.copy())
         X = np.array(out)
@@ -220,9 +235,21 @@ class Sway:
             r[-1] = r[0]
             return r
         X = X[warm:]
+        if fps > FPS * 1.5:                                 # 速く回る動き: 拘束どうしの取り合いで出る 1 コマの震えを消す
+            X = self.settle(X)
         # 終わりは待機へつながるので、最後の 1/4 で垂れた形へ落ち着かせる
         w = smoothstep(.72, 1.0, np.arange(n) / (n - 1))[:, None, None, None]
         return X * (1 - w) + np.stack([t[0] for t in tg[warm:]]) * w
+
+    def settle(self, X, passes=8):
+        """節の向き (世界) を時間の方向にならす。長さは保つ。向きが 1 コマで反対になる所は、上を回って返す。"""
+        u = norm(np.diff(X, axis=2))
+        for _ in range(passes):
+            u[1:-1] = norm(u[:-2] + 2 * u[1:-1] + u[2:] + .10 * UP * (np.sum(u[:-2] * u[2:], -1, keepdims=True) < 0))
+        u = u * self.len[None, ..., None]
+        X = np.concatenate([X[:, :, :1], X[:, :, :1] + np.cumsum(u, axis=2)], axis=2)
+        X[..., 2] = np.maximum(X[..., 2], .015)
+        return X
 
     def apply(self, G, X):
         """節点の位置 X を骨の向きに直して G へ足す。"""
