@@ -401,8 +401,8 @@
 | AUD-6b | イゼルと沈王の音（18 ID・34 本） | B | 同上 | AUD-6 | 音 | 済 |
 | CHR-19 | 塩の聖女イゼルのモデル | B | tools/blender/、assets/characters/izel/ | CHR-10 | B | 済 |
 | CHR-20 | イゼルのクリップ 16 | B | 同上 | CHR-19 | B | 済 |
-| BOS-3a | イゼル 前半: 体・刃の技 4・登場と撃破 | A | src/bosses/izel/、data/ | BOS-2、PLY-6、CHR-20 | G | 進行中 |
-| BOS-3b | イゼル 後半: 塩柱・輪・塩片の効果と、壊れる柱 | A | 同上、src/fx/ | BOS-3a、KIT-4 | G | 未 |
+| BOS-3a | イゼル 前半: 体・刃の技 4・登場と撃破 | A | src/bosses/izel/、data/ | BOS-2、PLY-6、CHR-20 | G | 済 |
+| BOS-3b | イゼル 後半: 塩柱・輪・塩片の効果と、壊れる柱 | A | 同上、src/fx/ | BOS-3a、KIT-4 | G | 進行中 |
 | KIT-4 | 区域 C の背景部品（塩の柱・棺・聖堂） | B | tools/blender/world/、assets/world/c_crypt/ | KIT-3 | B | 済 |
 | WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 未 |
 | WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 未 |
