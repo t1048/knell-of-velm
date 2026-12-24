@@ -52,7 +52,7 @@ def stagger(m, L, name="stagger"):
     back, slid = fr + [-.03 * k, .20 * k, 0], fl + [.02 * k, .07 * k, 0]
     h = np.array(SAG["hips"]) * k
     r, l = m.hang
-    fling = dict(handR=np.array([-.52, -.12, .22]) * m.arm / .71, handL=np.array([.50, -.02, .10]) * m.arm / .71)
+    fling = dict(handR=np.array([-.52, -.12, .22]) * m.arm / .71, handL=np.array([.48, -.26, .02] if m.upright else [.50, -.02, .10]) * m.arm / .71)
     return act(m, name, L, dict(
         hips=d("hips", (.07, (-.01 * k, .06 * k, .010 * k)), (.18, (-.015 * k, .13 * k, -.010 * k)), (.34, (-.01 * k, .15 * k, -.075 * k)), (.55, (0, .10 * k, -.13 * k)), (.80, h + [0, .03 * k, 0]), (1.25, h + [.040 * k, .01 * k, -.016 * k]), (1.75, h + [-.026 * k, .01 * k, .006 * k]), (2.0, h), (2.35, (0, .01 * k, -.045 * k)), (2.6, (0, 0, 0))),
         hips_rot=d("hips_rot", (.07, (-12, -8, -3)), (.18, (-18, -12, -5)), (.34, (-12, -10, -4)), (.58, (2, -4, 0)), (.85, SAG["hips_rot"]), (1.25, (14, 3, 7)), (1.75, (12, -3, -3)), (2.0, SAG["hips_rot"]), (2.35, (4, 0, 1)), (2.6, (0, 0, 0))),
@@ -63,9 +63,10 @@ def stagger(m, L, name="stagger"):
         footL=raw((.34, fl), (.45, (fl + slid) / 2 + [0, 0, .020 * k]), (.55, slid), (2.28, slid), (2.40, (fl + slid) / 2 + [0, 0, .025 * k]), (2.52, fl), (2.6, fl)),
         footL_rot=raw((.05, (-6, m.toes[0], 0)), (.20, (-14, m.toes[0], 0)), (.32, (0, m.toes[0], 0)), (2.6, None)),
         shrugR=raw((0, (0, 0)), (.10, (16, -14)), (.40, (4, -4)), (.8, (-5, 6)), (2.1, (-5, 6)), (2.6, (0, 0))), shrugL=raw((0, (0, 0)), (.10, (14, -12)), (.40, (4, -4)), (.8, (-5, 6)), (2.1, (-5, 6)), (2.6, (0, 0))),
-    ), arms=dict(handR=raw((0, None), (.03, None), (.11, fling["handR"]), (.24, fling["handR"] + [0, .10, -.02]), (.50, None), (2.6, None)), handL=raw((0, None), (.05, None), (.14, fling["handL"]), (.26, fling["handL"] + [0, .08, -.02]), (.54, None), (2.6, None)),
+    ), arms={**dict(handR=raw((0, None), (.03, None), (.11, fling["handR"]), (.24, fling["handR"] + [0, .10, -.02]), (.50, None), (2.6, None)), handL=raw((0, None), (.05, None), (.14, fling["handL"]), (.26, fling["handL"] + [0, .08, -.02]), (.54, None), (2.6, None)),
                  blade=raw((0, None), (.035, FLING), (.30, FLING), (.50, None), (2.6, None)),       # 振り上げの途中で手が裏返らない向き
                  elbowR=raw((0, None), (.11, (-.6, .8, -.6)), (.26, (-.6, .8, -.6)), (.50, None), (2.6, None)), elbowL=raw((0, None), (.14, (.6, .8, -.6)), (.28, (.6, .8, -.6)), (.54, None), (2.6, None))),
+                 **(dict(shield=raw((0, None), (.14, (.2, -1, .1)), (.42, (.3, -1, .1)), (.75, None), (2.6, None))) if m.upright else {})},                     # 縦に持つ盾は、表を前へ向けたまま、体の左の前へ戸のように開く
         hang=[(0, r, l), (.35 * L / 2.6, r, l), (.75 * L / 2.6, 1, 1), (2.05 * L / 2.6, 1, 1), (2.45 * L / 2.6, r, l), (L, r, l)],
         loose=[(0, 0), (.20 * L / 2.6, .3), (.5 * L / 2.6, .8), (2.1 * L / 2.6, .8), (L, 0)], weight=1.5)
 
@@ -126,12 +127,16 @@ def crit_victim(m, L, back=False, name=None):
                 blade=[(0, None), (.50, None), (.80, (.35, -.35, .9)), (1.15, (.35, -.35, .9)), (1.40, None), (L, None)], elbowR=[(0, None), (.55, (-1, .3, -.5)), (1.15, (-1, .3, -.5)), (1.40, None), (L, None)],
                 shield=[(0, None), (.50, None), (.80, (.5, -.9, .1)), (1.12, (.5, -.9, .1)), (1.24, None), (L, None)], elbowL=[(0, None), (.55, (1, .3, -.5)), (1.15, (1, .3, -.5)), (1.40, None), (L, None)])
     # 刃をつかむ手は、刃の通る所 (世界の位置。体格によらない) に置き、抜けるときは刃に付いて滑る。その後は床に投げ出す
-    down = rest_hands(m, 1.62, 1.95, L)
+    down = rest_hands(m, *((1.40, 1.78) if m.upright else (1.62, 1.95)), L)          # 盾は、体が倒れきる前に横へ出す
     reach = {S: ([(0, 0), (.60 + .04 * i, 0), (.80 + .05 * i, 1), (1.06, 1), (1.19 - .03 * i, 0), *down[S][0][1:]], [*hold[S], (1.40, hold[S][-1][1]), (1.60, down[S][1][0][1]), (L, down[S][1][0][1])]) for i, S in enumerate("RL")}
     if "blade" in m.hold:                                  # 武器を持つ手は、握ったまま力なく垂れる
         for n in ("handR", "blade", "elbowR"):
             grab.pop(n)
         reach["R"] = down["R"]
+    if m.upright:                                          # 盾の手は刃をつかまない。盾が横へ開いたまま下がる
+        for n in ("handL", "shield", "elbowL"):
+            grab.pop(n)
+        reach["L"] = down["L"]
     return act(m, name or ("crit_victim_back" if back else "crit_victim_front"), L, body, grab, hang=hang, reach=reach,
                loose=[(0, .3), (.45, .3), (.56, .7), (.72, .3), (1.10, .2), (1.30, .8), (1.7, .6), (1.95, 0), (L, 0)], relax=False, weight=1.5, events={"stab": STAB, "pull": PULL})
 
@@ -204,9 +209,10 @@ def _crit_braced(m, L, name):
     return clip
 
 
-def rest_hands(m, t0, t1, L, right=(-.40, -.30, .095), left=(.26, -.52, .095)):
+def rest_hands(m, t0, t1, L, right=(-.40, -.30, .095), left=(.26, -.52, .095), of="heap"):
     """崩れた後、手を床に投げ出したまま動かさない。位置は体の中心から見た世界の値。"""
     k = m.k
+    right, left = m.rest.get(of, (right, left))
     return {S: ([(0, 0), (t0, 0), (t1, 1), (L, 1)], [(0, np.array([p[0] * k, p[1] * k, p[2]]))]) for S, p in (("R", right), ("L", left))}
 
 
@@ -232,5 +238,5 @@ def death(m, L, name="death"):
     e = L / 2.2
     body = {n: [(min(t * e, L), v) for t, v in ks] if n[:5] != "shrug" else ks for n, ks in body.items()}
     r, l = m.hang
-    return act(m, name, L, body, hang=[(0, r, l), (.12 * e, r, l), (.30 * e, 1, 1), (L, 1, 1)], reach=rest_hands(m, .80 * e, 1.12 * e, L, (-.44, -.62, .095), (.80, -.40, .095)),
+    return act(m, name, L, body, hang=[(0, r, l), (.12 * e, r, l), (.30 * e, 1, 1), (L, 1, 1)], reach=rest_hands(m, (.52 if m.upright else .80) * e, (.92 if m.upright else 1.12) * e, L, (-.44, -.62, .095), (.80, -.40, .095), "fall"),
                loose=[(0, .1), (.15 * e, .7), (.8 * e, .7), (1.15 * e, 0), (L, 0)], relax=False, weight=1.6)

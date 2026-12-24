@@ -71,13 +71,14 @@ def strike(m, name, L, body, path, face=None, hands=None, world=None, lunge=None
           先頭と末尾に構えの向きを自動で足す (kw の ends=(False, True) などで切れる)。
     face: 面の向き [(秒, side の turn, 効き 0..1), ...]。柄を手の中で回して面を向ける (feather)。効き 0 なら前腕から自然に決まる。
     still: 判定の始まりの時刻の並び。その直前の約 0.1 秒を「止まって見える間」にする (避ける合図)。足と root は変えない。
+    wrists (kw): 手首と肘を自動で逃がす手。既定は両手 "RL"。盾の向きを自分で決めるときは "R"。grain (kw): 1 秒に何回選ぶか。軽く速い剣は 30。
     hands: act の arms と同じ (水平の胸の座標)。world: {"handR": [...]} 胸の中心から見て、体の向きによらない座標 (突き)。"""
     root, _ = go(lunge)
     if still:
         body = {k: v if k.startswith("foot") else _hush(v, still, False) for k, v in body.items()}
         path = [_hush(s, still, True) for s in (path if isinstance(path[0], list) else [path])]
         hands, world = ({k: _hush(v, still, False) for k, v in (d or {}).items()} for d in (hands, world))
-    ends = kw.pop("ends", (True, True))
+    ends, wrists, grain = kw.pop("ends", (True, True)), kw.pop("wrists", "RL"), kw.pop("grain", 12)
     body = dict(body, root=root)
     ch = keyed(m.stance, L, {k: v for k, v in body.items()}, start={**m.stance, **kw["start"]} if kw.get("start") else None)
     turn = Clip("turn", L, ch)
@@ -112,21 +113,21 @@ def strike(m, name, L, body, path, face=None, hands=None, world=None, lunge=None
         arms[k] = fn
     clip = act(m, name, L, body, arms, **{"loose": 0, "weight": 1.5, **kw})
     t = np.linspace(0, L, clip.frames)
-    for S in "RL":
-        elbows(m, clip, t, S)
+    for S in wrists:
+        elbows(m, clip, t, S, grain)
     if face:
         feather(m, clip, t, face)
     return clip
 
 
-def elbows(m, clip, t, S):
+def elbows(m, clip, t, S, grain=12):
     """手首のひねりと曲げが小さく、肘が胴に入らないように、肘の向きと、手が柄のまわりで回る角度 (turnR・turnL) を選ぶ。
     隣のコマと離れない組を、クリップ全体で選ぶ (動的計画法)。指示した肘の向きに近いほど良いとするので、無理のない所では変わらない。
     選んだ結果は、体格・全部の指示・コードの中身を鍵にして _tmp/elbows/ に控える (何か 1 つでも変われば計算し直す)。"""
     sv, side, s = m.solver, "Right" if S == "R" else "Left", -1 if S == "R" else 1
     A, B = np.meshgrid(np.arange(-120, 121, 30), np.arange(-120, 121, 40), indexing="ij")
     A, B = A.ravel().astype(float), B.ravel().astype(float)
-    T = np.linspace(0, clip.length, max(2, int(np.ceil(clip.length * 12)) + 1))       # 1/12 秒ごとに選び、間は補う
+    T = np.linspace(0, clip.length, max(2, int(np.ceil(clip.length * grain)) + 1))       # 1/grain 秒ごとに選び、間は補う
     c = clip.sample(T)
     key = hashlib.sha1((CODE + S + repr(m.rig.build)).encode())
     for k in sorted(c):

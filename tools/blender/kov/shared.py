@@ -35,6 +35,10 @@ class Manner:
     limp: dict = field(default_factory=dict)    # 腕が垂れたときの武器・盾の向き。書かない分は LIMP
     tip: float = .93                        # 右手の武器の、握りから先までの長さ (m)。垂れたときに先が床へ入らないよう寝かせる
     upright: tuple = ()                     # 盾の上を向ける向き (胸の座標)。(0, 0, 1) なら、前腕が傾いても腕が垂れても、背の高い盾が縦のまま。書かなければ前腕に合わせて傾く
+    slack: float = 1.0                      # upright の盾を、腕が垂れきったときにどれだけ縦に保つか。小さいほど手首が楽になり、盾が傾いて下がる。1 より小さくすると、床に置いた手では盾の表が lay を向く
+    lay: tuple = (0, 0, 1)                  # 床に置いた盾の表の向き (世界)
+    edge: tuple = ()                        # 盾の四隅 (骨 WeaponL の座標)。書くと、盾の縁が床へ入る所で、手を持ち上げる
+    rest: dict = field(default_factory=dict)    # 倒れて床に投げ出す手の位置 {"heap": (右, 左), "fall": (右, 左)}。体の中心から見た世界の値 (身長 1.8 m)。書かなければ素手の置き方
     pole: float = 0.0                       # 両手武器: 左手が握る所。右手の握りから刃先の向きへ何 m (負 = 石突きの側)。0 なら片手
     butt: float = 0.0                       # 両手武器: 右手の握りから石突きまで (m)。0 でないと倒れない相手になる: 崩れでは武器を杖にして片膝で耐え、致命の後も立ち直る (鐘割り・ボス)
     loose: float = .25                      # 腕の遅れ。0 = 体に付いて動く、1 = 振り子のように遅れて揺れる
@@ -147,6 +151,7 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
     """クリップを 1 つ組み立てる。
     body: keyed と同じ (腰・背骨・頭・足。値は絶対値。構えに足すなら m.off)。loop のときは、時刻の配列を受ける関数。
     arms: 腕の指示 -> [(秒, 値), ...] か関数 (水平の胸の座標)。値が None の所と、書かない指示は、hang で決まる腕。
+          gripL (盾の上の向き。長さ 0..1 が縦を守る割合) も書ける。Manner.upright のある相手だけ。
     hang: [(秒, 右, 左), ...] 腕の垂れの時間変化。無ければ m.hang。loose: 数か [(秒, 値), ...]。
     reach: {"R": ([(秒, 0..1), ...], [(秒, 位置), ...]), ...} 手を世界の位置 (root から見て) へ置く。床に突いた手、傷を押さえる手。
     start: (体の指示の辞書)。構えでなく、その姿勢から始める (伏せからの起き上がり)。"""
@@ -178,6 +183,7 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
     yaw = [rot(UP, np.radians(a)) for a in c["hips_rot"][:, 1] + c["spine"][:, 1]]
     lo = m.loose if loose is None else loose
     lo = np.full(n, float(lo)) if np.ndim(lo) == 0 else pchip(*zip(*lo), t)
+    low = {}
     for S in "RL":
         X = chest + np.array([Y @ v for Y, v in zip(yaw, goal["hand" + S])])
         if lo.max() > 0:
@@ -197,6 +203,7 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
             far = np.linalg.norm(v)
             X[i] -= v * max(0, 1 - .985 * m.arm / far)
         X[:, 2] = np.maximum(X[:, 2], floor)                # 手は床の下へ行かない
+        low[S] = X[:, 2].copy()
         ch["hand" + S] = list(zip(t, np.array([d.T @ (x - q) for d, x, q in zip(D, X, chest)])))
     for k in ARMS:
         if not k.startswith("hand"):
@@ -206,9 +213,17 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
         E = pchip([a for a, _ in arms["edge"]], [b for _, b in arms["edge"]], t) if len(arms["edge"]) > 1 else np.tile(np.asarray(arms["edge"][0][1], float), (n, 1))
     E = np.array([d.T @ (Y @ e) for d, Y, e in zip(D, yaw, E)])
     ch["edge"] = list(zip(t, E))
-    for f in range(2):                                      # 手の向き: ひねりすぎを戻し、床に着いた手は平らに置く
+    G0, hand0 = None, np.array([v for _, v in ch["handL"]])
+    if m.upright and (m.slack < 1 or (arms or {}).get("gripL")):                # 縦に持つ盾が、腕と一緒に傾く
+        home = yaw[0].T @ D[0] @ norm(m.upright) if start is None else UP
+        ks = (arms or {}).get("gripL") or [(0, None)]
+        G0 = pchip([a for a, _ in ks], [home if v is None else v for _, v in ks], t) if len(ks) > 1 else np.tile(home if ks[0][1] is None else np.asarray(ks[0][1], float), (n, 1))
+        G0 = np.array([d.T @ (Y @ v) for d, Y, v in zip(D, yaw, G0)]) * (1 - np.clip(hg[:, 1:2], 0, 1) * (1 - m.slack))
+        ch["gripL"] = list(zip(t, G0))
+    up = np.zeros(n)                                        # 盾の縁が床へ入る分だけ、手を持ち上げる高さ
+    for f in range(5 if m.edge else 2):                     # 手の向き: ひねりすぎを戻し、床に着いた手は平らに置く
         c = Clip(name, L, ch).sample(t)
-        new = {k: [] for k in ("blade", "shield", "edge")}
+        new, lay = {k: [] for k in ("blade", "shield", "edge")}, []
         for i in range(n):
             g = m.solver.solve({k: v[i] for k, v in c.items()}, "arms")
             for S, side, k, h in (("R", "Right", "blade", "blade"), ("L", "Left", "shield", "shield")):
@@ -219,14 +234,27 @@ def act(m, name, L, body, arms=None, hang=None, loose=None, reach=None, floor=.0
                     d, z = norm(d), (.03 - g["WeaponR"][1][2] + g["Root"][1][2]) / m.tip
                     if d[2] < z and z > -1:
                         d = norm(d * [1, 1, 0]) * np.sqrt(1 - min(z, .9)**2) + UP * z
-                w = float(1 - smoothstep(.115, .22, g["Weapon" + S][1][2] - g["Root"][1][2]))
+                w = float(1 - smoothstep(.17, .28, low[S][i])) if S == "L" and m.edge else float(1 - smoothstep(.115, .22, g["Weapon" + S][1][2] - g["Root"][1][2]))
                 fore = norm((g[side + "Hand"][1] - g[side + "LowerArm"][1]) * [1, 1, 0] + [0, -1e-4, 0])
-                flat = UP if S == "L" else np.cross(UP, fore) if h not in m.hold else norm(d * [1, 1, 0])
+                flat = norm(m.lay) if S == "L" else np.cross(UP, fore) if h not in m.hold else norm(d * [1, 1, 0])
                 new[k].append(D[i].T @ (norm(d) * (1 - w) + flat * w))
+                if S == "L":
+                    lay.append(1 - w)
                 if S == "R":
                     new["edge"].append(D[i].T @ fore * w + E[i] * (1 - w))
         for k, v in new.items():
             ch[k] = list(zip(t, v))
+        if G0 is not None:                                  # 床に置いた盾は、縦に保たない
+            ch["gripL"] = list(zip(t, G0 * np.array(lay)[:, None]))
+        if m.edge:
+            c = Clip(name, L, ch).sample(t)
+            for i in range(n):
+                g = m.solver.solve({k: v[i] for k, v in c.items()}, "arms")
+                Dl, p = g["WeaponL"]
+                z = p[2] + min(float((Dl @ m.rig["WeaponL"].R @ np.asarray(q, float))[2]) for q in m.edge) - g["Root"][1][2]
+                up[i] = max(0.0, up[i] + .006 - z)
+            more = np.convolve(np.pad(up, 2, "edge"), (.1, .2, .4, .2, .1), "valid")
+            ch["handL"] = list(zip(t, np.array([d.T @ (UP * max(a, b)) for d, a, b in zip(D, up, more)]) + hand0))
     _knees(m, ch, t, Clip(name, L, ch).sample(t))
     return Clip(name, L, ch, loop=loop, **{**dict(wind=(0, 0, 0)), **kw})
 

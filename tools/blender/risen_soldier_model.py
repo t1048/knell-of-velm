@@ -362,6 +362,10 @@ def guard(rig):
 # ---------------------------------------------------------------- 剣と盾 (原点 = 握り、+Z = 刃先・盾の上、-Y = 切る側・盾の表)
 SWORD_TIP = .84
 SHIELD = dict(top=.450, low=-.590, half=.295, shift=.120)
+_XS = float(np.sign(Rig(BUILD)["WeaponL"].R[:, 0] @ Rig(BUILD).hand["Left"]["along"]))      # 骨 WeaponL の x で、指先のある側 (体の内側)
+EDGE = [((-SHIELD["shift"] + sx * SHIELD["half"]) * _XS, y, .125) for sx in (-1, 1) for y in (SHIELD["low"], SHIELD["top"] - (.2 if sx < 0 else 0))]     # 盾の四隅 (骨の座標。外の下・上、内の下・上)
+BOARD = (min(e[0] for e in EDGE), max(e[0] for e in EDGE), SHIELD["low"], SHIELD["top"], .125)     # 盾の板の広がり (骨の座標)。check_clips.py が、剣や頭が貫いていないかを見る
+HELD = [("WeaponR", "剣先", [(0, SWORD_TIP, 0)]), ("WeaponL", "盾の縁", EDGE)]                # check_clips.py が床への刺さりを見る点
 
 
 def sword():

@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "character": "risen_soldier",
+  "clips": {
+    "idle": { "length": 2.8, "loop": true },
+    "walk_f": { "length": 1.1, "loop": true, "speed": 1.6, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "run_f": { "length": 0.75, "loop": true, "speed": 3.8, "events": [[0.0, "foot", "L"], [0.375, "foot", "R"]] },
+    "walk_b": { "length": 1.1, "loop": true, "speed": 1.2, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "strafe_l": { "length": 1.1, "loop": true, "speed": 1.4, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "strafe_r": { "length": 1.1, "loop": true, "speed": 1.4, "events": [[0.0, "foot", "L"], [0.55, "foot", "R"]] },
+    "guard_idle": { "length": 2.0, "loop": true },
+    "guard_hit": { "length": 0.4, "loop": false },
+    "hit_light": { "length": 0.5, "loop": false, "events": [[0.0, "sfx", "soldier_hurt"]] },
+    "stagger": { "length": 2.6, "loop": false, "events": [[0.31, "foot", "R"], [0.55, "foot", "L"], [2.38, "foot", "R"], [2.52, "foot", "L"]] },
+    "crit_victim_front": { "length": 2.4, "loop": false, "events": [[0.55, "sfx", "soldier_hurt"]] },
+    "crit_victim_back": { "length": 2.4, "loop": false, "events": [[0.55, "sfx", "soldier_hurt"]] },
+    "rise": { "length": 1.4, "loop": false, "events": [[0.6, "foot", "L"], [1.0, "foot", "R"]] },
+    "death": { "length": 2.2, "loop": false, "events": [[0.0, "sfx", "soldier_die"]] },
+    "atk_slash": { "length": 1.45, "loop": false },
+    "atk_double": { "length": 2.0, "loop": false },
+    "atk_bash": { "length": 1.15, "loop": false }
+  },
+  "moves": {
+    "atk_slash": {
+      "clip": "atk_slash", "active": [[0.6, 0.74]], "hitbox": "sword",
+      "track_until": 0.48, "lunge": [0.5, 0.74, 0.5],
+      "damage": 90.0, "poise": 28.0, "guard_stamina": 28.0,
+      "guardable": true, "parryable": true, "weight": "light", "hit_stop": 0.06,
+      "range": [0.0, 2.1], "angle": 45.0, "weight_ai": 1.0, "cooldown": 0.0,
+      "events": [[0.0, "sfx", "soldier_windup"], [0.57, "sfx", "swing_sword"], [0.66, "foot", "L"]]
+    },
+    "atk_double": {
+      "clip": "atk_double", "active": [[0.55, 0.68], [1.1, 1.24]], "hitbox": "sword",
+      "track_until": 0.43, "lunge": [0.45, 1.24, 0.6],
+      "damage": 75.0, "poise": 26.0, "guard_stamina": 24.0,
+      "guardable": true, "parryable": true, "weight": "light", "hit_stop": 0.06,
+      "range": [0.0, 2.1], "angle": 35.0, "weight_ai": 0.8, "cooldown": 3.0,
+      "events": [[0.0, "sfx", "soldier_windup"], [0.52, "sfx", "swing_sword"], [0.6, "foot", "L"], [1.07, "sfx", "swing_sword"], [1.15, "foot", "L"]]
+    },
+    "atk_bash": {
+      "clip": "atk_bash", "active": [[0.45, 0.57]], "hitbox": "shield",
+      "track_until": 0.33, "lunge": [0.35, 0.57, 0.4],
+      "damage": 40.0, "poise": 45.0, "guard_stamina": 45.0,
+      "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.08,
+      "range": [0.0, 1.5], "angle": 40.0, "weight_ai": 0.7, "cooldown": 4.0,
+      "events": [[0.0, "sfx", "soldier_windup"], [0.42, "sfx", "swing_shield"], [0.5, "foot", "L"]]
+    }
+  },
+  "sway": [
+    { "root": "SkirtFL_1", "end": "SkirtFL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtFR_1", "end": "SkirtFR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBL_1", "end": "SkirtBL_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "SkirtBR_1", "end": "SkirtBR_2", "stiffness": 1.4, "drag": 0.45, "gravity": 1.0 },
+    { "root": "Key_1", "end": "Key_2", "stiffness": 0.8, "drag": 0.25, "gravity": 1.0 },
+    { "root": "Veil_1", "end": "Veil_2", "stiffness": 1.2, "drag": 0.5, "gravity": 1.0 }
+  ]
+}

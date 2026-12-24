@@ -82,8 +82,8 @@ class Job:
         self.looks = getattr(ch.model, "LOOKS", {})
         self.held_done = False
         self.solved = {}
-        if not ch.held:
-            anim.HELD.clear()                   # 剣と盾が床に刺さるかの点検は、持つ人だけ
+        if not ch.held:                         # 剣と盾が床に刺さるかの点検は、持つ人だけ。武器が体の glb に入る相手は、model に HELD を書く
+            anim.HELD[:] = getattr(ch.model, "HELD", [])
 
     # ---- 形 ----
     def model(self):

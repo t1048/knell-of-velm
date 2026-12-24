@@ -11,6 +11,6 @@ import risen_soldier_model  # noqa: E402
 
 C, PX = (0, 0, .92), (420, 640)
 build.run(build.Character(
-    "risen_soldier", risen_soldier_model, risen_soldier_clips.build, shots="chr7", size=1.12,
+    "risen_soldier", risen_soldier_model, risen_soldier_clips.build, shots="chr8", size=1.12,
     views=[(az, 6, C, 4.7, PX) for az in (0, 40, 90, 140, 180, 270)],
     closeups=[(20, 2, (0, -.12, 1.55), 1.9), (150, 18, (.05, 0, 1.40), 2.2), (-40, 8, (0, -.05, 1.10), 2.4), (28, 8, (.10, -.2, .45), 2.2)]))

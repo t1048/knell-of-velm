@@ -5,9 +5,118 @@
       "length": 2.8,
       "loop": true
     },
+    "walk_f": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.6
+    },
+    "run_f": {
+      "length": 0.75,
+      "loop": true,
+      "speed": 3.8
+    },
+    "walk_b": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.2,
+      "heading": 180
+    },
+    "strafe_l": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.4,
+      "heading": 90
+    },
+    "strafe_r": {
+      "length": 1.1,
+      "loop": true,
+      "speed": 1.4,
+      "heading": -90
+    },
     "guard_idle": {
       "length": 2.0,
       "loop": true
+    },
+    "guard_hit": {
+      "length": 0.4,
+      "loop": false
+    },
+    "hit_light": {
+      "length": 0.5,
+      "loop": false
+    },
+    "stagger": {
+      "length": 2.6,
+      "loop": false
+    },
+    "crit_victim_front": {
+      "length": 2.4,
+      "loop": false,
+      "stab": 0.55,
+      "pull": 1.25
+    },
+    "crit_victim_back": {
+      "length": 2.4,
+      "loop": false,
+      "stab": 0.55,
+      "pull": 1.25
+    },
+    "rise": {
+      "length": 1.4,
+      "loop": false
+    },
+    "death": {
+      "length": 2.2,
+      "loop": false
+    },
+    "atk_slash": {
+      "length": 1.45,
+      "loop": false,
+      "active": [
+        [
+          0.6,
+          0.74
+        ]
+      ],
+      "lunge": [
+        0.5,
+        0.74,
+        0.5
+      ]
+    },
+    "atk_double": {
+      "length": 2.0,
+      "loop": false,
+      "active": [
+        [
+          0.55,
+          0.68
+        ],
+        [
+          1.1,
+          1.24
+        ]
+      ],
+      "lunge": [
+        0.45,
+        1.24,
+        0.6
+      ]
+    },
+    "atk_bash": {
+      "length": 1.15,
+      "loop": false,
+      "active": [
+        [
+          0.45,
+          0.57
+        ]
+      ],
+      "lunge": [
+        0.35,
+        0.57,
+        0.4
+      ]
     }
   },
   "sway": [
@@ -51,6 +160,20 @@
     "a",
     "b"
   ],
+  "hitbox": {
+    "sword": [
+      "WeaponR",
+      0.0,
+      0.84,
+      0.07
+    ],
+    "shield": [
+      "WeaponL",
+      -0.4,
+      0.35,
+      0.17
+    ]
+  },
   "looks": {
     "gate": {
       "color": "a",
