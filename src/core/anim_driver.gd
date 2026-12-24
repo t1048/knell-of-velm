@@ -202,8 +202,15 @@ func _begin(clip: StringName, move: MoveData, loop: bool, speed: float, blend: f
 	while start > 0.0 and _next_event < _events.size() and _events[_next_event]["time"] <= _time:
 		_next_event += 1
 	_start_rate = speed * _pose_rate()
+	# play の直後の seek は、重ねと揺れの無い姿勢をその場で書き込む。命中の停止の間それが見えてしまう
+	# （受けた瞬間に盾が下がる）ので、次に時計が進むまで今の姿勢を保つ。
+	var poses: Array[Transform3D] = []
+	for bone: int in _skeleton.get_bone_count():
+		poses.append(_skeleton.get_bone_pose(bone))
 	_player.play(shown, maxf(blend, 0.0), _start_rate)
 	_player.seek(_pose_position())
+	for bone: int in poses.size():
+		_skeleton.set_bone_pose(bone, poses[bone])
 
 
 func _next_time(delta: float) -> float:

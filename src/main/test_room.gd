@@ -2,7 +2,7 @@ extends LevelRoot
 ## 検証用の部屋（architecture.md 3.2）。`--level=test_room` で直接開く。区域と同じ形の子ノードを持つ。
 ## 開始点は原点（向き −Z）。段差 0.35 m・上れない段 0.5 m・坂 30 度と 50 度・高さ 6 m の台・底のない穴がある。
 
-const RESPAWN_SECONDS := 1.5
+const RESPAWN_SECONDS := 3.5  ## 倒れ切る（2.4 秒）まで見えるように
 
 
 func _ready() -> void:

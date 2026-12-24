@@ -27,12 +27,12 @@ const MOVES: Array[Dictionary] = [
 	{
 		"id": &"dummy_heavy", "windup": 0.9, "active": 0.16, "damage": 110.0, "poise": 45.0, "guard": 60.0,
 		"weight": Defs.HitWeight.HEAVY, "safe": true, "stop": 0.1,
-		"color": Color(0.1, 0.45, 1.0), "from": Vector3(115.0, 0.0, 0.0), "to": Vector3(-35.0, 0.0, 0.0),
+		"color": Color(0.0, 0.2, 1.0), "from": Vector3(115.0, 0.0, 0.0), "to": Vector3(-35.0, 0.0, 0.0),
 	},
 	{
 		"id": &"dummy_danger", "windup": 1.2, "active": 0.2, "damage": 140.0, "poise": 70.0, "guard": 0.0,
 		"weight": Defs.HitWeight.KNOCKDOWN, "safe": false, "stop": 0.1,
-		"color": Color(1.0, 0.3, 0.05), "from": Vector3(-5.0, -140.0, 0.0), "to": Vector3(-5.0, 80.0, 0.0),
+		"color": Color(1.0, 0.16, 0.0), "from": Vector3(-5.0, -140.0, 0.0), "to": Vector3(-5.0, 80.0, 0.0),
 	},
 ]
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 	_mark.hide()
 	_arm.visible = attacks
 	_arm.rotation_degrees = REST_POSE
-	_glow.albedo_color = Color(0.3, 0.36, 0.38)
+	_glow.albedo_color = Color(0.1, 0.12, 0.13)
 	_glow.emission_enabled = true
 	_glow.emission_energy_multiplier = 0.0
 	($Hitboxes/staff/Mesh as MeshInstance3D).material_override = _glow
@@ -126,7 +126,7 @@ func _swing(gap: Vector3, delta: float) -> void:
 	if _time < windup:
 		if _time < windup - TURN_STOP and gap.is_finite():
 			turn_toward(gap, TURN_SPEED, delta)
-		_glow.emission_energy_multiplier = lerpf(0.4, 3.0, _time / windup)
+		_glow.emission_energy_multiplier = lerpf(0.3, 1.3, _time / windup)
 		_arm.rotation_degrees = REST_POSE.lerp(from, smoothstep(0.0, 0.7, _time / windup))
 	elif _time < hit_end:
 		if not _struck:
