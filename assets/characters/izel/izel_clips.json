@@ -1,0 +1,92 @@
+{
+  "character": "izel",
+  "clips": {
+    "idle": {
+      "length": 2.8,
+      "loop": true
+    }
+  },
+  "sway": [
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 50
+    },
+    {
+      "root": "SkirtL_1",
+      "end": "SkirtL_2",
+      "limit": 38
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 38
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 38
+    },
+    {
+      "root": "SkirtR_1",
+      "end": "SkirtR_2",
+      "limit": 38
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 50
+    },
+    {
+      "root": "Cord_1",
+      "end": "Cord_2",
+      "limit": 42
+    },
+    {
+      "root": "TrainA_1",
+      "end": "TrainA_4",
+      "limit": 54
+    },
+    {
+      "root": "TrainB_1",
+      "end": "TrainB_4",
+      "limit": 54
+    },
+    {
+      "root": "TrainC_1",
+      "end": "TrainC_4",
+      "limit": 54
+    },
+    {
+      "root": "Veil_1",
+      "end": "Veil_1",
+      "limit": 24
+    },
+    {
+      "root": "DrapeL_1",
+      "end": "DrapeL_1",
+      "limit": 150
+    },
+    {
+      "root": "DrapeR_1",
+      "end": "DrapeR_1",
+      "limit": 150
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Blades"
+  ],
+  "looks": {
+    "saint": {
+      "color": "a",
+      "parts": [
+        "Blades"
+      ]
+    },
+    "bare": {
+      "color": "a",
+      "parts": []
+    }
+  }
+}

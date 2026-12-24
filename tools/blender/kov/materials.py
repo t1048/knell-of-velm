@@ -31,6 +31,8 @@ class S:
 
 
 class Graph:
+    lift = 0.0                      # ゲームへ渡す遮蔽の下限 (0..1)。素材の関数の中で g.lift = .5 のように書く
+
     def __init__(self, mat):
         self.mat = mat
         self.t = mat.node_tree
@@ -144,7 +146,10 @@ class Graph:
         ao2 = self.node("ShaderNodeAmbientOcclusion")
         ao2.samples = 12
         ao2.inputs["Distance"].default_value = 0.12
-        self.put(orm.inputs[0], S(self, ao2.outputs["AO"]))
+        shade = S(self, ao2.outputs["AO"])
+        if self.lift:                                       # 環境光しか無い部屋で、襞の多い白が沈まないよう、遮蔽に下限を付ける
+            shade = shade * (1.0 - self.lift) + self.lift
+        self.put(orm.inputs[0], shade)
         self.put(orm.inputs[1], rough)
         self.put(orm.inputs[2], metal)
         self.e_col, self.e_orm = self.node("ShaderNodeEmission"), self.node("ShaderNodeEmission")

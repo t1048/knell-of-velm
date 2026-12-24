@@ -241,9 +241,9 @@ func _kneel() -> void:
 	_night(true)
 	_p.set_fov(60.0)
 	var shots: Array[Image] = []
-	var lamp := SpotLight3D.new()  # 天窓の光（art.md 4 章の表の色・強さ。細く絞る）
-	lamp.light_color = Color("#C9D8DE")
-	lamp.light_energy = 1.0
+	var lamp := SpotLight3D.new()  # 仮の光。色は art.md 4 章の区域 C の補いの光。強さと幅は、部屋を作る担当（WLD）が決める
+	lamp.light_color = Color("#A9BCC2")
+	lamp.light_energy = 3.0
 	lamp.spot_range = 9.5
 	lamp.spot_angle = 11.0
 	lamp.spot_attenuation = 0.6

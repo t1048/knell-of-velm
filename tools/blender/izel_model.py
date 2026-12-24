@@ -37,8 +37,18 @@ J = {n: _R[n].head[2] for n in ("Hips", "Spine", "Chest", "UpperChest", "Neck", 
 
 
 # ---------------------------------------------------------------- 素材
+LIFT = .55                                                  # 遮蔽の下限。聖堂は環境光だけなので、焼いた遮蔽 (平均 0.52) のままだと、いちばん白いはずの人が、平らな塩の像より暗く写った
+
+
+def pale(g, **kw):
+    """槍兵と同じ塩の殻の、遮蔽を浅くした物。"""
+    g.lift = LIFT
+    crust(g, **kw)
+
+
 def vestment(g, white, shade, deep, trim=None, rough=.96, salt=.6):
     """白い薄布。wet = 裾へ近いほど 1 で、青緑へ沈む。沈む境に、潮の乾いた線が残る。"""
+    g.lift = LIFT
     n1, n2 = g.noise(4, 4), g.noise(60, 3)
     fib = g.noise(1.0, 3, coord=g.uv, stretch=(230, 12, 1))
     c = g.mix(shade, white, (g.ao * .55 + (fib - .5) * .55 + (n1 - .5) * .55 + .22).step(.18, .84))
@@ -54,6 +64,7 @@ def vestment(g, white, shade, deep, trim=None, rough=.96, salt=.6):
 
 def prism(g, deep, white, rough=.32):
     """澄んだ塩の結晶。面は冷たく、稜と先が白い。長い向きに、育った跡の細い筋が走る (殻の塩のようなひびは無い)。"""
+    g.lift = LIFT
     n1, n2 = g.noise(9, 3), g.noise(70, 3)
     line = g.noise(1.0, 3, coord=g.uv, stretch=(150, 3, 1))
     c = g.mix(deep, white, (g.ao * .42 + g.convex * .75 + (n1 - .5) * .80 + (line - .5) * .55 + .10).step(.10, .92))
@@ -61,18 +72,18 @@ def prism(g, deep, white, rough=.32):
     g.finish(c, (rough + (n2 - .5) * .35 + (line - .5) * .2).clamp(), n1 * 0.0, line * .0010 + n2 * .0004)
 
 
-W0, W1, DEEP = (.740, .782, .752), (.330, .392, .392), (.011, .036, .044)
+W0, W1, DEEP = (.830, .868, .842), (.560, .620, .612), (.011, .036, .044)
 TEAL = (.030, .080, .092)
 EXTRA = {
     "izl_linen": (vestment, dict(white=W0, shade=W1, deep=DEEP)),
     "izl_edge": (vestment, dict(white=W0, shade=W1, deep=DEEP, trim=TEAL)),
-    "izl_veil": (vestment, dict(white=(.780, .820, .792), shade=(.420, .482, .480), deep=(.016, .048, .057), rough=1.0)),
-    "izl_wrap": (vestment, dict(white=(.560, .610, .590), shade=(.200, .245, .248), deep=DEEP, salt=.2)),
+    "izl_veil": (vestment, dict(white=(.850, .885, .862), shade=(.620, .680, .672), deep=(.016, .048, .057), rough=1.0)),
+    "izl_wrap": (vestment, dict(white=(.660, .710, .690), shade=(.320, .375, .376), deep=DEEP, salt=.2)),
     "izl_mark": (vestment, dict(white=TEAL, shade=(.012, .034, .041), deep=DEEP, salt=0)),
     "izl_under": (vestment, dict(white=(.040, .082, .092), shade=(.012, .032, .039), deep=(.006, .018, .023), salt=.2)),
     "izl_cord": (leather, dict(dark=(.150, .190, .190), light=(.480, .530, .515), stitch=False, wrap=.010, rough=.9)),
-    "izl_crust": (crust, dict(deep=(.235, .300, .312), white=(.735, .785, .760), stain=(.085, .140, .150), rough=.60)),
-    "izl_crystal": (prism, dict(deep=(.300, .385, .405), white=(.820, .865, .845))),
+    "izl_crust": (pale, dict(deep=(.360, .430, .438), white=(.820, .860, .840), stain=(.085, .140, .150), rough=.60)),
+    "izl_crystal": (prism, dict(deep=(.440, .530, .545), white=(.880, .915, .900))),
 }
 MATERIALS = [*EXTRA]
 LOOKS = {"saint": ("a", ["Blades"]), "bare": ("a", [])}
@@ -87,7 +98,7 @@ def trunk(V):
     return W
 
 
-TOP, MID, LOW = 1.13, .60, .06                              # 裾の揺れ骨の節の高さ
+TOP, MID, LOW = 1.13, .60, .028                              # 裾の揺れ骨の節の高さ
 COLS = {"SkirtFL_": 24, "SkirtL_": 86, "SkirtBL_": 150, "SkirtBR_": -150, "SkirtR_": -86, "SkirtFR_": -24}       # 前の 2 列は脚の真ん前に置く (外へ離すと、踏み出した脚が裾の間から抜ける)
 
 
@@ -144,8 +155,8 @@ def gown(rig):
     for n, a in COLS.items():
         f = n[5] == "F"
         pts = [ROBE.at(a, z, .004) for z in (TOP, MID, LOW)]
-        rig.add_chain(n, "Hips", pts, z=norm(pts[0] * [1, 1, 0]), stiff=7.0, damp=9.0 if f else 5.5, grav=16.0 if f else 13.5, r=.035, inertia=.15, limit=50 if f else 38, fold=60 if f else 40, lap=1)      # 前に drape は付けない: 膝の先で折ると、脚の当たりと取り合って裾が腰まで跳ねた
-    z = np.array([1.74, 1.70, 1.64, 1.56, 1.48, 1.41, 1.355, 1.30, 1.23, 1.14, 1.04, .92, .80, .67, .54, .42, .30, .19, .10, .034])
+        rig.add_chain(n, "Hips", pts, z=norm(pts[0] * [1, 1, 0]), stiff=7.0, damp=9.0 if f else 5.5, grav=16.0 if f else 13.5, r=.035, inertia=.15, limit=50 if f else 38, fold=60 if f else 40, lap=1, floor=1)      # 前に drape は付けない: 膝の先で折ると、脚の当たりと取り合って裾が腰まで跳ねた
+    z = np.array([1.74, 1.70, 1.64, 1.56, 1.48, 1.41, 1.355, 1.30, 1.23, 1.14, 1.04, .92, .80, .67, .54, .42, .30, .19, .11, .053])
     ths = np.arange(96) * 3.75
     H, Z = np.meshgrid(wrap(ths), z)
     P = ROBE.at(H, Z, pleats(H, Z))
@@ -210,7 +221,7 @@ def hard_skirt():
     U, V = np.meshgrid(lin(-1, 1, 36), lin(0, 1, 26)**.95)
     u = U[0]
     hi = 1.03 + .47 * bump(u, .02, .34) + .10 * noise2(u * 5, .2, 3) + .035 * noise2(u * 17, .2, 4)
-    lo = .040 + .020 * np.abs(noise2(u * 9, .5, 5))
+    lo = .056 + .020 * np.abs(noise2(u * 9, .5, 5))
     Z = lo + (hi - lo) * V
     half = np.interp(Z, [.04, .5, 1.0, 1.25, 1.6], [78, 68, 54, 40, 40]) * (1 + .10 * noise2(Z * 9, U * 2, 6) * (np.abs(U) > .8))
     H = SALTED + U * half
@@ -313,15 +324,17 @@ def head(rig):
     H = 180 + U * 106
     q = lambda *k: np.interp(V, [0, .22, .42, .56, .70, .85, 1], k)
     Z = q(2.085, 1.985, 1.880, 1.815, 1.752, 1.665, 1.545) + .030 * U**2 * V - .035 * bump(U, 0, .4) * smoothstep(.8, 1, V) + .012 * noise2(U * 5, .3, 8) * (V > .95)
-    x, b = q(.070, .101, .102, .112, .158, .232, .262), q(.094, .128, .128, .128, .156, .202, .218)
+    x, b = q(.070, .101, .102, .112, .166, .262, .304), q(.094, .128, .128, .128, .160, .206, .224)
     f = .009 * smoothstep(.35, .9, V) * (B.pleat(U * 4.5 + .3 * noise2(U * 3, V, 6), .8) + .4)
     h = np.radians(H)
     y = np.where(np.cos(h) < 0, -np.cos(h) * (b + f), -np.cos(h) * (.09 + f))
     P = np.stack([np.sin(h) * (x + f), y, Z], -1)
 
     def nape(V):
-        k, c = smoothstep(J["Head"] - .06, J["Head"] + .04, V[:, 2]), smoothstep(J["Neck"] + .06, J["Neck"] - .05, V[:, 2])
-        return {"Head": k, "Neck": (1 - k) * (1 - c), "UpperChest": (1 - k) * c}
+        k, c = smoothstep(J["Head"] - .06, J["Head"] + .04, V[:, 2]), smoothstep(J["Neck"] + .09, J["Neck"] + .02, V[:, 2])
+        W = {n: v * (1 - k) * c for n, v in drape(V).items()}           # 肩から下は、下の肩掛けと同じ重み (違うと、腕を動かしたとき肩掛けが抜けて出る)
+        W["Neck"] = W["Neck"] + (1 - k) * (1 - c)
+        return {**W, "Head": k}
     out.append(thick(P, .004, "izl_veil", rim=.0012, ref=[0, 0, 1.85], name="veil").weight(nape).tint(wet=0))
     # 額の輪
     t = np.linspace(0, 360, 25)
@@ -414,7 +427,7 @@ def train(rig):
     for i, s in enumerate((-.66, 0, .66)):
         pts = train_at(np.full(5, s), TRAIN_AT, .010)
         pts[-2:, 2] = .022
-        rig.add_chain(f"Train{'ABC'[i]}_", "UpperChest", pts, z=[0, 1, .2], stiff=4.2, damp=5.0, grav=11.5, r=.045, inertia=.24, limit=54, fold=84, behind=1, pair="train", floor=1)
+        rig.add_chain(f"Train{'ABC'[i]}_", "UpperChest", pts, z=[0, 1, .2], stiff=4.2, damp=5.0, grav=11.5, r=.085, inertia=.24, limit=54, fold=84, behind=1, pair="train", floor=1)
     S, V = np.meshgrid(lin(-1, 1, 37), lin(0, 1, 36))
     end = 1 - .070 * np.abs(noise2(S[0] * 6, .3, 5)) - .050 * np.abs(noise2(S[0] * 15, .3, 6)) - .05 * S[0]**2
     V = V * end
@@ -467,9 +480,9 @@ def limbs(rig):
         x = ortho(under, ax)
         wing.append(tube(q - under * .034 + np.outer(np.cos(t), x) * .050 + np.outer(np.sin(t), np.cross(ax, x)) * .050 + np.outer(np.cos(t + sd), ax) * .012, .0055, "izl_veil", 4, 2.2, caps=False, up=ax, name="drape").weight(arm_w))
     wing = join(wing, "drape")
-    leg = [B.trousers(rig, "izl_under", r=.072, rows=8, sides=8), B.boot(rig, "izl_under", "izl_under", top=.26, width=.92, nu=8, rows=9)]
-    for p in leg:
-        p.tint(wet=.4)
+    leg = [B.trousers(rig, "izl_linen", r=.062, rows=8, sides=8), B.boot(rig, "izl_under", "izl_under", top=.26, width=.92, nu=8, rows=9)]
+    leg[0].tint(wet=deep)                                    # 走りと突進で腿が衣の間から覗いても目立たないよう、衣と同じ染めにする
+    leg[1].tint(wet=.4)
     right = [mirror(p) for p in [sleeve, bind, B.hand(rig, "izl_wrap").tint(wet=0), wing, *leg]]
     for p in right:                                          # mirror が入れ替えるのは Left・Right で始まる名前だけ
         if "DrapeL_1" in p.W:

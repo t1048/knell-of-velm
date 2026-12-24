@@ -154,7 +154,7 @@ class Sway:
                     q[i, j + 1] = q[i, j] + norm(d * (1 - k) - UP * k + 1e-6) * self.len[i, j]
         if self.lying.any():
             q[..., 2] = np.where(self.lying, self.rest[..., 2], q[..., 2])
-            drop = np.maximum(self.rest[:, 0, 2] - q[:, 0, 2], 0)[:, None] * .8 * self.lying       # 体が沈んだ分だけ、余った裾が後ろの床へ伸びる
+            drop = np.maximum(self.rest[:, 0, 2] - q[:, 0, 2], 0)[:, None] * .8 * (self.lying & self.behind[:, None])       # 体が沈んだ分だけ、引き裾の余りが後ろの床へ伸びる
             q += drop[..., None] * norm(D[:, :, 1] * [1, 1, 0])[:, None]
         return q, D
 
