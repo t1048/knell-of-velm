@@ -1,7 +1,7 @@
 extends Node3D
 ## 背景の部品を組んで撮り、明るさを測る場面 (art.md 2・4・7 章)。1 回の起動で全部撮って自動で終わる。
 ## 引数 (-- の後ろ):
-##   --shots=corner,floor,parts,measure   撮る組。書かなければ全部。props = 仕掛け・自然・遠景 (kit_props.gd。書いた時だけ)、shore = 区域 A の部品 (kit_shore.gd。同じ)、town = 区域 B (kit_town.gd。同じ)、crypt = 区域 C (kit_crypt.gd。同じ)
+##   --shots=corner,floor,parts,measure   撮る組。書かなければ全部。props = 仕掛け・自然・遠景 (kit_props.gd。書いた時だけ)、shore = 区域 A の部品 (kit_shore.gd。同じ)、town = 区域 B (kit_town.gd。同じ)、crypt = 区域 C (kit_crypt.gd。同じ)、tower = 区域 D (kit_tower.gd。同じ)
 ##   --views=yard,arch                    corner の中の場所を選ぶ
 ##   --out=kit1a                          docs/screenshots/<out>/ に置く
 ##   --only=wall_4,arch_2                 parts で撮る部品
@@ -15,6 +15,7 @@ const Props = preload("res://tools/preview/kit_props.gd")
 const Shore = preload("res://tools/preview/kit_shore.gd")
 const Town = preload("res://tools/preview/kit_town.gd")
 const Crypt = preload("res://tools/preview/kit_crypt.gd")
+const Tower = preload("res://tools/preview/kit_tower.gd")
 
 var table: Dictionary = {}
 var root: Node3D
@@ -79,6 +80,8 @@ func _ready() -> void:
 		await Town.new(self).shoot(views)
 	if shots.has("crypt"):
 		await Crypt.new(self).shoot(views)
+	if shots.has("tower"):
+		await Tower.new(self).shoot(views)
 	for task: int in _writes:
 		WorkerThreadPool.wait_for_task_completion(task)
 	get_tree().quit(0)

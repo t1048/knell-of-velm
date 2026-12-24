@@ -14,7 +14,7 @@ from town import bar
 
 
 def shade(p):
-    return .62 + .38 * min(1, max(0, p[1]) / .30), .30, .34 + .25 * max(0, 1 - p[1] / .25)
+    return .62 + .38 * min(1, max(0, p[1]) / .30), .30, .17 + .34 * max(0, 1 - p[1] / .22)
 
 
 def settle(m, i0, at, turn):
@@ -109,15 +109,15 @@ def chair(m, i, wide=.46, deep=.44, seat=.45, back=1.02, arms=False, bar_at=.18)
 
 def dish(m, at, turn=(0, 0, 0), r=.13):
     i0 = m.count
-    lathe(m, [(r, .030, 1, 1), (r * .55, .010, .7, 1), (0, .010, .8)], 9, "iron", turns=.25, face=1)
-    lathe(m, [(r * .5, 0, .6), (r, .026, .9)], 9, "iron", turns=.25)
+    lathe(m, [(r, .030, 1, 1), (r * .55, .010, .7, 1), (0, .010, .8)], 9, "plaster", turns=.25, face=1)
+    lathe(m, [(r * .5, 0, .6), (r, .026, .9)], 9, "plaster", turns=.25)
     m.move(at, turn, i0)
 
 
 def cup(m, at, k=1.0, turn=(0, 0, 0)):
     i0 = m.count
-    lathe(m, [(.036 * k, 0, .6, 1), (.030 * k, .012 * k, .8), (.013 * k, .035 * k, .8), (.014 * k, .060 * k, .9), (.040 * k, .085 * k, 1), (.046 * k, .150 * k, 1, 1)], 8, "iron", turns=.25, wear=.4)
-    lathe(m, [(0, .080 * k, .1), (.038 * k, .092 * k, .2), (.044 * k, .150 * k, .7)], 8, "iron", inside=True, turns=.25)
+    lathe(m, [(.036 * k, 0, .6, 1), (.030 * k, .012 * k, .8), (.013 * k, .035 * k, .8), (.014 * k, .060 * k, .9), (.040 * k, .085 * k, 1), (.046 * k, .150 * k, 1, 1)], 8, "brass", turns=.25, wear=.6)
+    lathe(m, [(0, .080 * k, .1), (.038 * k, .092 * k, .2), (.044 * k, .150 * k, .7)], 8, "brass", inside=True, turns=.25)
     m.move(at, turn, i0)
 
 
@@ -207,11 +207,11 @@ def bed_child(_=0):
         for i in range(len(xs) - 1):
             q = [H[j, i], H[j, i + 1], H[j + 1, i + 1], H[j + 1, i]]
             n = -np.cross(q[1] - q[0], q[3] - q[0])
-            m.face(q, n, "cloth", 0, uv=[uv(p) for p in q], salt=.30, occ=[1 - 4.5 * dent(p[0], p[2]) for p in q])
+            m.face(q, n, "cloth", 0, uv=[uv(p) for p in q], salt=.14, occ=[1 - 4.0 * dent(p[0], p[2]) for p in q])
     for i, s in ((0, -1), (-1, 1)):
         for j in range(len(zs) - 1):
             a, b = H[j, i], H[j + 1, i]
-            m.face([a, b, (b[0], .255, b[2]), (a[0], .255, a[2])], (s, 0, 0), "cloth", 0, uv=[(a[1] / 4, a[2] / 4), (b[1] / 4, b[2] / 4), (.08, b[2] / 4), (.08, a[2] / 4)], salt=.3, occ=[.85, .85, .45, .45])
+            m.face([a, b, (b[0], .255, b[2]), (a[0], .255, a[2])], (s, 0, 0), "cloth", 0, uv=[(a[1] / 4, a[2] / 4), (b[1] / 4, b[2] / 4), (.08, b[2] / 4), (.08, a[2] / 4)], salt=.14, occ=[.85, .85, .45, .45])
     px, pz = np.array([-1, -.88, -.45, .45, .88, 1]) * .27, np.array([-1, -.72, 0, .72, 1]) * .15                                    # 枕。へこんでいない
     puff = lambda x, z: TOP - .012 + .120 * (max(0, 1 - (x / .27) ** 4) * max(0, 1 - (z / .15) ** 2)) ** .55
     e = .012
@@ -219,9 +219,9 @@ def bed_child(_=0):
         for i in range(5):
             q = [(px[i + a], puff(px[i + a], pz[j + b]), pz[j + b]) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
             ns = [(np.clip(puff(x * .97 - e, z * .97) - puff(x * .97 + e, z * .97), -.05, .05), 2 * e, np.clip(puff(x * .97, z * .97 - e) - puff(x * .97, z * .97 + e), -.05, .05)) for x, _, z in q]
-            m.face([(BX + x, y, -.745 + z) for x, y, z in q], ns, "cloth", 0, uv=[(.3 + x / 4, .6 + z / 4) for x, _, z in q], salt=.62, occ=[float(np.clip(.55 + 5 * (y - TOP), .55, 1)) for _, y, _ in q])
+            m.face([(BX + x, y, -.745 + z) for x, y, z in q], ns, "cloth", 0, uv=[(.3 + x / 4, .6 + z / 4) for x, _, z in q], salt=.36, occ=[float(np.clip(.55 + 5 * (y - TOP), .55, 1)) for _, y, _ in q])
     for i, (w, d, t) in enumerate(((.54, .36, 0), (.52, .35, 2), (.50, .33, -2))):                                                  # たたんだ敷布
-        put_faces(m, box_faces((w, .058, d), .022, m.rng, .03), (BX, TOP + .030 + .057 * i, .60), (0, t, 0), layers=("cloth",) * 3, shift=(.1 * i, .23 * i), low=0, salt=.50 + .08 * i)
+        put_faces(m, box_faces((w, .058, d), .022, m.rng, .03), (BX, TOP + .030 + .057 * i, .60), (0, t, 0), layers=("cloth",) * 3, shift=(.1 * i, .23 * i), low=0, salt=.34 + .06 * i)
     y0, y1 = TOP + .002, TOP + .172
     for x in (-.15, .15):                                       # 縛った紐。ほどいた事がない
         tube(m, [(BX + x, y0, .425), (BX + x, y1, .425), (BX + x, y1, .775), (BX + x, y0, .775)], .009, 3, "rope", up=(1, 0, 0), along=1.0, caps=(False, False), salt=.75)
@@ -254,7 +254,7 @@ def bedside(m):
     prof = [(.082, lip, .9, 1), (.082, lip + .012, 1, 1), (.068, lip + .040, .9), (.056, lip + .085, 1), (.052, lip + .130, 1), (.040, lip + .160, 1), (0, lip + .172, .9)]
     lathe(m, prof, 14, "brass", turns=.5, salt=.05, wear=.35)
     lathe(m, [(.074, lip + .001, .5, 1), (.050, lip + .07, .2), (.030, lip + .145, .05), (0, lip + .15, .05)], 14, "brass", inside=True, turns=.5, salt=0)
-    lathe(m, [(.074, lip + .001, .7, 1), (.082, lip, .9, 1)], 14, "brass", turns=.5, face=-1)
+    lathe(m, [(.074, lip + .001, .7, 1), (.082, lip, .9, 1)], 14, "brass", turns=.5, face=1)
     tube(m, [(0, lip + .168, 0), (0, .428, 0)], .008, 4, "rope", caps=(False, False))
     ball = lip - .022                                            # 舌
     lathe(m, [(0, ball - .030, .8), (.024, ball - .018, 1), (.030, ball, 1), (.022, ball + .020, .9), (.008, ball + .035, .7)], 8, "iron", turns=.25)
@@ -273,11 +273,10 @@ def bedside(m):
 
 
 def bed_child_marks(_=0):
-    """頭板に爪で引いた、鳥 2 羽と波。寝たまま手の届く高さ。"""
+    """頭板に爪で引いた、飛んでいく鳥 3 羽。寝たまま手の届く高さ。"""
     m = Mesh(5310)
     z = -.96 + .0275 + .003
-    c = (.44, .43, .38, .9)
-    for x, y, k in ((-.11, .735, 1.15), (.11, .82, .75)):
-        ribbon_flat(m, [(BX + x + u * k, y + v * k) for u, v in ((-.095, -.012), (-.066, .022), (-.034, .026), (0, -.012), (.034, .026), (.066, .022), (.095, -.012))], [.004, .008, .010, .010, .010, .008, .004], z, c)
-    ribbon_flat(m, [(BX + u, .640 + .014 * np.sin(u * 42)) for u in np.linspace(-.20, .20, 11)], .008, z, c)
+    c = (.21, .20, .175, .9)
+    for x, y, k, t in ((-.20, .640, 1.15, .10), (.02, .735, .90, .16), (.17, .835, .62, .22)):      # 右上へ飛んでいく。遠いほど小さい
+        ribbon_flat(m, [(BX + x + (u - v * t) * k, y + (v + u * t) * k) for u, v in ((-.095, -.012), (-.066, .022), (-.034, .026), (0, -.012), (.034, .026), (.066, .022), (.095, -.012))], [.004, .008, .010, .010, .010, .008, .004], z, c)
     return m

@@ -77,7 +77,7 @@ def great_bell_bell():
     m = Mesh(5000, bell_shade)
     lathe(m, OUT, SIDES, "brass", bend=split, turns=6)
     lathe(m, IN, SIDES, "brass", bend=split, inside=True, turns=5, salt=0, wet=.2)
-    lathe(m, [(IN[0][0], IN[0][1], .55, 1), (3.30, -.03, .85, 0), (OUT[0][0], 0, .85, 1)], SIDES, "brass", bend=split, turns=6, salt=.55)
+    lathe(m, [(IN[0][0], IN[0][1], .55, 1), (3.30, -.03, .85, 0), (OUT[0][0], 0, .85, 1)], SIDES, "brass", bend=split, turns=6, salt=.62, face=1)
     for k in range(4):                                     # 撞き座: 縁の輪と、打たれて光る真ん中
         i0 = m.count
         lathe(m, [(SEAT_R + .03, -.12, .5), (SEAT_R, .07, 1, 1), (.545, .085, 1, 1), (.505, .03, .5, 1), (.45, .10, 1, 1), (0, .115, 1, 0)], 18, "brass", turns=1, salt=.15, wear=.55)
@@ -114,14 +114,14 @@ def great_bell_marks():
             c = np.mean(q, 0)
             m.face(q, (c[0], .3, c[2]), "ashlar", 0, uv=uv)
     for k in range(m.count):
-        m.C[k] = np.array([.42, .52, .50, .9])
+        m.C[k] = np.array([.27, .35, .33, .9])
     for k, g in enumerate(SEATS):
         i0 = m.count
         if g:
             for line in GLYPH[g]:
-                ribbon_flat(m, np.array(line) * 1.22, .046, .122, (.50, .60, .58, .95))
+                ribbon_flat(m, np.array(line) * 1.22, .046, .122, (.36, .45, .43, .95))
         else:
-            mark(m, 0, lambda x, y, z: np.array([x, y, z]), (-.43, .43, -.45, .41, .122), color=(.50, .60, .58, .95))
+            mark(m, 0, lambda x, y, z: np.array([x, y, z]), (-.43, .43, -.45, .41, .122), color=(.36, .45, .43, .95))
         on_seat(m, k, i0)
     r = np.random.default_rng(8)
     for c in NOTCH:
@@ -141,7 +141,7 @@ TONGUE = [(0, -.66), (.13, -.64), (.20, -.54), (.16, -.38), (.24, -.24), (.54, -
 
 def great_bell_clapper():
     """舌。原点 = 吊る軸 (X の向き)。鐘の子。"""
-    m = Mesh(5002, lambda p: (.9, .3, .20 + .25 * max(0, 1 - (p[1] + .6) / .8)))
+    m = Mesh(5002, lambda p: (1.0, .3, .30 + .48 * max(0, 1 - (p[1] + .6) / 1.5)))
     lathe(m, [(r, y, 1.0 if y < .8 else .8) for r, y in TONGUE], 16, "iron", turns=1)
     lathe(m, [(.715, .30, .7, 1), (.755, .34, 1, 1), (.750, .46, 1, 1), (.705, .50, .7, 1)], 16, "brass", turns=1)      # 当たる所に巻いた輪
     tube(m, [(0, 1.35, 0), (0, 3.6, 0), (0, HINGE - .14, 0)], [(.12, .12), (.10, .10), (.09, .09)], 7, "iron", occ=(.8, .35, .1), caps=(False, False))
@@ -152,7 +152,7 @@ def great_bell_clapper():
 def great_bell_clapper_glow():
     """舌の青白い光。足し算で重ねる (kit_echo)。頂点色 R = 強さ。舌の子で、原点も同じ。"""
     m = Mesh(5003)
-    lathe(m, [(r + .02, y, s) for (r, y), s in zip(TONGUE, (1, 1, 1, .95, .95, 1, 1, .95, .85, .7, .6, .5))] + [(.12, 3.6, 0)], 14, "iron")
+    lathe(m, [(r + .02, y, s) for (r, y), s in zip(TONGUE, (1, 1, .9, .55, .45, .40, .60, 1, .50, .35, .25, .15))] + [(.12, 3.6, 0)], 14, "iron")
     m.C = [np.array([c[0], 0, 0, 1]) for c in m.C]
     m.UV2 = [(0, 0)] * m.count
     return lower(m, HINGE)
@@ -175,7 +175,7 @@ def wedge_place(k):
 
 def great_bell_wedge(k):
     """鉄の楔 1 本。長さ 2.1 m。原点 = 真ん中。頭は打たれてつぶれている。"""
-    m = Mesh(5010 + k, lambda p: (1.0, .5, .30))
+    m = Mesh(5010 + k, lambda p: (1.0, .5, .52 + .22 * max(0, -p[0])))      # 先ほど塩が付く。金属は暗い所で真っ黒になるので、塩で形を見せる
     _, _, turn = wedge_place(k)
     j = m.rng.uniform(.94, 1.06, 6)
     path = [(-1.05, 0, 0), (-.60, 0, 0), (.30, 0, 0), (.80, 0, 0), (.92, .01, 0), (1.05, .012, 0)]
@@ -200,14 +200,14 @@ def great_bell_wedge(k):
 def great_bell_beam():
     """鐘を吊る 2 本の梁・軸受け・天井からの鉄の帯。揺れない。原点は鐘と同じ (口の高さ)。"""
     m = Mesh(5020, lambda p: (.75, .3, .25))
+    z = 1.06                                              # 鐘を 9 度振っても、吊り手が梁に触れない間 (docs/screenshots/kit5/scripts/clear.py)
     for s in (-1, 1):
-        put_faces(m, box_faces((9.2, .62, .46), .05, m.rng, .01), (0, AXLE + .02, s * .62), layers=("plank",) * 3, tag=.1 * s, low=0)
-        for x in (-1.12, 1.12):                             # 軸受け
-            put_faces(m, box_faces((.34, .78, .12), .03, m.rng, .02), (x, AXLE, s * .35), layers=("iron",) * 3)
+        put_faces(m, box_faces((9.2, .62, .46), .05, m.rng, .01), (0, AXLE + .02, s * z), layers=("plank",) * 3, tag=.1 * s, low=0)
+        put_faces(m, box_faces((.34, .30, 2.5), .04, m.rng, .02), (s * 1.12, AXLE - .27, 0), layers=("iron",) * 3)      # 軸受け
+        put_faces(m, box_faces((.26, .34, .56), .04, m.rng, .02), (s * 1.12, AXLE + .02, 0), layers=("iron",) * 3)
+        put_faces(m, box_faces((.42, .16, 2.8), .03, m.rng, .02), (s * 3.5, AXLE - .38, 0), layers=("iron",) * 3)
         for x in (-3.5, 3.5):
-            tube(m, [(x, AXLE - .40, s * .62), (x, 9.5, s * .62)], (.15, .29), 4, "iron", up=(0, 0, 1), smooth=False, caps=(True, False))
-    for x in (-3.5, 3.5):
-        put_faces(m, box_faces((.42, .16, 1.9), .03, m.rng, .02), (x, AXLE - .38, 0), layers=("iron",) * 3)
+            tube(m, [(x, AXLE - .40, s * z), (x, 9.5, s * z)], (.15, .29), 4, "iron", up=(0, 0, 1), smooth=False, caps=(True, False))
     return m
 
 

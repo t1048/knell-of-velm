@@ -16,8 +16,9 @@
 | `parts_graves.py`、`parts_boats.py`、`parts_coast.py`、`parts_hut.py`、`parts_gate.py` | 区域 A: 墓標・杭・網の棚／小舟・難破船／桟橋・水道橋／小屋／大扉 |
 | `town.py` | 区域 B の道具。`wall`（鐘の輪郭の穴があいた塗り壁）、`frame`（口の縁。1 区間 6 三角形）、`boards`（奥を塞ぐ板）、`bar`（断面を伸ばした角材）、`basket`（籠） |
 | `parts_salt.py`、`parts_choir.py`、`parts_crypt.py` | 区域 C: 塩の柱と結晶（`prism` = 角柱の結晶、`lit` = 面の向きの明るさ）／塩の像／棺・納骨の棚・書見台と祭壇 |
+| `parts_great_bell.py`、`parts_gear.py`、`parts_remains.py` | 区域 D: 大鐘（胴・舌・楔・梁・綱）／歯車／円卓と寝台 |
 | `parts_house.py`、`parts_roof.py`、`parts_canal.py`、`parts_wares.py`、`parts_forge.py` | 区域 B: 家／屋根・棟・煙突／水路・橋・水門／屋台・布・樽／炉と金床 |
-| `parts.py`、`parts_more.py`、`parts_shore.py`、`parts_town.py`、`parts_tomb.py` | 部品の一覧（`parts_shore.py` は区域 A、`parts_town.py` は区域 B、`parts_tomb.py` は区域 C）: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `NOTES` |
+| `parts.py`、`parts_more.py`、`parts_shore.py`、`parts_town.py`、`parts_tomb.py`、`parts_tower.py` | 部品の一覧（`parts_shore.py` は区域 A、`parts_town.py` は区域 B、`parts_tomb.py` は区域 C、`parts_tower.py` は区域 D）: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `NOTES` |
 | `check_kit.py` | 上限・寸法・境の一致・裏返り・歩く面の隙間と段の検査（Blender なしで約 5 秒） |
 | `build_kit.py` | Blender で `.glb` と `parts.json` を書き出す（約 3 秒） |
 | `tools/preview/kit_preview.tscn` | Godot で組んで撮る・明るさを測る（約 20 秒）。仕掛け・自然・遠景は `--shots=props --views=rest,toll,…`（`kit_props.gd`）、区域 A は `--shots=shore --views=graves,boats,…,beach,hits`（`kit_shore.gd`。`hits` は当たりの形を重ねる）、区域 B は `--shots=town --views=houses,…,street,rooftop,smithy,town_hits`（`kit_town.gd`。外套と床の色の差も測る）、区域 C は `--shots=crypt --views=pillars,…,izel,dark,gallery,ossuary,chapel`（`kit_crypt.gd`。環境光と床の明るさを 4 通り変えて、床と壁の境も測る） |
@@ -83,6 +84,9 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | 結晶や像が石積みに見える | 層 `salt` の画像は、角ばった粒と太い溝の模様。大きな面では敷石に見える | 結晶は層 `crystal`、塩になった布は `salted`（`kit.py` の `LAYER`）。`salt` は、足もとに溜まった塩と、こぼれた塩だけ |
 | 塩が、暗い部屋で床と同じ灰色になる | 被せる塩は、明るさが約 0.35 倍まで落ちる | 層の番号の端数 0.5（`crystal`・`salted`）を、`kit.gdshader` が別に白く描く |
 | 環境光だけの部屋で、形が平らに見える | 面の向きでは明るさが変わらない | 向きごとの明るさを、頂点色 R に焼く（`parts_salt.lit`） |
+| 鐘の口の縁が、下から見て抜ける | `lathe` は、ほぼ水平な帯では外側を見分けられず、面が裏返る。`check_kit.py` には出ない | 内から外へ広がる下向きの縁に `face=1` を渡す |
+| 真鍮と鉄が、屋内で真っ黒になる | 金属は環境光では明るくならず、映る物だけで決まる | 区域の `Environment` で空の反射を切らない。大きな物には光を 1 つ当てる。暗い所の細い物は、塩を付けて形を見せる |
+| 歯車を拡大すると模様がぼやける | 部品に固定した模様は、一緒に伸びる | 全部の面をワールドの位置から貼る（`parts_gear.py`） |
 | 口の頂が尖って見える | 頂に角の点が来た | `bell()` の `dome` を奇数にし、頂に石を 1 個置く |
 
 ## 7. 仕掛け・自然・遠景の使い方（KIT-1b）
@@ -243,3 +247,33 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 
 - 根元の当たりは、縁から約 29 度で上がる低い台（高さ 0.3 m、`optional`）。`BossArena` の側で、円柱と入れ替える。破片には当たりを付けない。
 - 13 人目: イゼルの体を消し、**同じ位置・同じ向き**に `statue_choir_d` を出す。手・肘・頭の位置は、`death` の終わり（glb から計算）に合わせてある。人の glb は `Visual` で Y 180 度回るので、像も体の向きに対して 180 度回す。
+
+## 11. 区域 D「大鐘楼」の部品の使い方（KIT-5）
+
+物語の筋: **止めた人の手と、待っている人の暮らし。** 大鐘の舌は鉄の楔 4 本に、玩具の鐘の舌は糸に、同じ形で止められている。円卓と寝台は「大人が、子どもを待って座っていた」跡だけで見せる。文字や人形を置き足さない。
+
+**区域の値**: `kit.tres` を複製して `wet` 0.1・`salt` 0.4・`moss` 0.15・`tide_top` −100。**`Environment` の空の反射を切らない**（切ると、鐘と歯車が真っ黒になる。墓所の設定を写さない）。
+
+| 部品 | 形違い | 置き方 |
+|---|---|---|
+| `great_bell` | — | 原点は**口の高さの真ん中**。床から 9 m（D-j では (0, 30, −57)）。梁の上の帯は床から 18.5 m まで伸び、18 m の天井に刺さる。`.glb` の場面をそのまま置く。下の表 |
+| `gear_6` | **a 横置き**（腕の間が板で塞がり、上を歩ける。上の面 y 0.6）・**b 立てた物**（腕の間が抜けている） | 1〜2 倍（`scale`）。模様は伸びない。原点は a が下の面の真ん中、b が歯車の下の端（軸は高さ 3 m × 倍率）。頭上に寝かせて向こうを見せるときは **b** を `tilt` 90 にする（真ん中が +Z へ 3 m × 倍率ずれる。手本 `kit_tower.gd` の `flat_gear`）。同じ倍率でかみ合わせるときは、軸の間 5.62 m × 倍率 |
+| `round_table` | — | 背の高い椅子は **−X を向く**。D-e では向き 0 のまま置くと、寝所へ続く西の小さな扉を見る。椅子の前（足もとの杯 2 つ）を空けておく。倒れた椅子 5 脚には当たりが無い |
+| `bed_child` | — | 頭は −Z、台と靴は +X。**+X の側を空け、部屋の入口から見えるようにする**（縁のへこみ・靴・玩具が全部こちら側）。`markers.toy` が玩具の鐘の位置で、記録 `note_d1` の光はここ |
+
+**大鐘 `great_bell`**（値は `parts.json`）
+
+| メッシュ | 役割 |
+|---|---|
+| `great_bell_bell` | 胴・撞き座・吊り手。原点が軸（口から 8.0 m 上）。X 軸で ±5 度（裾が 0.70 m 動く）。計算では 9 度まで梁に触れない |
+| `great_bell_bell_marks` | 波の帯 3 本・撞き座の印・裾のひび。鐘の子。`kit_marks.tres` の複製で `glow` 0.8 |
+| `great_bell_clapper` | 舌。鐘の子で、原点が自分の軸（鐘の軸から 1.58 m 下）。角度は鐘から見た値。±12 度を勧める。18 度で胴まで 0.15 m、20 度で突き抜ける |
+| `great_bell_clapper_glow` | 舌の青白い光（足し算で重なる。材質 `kit_echo`）。舌の子。**始めは隠す**。材質を複製して `energy` を 0 → 1.5 に動かす。同時に `light` の光を足す |
+| `great_bell_wedge_0`〜`3` | 楔。鐘の子ではないので、1 本ずつ動かせる。原点は真ん中 |
+| `great_bell_beam` | 梁と軸受け。揺れない |
+| `great_bell_rope` | 綱。床から 0.93 m まで。**始めは隠し**、撃破の後に見せる。両手の当たる 1.73・1.56 m がすり減っている。主人公は (0, 0.4) に立ち、綱は `player_clips.json` の `rope_up` だけ上下する |
+
+- **撞き座の印**は、その音を持つ鐘のある方角を向く: 南 = 岸、東 = 街、西 = 墓所、北 = 大鐘の紋。**向き 0 で置く。**
+- **楔を落とす**: `wedges` の `at` から始める。割れ目は下が開いているので、外へ引かずに真下へ落とせる。落ち着く高さは `rest_y`（鐘の原点から）。`lie_axis` のまわりに `lie_degrees` 回すと床に寝る。手本は `kit_tower.gd` の `bell()`（中心から 3.6 m に寝かせた）。9 m の落下は、重力 9.8 で約 1.35 秒。
+- 南西の `_wedge_3`（`loose_wedge`）だけが 0.5 m 抜けかけ、切れた綱が結んである。先に落とすなら、これが自然。
+- **光**（値は art-notes.md 11 章）: 大鐘には、高い窓から胴へ 1 つ、床の照り返しとして口へ 1 つ、影なしの光を当てる。

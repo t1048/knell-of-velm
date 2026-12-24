@@ -78,13 +78,17 @@ def gear_6(v):
         g.face([(*O[i], lo), (*O[j], lo), (*O[j], THICK - EDGE), (*O[i], THICK - EDGE)], (e[1], -e[0], 0), seed=seg(i), occ=np.array(oc) * dark if dark < 1 else oc)
     for i in range(1, TEETH, 2):                                # 1 つおきに、歯の間に詰まった塩
         c = (i + 1) * PITCH
-        h = g.m.rng.uniform(.045, .11)
-        top, r = THICK - h * .5, R_TIP - .10 - h
-        a, b, d, e = pol(R_ROOT - .01, c - .205 * PITCH), pol(R_ROOT - .01, c + .205 * PITCH), pol(r, c + .27 * PITCH), pol(r, c - .27 * PITCH)
-        g.face([(*a, top), (*b, top), (*d, top - h), (*e, top - h)], (*pol(.3, c), 1), "crystal", occ=[.75, .75, 1, 1])
-        g.face([(*e, 0), (*d, 0), (*d, top - h), (*e, top - h)], (*pol(1, c), 0), "crystal", occ=[.7, .7, 1, 1])
+        u = g.m.rng.uniform                                     # 量は歯ごとに違う。上は歯より低く、外へ崩れる
+        top, r = THICK - u(.05, .22), R_TIP - u(.16, .30)
+        a, b, d, e = pol(R_ROOT - .01, c - .205 * PITCH), pol(R_ROOT - .01, c + .205 * PITCH), pol(r, c + .24 * PITCH), pol(r + u(-.05, .05), c - .24 * PITCH)
+        hd, he = u(.10, .24), u(.10, .24)
+        g.face([(*a, top), (*b, top), (*d, hd), (*e, he)], (*pol(1, c), .8), "salt", occ=[.55, .55, .85, .85])
+        for p, q, h, s in ((a, e, he, -1), (b, d, hd, 1)):       # 脇の三角
+            t = pol(1, c + np.pi / 2) * s
+            g.face([(*p, top), (*q, h), (*q, .0 if v == 0 else .03)], (*t, .3), "salt", occ=.6)
+        g.face([(*e, 0), (*d, 0), (*d, hd), (*e, he)], (*pol(1, c), 0), "salt", occ=[.6, .6, .85, .85])
         if v:
-            g.face([(*a, 0.02), (*b, 0.02), (*d, 0.02), (*e, 0.02)], (0, 0, -1), "crystal", occ=.8)
+            g.face([(*a, 0.02), (*b, 0.02), (*d, 0.0), (*e, 0.0)], (0, 0, -1), "salt", occ=.7)
     arms(g, v)
     hub(g, v)
     return g.m
@@ -149,5 +153,5 @@ def hub(g, v):
             g.ring(.33, y(rise + .012), .31, y(rise - .025), n, "iron", (-.8, s * .5), occ=.35)
             g.ring(.31, y(rise - .025), 0, y(rise - .025), n, "iron", (0, s), seed=(.3, .3), occ=.8)
         else:                                                  # 軸の先が出る
-            g.ring(.34, y(rise + .012), .31, y(rise + .15), 8, "iron", (1, 0), occ=.9)
-            g.ring(.31, y(rise + .15), 0, y(rise + .15), 8, "iron", (0, s), seed=(.3, .3), wear=.5)
+            g.ring(.34, y(rise + .012), .31, y(rise + .15), 7, "iron", (1, 0), occ=.9)
+            g.ring(.31, y(rise + .15), 0, y(rise + .15), 7, "iron", (0, s), seed=(.3, .3), wear=.5)
