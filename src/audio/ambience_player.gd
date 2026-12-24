@@ -6,6 +6,7 @@ const FAR_BELL := &"amb_far_bell"  ## 変化の a・b・c が D・F・E♭
 const TOLLS: Array[StringName] = [&"a.bell.rung", &"b.bell.rung", &"c.bell.rung"]  ## 打つ順は A → B → C
 const LAST_FIRST := 2.5  ## 通路に入ってから、直前の鐘の余韻が初めて届くまで 秒
 const LOW_BELL := Vector2(-5.0, 0.5)  ## 壁越しの低い響き: 遠い鐘からの大きさの差 dB と、再生の速さ（半分で 1 オクターブ下、長さ 2 倍）
+const LIFT_SPEED := 3.0  ## 高さで変わる風の強さが動く速さ 毎秒 dB。落ちたときも急に変えない
 const HEIGHT := Vector2(1.0, 4.0)  ## 時々鳴る音を置く、主人公からの高さ m
 
 var _library: SoundLibrary
@@ -28,6 +29,7 @@ class Bed:
 	var gain: float = 0.0
 	var goal: float = 0.0
 	var rate: float = 0.0
+	var lift: float = 0.0  ## 高さで風に足す dB
 
 	func _init(parent: Node) -> void:
 		for index: int in 2:
@@ -40,8 +42,9 @@ class Bed:
 		gain = move_toward(gain, goal, rate * delta)
 		if gain <= 0.0 and goal <= 0.0:
 			stop()
-		for player: AudioStreamPlayer in players:
-			player.volume_db = maxf(linear_to_db(gain), AudioMixer.SILENT)
+		for index: int in players.size():
+			var more := lift if index == 0 else 0.0
+			players[index].volume_db = maxf(linear_to_db(gain) + more, AudioMixer.SILENT)
 
 	func fade_to(wanted: float, seconds: float) -> void:
 		goal = wanted
@@ -68,6 +71,7 @@ func _process(delta: float) -> void:
 	if _current == null or get_tree().paused:
 		return
 	_hush = maxf(_hush - delta, 0.0)
+	_current.lift = move_toward(_current.lift, _get_lift(), LIFT_SPEED * delta)
 	_step_shots(delta)
 	_step_far_bell(delta)
 	_step_last_bell(delta)
@@ -97,6 +101,7 @@ func play(id: StringName, fade: float) -> bool:
 			player.play()
 	bed.fade_to(1.0, fade)
 	_current = bed
+	bed.lift = _get_lift()
 	for shot: Dictionary in data.shots:
 		_waits.append(_between(shot["wait"]))
 	_far_wait = _next_far_wait()
@@ -188,6 +193,16 @@ func _place(id: StringName, pick: int, volume_db: float = 0.0, pitch: float = 1.
 		return
 	var away := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * _between(_library.mix.shot_distance)
 	_sfx.play_at(id, player.global_position + away + Vector3.UP * _between(HEIGHT), volume_db, pitch, pick)
+
+
+## 塔を登るほど、風が強く聞こえる（大鐘楼）。
+func _get_lift() -> float:
+	var data := _library.get_ambience(_id)
+	var player := Game.get_player()
+	if player == null or data.climb.x == data.climb.y:
+		return 0.0
+	var share := clampf(inverse_lerp(data.climb.x, data.climb.y, player.global_position.y), 0.0, 1.0)
+	return lerpf(data.climb_db.x, data.climb_db.y, share)
 
 
 func _count_tolls() -> int:

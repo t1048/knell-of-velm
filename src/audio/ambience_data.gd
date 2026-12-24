@@ -9,6 +9,8 @@ var water: StringName
 var far_bell: bool = false  ## 打ち直した鐘が、遠くで時々鳴るか
 var last_bell: Vector2 = Vector2.ZERO  ## 直前に打った鐘の余韻が、この秒おきに届く [最短, 最長]。0 なら無し（境の通路）
 var low_bell: Vector2 = Vector2.ZERO  ## 三つ目の鐘を打った後、その 1 オクターブ下の響きが、壁越しにこの秒おきに届く。0 なら無し（塩の墓所）
+var climb: Vector2 = Vector2.ZERO  ## 風の強さが変わる、主人公の足もとの高さ [下, 上] m。同じ値なら変わらない（大鐘楼だけ）
+var climb_db: Vector2 = Vector2.ZERO  ## その下の高さと上の高さで、風に足す dB
 var shots: Array[Dictionary] = []  ## 時々鳴る音 {"id", "wait": Vector2}。JSON では [ID, 最短の秒, 最長の秒]
 
 
