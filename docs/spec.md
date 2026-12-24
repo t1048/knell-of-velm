@@ -406,8 +406,8 @@
 | BOS-3b | イゼル 後半: 塩柱・輪・塩片の効果と、壊れる柱 | A | 同上、src/fx/ | BOS-3a、KIT-4 | G | 済 |
 | KIT-4 | 区域 C の背景部品（塩の柱・棺・聖堂） | B | tools/blender/world/、assets/world/c_crypt/ | KIT-3 | B | 済 |
 | WLD-11 | 区域 C の地形・衝突・ナビ・近道 | A | src/world/levels/c_crypt/ | WLD-8、KIT-4 | G | 済 |
-| WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 進行中 |
-| WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 未 |
+| WLD-12 | 区域 C の配置・隠し部屋・ボス | A | src/world/levels/c_crypt/ | WLD-11、WLD-9、ENM-4、BOS-3b | G | 済 |
+| WLD-13 | 区域 C の光（暗所と灯持ちの明かり） | B | src/world/levels/c_crypt/ | WLD-12 | G | 進行中 |
 | REV-3 | M3 の審査 | 審 | （所見だけ） | WLD-10、WLD-13 | 文 | 未 |
 | GATE-2 | 区切り 2（区域 B・C）の確認だけ | 審 | docs/test-report.md | WLD-13 | G | 未 |
 | FIX-3 | GATE-2 と REV-3 の所見をまとめて直す | A | 所見の場所 | GATE-2、REV-3 | G | 未 |
