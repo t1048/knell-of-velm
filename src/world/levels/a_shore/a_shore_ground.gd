@@ -17,15 +17,17 @@ const FLOORS: Array[Array] = [
 ]
 ## 丘の中の部屋と境の通路: [x0, z0, x1, z1]。面は屋根の上を通る
 const ROOFS: Array[Array] = [
-	[-60, 64, -52, 72], [-70, 48, -60, 70], [-52, -4, -44, 4], [-4, -18, 4, 0], [8, -14, 22, -4], [8, -4, 16, 12], [48, 50, 62, 70],
+	[-60, 64, -52, 72], [-70, 48, -60, 70], [-52, -4, -44, 4], [-4, -18, 4, -4], [8, -14, 22, -4], [8, -4, 16, 12], [48, 50, 62, 70],
 ]
+## 上を橋が通る所: [x0, z0, x1, z1, 地面の y]。橋の床のすぐ下
+const COVERS: Array[Array] = [[-4, -4, 20, 0, 8.66]]
 ## 台地と丘: [x0, z0, x1, z1, 高さ, すその長さ]
 const PLATES: Array[Array] = [
 	[-56, 57, -4, 86, 0.0, 12.0],      # 浜
 	[-54, 8, 17, 45, 2.65, 13.0],      # 拠点と墓地の台地
 	[-64, -8, -57, 44, 8.0, 9.0],      # 墓地の西の尾根
-	[-72, 46, -56, 72, 6.7, 7.0],      # 目覚めの墓の塚
-	[-56, -7, -45, 7, 9.4, 6.0],       # 納骨室の上
+	[-72, 46, -52, 72, 6.7, 7.0],      # 目覚めの墓の塚
+	[-56, -7, -44, 7, 9.4, 6.0],       # 納骨室の上
 	[-52, -12, -26, 12, 5.6, 7.0],     # 礼拝堂の台地
 	[-30, -8, -6, 12, 0.9, 6.0],       # 水道橋の下の谷
 	[-5, -20, 20, -4, 8.95, 6.0],      # 王の門の上の岩山
@@ -34,7 +36,7 @@ const PLATES: Array[Array] = [
 	[18, -12, 40, 10, 5.6, 5.0],       # 網小屋の台地
 	[8, 46, 38, 56, 0.2, 5.0],         # 船着き場の下の磯
 	[36, 58, 62, 78, -0.4, 8.0],       # 弔鐘台の下
-	[49, 48, 62, 72, 6.5, 6.0],        # 潮門の岩山
+	[48, 48, 62, 72, 6.5, 6.0],        # 潮門の岩山
 ]
 
 
@@ -45,6 +47,9 @@ static func get_height(x: float, z: float, inside: Vector2) -> float:
 		return 3.0 + 0.10 * _wave(x, z) * _fade(x, z, -52, 20, -20, 36)
 	if _is_in(inside, 10, 54, 36, 84):
 		return _get_arena(x, z)
+	for cover: Array in COVERS:
+		if _is_in(inside, cover[0], cover[1], cover[2], cover[3]):
+			return cover[4]
 	if _is_roof(inside):
 		return _get_land(x, z)
 	for floor_row: Array in FLOORS:
@@ -112,4 +117,6 @@ static func _get_land(x: float, z: float) -> float:
 		var away := Vector2(maxf(maxf(plate[0] - x, x - plate[2]), 0.0), maxf(maxf(plate[1] - z, z - plate[3]), 0.0)).length()
 		best = maxf(best, lerpf(plate[4], BED, smoothstep(0.0, plate[5], away)))
 	var rough := 0.35 * sin(x * 0.9 + z * 0.37) + 0.35 * sin(z * 0.83 - x * 0.41)
-	return best + rough * smoothstep(-0.5, 2.0, best) * smoothstep(8.0, 5.0, best)
+	var hill := absf(sin(x * 0.31 + z * 0.17) + 0.7 * sin(z * 0.43 - x * 0.21))  # 高い丘は、上へだけでこぼこにする（下の屋根を出さない）
+	var bridge := Vector2(maxf(maxf(-28.0 - x, x - 20.0), 0.0), maxf(maxf(-4.0 - z, z), 0.0)).length()  # 橋の上のカメラの前を塞がない
+	return best + rough * smoothstep(-0.5, 2.0, best) * smoothstep(7.0, 5.0, best) + hill * smoothstep(5.0, 8.0, best) * smoothstep(5.0, 11.0, bridge)

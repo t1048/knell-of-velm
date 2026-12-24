@@ -82,7 +82,7 @@ func _build(path: String) -> bool:
 			_add(geometry, looks, _make_roof(room.roof))
 		for body: StaticBody3D in _make_bodies(room):
 			solids += body.get_child_count()
-			if room.nav:
+			if room.nav and not body.has_meta(&"far"):
 				walkable.add_child(body.duplicate())
 			_add(geometry, node, body)
 			for shape: Node in body.get_children():
@@ -186,13 +186,16 @@ func _make_soffits(plan: Plan, room: Plan.Room) -> MeshInstance3D:
 func _make_bodies(room: Plan.Room) -> Array[StaticBody3D]:
 	var bodies: Dictionary[String, StaticBody3D] = {}
 	for solid: Dictionary in room.solids:
-		var key := "Body_%s_%s" % [solid["layer"], solid["surface"]]
+		var far: bool = not solid.get("nav", true)
+		var key := "Body_%s_%s%s" % [solid["layer"], solid["surface"], "_far" if far else ""]
 		if not bodies.has(key):
 			var body := StaticBody3D.new()
 			body.name = key
 			body.collision_layer = solid["layer"]
 			body.collision_mask = 0
 			body.set_meta(&"surface", StringName(solid["surface"] as String))
+			if far:
+				body.set_meta(&"far", true)
 			bodies[key] = body
 		var shape := CollisionShape3D.new()
 		shape.shape = solid["shape"]

@@ -66,7 +66,7 @@ func read(path: String) -> bool:
 	for id: String in table["rooms"]:
 		_where = id
 		_read_room(id, table["rooms"][id])
-	_link_neighbours()
+	_link_neighbours(PackedStringArray(table.get("open", []) as Array))
 	_check_vaults()
 	return errors.is_empty()
 
@@ -454,7 +454,9 @@ func get_ground(x: float, z: float) -> float:
 ## 見た目と、parts.json の当たり。
 func put_solid(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary = {}) -> void:
 	var place := put(room, part, at, yaw, options)
-	if place.is_empty() or not options.get("solid", true):
+	# solid: true（ふつう）・false（当たりなし）・"far"（カメラと体は止めるが、ナビには入れない。歩けない所の岩）
+	var solid_kind: Variant = options.get("solid", true)
+	if place.is_empty() or solid_kind is bool and not solid_kind:
 		return
 	var mesh: String = place["mesh"]
 	for row: Dictionary in parts[part]["collision"]:
@@ -465,7 +467,7 @@ func put_solid(room: Room, part: String, at: Vector3, yaw: float, options: Dicti
 		var scale := where.basis.get_scale()
 		var o: Array = row.get("at", [0, 0, 0])
 		var solid := {"at": Transform3D(where.basis.orthonormalized(), where * Vector3(o[0], o[1], o[2])),
-			"layer": 0, "surface": parts[part]["surface"], "shape": _read_shape(row, scale)}
+			"layer": 0, "surface": parts[part]["surface"], "shape": _read_shape(row, scale), "nav": not solid_kind is String}
 		for layer: float in row["layers"]:
 			solid["layer"] |= 1 << (int(layer) - 1)
 		room.solids.append(solid)
@@ -578,13 +580,21 @@ func _read_shape(row: Dictionary, scale: Vector3) -> Shape3D:
 # --- 部屋どうし ---
 
 ## 隣り合う部屋はいつも一緒に見せる（境の壁は片方の部屋だけが持つため）。sees は、書いた側からも書かれた側からも効く。
-func _link_neighbours() -> void:
+## open の部屋（屋外の広い所）は、全部が互いに見える。
+func _link_neighbours(open: PackedStringArray) -> void:
 	var ids := PackedStringArray()
 	for room: Room in rooms:
 		ids.append(room.id)
 	var links: Dictionary[StringName, Dictionary] = {}
 	for room: Room in rooms:
 		links[room.id] = {String(room.id): true}
+	for id: String in open:
+		if not ids.has(id):
+			_where = "open"
+			_fail("部屋 %s が無い" % id)
+			return
+		for other_id: String in open:
+			links[StringName(id)][other_id] = true
 	for room: Room in rooms:
 		for other: Room in rooms:
 			if other != room and room.box.grow(0.5).intersects(other.box):
