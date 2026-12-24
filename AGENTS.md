@@ -144,6 +144,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 描画ありの通しの撮影は、遊びの 200 秒で実時間 170 秒を超え、ロックを塞ぐ。区間で分け、1 回を 75 秒の制限に収める（手本 `docs/screenshots/wld6/scripts/pilot.gd` の「始める段」と「終える部屋」）。
 - 敵を寄せる確認で、壁越しの相手を「見えている」ことにし続けると、敵が待つ間合いで足踏みして、固まったように見える。見失う処理はそのまま動かす。
 
+- 部品のメッシュの名前を `_wheel`・`_col`・`_vehicle` などで終わらせると、Godot が取り込みで別の種類のノードに変え、名前も変わって探せなくなる。`.glb.import` の `nodes/use_name_suffixes` を false にする（手本 `tide_gate_4.glb.import`）。
+- 屋内の部屋は、隣でない屋外からは描かれない。離れた所から建物が消えて見えたら、部屋の表の `facades` に入れる（`src/world/levels/README.md`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

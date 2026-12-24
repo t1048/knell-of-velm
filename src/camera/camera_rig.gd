@@ -89,11 +89,11 @@ func snap_behind() -> void:
 	_place(body, 0.0, 0.0)
 
 
-## 背後へなめらかに戻す。終わるまで視点の入力は受けない（0.5 秒以内）。
-func recenter() -> void:
+## 背後へなめらかに戻す。終わるまで視点の入力は受けない（0.5 秒以内）。direction を渡すと、主人公の向きでなく、その向きへ。
+func recenter(direction: Vector3 = Vector3.ZERO) -> void:
 	if is_instance_valid(_target):
 		_homing = true
-		_home_yaw = _get_yaw(_target.get_facing())
+		_home_yaw = _get_yaw(direction if direction != Vector3.ZERO else _target.get_facing())
 
 
 ## strength は 0〜1。

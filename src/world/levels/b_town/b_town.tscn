@@ -84,7 +84,7 @@ size = Vector3(11, 2.6, 11)
 size = Vector3(5, 19, 5)
 
 [sub_resource type="BoxShape3D" id="Shape_11"]
-size = Vector3(3.4, 6, 3)
+size = Vector3(3.4, 6, 5)
 
 [sub_resource type="BoxShape3D" id="Shape_12"]
 size = Vector3(7, 3.5, 11)
@@ -156,7 +156,7 @@ hidden = PackedStringArray("forge_set_a", "forge_set_b")
 material = ExtResource("5_b_town_ember")
 
 [node name="SmallBell1" type="Node3D" parent="Props/q"]
-transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 56, 10.35, -45.2)
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 56, 11.6, -45.3)
 script = ExtResource("3_part_look")
 part = ExtResource("6_rest_bell")
 hidden = PackedStringArray("rest_bell_base", "rest_bell_marks", "rest_bell_rope", "rest_bell_clapper", "rest_bell_glow", "rest_bell_halo", "rest_bell_crust")
@@ -533,7 +533,7 @@ script = ExtResource("19_ambience_zone")
 indoor = true
 
 [node name="Shape1" type="CollisionShape3D" parent="Zones/Lobby"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3, 3, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3, 3, -13)
 shape = SubResource("Shape_11")
 
 [node name="Shrine" type="Area3D" parent="Zones"]
@@ -726,7 +726,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 94, 0, 11)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 89, 0, 11)
 
 [node name="spawn_soldier_06" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 94, 9, -19)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 94, 6.156, -19)
 
 [node name="spawn_soldier_07" type="Marker3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 100, 9, -32)
@@ -735,7 +735,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 100, 9, -32)
 transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 90, 9, -36)
 
 [node name="spawn_folk_14" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 104, 9, -18)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 104, 6, -18)
 
 [node name="spawn_soldier_08" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 64, 9, -41)

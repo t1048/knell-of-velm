@@ -17,10 +17,11 @@ var _shot: int = -1  ## 今の shot。-1 なら、まだ無い
 var _snap: bool = false
 var _filming: bool = false  ## カメラを借りている
 var _frames: Dictionary[StringName, Transform3D] = {}  ## of → 測る元。演出の始まりの場所と向き
-var _camera := Camera3D.new()
+var _camera: Camera3D
 
 
 func _ready() -> void:
+	_camera = Camera3D.new()
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.top_level = true
 	add_child(_camera)

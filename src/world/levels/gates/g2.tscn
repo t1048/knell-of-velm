@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
 [ext_resource type="Script" path="res://src/world/objects/door.gd" id="hand"]
 [ext_resource type="PackedScene" path="res://assets/world/b_town/tide_gate_4.glb" id="tide"]
+[ext_resource type="Script" path="res://src/world/objects/first_look.gd" id="look"]
 
 [node name="G2" type="Node3D"]
 script = ExtResource("gate")
@@ -36,6 +37,13 @@ script = ExtResource("hand")
 flag_id = &"b.shortcut.lift_to_shore"
 open_side_only = true
 gate_door = NodePath("../DoorB")
+
+[node name="FirstLook" type="Node3D" parent="."]
+editor_description = "近道 3。初めて扉を出たとき、灯鐘 A1 のほうへカメラを向ける"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3, 12)
+script = ExtResource("look")
+flag_id = &"b.shortcut.lift_to_shore"
+target = Vector3(-2, 5, 28)
 
 [node name="Lamp1" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 3.6, -12)

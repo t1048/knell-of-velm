@@ -75,7 +75,7 @@ func read(path: String) -> bool:
 	for id: String in table["rooms"]:
 		_where = id
 		_read_room(id, table["rooms"][id])
-	_link_neighbours(PackedStringArray(table.get("open", []) as Array))
+	_link_neighbours(PackedStringArray(table.get("open", []) as Array), PackedStringArray(table.get("facades", []) as Array))
 	_check_vaults()
 	return errors.is_empty()
 
@@ -603,8 +603,8 @@ func _read_shape(row: Dictionary, scale: Vector3) -> Shape3D:
 # --- 部屋どうし ---
 
 ## 隣り合う部屋はいつも一緒に見せる（境の壁は片方の部屋だけが持つため）。sees は、書いた側からも書かれた側からも効く。
-## open の部屋（屋外の広い所）は、全部が互いに見える。
-func _link_neighbours(open: PackedStringArray) -> void:
+## open の部屋（屋外の広い所）は、全部が互いに見える。facades の部屋（屋内）は、open の部屋から外側が見える。逆は見えない。
+func _link_neighbours(open: PackedStringArray, facades: PackedStringArray) -> void:
 	var ids := PackedStringArray()
 	for room: Room in rooms:
 		ids.append(room.id)
@@ -618,6 +618,8 @@ func _link_neighbours(open: PackedStringArray) -> void:
 			return
 		for other_id: String in open:
 			links[StringName(id)][other_id] = true
+		for facade: String in facades:
+			links[StringName(id)][facade] = true
 	for room: Room in rooms:
 		for other: Room in rooms:
 			if other != room and room.box.grow(0.5).intersects(other.box):

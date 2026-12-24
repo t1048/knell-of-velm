@@ -44,7 +44,7 @@ static var _met_phases: Dictionary[StringName, bool] = {}
 var _state := State.EMPTY
 var _boss: BossBase
 var _player: Player
-var _scene := BossScenePlayer.new()
+var _scene: BossScenePlayer  ## _ready で作る。裏で読んで使わずに捨てた区域で残らないように
 var _hint: SkipHint
 var _held: bool = false  ## 操作を止めている
 var _banner: String  ## 撃破の知らせの文
@@ -55,6 +55,7 @@ var _fence: StaticBody3D
 
 func _ready() -> void:
 	add_to_group(RESETTABLE)
+	_scene = BossScenePlayer.new()
 	add_child(_scene)
 	_scene.cue.connect(_on_cue)
 	_scene.finished.connect(_on_scene_finished)
