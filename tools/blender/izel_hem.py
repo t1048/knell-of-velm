@@ -1,8 +1,9 @@
-"""裾を床の上に寝かせる仕上げ (塩の聖女イゼル)。
+"""裾を床の上に寝かせる仕上げ (塩の聖女イゼル。沈王オルドレンのマントも、use() で相手を替えて lay を使う)。
 揺れ骨の計算 (kov/anim.py の Sway) は骨の線だけを床の上に保つので、幅のある布は、膝をつく・低く沈む動きで角が床へ入る (最大 14 cm)。
 ここでは、形のスクリプトが作った実際の頂点と重みで布の高さを測り、沈んだ所を、その骨の付け根のまわりに持ち上げる (lay)。後ろの裾がかかとの前へ抜ける (heels)、引き裾が祭服の中へ入る (over) のも直す。クリップの after として、布の計算の後に働く。
 """
 from functools import lru_cache
+from importlib import import_module
 
 import numpy as np
 from kov.mathx import UP, norm, rot, rot_between, smoothstep
@@ -10,13 +11,20 @@ from kov.pose import blend_rot
 
 CLOTH = ("Skirt", "Train", "Drape")
 LOW = .004                                              # 布のいちばん低い所を、床からこの高さに保つ (m)
+MODEL = "izel_model"
+
+
+def use(model, cloth):
+    """ほかの相手で lay を使う。model = 形のスクリプトの名前、cloth = 床に寝かせる揺れ骨の名前の頭。"""
+    global MODEL, CLOTH
+    MODEL, CLOTH = model, cloth
+    skin.cache_clear()
 
 
 @lru_cache(1)
 def skin():
     """(布の頂点, 骨の名前, 重み (頂点, 骨), いちばん重い骨の番号)。Blender は要らない。"""
-    from izel_model import build_parts
-    _, parts = build_parts()
+    _, parts = import_module(MODEL).build_parts()
     parts = next(iter(parts.values())) if isinstance(parts, dict) else parts
     names = sorted({n for p in parts for n in p.W})
     V = np.concatenate([p.V for p in parts])

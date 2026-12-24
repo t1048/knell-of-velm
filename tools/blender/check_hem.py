@@ -2,7 +2,7 @@
   <Blender 同梱の python> tools/blender/check_hem.py [--character=izel] [クリップ名 ...] [--set=列の頭:値=数,値=数 ...]
 --set は、揺れ骨の値を一時的に変えて試す (例 --set=SkirtF:damp=9,grav=16)。形のスクリプトは書き換えない。
 出る値: 列ごとに、先の床からの高さ (m) の最小..最大、付け根から先への傾き (度。0 = 真下) の最大、先の速さの最大 (m/s)。
-引き裾 (Train で始まる列) があれば、刃 (model の HELD)・すねと、裾の骨との近さの最小 (m) と時刻も出す。
+引き裾 (Train で始まる列) か、床まで届くマント (Cloak) があれば、刃 (model の HELD)・すねと、裾の骨との近さの最小 (m) と時刻も出す。
 """
 import os
 import sys
@@ -34,7 +34,7 @@ for clip in import_module(ID + "_clips").build(names):
         tilt = np.degrees(np.arccos(-d[:, 2] / np.linalg.norm(d, axis=1)))
         v = np.linalg.norm(np.diff(tip, axis=0), axis=1).max() * clip.fps
         print(f"  {n:9s} 先の高さ {tip[:, 2].min():.2f}..{tip[:, 2].max():.2f}  傾き {tilt.max():3.0f}  速さ {v:.1f}")
-    train = [b for n, c in rig.chains.items() if n.startswith("Train") for b in c["bones"]]
+    train = [b for n, c in rig.chains.items() if n.startswith(("Train", "Cloak")) for b in c["bones"]]
     lines = {name: (bone, pts[0]) for bone, name, pts in getattr(import_module(ID + "_model"), "HELD", [])}
     for name, (bone, tip) in (lines.items() if train else ()):
         far = []

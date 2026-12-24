@@ -1,6 +1,6 @@
 # キャラクター制作の工程
 
-主人公・敵・ボス・NPC の `.glb` を、Blender 5.3 の Python スクリプトだけで作る手順。骨の名前・クリップ名・長さの約束は [architecture.md](architecture.md) 12 章、技の時刻は [combat.md](combat.md) が正で、この文書は「どう作るか」のうち形・骨格・確認・敵を足す手順を書く。動きは [animation.md](animation.md)、できたキャラクターごとの記録は [characters-notes.md](characters-notes.md)。
+主人公・敵・ボス・NPC の `.glb` を、Blender 5.3 の Python スクリプトだけで作る手順。骨の名前・クリップ名・長さの約束は [architecture.md](architecture.md) 12 章、技の時刻は [combat.md](combat.md) が正で、この文書は「どう作るか」のうち形・骨格・確認・敵を足す手順を書く。動きは [animation.md](animation.md)（相手ごとの記録は [animation-notes.md](animation-notes.md)）、できたキャラクターごとの記録は [characters-notes.md](characters-notes.md)。
 
 最初に読む所: 初めての人は 1〜3 章と 7 章（敵を足す手順）。動きだけの人は [animation.md](animation.md)。困ったら 9 章。
 
@@ -38,17 +38,18 @@
 | `risen_folk_model.py`、`risen_folk_clips.py`、`build_risen_folk.py` | 潮起きの民の形・動き 13・実行 | **敵を足すときの手本**（色違い、付け外しする部品、癖、素手の攻撃 3、伏せと起き上がり） |
 | `garum_model.py`、`garum_clips.py`、`build_garum.py` | 渡し守ガルムの形・待機と癖・実行 | **大きい相手と両手武器の手本**（animation.md 11 章・7.2） |
 | `garum_attacks.py`、`garum_rites.py` | ガルムの技 7 つ／登場と撃破 | **長い武器の技と、物語の身ぶりの手本**（animation.md 12 章） |
-| `risen_soldier_model.py`、`risen_soldier_clips.py`、`risen_soldier_attacks.py`、`build_risen_soldier.py` | 潮起きの兵の形・動き 14・技 3 つ・実行 | **剣と盾を持つ敵の手本**（7.3、animation.md 9.1。武器を glb に入れて体と 1 つにする、縦のままの盾、軽い小物 `chip`、起き上がり `rise`） |
+| `risen_soldier_model.py`、`risen_soldier_clips.py`、`risen_soldier_attacks.py`、`build_risen_soldier.py` | 潮起きの兵の形・動き 14・技 3 つ・実行 | **剣と盾を持つ敵の手本**（7.3、animation-notes.md 9.1。武器を glb に入れて体と 1 つにする、縦のままの盾、軽い小物 `chip`、起き上がり `rise`） |
 | `eda_model.py`・`tolk_model.py`・`pilgrim_model.py`、`<ID>_clips.py`、`build_<ID>.py` | 話せる 3 人の形・動き・実行 | **戦わない人・座る人・子どもの手本**（7.4） |
-| `lantern_bearer_model.py`、`lantern_bearer_clips.py`、`lantern_bearer_attacks.py`、`lantern_bearer_lamp.py`、`build_lantern_bearer.py`、`build_fire_shell.py` | 灯持ちの形・動き 10・技 3 つ・提灯の振り子・実行と、投げて飛ぶ玉だけの glb | **光る持ち物・一続きの長い衣・手に提げて揺れる物の手本**（7.5、animation.md 16 章） |
+| `lantern_bearer_model.py`、`lantern_bearer_clips.py`、`lantern_bearer_attacks.py`、`lantern_bearer_lamp.py`、`build_lantern_bearer.py`、`build_fire_shell.py` | 灯持ちの形・動き 10・技 3 つ・提灯の振り子・実行と、投げて飛ぶ玉だけの glb | **光る持ち物・一続きの長い衣・手に提げて揺れる物の手本**（7.5、animation-notes.md 16 章） |
 | `bell_breaker_model.py`、`bell_breaker_clips.py`、`build_bell_breaker.py` | 鐘割りの形・待機・実行 | **背負う大きな物・割れ目・粉をかぶった素材・床に立てた武器の手本**（7.6） |
 | `salt_lancer_model.py`、`salt_lancer_clips.py`、`salt_lancer_attacks.py`、`salt_lancer_hits.py`、`build_salt_lancer.py` | 塩の槍兵の形・移動・技・槍にすがる動き・実行 | **関節だけが光る体・両手で斜めに構える長い槍・育った結晶の手本**（7.7） |
 | `izel_model.py`、`izel_clips.py`、`build_izel.py` | 塩の聖女イゼルの形・待機と移動・実行。技は `izel_attacks.py`、崩れ・致命・登場・撃破は `izel_rites.py`、2 本の刃の太刀筋は `izel_blades.py`、裾の仕上げは `izel_hem.py`、数値の表は `check_izel.py` | **床を引く長い布・両手の武器・骨の拡大率で伸びる刃の手本**（7.8） |
+| `oldren_model.py`、`oldren_regalia.py`（王冠・頭・剣）、`oldren_clips.py`、`build_oldren.py` | 沈王オルドレンの形・確認用の待機・実行 | **潮の線・胸の穴・床まで届くマント・段階で替える頭の手本**（7.9） |
 | `kov/posed.py` | 座るなど、いつも同じ姿勢の人の布を、その姿勢のまま形にする（`stand`・`Rings`・`near`・`unpose`）。菱形の網 `lattice` | そのまま（7.4） |
 | `kov/polearm.py` | 長い武器の太刀筋を世界の方位と仰角で書く `strike`。手首の逃がし・面の向き・止まる間 | そのまま（animation.md 12 章） |
 | `player_attacks.py` | 主人公の直剣の 2 段目以降・強・走り・回避後と、盾の動き | 技を書くときの手本 |
-| `player_cleaver.py` | 主人公の大鉈の技 5 つと、刃の向きを世界で書いて刃筋を通す `swing` | **片手の重い武器の手本**（animation.md 18 章） |
-| `player_spear.py`・`player_royal.py` | 主人公の長槍の技 5 つ／王の剣の強攻撃 | **片手の突きの手本**（animation.md 19 章） |
+| `player_cleaver.py` | 主人公の大鉈の技 5 つと、刃の向きを世界で書いて刃筋を通す `swing` | **片手の重い武器の手本**（animation-notes.md 18 章） |
+| `player_spear.py`・`player_royal.py` | 主人公の長槍の技 5 つ／王の剣の強攻撃 | **片手の突きの手本**（animation-notes.md 19 章） |
 | `player_reactions.py` | 主人公の被弾 4・致命 2・回復 | 倒れ・死亡・致命を書くときの手本 |
 | `player_rites.py` | 主人公の道具と演出 9（鐘を打つ・休息・立つ・押す・拾う・持ち替え・鐘技 2・大鐘） | 手を物に合わせる動きの手本（animation.md 8 章） |
 | `weapons_model.py`、`build_weapons.py` | 武器と盾、回復で手に持つ小瓶（`clear_vial`。主人公のフォルダへ出る） | 関数を足す |
@@ -59,7 +60,7 @@
 | `check_moves.py` | 攻撃の届く距離・刃の高さ・連撃のつなぎ目の確認（Blender を起動しない。数秒） | 名前の頭で技を選ぶ（`check_moves.py cleaver`）。武器の長さは `TIP` に足す。`crit --arm=cleaver` で、致命をその武器で行ったときの刃の道 |
 | `check_floor.py` | 倒れる動きが床へめり込む深さを、実際のメッシュで測る | `--character=<ID>` |
 | `check_lance.py` | 槍兵の穂先・石突きの床からの高さと、柄の軸から体の面までの近さ（部品ごと）、待機の背の高さ | 槍兵だけ。クリップ名を渡す |
-| `check_hem.py` | 長い裾の揺れ骨の、先の高さ・傾き・速さと、引き裾が刃・すねにどこまで近づくか。`--set=SkirtF:damp=9,grav=16` で、形を書き換えずに揺れ骨の値を試せる（1 クリップ約 2 秒。別々に起動して並行に走らせてよい） | `--character=<ID>`（既定 `izel`）。下見の動きの名前も渡せる |
+| `check_hem.py` | 長い裾と床まで届くマント（`Cloak`）の揺れ骨の、先の高さ・傾き・速さと、引き裾が刃・すねにどこまで近づくか。`--set=SkirtF:damp=9,grav=16` で、形を書き換えずに揺れ骨の値を試せる（1 クリップ約 2 秒。別々に起動して並行に走らせてよい） | `--character=<ID>`（既定 `izel`）。下見の動きの名前も渡せる |
 | `check_props.py` | 主人公の手・柄頭・盾と、実物の鐘・扉・梃子・綱とのへだたり（mm） | 主人公だけ。組は中の `CASES` に足す |
 | `check_actor.py` | 敵の攻撃が届く距離（`reach`）と、致命で主人公の刃が体のどこを通るか（`crit`） | `--character=<ID>`。`reach` は素手の手か、`<ID>_clips` の `HITBOX` の形（揺れ骨に付いた判定も測る） |
 | `check_npc.py` | 話せる 3 人の手と物の距離、槌が当たる時刻、眠る時刻、切り替えの途中の姿勢 | `<ID>` を渡す |
@@ -208,6 +209,7 @@ Godot での確認は 6 章。
 | `--mode=lancer` | 塩の槍兵を撮る: 2 通りの姿、目地を消した・点けた、握り・頭・穂・旗の拡大、待機、墓所の暗さの 8・14・25 m（番・近衛・塩の像の代わり・兵）、長槍を持つ主人公・兵・灯持ち・鐘割りとの並びと輪郭。`--clips=looks,lit,close,wait,dark,cast` で選ぶ。`--resolution 1920x1080` で動かす |
 | `--mode=lancer_moves` | 槍兵の動きを、`data/moves` の時刻・前進・目地の強さのとおりに撮る: 構えの見分け（墓所の暗さの 8・14 m、明るい所、正面と斜め 40 度の輪郭）、技ごとの 8 つの瞬間（判定の形を赤い線で重ねる）、ほかのクリップ、暗い所の死亡。`--clips=tells,atk_thrust,dark` で選ぶ。`--resolution 1920x1080` で動かす |
 | `--mode=izel` | 塩の聖女イゼルを撮る: 刃を出した・しまった姿、刃の 0・50・100% と両手の拡大、顔の布・冠・塩・引き裾の拡大、待機、民・兵・槍兵・主人公・ガルムとの並びと輪郭、聖堂の暗さの 8・14・25 m、ひざまずいた後ろ姿（登場の始まり）、歩きと走り。`--clips=looks,blades,close,wait,cast,dark,kneel,walk` で選ぶ。技・崩れ・登場・撃破は `--mode=moves`。`--resolution 1920x1080` で動かす |
+| `--mode=oldren` | 沈王オルドレンを撮る: 2 つの段階、胸の光 0・50・100% と弔い布のほどけ、拡大、待機、鐘割り・ガルム・イゼル・主人公との並びと輪郭、大鐘楼の明るさの 8・14・25 m、背を向けて座った姿、王の剣との比べ。`--clips=looks,glow,close,wait,cast,hall,sit,sword` で選ぶ。`--resolution 1920x1080` で動かす |
 | `--mode=npc` | 話せる 3 人を 1 回の起動で全部撮る: 巡礼の荷 4 段階、拡大、全クリップのコマ並び、眠る所、主人公と民との並び。`--character=eda`、`--clips=pack,close,cast,living,acts,hands,rest,loads` で選ぶ。`film` は続けて再生する（動画用。`--write-movie` と一緒に） |
 | `--mode=duel` | 致命を主人公の実物と 2 体並べて撮る（animation.md 10 章）。`--distance=正面,背後` |
 | `--mode=arms` | 主人公の武器を直剣と並べて撮る: 待機の並びと握り、溜めの見分け（後ろのカメラから。白黒の輪郭も）、致命と背後攻撃。`--character=risen_folk --arm=cleaver`（受ける相手と武器。`,` 区切りで続けて撮る）。`--clips=rack` で武器 4 つの並びと後ろ姿の輪郭、`pair`・`tells`・`crit` で場面を選ぶ |
@@ -301,7 +303,7 @@ func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
 - model に `FUSE = ["Helm", "Sword", "Shield"]` と書くと、影を焼く間だけ離れ、焼いた後は体と 1 つのメッシュになる（描画の回数が増えない）。`LOOKS` には書かない。
 - **背の高い盾**は `Manner(upright=(0, .12, 1))`。前腕が傾いても腕が垂れても、盾が縦のまま立つ。書かないと前腕に合わせて傾く。値は胸の座標なので、前傾した分だけ 2 つ目を足す（前傾 17 度なら `.38`）。
 - `upright` を使うとき、盾の表の向きは `shield` でなく**前腕の向き**で決まる。正面へ向けるには、肘を外へ張り、手を体の真ん中まで回す（`handL` の x を −.07〜.03）。盾の形は、握りより外側へずらしておく（`SHIELD["shift"]`）。
-- 動きは animation.md 9.1。model に `HELD`（剣先と盾の四隅）と `BOARD`（盾の板の広がり）を書くと、`check_clips.py` が床への刺さりと、板を貫く物を見る。
+- 動きは animation-notes.md 9.1。model に `HELD`（剣先と盾の四隅）と `BOARD`（盾の板の広がり）を書くと、`check_clips.py` が床への刺さりと、板を貫く物を見る。
 - 小さな板は `chip`（12 三角形）、角の見える物だけ `box`（64 三角形）。手は `body.hand(…, detail=0)`（約 440 三角形）。
 
 ### 7.4 戦わない人（座る人・子ども・荷を背負う人）
@@ -390,6 +392,33 @@ func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
 - 結晶をだんだん細くすると羽根飾りに見える。角柱のまま伸ばし、先だけを斜めに切る。
 - 環境光しか無い部屋（区域 C）では、焼いた遮蔽がそのまま明るさに掛かる。襞の多いこの人物は遮蔽の平均が 0.52 で、平らな塩の像より暗く写った。素材の関数の中で `g.lift = .55` と書くと、ゲームへ渡す遮蔽に下限が付く（平均 0.77）。色の画像の影は残るので、形は消えない。
 
+### 7.9 潮の線・胸の穴・床まで届くマント・段階で替わる頭（手本 `oldren_model.py`・`oldren_regalia.py`）
+
+**全身にそろう線**（どこまで水に浸かったか）
+
+- 高さを `TIDE` の 1 つに決め、どの部品も `tint(wet=soak)` で「その高さで .6」にする。素材の側が、そこへ白い線を描く。鎧（`plate`）・布（`cloth` の `salt`）・マント（`mantle`）で同じ高さにそろう。
+- 帯を太く、切れ目なく描くと毛皮の縁に見えた。細くし、雑音で途切れさせる。
+
+**板金に開けた穴と、埋まった物**
+
+- 面の格子の列を、穴の縁（高さごとの幅 `HOLE_W`）に合わせて切り、`thick(holes=…)` で抜く。奥に凹んだ面を 1 枚置く。中が見えるよう、下に着た布は穴の裏で切る。
+- 縁を外へ 2.6 cm めくると、内から割れたと分かる。
+- 光る所は 7.2 の `GLOW`。面ごとの `wear` で、奥を弱く、埋まった物を強くする。
+
+**床まで届くマント**（`cape`）
+
+- 4 列 × 5 本。節は「首の下・肩甲骨・腰・膝・床の際・先」。背中の節が 1 つ足りないと、かがんだ背の板が布を突き抜けた。
+- 最後の節だけを床に寝かせ（`floor=1`・`behind=1`）、先を 0.25 m 引く。`pair` は付けない（跳び込みで列が広がれる）。`r` は .11、`rig.girth` 1.55 と一緒に背中の厚みを空ける。
+- 仕上げに `izel_hem.lay` を使う。相手は `izel_hem.use("oldren_model", ("Cloak", "Skirt"))` で切り替える。
+- **胸へ垂れる布の `fold`**: 節どうしの折れ角の上限は、作った形の折れ角より大きくする。王冠の縁を越えて直角に垂れる端は 62 度折れていて、`fold=44` では、いつも前へ押し出された（100 にした）。
+
+**外から替える頭**
+
+- 1 段階目の弔い布 `Shroud` と、2 段階目の `Bare` は別の部品。巻いた帯は骨 `Wrap1`〜`Wrap3`（`add_rider`）に付けてあり、クリップが持たない**位置と拡大率**をコードが動かすと、ほどけて王冠の外へ落ちる。手順は `tools/preview/oldren_stage.gd` の `unwrap(body, 割合)`。
+- 垂れた布と、布の下の長い髪は、同じ揺れ骨 `Veil_` を使う（同時には見えない）。
+- **見せない顔**は、`VOID` の黒い面と、その前に垂れるふぞろいな髪の筋で作る。生え際と縁がまっすぐだと、四角い穴に見えた。髪は粗さ .74。.44 では鉄の帯に見えた。
+- 王冠は骨 `Crown`（胸の `add_rider`）。腕を上げる技で肩と当たるときは、クリップの `after` で傾けられる。
+
 ## 8. 見た目の合格基準
 
 すべて Godot の画像（6 章）で見る。
@@ -435,4 +464,4 @@ func dress(model: Node, color_index: int, wear: PackedStringArray) -> void:
 
 ## 10. キャラクターごとの記録
 
-主人公・民・ガルム・兵・話せる 3 人・灯持ち・鐘割り・塩の槍兵・イゼルの、物語・大きさ・量・動きの要点と、次の担当への申し送りは [characters-notes.md](characters-notes.md)。
+主人公・民・ガルム・兵・話せる 3 人・灯持ち・鐘割り・塩の槍兵・イゼル・オルドレンの、物語・大きさ・量・動きの要点と、次の担当への申し送りは [characters-notes.md](characters-notes.md)。

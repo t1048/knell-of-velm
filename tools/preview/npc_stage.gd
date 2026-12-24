@@ -200,7 +200,7 @@ func _film() -> void:
 	body.queue_free()
 
 
-## 階段の 1 段 (高さ 0.30 m) と、体の左の柱の代わりの箱。寸法は animation.md 15 章。
+## 階段の 1 段 (高さ 0.30 m) と、体の左の柱の代わりの箱。寸法は animation-notes.md 15 章。
 func _steps() -> Node3D:
 	var root := Node3D.new()
 	_p.add_child(root)

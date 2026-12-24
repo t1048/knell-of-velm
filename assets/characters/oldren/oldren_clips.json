@@ -1,0 +1,78 @@
+{
+  "character": "oldren",
+  "clips": {
+    "idle": {
+      "length": 2.8,
+      "loop": true
+    }
+  },
+  "sway": [
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 80
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 60
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 60
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 80
+    },
+    {
+      "root": "CloakA_1",
+      "end": "CloakA_5",
+      "limit": 56
+    },
+    {
+      "root": "CloakB_1",
+      "end": "CloakB_5",
+      "limit": 56
+    },
+    {
+      "root": "CloakC_1",
+      "end": "CloakC_5",
+      "limit": 56
+    },
+    {
+      "root": "CloakD_1",
+      "end": "CloakD_5",
+      "limit": 56
+    },
+    {
+      "root": "Veil_1",
+      "end": "Veil_2",
+      "limit": 34
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Shroud",
+    "Bare"
+  ],
+  "glow": [
+    "oldren_tongue"
+  ],
+  "looks": {
+    "first": {
+      "color": "a",
+      "parts": [
+        "Shroud"
+      ]
+    },
+    "second": {
+      "color": "a",
+      "parts": [
+        "Bare"
+      ]
+    }
+  }
+}
