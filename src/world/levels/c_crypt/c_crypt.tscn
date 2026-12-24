@@ -454,49 +454,40 @@ spawn_id = &"c.spawn.folk_08"
 outfit = 4
 
 [node name="Breaker01" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35, -12, 18)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -35, -12, 18)
 script = ExtResource("40_spawn")
 enemy_id = &"bell_breaker"
 spawn_id = &"c.spawn.breaker_01"
-patrol_path = NodePath("../Breaker01Walk")
-
-[node name="Breaker01Walk" type="Node3D" parent="Spawns"]
-
-[node name="P1" type="Marker3D" parent="Spawns/Breaker01Walk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, -12, 18)
-
-[node name="P2" type="Marker3D" parent="Spawns/Breaker01Walk"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.25, -12, 16.5)
 
 [node name="Lancer06" type="Marker3D" parent="Spawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, -12, 20)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46, -12, 20)
 script = ExtResource("40_spawn")
 enemy_id = &"salt_lancer"
 spawn_id = &"c.spawn.lancer_06"
 outfit = 0
 
 [node name="Breaker02" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, -12, 12)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62, -12, 12)
 script = ExtResource("40_spawn")
 enemy_id = &"bell_breaker"
 spawn_id = &"c.spawn.breaker_02"
 
 [node name="Lancer07" type="Marker3D" parent="Spawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, -12, 30)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, -12, 30)
 script = ExtResource("40_spawn")
 enemy_id = &"salt_lancer"
 spawn_id = &"c.spawn.lancer_07"
 outfit = 0
 
 [node name="Lancer08" type="Marker3D" parent="Spawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -11.7, 33)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, -11.7, 33)
 script = ExtResource("40_spawn")
 enemy_id = &"salt_lancer"
 spawn_id = &"c.spawn.lancer_08"
 outfit = 0
 
 [node name="Lancer09" type="Marker3D" parent="Spawns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.75, -12, 27.75)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -37.75, -12, 27.75)
 script = ExtResource("40_spawn")
 enemy_id = &"salt_lancer"
 spawn_id = &"c.spawn.lancer_09"
@@ -818,22 +809,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, -12, 12)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, -12, 12)
 
 [node name="spawn_breaker_01" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -35, -12, 18)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -35, -12, 18)
 
 [node name="spawn_lancer_06" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, -12, 20)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46, -12, 20)
 
 [node name="spawn_breaker_02" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, -12, 12)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -62, -12, 12)
 
 [node name="spawn_lancer_07" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, -12, 30)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, -12, 30)
 
 [node name="spawn_lancer_08" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, -11.7, 33)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38, -11.7, 33)
 
 [node name="spawn_lancer_09" type="Marker3D" parent="Markers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.75, -12, 27.75)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -37.75, -12, 27.75)
 
 [node name="spawn_lantern_04" type="Marker3D" parent="Markers"]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -47, -11.7, 34)
