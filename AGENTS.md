@@ -161,6 +161,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 初めて使う描き方は、その瞬間に準備で 1 コマ 40〜120 ms 止まることがある。暗転の間に、見えない濃さで 1 度描いておく（手本 `PlayerVisual.set_transparency` の `WARM_FRAMES`）。
 - 動かしている途中の体を消すときは、先に `Tween.kill()` する。止めないと、無くなった体を毎コマ触って SCRIPT ERROR が続く（手本 `boss_arena.gd` の `_remove_body`）。
 
+- 確認の場面でボスの体を `queue_free()` すると、後の休息・復帰で `BossArena.reset` が無くなった体を触り、Godot ごと落ちる。倒した後を試すときは、印を立ててから区域を読み直す（`Game.get_loader().unload()` → `Game.go_to`）。
+- 先の動きを読む処理（壁よけの先読みなど）に、ならした位置の速さだけを使うと、向きを変えた直後に 4 コマほど遅れる。体の今の速さでも読む（手本 `src/camera/camera_boom.gd`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
