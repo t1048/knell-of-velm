@@ -93,9 +93,10 @@
 7. **シーン** `src/enemies/tide_hound/tide_hound.tscn` は `src/enemies/enemy.tscn` を継いだシーンにする。手本は `risen_folk.tscn`。感知・移動・行動・被弾・死亡は何も書かなくてよい。足すのは:
    - 根の `actor_id`（ID）と `lock_height`（胸の高さ）。体の太さや高さが人と違えば、`Collision` と `Hurtbox/Shape` の形。
    - `Hitboxes` の下に、技の `hitbox` と同じ名前の `Hitbox`（`actor` は `../..`、`bone_name`、`shape`、`local_offset`）。両手などをまとめて出すときは、判定と並べて `HitboxGroup` を置き、`members` に入れる。
-   - `Looks` の `outfits`（着せ方の候補。`"Hood,Creel"` のように部品のメッシュ名を並べる）。付け外しが無ければ空。色も組で決めるときは `"0:Salt"` のように色の番号を前に付ける。`mixed` を false にすると抽選せず、`EnemySpawn.outfit` で選ばない限り始めの候補になる（兵は 0 = 番兵、1 = 近衛）。
+   - `Looks` の `outfits`（着せ方の候補。`"Hood,Creel"` のように部品のメッシュ名を並べる）。付け外しが無ければ空。色も組で決めるときは `"0:Salt"` のように色の番号を前に付ける。`mixed` を false にすると抽選せず、`EnemySpawn.outfit` で選ばない限り始めの候補になる（兵は 0 = 番兵、1 = 近衛。灯持ちは 0 = 街、1 = 墓所）。
    - 武器を持つ敵は、`_ready` の後に `get_anim().attach_weapon` を呼ぶスクリプトを根に付ける（`EnemyBase` を継ぐ）。
    - 横歩き・後ろ歩きは、`clips` に `strafe_l`・`strafe_r`・`walk_b` があれば自動で使う。
+   - 間合いの取り方が違う敵は、`Brain` と `chase`・`recover` のスクリプトを差し替える（手本 `lantern_bearer.tscn`）。弾は `Projectile` を継ぐ。
 8. **置く**: 区域の `Spawns` に `EnemySpawn` を置く。`--level=test_room` で確かめるなら `test_room.tscn` の `Spawns` に足す。
 
 手順 3 だけ先に入れてもよい。`moves/<ID>.json` ができるまでは誤りにならず、「まだ無いファイル」に出る。
@@ -140,6 +141,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - 鐘技の `active` は `[[発動, 発動]]`。響撃は衝撃波を出す時刻、清鐘は強化が始まる時刻。威力・範囲・強化の値は `bell_arts.json`。
 - `events` の `sfx` は音の ID（今は `swing_sword`・`swing_cleaver`・`swing_spear`・`swing_claw`・`art_shockwave`・`art_clear`、死亡の `fall_knee`（膝）・`fall_helm`（兜）・`fall_bell`（胸の小鐘）。DOC-4 で変えたらここも直す）。`foot` は `L` か `R` で、足が着く時刻。クリップを作った CHR の行が足す。移動などのクリップは `clips` の行に同じ形で書く（例 `run_f`）。
 - `sway` に書けるのは `root`・`end`・`stiffness`・`drag`・`gravity`・`radius`。数は省略できる（既定 1.0・0.4・1.0。`radius` は今は使わない）。ここが足すのは、体の向き直りと走り出し・止まりの分だけで、布の揺れの本体はクリップに焼いてある。Blender が出す `<ID>_clips.json` の `limit` は写さない。
+- 灯持ちの `events`: `lamp`（値 `"強さ,かける秒"`。その時刻から、その秒をかけて提灯の灯を移す。ふだん 1.0、消えると 0）、`shell`（`show` で右手の玉を見せる）、`throw`（`WeaponR`。玉を放す時刻）、`pour`（`Jar`。油が出る時刻）。`throw` と `pour` は動きを作る側の目印で、火の玉と火だまりが実際に出るのは同じ時刻の `active`。技が止められれば、玉は自分で隠れる。
 - `events` の `use` は、主人公の手が物に効く時刻。値は `interactions` の `use` と同じ（`take`・`door`・`lever`・`rest`・`toll`・`knell`）。`weapon_swap` の `swap` は武器が替わる時刻。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
 
@@ -539,7 +541,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## FeelData — `data/feel.json` の 1 種類
 
-種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
+種類の名前は `src/fx/feel_director.gd` と `src/core/actor_base.gd` が呼ぶ: `hit_light` `hit_heavy` `poise_broken` `critical`（刺さった） `critical_pull`（抜けた） `kill`（主人公が当てた）、`blocked` `guard_broken` `parried`（盾）、`hurt_light` `hurt_heavy` `burn`（火だまり） `death`（主人公が受けた）、`land_light` `land` `dodge` `step`（足もと）。`rest_bell` `toll_bell` は、鐘の物（`src/world/objects/`）が揺れと振動だけを読む。
 
 | キー | 形 | 必須／既定 | 意味 |
 |---|---|---|---|
@@ -582,7 +584,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 | 敵・ボス | 名前と意味 |
 |---|---|
-| `lantern_bearer` | `fire_speed` 火の玉の速さ m/s、`fire_homing` 追尾 度/秒、`pool_radius` 火だまりの半径 m、`pool_time` 残る秒、`pool_interval` ダメージの間隔 秒 |
+| `lantern_bearer` | `fire_speed` 火の玉の速さ m/s、`fire_homing` 追尾 度/秒、`fire_gravity` 落ちる速さ m/s²、`fire_lead` 横の動きを先読みする割合、`pool_radius` 火だまりの半径 m、`pool_time` 残る秒、`pool_interval` ダメージの間隔 秒 |
 | `garum` | `wave_speed` 掬い波の速さ m/s、`wave_width` 幅 m |
 | `izel` | `spike_rows` 塩柱の列、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒 |
 | `oldren` | `toll_speed` 輪の速さ m/s、`toll_thickness` 輪の厚み m、`toll_beat` 鐘の拍 秒、`toll_double_below` 2 段階目の体力の割合がこれ以下で輪 2 本、`toll_double_interval` 2 本の間隔 秒、`slam_ring_radius` `toll_slam` の輪の半径 m、`slam_ring_delay` 輪が出るまでの遅れ 秒 |

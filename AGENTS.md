@@ -152,6 +152,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - シェーダーの varying は、`vertex()` から呼んだ関数の中では代入できない（`Varying may not be assigned`）。`vertex()` に直接書く。
 - `RENDER_VIDEO_MEM_USED` は、エンジンが確保したままの領域も数え、題を通ると約 90 MB 増える。区域の使用量は `RENDERING_INFO_TEXTURE_MEM_USED` と `BUFFER_MEM_USED` の合計で見る。
 
+- 体の中に置いた光源（提灯など）に影を付けると、持ち主自身の影で光がほとんど外へ出ない。持ち主のメッシュを別の描画の層だけに置き、`shadow_caster_mask` から外す（手本 `src/fx/fire_light.gd`）。
+- 撃つ道の確認を体の中心から行うと、柱の隣に立った敵の弾が、手もとで柱に当たり続ける。実際に放す所から、弾の太さの幅で調べる（手本 `bearer_brain.gd`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

@@ -467,8 +467,17 @@ func release_attack(enemy: EnemyBase) -> void
 func register(enemy: EnemyBase) -> void                # EnemyBase が自分で呼ぶ
 func get_awake_count() -> int                          # 起きている敵の数（確認用）
 
-class_name Projectile extends Node3D
+class_name Projectile extends Node3D                   # 弾の土台。見た目は子クラスが足す（手本 FireShell）
+signal struck(target: Hurtbox, result: HitResult)
+signal broke(at: Vector3)
+var gravity: float                                     # 下の 4 つは launch の前に決める
+var radius: float
+var lifetime: float
+var linger: float                                      # 砕けてから光を消し切るまで残る秒
 func launch(hit: HitData, from: Vector3, velocity: Vector3, homing_deg_per_sec: float, target: ActorBase) -> void
+func shatter(at: Vector3, normal: Vector3, wet: bool) -> void
+static func solve_arc(from: Vector3, to: Vector3, speed: float, fall: float) -> Vector3   # 山なりの始めの速度
+func _on_break(at: Vector3, normal: Vector3, wet: bool) -> void                           # 子クラスが上書きする
 
 class_name EnemySpawn extends Marker3D                 # 区域のシーンに置く
 @export var enemy_id: StringName
@@ -488,6 +497,9 @@ func reset() -> void
 - 判定の開始と終わりが同じ技は、`EnemyCombat.fired(move, index, hit)` で知らせる。火の玉と輪はこれを聞いて出す。
 - `EnemySpawn` はグループ `resettable`。`reset()` で、倒した敵も同じ姿で戻る（作り直さない）。
 - `Navigation` のメッシュは `tools/world/bake_nav.gd` で焼く（横 0.15・縦 0.05・体の半径 0.45）。地図の目の細かさは `EnemyDirector` が合わせる。
+- 灯持ちは `Brain`・`chase`・`recover` を差し替え、`circle` は使わない。火の玉 `FireShell`（`Projectile` の子）と火だまり `FirePool` は、グループ `resettable` に入り、休息と復帰で消える。
+- 主人公の響きに消される物は、層 6 の `Hurtbox` を持ち、`receive_hit` で共鳴だけに応えて null を返す（`FirePool.add_ear`）。
+- `EnemyMotor.can_walk(向き, 距離)` で、縁と壁までの余裕を調べられる。`EnemyDirector.blocks_lane` で、撃つ線の上に仲間がいるかを調べられる。
 - ボスは `_find_data()` を上書きして `BossData` を返す。`on_parried` は通常敵では崩れになるので、これも上書きする。
 
 ### 5.3 ボス（`src/bosses/`、担当 BOS）
@@ -908,10 +920,11 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 - 床の輪は 0.5 m までの段と坂に沿い、壁（レイヤー 1）に着いた区切りはそこで止まる。見えている輪と当たる所は同じ。
 - `hit` の `position`・`direction`・`stops_attacker` は、相手ごとに輪が入れる。
 
-`id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shield_mark`、`shockwave`、`art_clear_aura`、`ember`、`fire_pool`、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
+`id`: `spark`（盾・金属）、`splash`（水と飛沫）、`salt_burst`、`parry_ring`、`shield_mark`、`shockwave`、`art_clear_aura`、`ember`（火が砕ける）、`douse`（火が消える）、`echo_rise`（残響の回収）、`heal`、`dust`、`bell_glow`。粒子は `GPUParticles3D`、同時 24 個まで。
 
 - 効果 1 種は `src/fx/effects/<ID>.tscn`（根は `FxEffect`）。`pool_size` の数だけ始めに作って使い回し、足りなければいちばん古い物を使い直す。足すときは `fx.gd` の `IDS` にも書く。
-- 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3（粒子は計 14。残り 10 が FX-2 の分）、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
+- 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2（FX-2 の残りは 5）、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
+- 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。`OmniLight3D` を直に置かない。
 - 命中・着地・死亡の手応えは `FeelDirector`（`Fx` の子）が `Events` と主人公のシグナルを聞き、`data/feel.json` の 1 行を選んで、効果・揺れ・振動をまとめて 1 回出す。ほかの部品は、命中のために `shake` や `vibrate` を呼ばない。
 
 ## 6. 衝突レイヤー・グループ・ID・フラグの名前
