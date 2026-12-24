@@ -188,7 +188,7 @@ def emblem_image(n=512):
     return img
 
 
-def metal(g, base, bright, dark, verdigris=None, rust=None, rough=0.36, metalness=0.9, groove=True, verd=1.0):
+def metal(g, base, bright, dark, verdigris=None, rust=None, rough=0.36, metalness=0.9, groove=True, verd=1.0, scratch=(1, 1, 9), scratch_h=0.00022):
     n1, n2, n3 = g.noise(6, 5), g.noise(38, 4), g.noise(150, 2)
     cav = 1.0 - g.ao
     streak = g.noise(14, 3, stretch=(6.0, 6.0, 0.7))        # 縦に流れる汚れ
@@ -209,7 +209,7 @@ def metal(g, base, bright, dark, verdigris=None, rust=None, rough=0.36, metalnes
     r = (rough + (n2 - 0.5) * 0.25 + (n3 - 0.5) * 0.12 + pat * 0.40 + grime * 0.18 - worn * 0.10).clamp()
     m = (metalness - pat * 0.75 - grime * 0.25).clamp()
     dent = g.noise(16, 2)
-    h = dent * 0.0016 + n3 * 0.00025 + pat * n3 * 0.0010 - line * 0.0012 + g.noise(60, 2, stretch=(1, 1, 9)) * 0.00035
+    h = dent * 0.0016 + n3 * 0.00025 + pat * n3 * 0.0010 - line * 0.0012 + g.noise(60, 2, stretch=scratch) * scratch_h
     g.finish(c, r, m, h)
 
 
@@ -275,10 +275,10 @@ LIBRARY = {
     "brass": (metal, BRASS),
     "brass_plain": (metal, dict(BRASS, groove=False)),
     "iron": (metal, dict(base=(0.085, 0.090, 0.095), bright=(0.36, 0.36, 0.34), dark=(0.028, 0.030, 0.034), rust=(0.12, 0.052, 0.022), rough=0.42, metalness=0.85, verd=0.75)),
-    "steel": (metal, dict(base=(0.36, 0.38, 0.39), bright=(0.72, 0.73, 0.72), dark=(0.13, 0.14, 0.15), rust=(0.13, 0.085, 0.05), rough=0.27, metalness=0.95, groove=False, verd=0.62)),
-    "cloak": (cloth, dict(dark=(0.026, 0.050, 0.058), light=(0.070, 0.112, 0.118), salt=0.5, wet_dark=0.55)),
-    "cloak_back": (cloth, dict(dark=(0.026, 0.050, 0.058), light=(0.070, 0.112, 0.118), salt=0.5, wet_dark=0.55, emblem=(0.30, 0.31, 0.27))),
-    "cowl": (cloth, dict(dark=(0.030, 0.056, 0.064), light=(0.082, 0.128, 0.134), wet_dark=0.6)),
+    "steel": (metal, dict(base=(0.36, 0.38, 0.39), bright=(0.72, 0.73, 0.72), dark=(0.13, 0.14, 0.15), rust=(0.13, 0.085, 0.05), rough=0.27, metalness=0.95, groove=False, verd=0.62, scratch=(3, 3, 0.15), scratch_h=0.00012)),
+    "cloak": (cloth, dict(dark=(0.030, 0.047, 0.052), light=(0.080, 0.108, 0.110), salt=0.5, wet_dark=0.55)),
+    "cloak_back": (cloth, dict(dark=(0.030, 0.047, 0.052), light=(0.080, 0.108, 0.110), salt=0.5, wet_dark=0.55, emblem=(0.30, 0.31, 0.27))),
+    "cowl": (cloth, dict(dark=(0.036, 0.056, 0.061), light=(0.094, 0.126, 0.127), wet_dark=0.6)),
     "indigo": (cloth, dict(dark=(0.011, 0.019, 0.058), light=(0.034, 0.054, 0.138))),
     "indigo_trim": (cloth, dict(dark=(0.012, 0.021, 0.064), light=(0.037, 0.059, 0.150), trim=(0.27, 0.215, 0.12), salt=0.3)),
     "padded": (cloth, dict(dark=(0.040, 0.050, 0.080), light=(0.105, 0.125, 0.170), quilt=0.036)),
@@ -326,10 +326,11 @@ def bake(ob, size, samples, outdir, prefix):
     hidden = [o for o in sc.objects if o.type == "MESH" and o != ob and not o.hide_render]
     for o in hidden:
         o.hide_render = True
+    outdir = os.path.join(outdir, prefix)       # glb の中の画像名はファイル名になるので、名前は color / orm / normal だけにする
     os.makedirs(outdir, exist_ok=True)
     gs = [GRAPHS[m.name] for m in ob.data.materials]
     images = {}
-    for kind, what, typ, ext in (("color", "color", "EMIT", "jpg"), ("orm", "orm", "EMIT", "jpg"), ("normal", "pbr", "NORMAL", "png")):
+    for kind, what, typ, ext in (("color", "color", "EMIT", "jpg"), ("orm", "orm", "EMIT", "jpg"), ("normal", "pbr", "NORMAL", "jpg")):
         img = bpy.data.images.new(f"{prefix}_{kind}", size, size, alpha=False)
         img.colorspace_settings.name = "sRGB" if kind == "color" else "Non-Color"
         for g in gs:
@@ -337,10 +338,10 @@ def bake(ob, size, samples, outdir, prefix):
             g.img.image = img
             g.t.nodes.active = g.img
         bpy.ops.object.bake(type=typ)
-        path = os.path.join(outdir, f"{prefix}_{kind}.{ext}")
+        path = os.path.join(outdir, f"{kind}.{ext}")
         img.filepath_raw = path
         img.file_format = "JPEG" if ext == "jpg" else "PNG"
-        img.save(quality=92) if ext == "jpg" else img.save()
+        img.save(quality=95 if kind == "normal" else 92) if ext == "jpg" else img.save()
         images[kind] = path
     for o in hidden:
         o.hide_render = False
@@ -361,7 +362,7 @@ def apply_baked(ob, images, name):
     def tex(kind):
         n = t.nodes.new("ShaderNodeTexImage")
         n.image = bpy.data.images.load(images[kind], check_existing=False)
-        n.image.name = f"{name}_{kind}"
+        n.image.name = kind             # 取り込み後の画像は <glb 名>_<kind>.* になる
         n.image.colorspace_settings.name = "sRGB" if kind == "color" else "Non-Color"
         return n.outputs[0]
     t.links.new(tex("color"), p.inputs["Base Color"])

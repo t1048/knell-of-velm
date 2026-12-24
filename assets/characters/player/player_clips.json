@@ -1,0 +1,112 @@
+{
+  "character": "player",
+  "clips": {
+    "idle": {
+      "length": 3.0,
+      "key_length": 3.0,
+      "loop": true
+    },
+    "run_f": {
+      "length": 0.7,
+      "key_length": 0.7,
+      "loop": true,
+      "speed": 4.6
+    },
+    "sword_light_1": {
+      "length": 0.95,
+      "key_length": 0.9667,
+      "loop": false,
+      "active": [
+        0.3,
+        0.42
+      ],
+      "lunge": [
+        0.2,
+        0.42,
+        0.7
+      ]
+    },
+    "dodge_f": {
+      "length": 0.7,
+      "key_length": 0.7,
+      "loop": false,
+      "distance": 3.8,
+      "travel": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.2,
+          0.6
+        ],
+        [
+          0.45,
+          1.0
+        ]
+      ]
+    }
+  },
+  "sway": [
+    {
+      "root": "ChestBell1",
+      "end": "ChestBell1",
+      "limit": 50
+    },
+    {
+      "root": "CloakA_1",
+      "end": "CloakA_3",
+      "limit": 68
+    },
+    {
+      "root": "CloakB_1",
+      "end": "CloakB_3",
+      "limit": 68
+    },
+    {
+      "root": "CloakC_1",
+      "end": "CloakC_3",
+      "limit": 68
+    },
+    {
+      "root": "CloakD_1",
+      "end": "CloakD_3",
+      "limit": 68
+    },
+    {
+      "root": "CloakE_1",
+      "end": "CloakE_3",
+      "limit": 68
+    },
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtL_1",
+      "end": "SkirtL_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtR_1",
+      "end": "SkirtR_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 72
+    }
+  ]
+}

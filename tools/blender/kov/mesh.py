@@ -212,7 +212,7 @@ def border_distance(P, closed_u=False):
 
 
 def thick(P, th, mat, closed_u=False, inner="strip", rim=0.0, rim_w=0.012, ref=None, flip=None, holes=None,
-          inner_mat=None, name=""):
+          inner_mat=None, hole_mat=None, name=""):
     """格子に厚み th を付ける。P は外側の面。
     inner: "strip" 縁の裏だけ (見えない裏を省く) / "full" 裏を全部 / "none"
     rim:   縁を外へ盛り上げる高さ。rim_w はその幅
@@ -261,7 +261,7 @@ def thick(P, th, mat, closed_u=False, inner="strip", rim=0.0, rim_w=0.012, ref=N
         Q = P - n * th
         out.append(sheet(Q, inner_mat or mat, closed_u, flip=not _flip_for(P, n, closed_u), edge=d, cells=cells))
     if holes is not None:
-        out.append(_hole_walls(P, n, holes, th, inner_mat or mat, closed_u))
+        out.append(_hole_walls(P, n, holes, th, hole_mat or inner_mat or mat, closed_u))
     r = join(out, name)
     return r
 
@@ -442,5 +442,5 @@ def pack_uv(ob, margin=0.004):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="FRACTION", margin=margin, shape_method="AABB")
+    bpy.ops.uv.pack_islands(rotate=True, rotate_method="CARDINAL", scale=True, margin_method="FRACTION", margin=margin, shape_method="AABB")
     bpy.ops.object.mode_set(mode="OBJECT")

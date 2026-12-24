@@ -51,7 +51,7 @@ def torso():
     P = TORSO.at(H, 1.40 + (1.09 - 1.40) * V, .014)
     out.append(thick(P, .005, "iron", rim=.003, ref=[0, 0, 1.25]).weight(spine_weights).density(.6))
     # 腰の重ね帯 (下ほど開く)
-    for i, (zt, zb, r0, r1) in enumerate([(1.115, 1.045, .017, .026), (1.062, .992, .025, .038), (1.008, .928, .034, .056)]):
+    for i, (zt, zb, r0, r1) in enumerate([(1.105, 1.045, .009, .026), (1.062, .992, .025, .038), (1.008, .928, .034, .056)]):
         ts = np.array([0, .15, .6, 1])
         z = zt + (zb - zt) * ts
         off = r0 + (r1 - r0) * ts**1.5
@@ -60,11 +60,11 @@ def torso():
         P[..., 2] -= .016 * bump((np.arange(24) * 15.0 + 180) % 360 - 180, 0, 24)[None]
         out.append(thick(P, .004, "iron", True, rim=.003, rim_w=.009, flip=B._grid_flip(P)).weight(
             [{"Spine": .75, "Hips": .25}, {"Spine": .3, "Hips": .7}, "Hips"][i]))
-        for th in (62, -62):
+        for th in (62, -62) if i else ():
             p = TORSO.at(th, z[1], off[1] + .001)
             out.append(dome(p, ortho(p, UP), .006, .005, "brass_plain", 6, 2).weight([{"Spine": .75, "Hips": .25}, {"Spine": .3, "Hips": .7}, "Hips"][i]))
     # 腰帯と留め具、吊り下げ物
-    P = grid_at(TORSO, np.arange(30) * 12.0, [1.075, 1.071, 1.035, 1.031], np.array([.030, .034, .037, .033])[:, None])
+    P = grid_at(TORSO, np.arange(30) * 12.0, [1.075, 1.071, 1.035, 1.031], np.array([.030, .034, .037, .033])[:, None] * (1 - .35 * B.bump(np.arange(30) * 12.0, 180, 60)))
     P[..., 2] -= .010 * np.cos(np.arange(30) * 12.0 * B.DEG)[None]
     out.append(sheet(P, "leather", True, flip=B._grid_flip(P), edge=np.array([0, .004, .004, 0])[:, None] * np.ones(30)).weight({"Spine": .55, "Hips": .45}))
     c = TORSO.at(0, 1.043, .040)
@@ -126,7 +126,7 @@ def helmet():
     slot = np.zeros_like(eye)
     for lo, hi, zb, zt in ((10, 13, 1.553, 1.622), (17, 20, 1.553, 1.622), (24, 27, 1.570, 1.622)):
         slot |= (ca[None] > lo) & (ca[None] < hi) & (ra[:, None] > zb) & (ra[:, None] < zt)
-    out.append(thick(P, .006, "brass", rim=.003, rim_w=.008, ref=c + [0, 0, 1.62], holes=eye | slot, name="visor"))
+    out.append(thick(P, .006, "brass", rim=.003, rim_w=.008, ref=c + [0, 0, 1.62], holes=eye | slot, hole_mat="void", name="visor"))
     # 面頬の軸
     for s in (1, -1):
         p = smooth.at(70 * s, 1.690, .004)
@@ -236,7 +236,7 @@ def limbs(rig):
         B.sleeve(rig, "indigo"),
         B.hand(rig, "glove").density(1.2),
         B.gauntlet(rig, "brass"),
-        B.cop(la.head - ortho([.25, 1, .25], norm(ax.dir + la.dir)) * .015, norm(ax.dir + la.dir), ortho([.25, 1, .25], norm(ax.dir + la.dir)), FRONT, .056, .120, "brass", 84, .026, .012).weight(
+        B.cop(la.head - ortho([.25, 1, .25], norm(ax.dir + la.dir)) * .015, norm(ax.dir + la.dir), ortho([.25, 1, .25], norm(ax.dir + la.dir)), FRONT, .056, .120, "brass", 64, .024, .006).weight(
             {"LeftUpperArm": .5, "LeftLowerArm": .5}),
         B.trousers(rig, "trousers"),
         B.boot(rig, "leather", "void", "iron", width=1.12),
@@ -247,7 +247,8 @@ def limbs(rig):
     for d in (.10, .30):
         P = B.limb_grid([kn.head + kn.dir * (d - .01), kn.head + kn.dir * (d + .008), kn.head + kn.dir * (d + .026)],
                         [(0, .067 - d * .05, .064 - d * .05, .080 - d * .07), (1, .067 - d * .05, .064 - d * .05, .080 - d * .07)], 4, 14, bend=.005)
-        left.append(sheet(P, "leather", True, flip=B._grid_flip(P)).weight("LeftLowerLeg"))
+        back = [j % 14 for j in range(4, 11)]               # すね当ての後ろだけに見せる革帯
+        left.append(sheet(P[:, back], "leather", ref=kn.head + kn.dir * d).weight("LeftLowerLeg"))
     right = [mirror(p) for p in left[:-3]] + [mirror(p) for p in left[-2:]]
     return left + right + [mirror(B.pauldron(rig, "brass", 1.04, n=2, flare=.012, lift=.008))]
 

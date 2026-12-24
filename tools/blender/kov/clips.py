@@ -156,4 +156,4 @@ def roll(stance, length, distance, travel, name="dodge_f", tuck=None):
         shield=[(0, None), (.12 * k, tk["shield"]), (.36 * k, tk["shield"]), (length, None)],
         elbowR=[(0, None), (.14 * k, (-.7, .5, -.4)), (.38 * k, (-.7, .5, -.4)), (length, None)],
     ))
-    return Clip(name, length, ch, note=f"移動 {distance} m (コードが進める)")
+    return Clip(name, length, ch, events={"distance": distance, "travel": travel}, note=f"移動 {distance} m (コードが進める)")

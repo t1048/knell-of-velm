@@ -207,7 +207,7 @@ def boot(rig, mat, sole_mat, plate_mat=None, top=0.34, width=1.0):
     SL = grid_at(Loft([(t, h * s, x * W + .004, .004, .012, .012, 3.2) for t, h, x, f, b, c in ks], heel - ax * .002, ax, UP, LEFT), np.arange(10) * 36.0, lin(0, 8, 8))
     parts.append(sheet(SL, sole_mat, True, flip=_grid_flip(SL)).weight(foot_w))
     # 筒
-    sh = Loft([(0, .045, .040, .052, .050), (1, .085, .042, .050, .050), (2, .13, .043, .046, .050), (3, .22, .054, .052, .064), (4, top, .064, .060, .070)],
+    sh = Loft([(0, .045, .040, .052, .050), (1, .085, .042, .050, .050), (2, .13, .041, .040, .050), (3, .22, .049, .044, .064), (4, top, .058, .050, .070)],
               [an[0], an[1] - 0.004, 0], UP, FRONT)
     kn = rig["LeftLowerLeg"].head
     zz = lin(0, 4, 8)
@@ -313,7 +313,7 @@ def cloak(rig, mat, inner_mat, top_z=1.425, hem_z=0.27, width=0.40, depth=0.25, 
             f = pleat((s * .5 + .5) * pleats + warp) * (.75 + .5 * noise2(s * 6, v * 1.2, seed + 1))
             f = f + .32 * pleat((s * .5 + .5) * pleats * 2.3 + warp * 2.6) * (1 - .4 * v)
             n = np.stack([np.sin(ph) * 1.0, np.cos(ph) * 1.0 + .15, np.zeros_like(ph)], -1)
-            p = p + norm(n) * (amp * f * fold)[..., None]
+            p = p + norm(n) * (amp * (f + .55) * fold)[..., None]     # 体へ食い込まないよう外へ寄せる
         return p
     sv = np.linspace(0.03, 1.0, segs + 1)
     cs = np.linspace(-.82, .82, cols)

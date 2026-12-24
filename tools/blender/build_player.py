@@ -148,7 +148,8 @@ def main():
     lap("動き")
     if "--no-glb" not in ARGS:
         export.glb(os.path.join(OUT, "player.glb"), [arm, ob], animations=True)
-        json.dump(info, open(os.path.join(OUT, "player_clips.json"), "w", encoding="utf8"), ensure_ascii=False, indent=2)
+        sway_list = [dict(root=c["bones"][0], end=c["bones"][-1], limit=c.get("limit", 70)) for c in rig.chains.values()]
+        json.dump(dict(character="player", clips=info, sway=sway_list), open(os.path.join(OUT, "player_clips.json"), "w", encoding="utf8"), ensure_ascii=False, indent=2)
         lap("書き出し")
     if "--sheets" in ARGS:
         k = ARGS.index("--sheets")
