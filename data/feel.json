@@ -30,9 +30,9 @@
     "breaker_stomp": { "shake": [0.34, 0.26], "rumble": [0.4, 0.8], "rumble_time": 0.20, "effects": ["rubble"], "size": 0.9 },
     "breaker_toll": { "shake": [0.24, 0.45], "rumble": [0.8, 0.4], "rumble_time": 0.40, "effects": ["dust"], "size": 1.4 },
 
-    "lancer_step": { "effects": ["dust"], "size": 0.7 },
+    "lancer_step": { "effects": ["dust"], "size": 0.5 },
     "lancer_strike": { "shake": [0.24, 0.16], "rumble": [0.3, 0.5], "rumble_time": 0.12, "effects": ["salt_spray", "spark"], "size": 1.2 },
-    "lancer_knee": { "effects": ["dust"], "size": 0.8 },
+    "lancer_knee": { "effects": ["dust"], "size": 0.55 },
     "lancer_crumble": { "effects": ["salt_fall"], "size": 1.0 },
 
     "rest_bell": { "shake": [0.10, 0.25], "rumble": [0.35, 0.15], "rumble_time": 0.30, "effects": [] },

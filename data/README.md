@@ -93,10 +93,11 @@
 7. **シーン** `src/enemies/tide_hound/tide_hound.tscn` は `src/enemies/enemy.tscn` を継いだシーンにする。手本は `risen_folk.tscn`。感知・移動・行動・被弾・死亡は何も書かなくてよい。足すのは:
    - 根の `actor_id`（ID）と `lock_height`（胸の高さ）。体の太さや高さが人と違えば、`Collision` と `Hurtbox/Shape` の形。
    - `Hitboxes` の下に、技の `hitbox` と同じ名前の `Hitbox`（`actor` は `../..`、`bone_name`、`shape`、`local_offset`）。両手などをまとめて出すときは、判定と並べて `HitboxGroup` を置き、`members` に入れる。
-   - `Looks` の `outfits`（着せ方の候補。`"Hood,Creel"` のように部品のメッシュ名を並べる）。付け外しが無ければ空。色も組で決めるときは `"0:Salt"` のように色の番号を前に付ける。`mixed` を false にすると抽選せず、`EnemySpawn.outfit` で選ばない限り始めの候補になる（兵は 0 = 番兵、1 = 近衛。灯持ちは 0 = 街、1 = 墓所）。
+   - `Looks` の `outfits`（着せ方の候補。`"Hood,Creel"` のように部品のメッシュ名を並べる）。付け外しが無ければ空。色も組で決めるときは `"0:Salt"` のように色の番号を前に付ける。`mixed` を false にすると抽選せず、`EnemySpawn.outfit` で選ばない限り始めの候補になる（兵は 0 = 番兵、1 = 近衛。灯持ちは 0 = 街、1 = 墓所。槍兵は 0 = 墓所の番、1 = 近衛）。
    - 武器を持つ敵は、`_ready` の後に `get_anim().attach_weapon` を呼ぶスクリプトを根に付ける（`EnemyBase` を継ぐ）。
    - 横歩き・後ろ歩きは、`clips` に `strafe_l`・`strafe_r`・`walk_b` があれば自動で使う。
    - 間合いの取り方が違う敵は、`Brain` と `chase`・`recover` のスクリプトを差し替える（手本 `lantern_bearer.tscn`）。弾は `Projectile` を継ぐ。
+   - 間合いを保つ近接の敵の手本は `salt_lancer.tscn`: 下がり方（`LancerFooting`）、今の間合いで届く技だけを選ぶ `Brain`、途中で止まる突進（`lancer_attack.gd`）、突進の後だけ長い隙（`lancer_recover.gd`）、events で移る光（`Seam`）。
    - 大きい敵の手本は `bell_breaker.tscn`: 体と受ける当たりの大きさ、輪（`EnemyCombat.fired` → `RingWave`）、光る素材（`Glow` = `BossGlow`）、技の間ひるまない `attack` の差し替え。
 8. **置く**: 区域の `Spawns` に `EnemySpawn` を置く。`--level=test_room` で確かめるなら `test_room.tscn` の `Spawns` に足す。
 
@@ -588,6 +589,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | 敵・ボス | 名前と意味 |
 |---|---|
 | `lantern_bearer` | `fire_speed` 火の玉の速さ m/s、`fire_homing` 追尾 度/秒、`fire_gravity` 落ちる速さ m/s²、`fire_lead` 横の動きを先読みする割合、`pool_radius` 火だまりの半径 m、`pool_time` 残る秒、`pool_interval` ダメージの間隔 秒 |
+| `salt_lancer` | `pocket` 懐とみなす距離 m、`pocket_sweep` 入られた時にすぐ払う確率、`pocket_patience` 払わずに下がる秒、`sweep_near`・`sweep_far` 懐の内と外で払いの重みに掛ける、`retreat_speed` 下がる速さ m/s、`retreat_time` 続けて下がる秒、`charge_chance` 突進の間合いで 1 秒ごとに選ぶ確率、`charge_stiff` 突進の後に向き直れない秒 |
 | `garum` | `wave_speed` 掬い波の速さ m/s、`wave_width` 幅 m |
 | `izel` | `spike_rows` 塩柱の列、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒 |
 | `oldren` | `toll_speed` 輪の速さ m/s、`toll_thickness` 輪の厚み m、`toll_beat` 鐘の拍 秒、`toll_double_below` 2 段階目の体力の割合がこれ以下で輪 2 本、`toll_double_interval` 2 本の間隔 秒、`slam_ring_radius` `toll_slam` の輪の半径 m、`slam_ring_delay` 輪が出るまでの遅れ 秒 |
