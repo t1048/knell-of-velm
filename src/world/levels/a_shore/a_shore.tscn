@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://src/audio/ambience_zone.gd" id="18_ambience_zone"]
 [ext_resource type="Script" path="res://src/world/objects/kill_zone.gd" id="19_kill_zone"]
 [ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="20_enemy_director"]
+[ext_resource type="Script" path="res://src/enemies/enemy_spawn.gd" id="40_spawn"]
+[ext_resource type="PackedScene" path="res://src/world/levels/a_shore/shore_man.tscn" id="41_man"]
 [ext_resource type="Script" path="res://src/world/level_root.gd" id="21_a_shore"]
 [ext_resource type="PackedScene" path="res://src/world/objects/door_2.tscn" id="30_door"]
 [ext_resource type="PackedScene" path="res://src/world/objects/break_wall.tscn" id="31_break"]
@@ -100,6 +102,11 @@ far = Array[StringName]([&"tower", &"chain_tower", &"town"])
 
 [node name="Props" type="Node3D" parent="."]
 
+
+[node name="b" type="Node3D" parent="Props"]
+
+[node name="ShoreMan" parent="Props/b" instance=ExtResource("41_man")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -43.5, -0.15, 81.75)
 
 [node name="e" type="Node3D" parent="Props"]
 
@@ -280,6 +287,109 @@ navigation_mesh = ExtResource("9_a_shore_nav")
 
 [node name="Spawns" type="Node3D" parent="."]
 
+[node name="Folk01" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, -0.149, 66)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_01"
+
+[node name="Folk02" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -31, -0.059, 76)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_02"
+
+[node name="Folk03" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, -0.048, 70)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_03"
+start_dormant = true
+
+[node name="Folk04" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13, 3, 48)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_04"
+
+[node name="Soldier01" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 2.937, 22)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_soldier"
+spawn_id = &"a.spawn.soldier_01"
+patrol_path = NodePath("../Soldier01Walk")
+
+[node name="Soldier01Walk" type="Node3D" parent="Spawns"]
+
+[node name="P1" type="Marker3D" parent="Spawns/Soldier01Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2.937, 22)
+
+[node name="P2" type="Marker3D" parent="Spawns/Soldier01Walk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 3, 29)
+
+[node name="Folk05" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 3.056, 30)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_05"
+start_dormant = true
+
+[node name="Folk06" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -47, 2.906, 26)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_06"
+start_dormant = true
+
+[node name="Folk07" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -43, 6, 17)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_07"
+
+[node name="Soldier02" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 6, -4)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_soldier"
+spawn_id = &"a.spawn.soldier_02"
+
+[node name="Folk08" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 6, 1)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_08"
+start_dormant = true
+
+[node name="Folk09" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, 9, -2)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_09"
+
+[node name="Folk10" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27, 6, 3)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_10"
+
+[node name="Folk11" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26, 6, -4)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_11"
+
+[node name="Folk12" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 32, 6, -5)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"a.spawn.folk_12"
+
+[node name="Soldier03" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31, 3, 39)
+script = ExtResource("40_spawn")
+enemy_id = &"risen_soldier"
+spawn_id = &"a.spawn.soldier_03"
+
 
 [node name="Interactables" type="Node3D" parent="."]
 
@@ -341,6 +451,23 @@ look_offset = Vector3(0, 1.2, -0.6)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 6, 0)
 item_id = &"bell_shard"
 flag_id = &"a.pickup.shard_02"
+
+[node name="PickupNote01" parent="Interactables" instance=ExtResource("33_pickup")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -11, 0, 78.75)
+item_id = &"note_a1"
+flag_id = &"a.pickup.note_01"
+look_offset = Vector3(-1, 0.8, 0.75)
+
+[node name="PickupNote02" parent="Interactables" instance=ExtResource("33_pickup")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -49.75, 6, 2)
+item_id = &"note_a2"
+flag_id = &"a.pickup.note_02"
+look_offset = Vector3(0.25, 0.45, 0)
+
+[node name="PickupEcho02" parent="Interactables" instance=ExtResource("33_pickup")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 6, -6)
+item_id = &"echo_small"
+flag_id = &"a.pickup.echo_02"
 
 [node name="ReadMove" parent="Interactables" instance=ExtResource("36_read")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -58, 0, 68)
@@ -640,7 +767,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 3.056, 30)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -47, 2.906, 26)
 
 [node name="spawn_folk_07" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 6, 16)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -43, 6, 17)
 
 [node name="spawn_soldier_02" type="Marker3D" parent="Markers"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 6, -4)
@@ -649,7 +776,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 6, -4)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 6, 1)
 
 [node name="spawn_folk_09" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 9, -2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, 9, -2)
 
 [node name="spawn_folk_10" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27, 6, 3)
@@ -661,7 +788,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26, 6, -4)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 32, 6, -5)
 
 [node name="spawn_soldier_03" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 3, 38)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31, 3, 39)
 
 [node name="pickup_echo_01" type="Marker3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, -0.192, 81)

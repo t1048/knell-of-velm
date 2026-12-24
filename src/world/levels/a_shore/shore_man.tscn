@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/levels/a_shore/shore_man.gd" id="1_man"]
+[ext_resource type="Script" path="res://src/core/anim_driver.gd" id="2_anim"]
+
+[node name="ShoreMan" type="Node3D"]
+script = ExtResource("1_man")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("2_anim")
