@@ -319,7 +319,7 @@
 | AUD-2b | 足音・体・鐘技・民の音（25 ID・60 本） | B | 同上 | AUD-2 | 音 | 未 |
 | FX-1 | 手応え（火花・飛沫・受け流しの輪・停止・揺れ・振動の接続） | A | src/fx/、src/autoload/fx.gd | PLY-2、CAM-1 | G | 済 |
 | REV-1 | M1 の審査（コードを読む。1 回） | 審 | （所見だけ） | PLY-4、CAM-2、UI-1、AUD-1、FX-1 | 文 | 済 |
-| FIX-1 | REV-1 の差し戻し 3 件と申し送り 6 件を直す | A | src/player/、src/ui/、src/enemies/、src/save/ | REV-1 | G | 進行中 |
+| FIX-1 | REV-1 の差し戻し 3 件と申し送り 6 件を直す | A | src/player/、src/ui/、src/enemies/、src/save/ | REV-1 | G | 済 |
 | PLAY-1 | **ディレクターのプレイ 1**: 1 部屋の戦闘 | 遊 | — | REV-1、AUD-2、WLD-1 | 人 | 未 |
 
 #### M2 区域 A を最初から最後まで（40 行）
@@ -332,16 +332,16 @@
 | SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 済 |
 | SAV-2 | セーブ 3 枠（書く順・予備・壊れたファイル・版） | A | src/autoload/save_manager.gd、src/save/ | SAV-1 | G | 済 |
 | SAV-3 | 道具と店の表（名前・説明を story.md から入れる） | A | data/items.json、data/shop.json | SAV-1、DOC-2 | G | 未 |
-| WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 進行中 |
+| WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 済 |
 | KIT-1a | 材質と、共通の建物の部品 17（石壁・床・階段・柱・扉・丸天井） | B | tools/blender/world/、assets/world/ | DOC-3 | B | 済 |
 | KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 済 |
 | WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1b | G | 未 |
 | WLD-4 | 拾い物・扉・近道・環境の領域 | A | src/world/objects/（拾い物・扉） | SAV-1、WLD-2、KIT-1b | G | 未 |
 | GAM-1 | 進行の流れ（開始・続き・死亡・復帰・休息・移動・ポーズ） | A | src/autoload/game.gd | SAV-2、WLD-3 | G | 未 |
-| CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 進行中 |
-| PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 未 |
+| CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 済 |
+| PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 進行中 |
 | PLY-6 | 鐘技 2 種と共鳴ゲージ、広がる輪 `RingWave` | A | src/player/、src/bosses/ring_wave* | PLY-5 | G | 未 |
-| UI-2 | 画面の土台とテーマ・タイトル・セーブ枠 | A | src/ui/ | DOC-3、INP-1、SAV-2 | G | 未 |
+| UI-2 | 画面の土台とテーマ・タイトル・セーブ枠 | A | src/ui/ | DOC-3、INP-1、SAV-2 | G | 済 |
 | UI-3 | 会話・碑文・確認・お知らせ・区域名（ボタンの絵の差し込み） | A | src/ui/message/ | UI-2、DOC-2 | G | 未 |
 | UI-4 | 灯鐘のメニュー・レベルアップ・移動 | A | src/ui/rest/ | UI-2、GAM-1 | G | 未 |
 | UI-5 | ポーズ・所持品・能力・記録 | A | src/ui/pause/ | UI-2、SAV-3 | G | 未 |
@@ -356,11 +356,11 @@
 | CHR-11 | NPC 3 人のモデル | B | tools/blender/、assets/characters/（eda・tolk・pilgrim） | CHR-5 | B | 未 |
 | CHR-12 | NPC のクリップ 6 | B | 同上 | CHR-11 | B | 未 |
 | NPC-1 | 会話の仕組みとエダ（レベルアップ） | A | src/npc/、data/text/dialogue.json | UI-3、UI-4、CHR-12 | G | 未 |
-| KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 未 |
+| KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 進行中 |
 | WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 未 |
 | WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 未 |
 | WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 未 |
-| AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 未 |
+| AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 進行中 |
 | AUD-4 | 曲「ボス汎用」（3 層）、環境音「岸」、遠い鐘 | B | tools/audio/、assets/audio/ | AUD-3 | 音 | 未 |
 | AUD-4b | 画面・灯鐘・三つの鐘・扉の音（41 ID・55 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 未 |
 | AUD-4c | 兵とガルムの音（14 ID・32 本。M3 から前倒し） | B | 同上 | AUD-2 | 音 | 未 |
