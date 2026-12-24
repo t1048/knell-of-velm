@@ -1,0 +1,68 @@
+{
+  "character": "risen_soldier",
+  "clips": {
+    "idle": {
+      "length": 2.8,
+      "loop": true
+    },
+    "guard_idle": {
+      "length": 2.0,
+      "loop": true
+    }
+  },
+  "sway": [
+    {
+      "root": "SkirtFL_1",
+      "end": "SkirtFL_2",
+      "limit": 95
+    },
+    {
+      "root": "SkirtFR_1",
+      "end": "SkirtFR_2",
+      "limit": 95
+    },
+    {
+      "root": "SkirtBL_1",
+      "end": "SkirtBL_2",
+      "limit": 72
+    },
+    {
+      "root": "SkirtBR_1",
+      "end": "SkirtBR_2",
+      "limit": 72
+    },
+    {
+      "root": "Key_1",
+      "end": "Key_2",
+      "limit": 60
+    },
+    {
+      "root": "Veil_1",
+      "end": "Veil_2",
+      "limit": 100
+    }
+  ],
+  "body": "Body",
+  "parts": [
+    "Salt",
+    "Guard"
+  ],
+  "colors": [
+    "a",
+    "b"
+  ],
+  "looks": {
+    "gate": {
+      "color": "a",
+      "parts": [
+        "Salt"
+      ]
+    },
+    "guard": {
+      "color": "b",
+      "parts": [
+        "Guard"
+      ]
+    }
+  }
+}
