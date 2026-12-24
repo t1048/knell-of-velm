@@ -7,6 +7,7 @@ const SPEED := 14.0  ## 目で追える速さ。1 秒に、残りをこの倍で
 const BAR := 24.0  ## 右の線のために空ける幅 px
 
 var _label: GlyphLabel
+var _window := Control.new()  ## 文の見える所。行の途中で切れないよう、行の高さの倍数にする
 var _line: float
 var _at: float = 0.0  ## 今の位置 px
 var _to: float = 0.0
@@ -16,10 +17,12 @@ func _init(size_px: int = UiStyle.SIZE_BODY, line_px: float = 42.0) -> void:
 	_line = line_px
 	_label = GlyphLabel.new(size_px, line_px)
 	_label.fit_content = true
-	clip_contents = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_label)
-	resized.connect(func() -> void: _label.size = Vector2(size.x - BAR, 0.0))
+	_window.clip_contents = true
+	_window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_window)
+	_window.add_child(_label)
+	resized.connect(_fit)
 
 
 func set_text(text: String) -> void:
@@ -30,16 +33,27 @@ func set_text(text: String) -> void:
 
 ## 行の数。正が下。
 func scroll(lines: float) -> void:
-	_to = clampf(_to + lines * _line * UiStyle.text_scale, 0.0, get_overflow())
+	_to = clampf(_to + lines * _get_step(), 0.0, get_overflow())
 
 
 ## 枠に入り切らない高さ px。0 なら、送らなくてよい。
 func get_overflow() -> float:
-	return maxf(_label.get_content_height() - size.y, 0.0)
+	var over := _label.get_content_height() - _window.size.y
+	return ceilf(over / _get_step() - 0.1) * _get_step() if over > _get_step() * 0.5 else 0.0
+
+
+func _get_step() -> float:
+	return _line * UiStyle.text_scale
+
+
+func _fit() -> void:
+	_window.size = Vector2(size.x, floorf(size.y / _get_step() + 0.01) * _get_step())
+	_label.size = Vector2(size.x - BAR, 0.0)
 
 
 func _process(delta: float) -> void:
-	_at = lerpf(_at, minf(_to, get_overflow()), minf(SPEED * delta, 1.0))
+	var rest := roundf(minf(_to, get_overflow()) / _get_step()) * _get_step()
+	_at = lerpf(_at, rest, minf(SPEED * delta, 1.0))
 	_label.position.y = -roundf(_at)
 	queue_redraw()
 

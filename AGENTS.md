@@ -126,6 +126,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - カメラは主人公の 4 m 後ろにあり、見えない壁（`arena_wall`）や霧を抜ける。体を止めるだけの幕は、カメラが外へ出たときの見え方も確かめる（手本 `fog_gate.gd` の `_is_seen_from_outside`）。
 - 敵の技の選び方を変えたら、相手との間を 0.3 m 刻みで変えて 60 秒ずつ記録する。「届く技が 1 つも無い間合い」があると、そこで固まる（ボスで、1.7 m だけ動かなくなった）。
 
+- 敵のいない部屋（拠点 A-e など、部屋の表の `"nav": false`）にはナビの面が無い。確認の場面で主人公を歩かせるとき、ナビの道だけに頼ると手前で止まる。
+- 操作を奪わない板（`ReadBoard`）を閉じたボタンは、`PlayerInput` にも届く。`ignore_until_released` で、離すまで捨てる。
+- 窓を出す撮影は `--disable-vsync` を付けると、`--fixed-fps` のまま早く終わる。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

@@ -118,6 +118,8 @@ func click(at: Vector2) -> StringName:
 
 func _process(delta: float) -> void:
 	super(delta)
+	# 縦に長い画面では、画面の下の端に合わせる（左の知らせと重ならない）
+	_board.position.y = _get_rect().position.y + maxf(size.y - UiStyle.DESIGN.y, 0.0) * 0.5
 	if _done or _is_choosing():
 		return
 	_age += delta
