@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "sounds": {
+    "swing_sword": {"files": ["swing_sword_a", "swing_sword_b", "swing_sword_c"], "reach": "mid", "max": 3, "priority": 3, "pitch": 0.04},
+    "swing_cleaver": {"files": ["swing_cleaver_a", "swing_cleaver_b", "swing_cleaver_c"], "reach": "mid", "max": 2, "priority": 3, "pitch": 0.04},
+    "swing_spear": {"files": ["swing_spear_a", "swing_spear_b", "swing_spear_c"], "reach": "mid", "max": 3, "priority": 3, "pitch": 0.04},
+    "swing_claw": {"files": ["swing_claw_a", "swing_claw_b", "swing_claw_c"], "reach": "mid", "max": 3, "priority": 3, "pitch": 0.04},
+    "charge_ready": {"files": ["charge_ready"], "reach": "near", "max": 1, "priority": 4},
+    "hit_light": {"files": ["hit_light_a", "hit_light_b", "hit_light_c", "hit_light_d"], "reach": "mid", "max": 3, "priority": 4, "pitch": 0.04},
+    "hit_heavy": {"files": ["hit_heavy_a", "hit_heavy_b", "hit_heavy_c"], "reach": "mid", "max": 2, "priority": 4, "pitch": 0.04},
+    "hit_salt": {"files": ["hit_salt_a", "hit_salt_b", "hit_salt_c"], "reach": "mid", "max": 3, "priority": 4, "pitch": 0.04},
+    "hit_salt_heavy": {"files": ["hit_salt_heavy_a", "hit_salt_heavy_b"], "reach": "mid", "max": 2, "priority": 4, "pitch": 0.04},
+    "hit_clear": {"files": ["hit_clear_a", "hit_clear_b"], "reach": "mid", "max": 2, "priority": 3},
+    "block": {"files": ["block_a", "block_b", "block_c"], "reach": "mid", "max": 2, "priority": 4, "pitch": 0.04},
+    "guard_up": {"files": ["guard_up_a", "guard_up_b"], "reach": "near", "max": 1, "priority": 2, "pitch": 0.04},
+    "guard_break": {"files": ["guard_break"], "reach": "mid", "max": 1, "priority": 5},
+    "parry_swing": {"files": ["parry_swing_a", "parry_swing_b"], "reach": "near", "max": 1, "priority": 2, "pitch": 0.04},
+    "parry": {"files": ["parry"], "reach": "mid", "max": 2, "priority": 5, "duck": [-4, 0.6, 0.4]},
+    "parry_2": {"files": ["parry_2"], "reach": "mid", "max": 1, "priority": 5, "duck": [-4, 0.6, 0.4]},
+    "parry_3": {"files": ["parry_3"], "reach": "mid", "max": 1, "priority": 5, "duck": [-4, 0.6, 0.4]},
+    "poise_break": {"files": ["poise_break"], "reach": "mid", "max": 1, "priority": 5, "duck": [-6, 0.8, 0.6]},
+    "crit_stab": {"files": ["crit_stab_a", "crit_stab_b"], "reach": "mid", "max": 1, "priority": 5, "pitch": 0.04, "duck": [-6, 0.8, 0.6]},
+    "crit_pull": {"files": ["crit_pull"], "reach": "mid", "max": 1, "priority": 5},
+    "evade": {"files": ["evade_a", "evade_b"], "reach": "near", "max": 1, "priority": 2, "pitch": 0.04},
+    "hurt_light": {"files": ["hurt_light_a", "hurt_light_b", "hurt_light_c"], "reach": "near", "max": 1, "priority": 5},
+    "hurt_heavy": {"files": ["hurt_heavy_a", "hurt_heavy_b"], "reach": "near", "max": 1, "priority": 5},
+    "enemy_down": {"files": ["enemy_down_a", "enemy_down_b"], "reach": "mid", "max": 2, "priority": 4, "pitch": 0.04},
+    "echo_gain": {"files": ["echo_gain_a", "echo_gain_b"], "reach": "flat", "max": 2, "priority": 3},
+    "cue_unguardable": {"files": ["cue_unguardable"], "reach": "far", "max": 2, "priority": 5, "duck": [-4, 0.6, 0.3]},
+    "cue_parry": {"files": ["cue_parry"], "reach": "far", "max": 1, "priority": 5, "duck": [-4, 0.6, 0.3]}
+  }
+}

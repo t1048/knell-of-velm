@@ -99,21 +99,24 @@ def write_ogg(path: Path, x: np.ndarray, squeeze: float = 0.45) -> Path:
 
 
 def check(paths: list[Path], mode: str, *extra: str) -> tuple[bool, str]:
-    """check_audio.py にかける。mode は bgm・ambient・sfx。1 本ずつ同時に走らせる。"""
+    """check_audio.py にかける。mode は bgm・ambient・sfx。8 組に分けて同時に走らせる。"""
     with tempfile.TemporaryDirectory(prefix="kov_audio_") as folder:
-        jobs = []
+        targets = []
         for path in paths:
             target = path
             if path.suffix == ".ogg":
                 x, rate = sf.read(path)
                 target = Path(folder) / (path.stem + "_ogg.wav")
                 sf.write(target, x, rate, subtype="PCM_16")
-            jobs.append((path, subprocess.Popen([sys.executable, str(CHECKER), str(target), "--mode", mode, *extra],
-                                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8")))
-        good, lines = True, []
-        for path, job in jobs:
-            text = job.communicate(timeout=120)[0]
-            good &= job.returncode == 0
-            line = text.splitlines()[0] if text else "出力なし"
-            lines.append(f"{path.name}: 終了 {job.returncode} {line[:6]} {line.split('::', 1)[-1].strip()}")
+            targets.append(str(target))
+        jobs = [(paths[i::8], subprocess.Popen([sys.executable, str(CHECKER), *targets[i::8], "--mode", mode, *extra],
+                                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8"))
+                for i in range(min(8, len(paths)))]
+        good, found = True, {}
+        for group, job in jobs:
+            text = [x for x in job.communicate(timeout=120)[0].splitlines() if x.startswith("[")]
+            good &= job.returncode == 0 and len(text) == len(group)  # 本数が合わなければ不合格
+            for path, line in zip(group, text):
+                found[path] = f"{path.name}: {line[:6]} {line.split('::', 1)[-1].strip()}"
+        lines = [found.get(path, f"{path.name}: 出力なし") for path in paths]
     return good, "\n".join(lines)
