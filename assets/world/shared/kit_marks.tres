@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/world/shared/kit_marks.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/shared/kit_marks.png" id="2"]
+
+[resource]
+resource_name = "kit_marks"
+shader = ExtResource("1")
+shader_parameter/kit_marks = ExtResource("2")

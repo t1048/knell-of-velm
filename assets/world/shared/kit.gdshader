@@ -1,0 +1,134 @@
+shader_type spatial;
+// 背景の部品すべてで使う材質 (art.md 5 章)。1 つの部品を 1 回の描画で済ませる。
+// UV2.x = 層の番号 0..11。UV2.y = 模様の貼り方:
+//   0 = UV をそのまま使う (曲がった面、動く扉)。1 UV = 4 m
+//   1・2・3 = 部品の X・Y・Z の向きへ平らに投影する。模様の場所はワールドの位置で決まるので、
+//             部品をどの向きに並べても、隣の部品と切れ目なくつながる。UV には石の「種」の位置 (m) が入る。
+//             種のワールドの位置から、石 1 個ごとの明るさと模様のずれを決める (境をまたぐ石は両側で同じ値になる)。
+// 頂点色 R = 遮蔽、G = 濡れやすさ、B = 塩の付きやすさ、A = 角の擦れ。
+// MultiMesh の custom_data: x 塩、y 濡れと苔、z 明るさ (0.5 が基準)、w 模様のずらし。全部 0 なら (0.5, 0.5, 0.5, 0)。
+render_mode cull_back;
+
+uniform sampler2DArray kit_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray kit_surf : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D kit_overlay : filter_linear_mipmap, repeat_enable;
+
+group_uniforms region;  // 区域ごとの値 (art.md 4 章)
+uniform float wet : hint_range(0.0, 1.0) = 0.6;
+uniform float salt : hint_range(0.0, 1.0) = 0.3;
+uniform float moss : hint_range(0.0, 1.0) = 0.4;
+uniform float tide_top = 0.9;      // 潮の線のワールドの高さ m。使わない区域は -100
+uniform vec3 stone_tint : source_color = vec3(1.0);
+
+group_uniforms look;
+uniform vec3 salt_color : source_color = vec3(0.788, 0.820, 0.808);
+uniform vec3 moss_color : source_color = vec3(0.185, 0.225, 0.190);
+uniform float stone_vary = 0.17;   // 石 1 個ごとの明るさの幅
+uniform float normal_depth = 1.0;
+
+varying flat float v_layer;
+varying flat vec4 v_inst;
+varying flat float v_stone;
+varying vec3 v_world;
+varying vec2 v_plane;
+
+float hash(vec3 p) {
+	p = fract(p * vec3(0.1031, 0.1130, 0.0973));
+	p += dot(p, p.yzx + 33.33);
+	return fract((p.x + p.y) * p.z);
+}
+
+void vertex() {
+	mat3 basis = mat3(MODEL_MATRIX);
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_layer = floor(UV2.x + 0.5);
+	int mode = int(floor(UV2.y + 0.5));
+	v_inst = INSTANCE_CUSTOM;
+	if (dot(v_inst, v_inst) < 0.0001) {
+		v_inst = vec4(0.5, 0.5, 0.5, 0.0);
+	}
+	vec3 origin = floor(MODEL_MATRIX[3].xyz * 4.0 + 0.5);
+	if (mode == 0) {
+		v_stone = hash(origin + vec3(floor(UV * 4.0), 7.0));
+		v_plane = UV * 4.0;
+		UV += vec2(hash(origin), hash(origin.zxy)) * step(0.001, v_inst.w) * v_inst.w;
+	} else {
+		vec3 local = mode == 1 ? vec3(0.0, UV.y, UV.x) : (mode == 2 ? vec3(UV.x, 0.0, UV.y) : vec3(UV.x, UV.y, 0.0));
+		vec3 axis = mode == 1 ? basis[0] : (mode == 2 ? basis[1] : basis[2]);
+		vec3 seed = floor((MODEL_MATRIX * vec4(local, 1.0)).xyz * 4.0 + 0.5);
+		vec3 a = abs(axis);
+		vec3 u;
+		vec3 v;
+		if (a.y > a.x && a.y > a.z) {
+			u = vec3(1.0, 0.0, 0.0);
+			v = vec3(0.0, 0.0, 1.0);
+			seed.y = 0.0;
+		} else if (a.x > a.z) {
+			u = vec3(0.0, 0.0, 1.0);
+			v = vec3(0.0, -1.0, 0.0);
+			seed.x = 3.0;
+		} else {
+			u = vec3(1.0, 0.0, 0.0);
+			v = vec3(0.0, -1.0, 0.0);
+			seed.z = 5.0;
+		}
+		v_plane = vec2(dot(v_world, u), dot(v_world, v));
+		v_stone = hash(seed);
+		UV = v_plane * 0.25 + vec2(hash(seed.yzx + 11.0), hash(seed.zxy + 23.0));
+		mat3 back = inverse(basis);
+		TANGENT = normalize(back * u);
+		BINORMAL = normalize(back * -v);
+	}
+}
+
+void fragment() {
+	vec3 uvw = vec3(UV, v_layer);
+	vec3 color = texture(kit_color, uvw).rgb;
+	vec3 surf = texture(kit_surf, uvw).rgb;
+	vec4 wide = texture(kit_overlay, v_plane / 24.0);     // 24 m 周期の大きなむら
+	vec4 near = texture(kit_overlay, v_plane / 3.1);      // 塩と苔の細かい縁
+
+	bool is_stone = v_layer < 1.5 || v_layer > 1.5 && v_layer < 2.5 || v_layer > 3.5 && v_layer < 5.5;
+	float vary = is_stone ? stone_vary : stone_vary * 0.35;
+	color *= (1.0 + (v_stone - 0.5) * 2.0 * vary) * (0.82 + 0.36 * wide.r) * (0.70 + 0.60 * v_inst.z);
+	if (is_stone) {
+		color *= mix(vec3(0.985, 1.0, 1.015), vec3(1.02, 1.0, 0.965), fract(v_stone * 7.31)) * stone_tint;
+	}
+	float occ = COLOR.r;
+	color *= mix(0.30, 1.0, occ) * (1.0 + 0.30 * COLOR.a * (0.4 + near.a));   // 擦れた角は明るい
+
+	float up = clamp((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y, 0.0, 1.0);
+	float below = 1.0 - smoothstep(tide_top - 0.10, tide_top + 0.05, v_world.y + (wide.g - 0.5) * 0.25);
+	float rough = surf.b;
+
+	// 苔: 濡れやすい所と、影になったくぼみ
+	float damp = COLOR.g * (0.45 + 1.1 * v_inst.y) * mix(wet, 1.0, below * 0.6);
+	float green = smoothstep(0.0, 0.30, near.b * 0.55 + wide.b * 0.45 - 1.0 + moss * (0.35 + 0.85 * damp)) * (v_layer < 6.5 ? 1.0 : 0.25);
+	color = mix(color, moss_color * (0.45 + 0.9 * near.a) * (0.4 + 0.6 * occ), green * 0.80);
+	rough = mix(rough, 0.92, green * 0.7);
+
+	// 濡れ: 暗く、照りが出る。上向きの面はむらに沿って水がたまる
+	float pool = smoothstep(0.52, 0.72, wide.b * 0.55 + near.b * 0.30 + damp * 0.38) * mix(0.35, 1.0, up);
+	float soaked = clamp(max(pool * wet, below * 0.85), 0.0, 1.0) * (v_layer > 6.5 && v_layer < 8.5 ? 0.4 : 1.0);
+	color *= mix(1.0, 0.66, soaked);
+	rough = mix(rough, 0.30, soaked * 0.80);
+
+	// 塩: 付きやすい所と潮の線に、粉を吹いた白い縁
+	float line = smoothstep(0.17, 0.0, abs(v_world.y + (wide.g - 0.5) * 0.25 - tide_top - 0.05));
+	float crust = COLOR.b * (0.35 + 1.3 * v_inst.x) * (0.35 + 1.1 * salt) + line * 0.75;
+	float white = smoothstep(0.0, 0.22, near.g * 0.62 + wide.a * 0.20 + wide.g * 0.18 - 1.0 + crust) * (1.0 - below * 0.8);
+	if (v_layer > 8.5 && v_layer < 9.5) {
+		white *= 0.3;
+	}
+	color = mix(color, salt_color * (0.60 + 0.42 * near.a) * mix(0.55, 1.0, occ), white * 0.86);
+	rough = mix(rough, 0.66, white);
+
+	ALBEDO = color;
+	ROUGHNESS = rough;
+	METALLIC = (v_layer > 6.5 && v_layer < 7.5 ? 0.8 : (v_layer > 7.5 && v_layer < 8.5 ? 0.9 : 0.0)) * (1.0 - white) * (1.0 - green);
+	SPECULAR = 0.40;
+	NORMAL_MAP = vec3(surf.rg, 1.0);
+	NORMAL_MAP_DEPTH = normal_depth * (1.0 - 0.45 * white);
+	AO = mix(0.25, 1.0, occ);
+	AO_LIGHT_AFFECT = 0.25;
+}
