@@ -9,7 +9,7 @@ import numpy as np
 from kit import Mesh, Plane, back, bell, cross2, front, offset_line, unit
 from parts_bells import GLYPH
 from parts_build import strip, stud, torus
-from parts_coast import flank
+from parts_coast import backing, flank
 from parts_stone import COURSE, FACE, OPEN, PIT, SKIRT, UPPER, UPPER_FACE, cap, ends, reveal, ring, wall_shade
 from shapes import lathe, radius_at
 from slabs import ngon, ribbon_flat
@@ -21,8 +21,8 @@ LEAF[0, 1] = LEAF[-1, 1] = .015
 HINGE = 2.86
 FACE_Z, PIT_Z = .30, .245                                                # 扉の表と目地
 SEAM = .012
-EMBLEM = {"a": (-1.44, 2.02), "b": (1.44, 2.02), "c": (0.0, 3.62)}
-DISC, LOCK, LOCK_R = .70, (0.0, .98), .30
+EMBLEM = {"a": (-1.44, 2.02), "b": (1.44, 2.02), "c": (0.0, 3.66)}
+DISC, LOCK, LOCK_R = .80, (0.0, .98), .30
 BOSS_Z = FACE_Z + .065
 
 
@@ -37,9 +37,8 @@ def gate_frame(_=0):
             ring(m, pl, offset_line(bell(3.0, 3.2, 5.0, legs=2, dome=11, flare=.16), .40), [.34, .28], .24 + E, PIT + E, inner=False, offsets=[0, .025, .008], bevel=.032, chips=(2, 9))
             strip(m, offset_line(LINE, .385), .075, .27 + E, 1, .035, layer="brass", ends_=False)
         ring(m, pl, LINE, [.36], .30 + E, .21 + E, inner=True, offsets=[0, .012], bevel=.034)
-        for s in (-1, 1):
-            m.quad(pl, 2.9 if s > 0 else -4, 4 if s > 0 else -2.9, SKIRT, 4.4, PIT - .008 + E, occ=.22)
-        m.quad(pl, -4, 4, 5.05, 5.95, PIT - .008 + E, occ=.22)
+        backing(m, pl, 4, LINE, SKIRT, 3.2, PIT - .008 + E, 1)
+        backing(m, pl, 4, LINE, 3.2, 5.95, PIT - .008 + E, 7)
     reveal(m, LINE, .29 + E)
     ends(m, -4, 4, 6.0, E)
     cap(m, [-4, 4], lambda x: 6.0, PIT + E)
@@ -87,6 +86,7 @@ def side_line(line, s):
 
 # 浮き彫りの鐘 (半径, 高さ)。中心は紋の真ん中
 RELIEF = [(.400, -.44, .9, 1), (.405, -.40, 1, 1), (.375, -.33, 1), (.335, -.25, .9, 1), (.350, -.235, 1, 1), (.335, -.21, .85, 1), (.300, -.02, 1), (.280, .16, 1), (.235, .30, 1), (.140, .385, 1), (0, .41, .9)]
+RELIEF = [(p[0] * 1.17, p[1] * 1.17, *p[2:]) for p in RELIEF]
 FLAT = .42                                                               # 奥行をつぶす割合
 
 
@@ -99,10 +99,10 @@ def relief(m, key, s):
         return np.cos(t) < 0 or (key == "c" and np.sin(t) * s < 0)
     lathe(m, RELIEF, n, "brass", skip=skip, turns=.8, bend=lambda t, r, y: np.array([cx + r * np.sin(t), cy + y, BOSS_Z - .01 + FLAT * r * np.cos(t)]))
     arc = (0, 360) if key != "c" else ((0, 180) if s > 0 else (180, 360))
-    torus(m, (cx, cy + .565, BOSS_Z + .015), .085, .024, 10 if key != "c" else 5, 4, "brass", arc_=arc)
-    q = [(cx + .07 * np.cos(a), cy - .50 + .07 * np.sin(a)) for a in np.arange(8) * np.pi / 4]        # 舌
+    torus(m, (cx, cy + .635, BOSS_Z + .015), .085, .024, 10 if key != "c" else 5, 4, "brass", arc_=arc)
+    q = [(cx + .07 * np.cos(a), cy - .585 + .07 * np.sin(a)) for a in np.arange(8) * np.pi / 4]        # 舌
     q = side_poly(q, s) if key == "c" else q
-    m.stone(front(), q, BOSS_Z + .05, BOSS_Z - .005, .022, layer="brass", tilt=0, vary=.1, uv=lambda p: (p[0] / 4, p[1] / 4))
+    m.stone(front(), q, BOSS_Z + .05, BOSS_Z - .005, .012, layer="brass", tilt=0, vary=.1, uv=lambda p: (p[0] / 4, p[1] / 4))
 
 
 def great_gate_leaf(s):
@@ -162,7 +162,7 @@ def gate_mark(key, s):
     cx, cy = EMBLEM[key]
     half = key == "c"
     for line in GLYPH[key]:
-        L = np.asarray(line, float) * (.80, .80) + (0, .02)
+        L = np.asarray(line, float) * (.94, .94) + (0, .02)
         fine = [L[0]]
         for a, b in zip(L, L[1:]):                                          # 丸みに沿うように細かく割る
             n = max(1, int(np.linalg.norm(b - a) / .09))
@@ -180,7 +180,7 @@ def gate_mark(key, s):
     if half:                                                               # 合わせ目の両側を下りる
         ribbon_flat(m, [(.075 * s, cy - DISC - .01), (.075 * s, LOCK[1] + LOCK_R + .02)], .060, z)
     else:                                                                  # 台の下から錠へ、水のように曲がる
-        way = [(.98, 1.44), (.93, 1.22), (.80, 1.06), (.62, .98), (LOCK_R + .02, .98)]
+        way = [(1.02, 1.32), (.98, 1.16), (.86, 1.03), (.70, .98), (LOCK_R + .02, .98)]
         ribbon_flat(m, [(x * s, y) for x, y in way], .070, z)
     m.P = [p - np.array([HINGE * s, 0, 0]) for p in m.P]
     return m

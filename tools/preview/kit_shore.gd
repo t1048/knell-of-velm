@@ -1,8 +1,8 @@
 extends "res://tools/preview/kit_props.gd"
 ## kit_preview.gd の --shots=shore で撮る場面: 区域 A「弔いの岸」の部品 10 (KIT-2)。
-## --views= で選ぶ: graves,post,net,boats,wreck,pier,aqueduct,hut,gate,beach
+## --views= で選ぶ: graves,post,net,boats,wreck,pier,aqueduct,hut,gate,beach,hits (当たりの形を重ねる)
 
-const VIEWS: PackedStringArray = ["graves", "post", "net", "boats", "wreck", "pier", "aqueduct", "hut", "gate", "beach"]
+const VIEWS: PackedStringArray = ["graves", "post", "net", "boats", "wreck", "pier", "aqueduct", "hut", "gate", "beach", "hits"]
 const CELL: Vector2i = Vector2i(960, 600)
 
 
@@ -168,7 +168,7 @@ func _pier() -> void:
 		set_part("post_3", absi(z / 4) % 2, Vector3(-2.25, -1.75, z), 40.0 * z)
 		if z > -2:
 			set_part("post_3", absi(z / 4 + 1) % 2, Vector3(2.25, -2.0, z + 1.0), 75.0 * z)
-	set_part("boat_a", 0, Vector3(4.25, -0.55, 3.0), 14.0)
+	set_part("boat_a", 0, Vector3(4.25, -0.4, 3.0), 14.0)
 	p.flush()
 	p.stand(p.hero, Vector3(0.3, 0, 4.4), -6.0)
 	p.look(Vector3(0.6, 2.45, 8.6), Vector3(0.6, 0.6, -2.0))
@@ -268,3 +268,145 @@ func _gate() -> void:
 		p.look(v[0], v[1], 58.0)
 		cells.append(await p.shot(CELL))
 	p.save_sheet(cells, 2, "gate_near")
+
+
+# --- 浜の一角 --------------------------------------------------------------------
+
+## 区域 A の浜 (world.md 3 章の A-b・A-c) の座標。北の崖の上 (y 3) が拠点、南が海。難破船は、見えるように陸へ寄せてある。
+func _beach_ground(x: float, z: float) -> float:
+	var sea: float = smoothstep(82.0, 92.0, z)
+	return -1.3 * sea + (1.0 - sea) * (0.06 * sin(x * 0.8 + z * 0.35) + 0.05 * sin(z * 0.9 - x * 0.3)) + 0.5 * smoothstep(63.0, 59.0, z)
+
+
+func _build_beach() -> void:
+	p.restart(0.0)
+	_sea()
+	sand(Rect2(-72, 57, 68, 42), _beach_ground)
+	# 崖: 岩を 2 段に重ね、上に拠点の縁の壁と墓地の石垣
+	var i: int = 0
+	for x: float in range(-70, 2, 4):
+		var r: float = p.pick(Vector3(x, 0, 0), 2.0)
+		var node := place("rock_4", Vector3(x, -0.6 + 0.4 * r, 57.5 - 1.5 * r), 40.0 + 300.0 * r, [["a", "b", "a"][i % 3]], 1.25 + 0.5 * p.pick(Vector3(x, 0, 1), 3.0))
+		node.position.y -= 0.2
+		i += 1
+	for x: int in range(-70, 18, 4):
+		for z: int in range(14, 55, 4):
+			if x < -50 or z < 50:
+				p.put("floor_4", Vector3(x, 3, z))
+		if x < -16 or x > -10:
+			p.put("parapet_2", Vector3(x - 1, 3, 52.0 if x < -50 else 48.0), 0.0, 0)
+			p.put("parapet_2", Vector3(x + 1, 3, 52.0 if x < -50 else 48.0), 0.0, [0, 0, 2, 1][absi(x / 4) % 4])
+			p.put("wall_4", Vector3(x, 0, 52.25 if x < -50 else 48.25), 0.0)
+	for x: int in [-14, -12]:                                  # 石段 A-d
+		p.put("stair_2", Vector3(x, 0, 51), 0.0, 0 if x == -14 else 1)
+	hut(0, Vector3(-22, 3, 40), 12.0, 0.7)
+	set_part("net_rack", 1, Vector3(-28.5, 3, 43), 8.0)
+	rest_bell(Vector3(-6, 3, 36), true, 0.0)
+	for i2: int in 6:
+		set_part("aqueduct_8", 1 if i2 == 3 else 0, Vector3(-24.0 + i2 * 8.0, 0, -2))
+	place("far_tower", TOWER, 0.0, ["a"])
+	place("far_tower", Vector3(25, 0, -13), 0.0, ["b"])
+	# 難破船と、折れて流れ着いた半分
+	set_part("wreck_12", 0, Vector3(-27, -0.15, 70), 62.0)
+	set_part("wreck_12", 1, Vector3(-58, -0.45, 84), 118.0)
+	# 舟の墓場: 立てた舟と伏せた舟
+	for q: Array in [[-17.0, 63.0, 14.0, -80.0], [-14.25, 65.5, -12.0, -76.0], [-19.5, 66.0, 40.0, -84.0], [-11.0, 62.5, 160.0, -82.0]]:
+		set_part("boat_a", 0, Vector3(q[0], 0.9, q[1]), q[2], 1.0, q[3])
+	for q: Array in [[-15.5, 70.0, 35.0], [-11.0, 68.5, -25.0], [-39.0, 80.5, 75.0]]:
+		set_part("boat_a", 1, Vector3(q[0], 0, q[1]), q[2])
+	# 浜の墓: 崖の下から波打ち際へ、海を向いて並ぶ
+	for k: int in 26:
+		var at := Vector3(-54.0 + (k % 7) * 2.75 + 1.4 * p.pick(Vector3(k, 0, 1), 2.0), 0, 62.0 + (k / 7) * 3.0 + 1.6 * p.pick(Vector3(k, 0, 2), 3.0)).snapped(Vector3.ONE * 0.25)
+		at.y = _beach_ground(at.x, at.z) - 0.04
+		if at.x < -36.0 and absf(at.x + 43.5) > 1.5:
+			grave(at)
+	# 桟橋: 浜から海へ
+	for k: int in 5:
+		set_part("pier_4", k % 3, Vector3(-44, 0.3, 82.0 + k * 4.0), 180.0 * (k % 2))
+	for k: int in 5:
+		if k != 2:
+			set_part("post_3", k % 2, Vector3(-46.25, -1.5 - 0.1 * (k % 3), 83.0 + k * 4.0), 50.0 * k, 1.0, 3.0 * (k % 2))
+		if k != 1:
+			set_part("post_3", (k + 1) % 2, Vector3(-41.75, -1.75 + 0.2 * (k % 3), 82.0 + k * 4.0), 80.0 * k, 1.0, -4.0 * (k % 2))
+	set_part("boat_a", 0, Vector3(-39.5, -0.38, 91.0), -160.0)
+	set_part("post_3", 1, Vector3(-37.0, -1.0, 79.5), 200.0, 1.0, 9.0)
+	for q: Array in [[-50.0, 79.0, 1.2, 0.0], [-33.0, 85.5, 1.5, 90.0], [-23.0, 82.0, 1.8, 200.0], [-64.0, 74.0, 1.7, 30.0]]:
+		place("rock_4", Vector3(q[0], -0.7, q[1]), q[3], ["c" if q[2] < 1.6 else "a"], q[2])
+	p.flush()
+
+
+func _beach() -> void:
+	_build_beach()
+	for v: Array in [
+			# [名前, カメラ, 見る点, 主人公の位置, 向き]
+			["beach_pier", Vector3(-43.2, 2.9, 99.6), Vector3(-37.0, 3.6, 60.0), Vector3(-43.8, 0.3, 95.2), -10.0],
+			["beach_wreck", Vector3(-41.6, 2.4, 78.6), Vector3(-24.0, 3.1, 58.0), Vector3(-39.2, 0, 75.6), -42.0],
+			["beach_boats", Vector3(-19.8, 2.4, 77.6), Vector3(-12.6, 2.7, 56.0), Vector3(-18.0, 0, 73.6), -16.0],
+			["beach_graves", Vector3(-55.5, 2.4, 77.8), Vector3(-42.0, 1.9, 60.0), Vector3(-52.9, 0, 74.4), -36.0],
+			["beach_sea", Vector3(-48.6, 2.5, 62.2), Vector3(-41.0, 0.8, 84.0), Vector3(-47.0, 0, 66.4), 200.0]]:
+		p.stand(p.hero, v[3], v[4])
+		p.look(v[1], v[2])
+		p.save(await p.shot(), v[0])
+
+
+# --- 当たりの形 -------------------------------------------------------------------
+
+## parts.json の当たりを線で重ねる。緑 = レイヤー 1 (カメラも遮る)、黄 = レイヤー 2 (体だけ)。
+func hits(part: String, at: Vector3, mesh: String) -> void:
+	for row: Dictionary in p.table[part]["collision"]:
+		if row.has("only_for") and not (row["only_for"] as Array).has(mesh):
+			continue
+		var shape: Shape3D
+		match str(row["shape"]):
+			"box":
+				shape = BoxShape3D.new()
+				(shape as BoxShape3D).size = _vec(row["size"])
+			"cylinder":
+				shape = CylinderShape3D.new()
+				(shape as CylinderShape3D).radius = row["radius"]
+				(shape as CylinderShape3D).height = row["height"]
+			"hull":
+				shape = ConvexPolygonShape3D.new()
+				var points: PackedVector3Array = []
+				for q: Array in row["points"]:
+					points.append(_vec(q))
+				(shape as ConvexPolygonShape3D).points = points
+		var line := MeshInstance3D.new()
+		line.mesh = shape.get_debug_mesh()
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color.GREEN if (row["layers"] as Array).has(1.0) else Color.YELLOW
+		mat.no_depth_test = true
+		line.material_override = mat
+		var home := Vector3.ZERO
+		for door: Dictionary in p.table[part].get("doors", []):
+			if door["node"] == row.get("follows", ""):
+				home = _vec(door["axis"])
+		line.position = at + home + _vec(row.get("at", [0, 0, 0]))
+		p.root.add_child(line)
+
+
+static func _vec(v: Array) -> Vector3:
+	return Vector3(v[0], v[1], v[2])
+
+
+func _hits() -> void:
+	var cells: Array[Image] = []
+	for one: Array in [["wreck_12_a", 13.0], ["wreck_12_b", 11.0], ["hut_8_a", 11.0], ["aqueduct_8_b", 15.0], ["great_gate_6_frame", 12.0], ["boat_a_b", 6.0], ["grave_a_c", 3.4], ["net_rack_a", 5.5]]:
+		var mesh: String = one[0]
+		var part: String = p.table.keys().filter(func(n: String) -> bool: return mesh.begins_with(n + "_"))[0]
+		p.restart(3.0)
+		ground(-8, 8, -8, 8, false)
+		p.flush()
+		if part == "great_gate_6":
+			place(part, Vector3.ZERO)
+		elif part == "hut_8":
+			hut(0, Vector3.ZERO, 0.0, 0.0)
+		else:
+			set_part(part, "abc".find(mesh.right(1)), Vector3.ZERO)
+			p.flush()
+		hits(part, Vector3.ZERO, mesh)
+		var far: float = one[1]
+		p.look(Vector3(far * 0.62, far * 0.34 + 0.8, far * 0.72), Vector3(0, far * 0.14, 0), 58.0)
+		cells.append(await p.shot(Vector2i(800, 500)))
+	p.save_sheet(cells, 2, "hits")

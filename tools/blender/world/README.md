@@ -12,10 +12,12 @@
 | `parts_stone.py`、`parts_build.py` | 部品の形（床・壁・口／柱・天井・階段・胸壁・扉・碑文） |
 | `shapes.py` | 仕掛け・自然の道具。`tube`（曲がった棒）、`hoop`（輪）、`lathe`（回した形）、`clip`（石を平面で割る）、`ribbon`（鐘の胴に貼る線） |
 | `parts_bells.py`、`parts_lift.py`、`parts_nature.py`、`parts_light.py`、`parts_far.py` | 灯鐘と三つの鐘／昇降機と鎖／瓦礫と岩／霧の壁と青白い光／遠景 |
-| `parts.py`、`parts_more.py` | 部品の一覧: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `parts_more.py` の `NOTES` |
-| `check_kit.py` | 上限・寸法・境の一致・裏返りの検査（Blender なしで 1 秒） |
+| `slabs.py` | 区域 A の道具。`plate`（穴あき・割れ口つきの板石）、`Hull`（船体。板の段・肋骨・屋根に使い回す）、`ribbon_flat`（平らな面の溝と印）、`mark`（印の画像を貼る） |
+| `parts_graves.py`、`parts_boats.py`、`parts_coast.py`、`parts_hut.py`、`parts_gate.py` | 区域 A: 墓標・杭・網の棚／小舟・難破船／桟橋・水道橋／小屋／大扉 |
+| `parts.py`、`parts_more.py`、`parts_shore.py` | 部品の一覧（`parts_shore.py` は区域 A）: 作る関数、形違いの数、三角形の上限、当たりの形。動く部品の軸・状態・光・立つ位置は `NOTES` |
+| `check_kit.py` | 上限・寸法・境の一致・裏返り・歩く面の隙間と段の検査（Blender なしで約 5 秒） |
 | `build_kit.py` | Blender で `.glb` と `parts.json` を書き出す（約 3 秒） |
-| `tools/preview/kit_preview.tscn` | Godot で組んで撮る・明るさを測る（約 20 秒）。仕掛け・自然・遠景は `--shots=props --views=rest,toll,…`（`kit_props.gd`） |
+| `tools/preview/kit_preview.tscn` | Godot で組んで撮る・明るさを測る（約 20 秒）。仕掛け・自然・遠景は `--shots=props --views=rest,toll,…`（`kit_props.gd`）、区域 A は `--shots=shore --views=graves,boats,…,beach,hits`（`kit_shore.gd`。`hits` は当たりの形を重ねる） |
 
 ## 2. コマンド
 
@@ -39,7 +41,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 4. `build_kit.py -- --only <名前>` → `--import` → `kit_preview.tscn -- --shots=parts --only=<名前>` で撮り、自分で見る。見本の一角へ置くなら `kit_corner.gd` の `build()`。
 5. `.glb`・`.glb.import`・`parts.json`・スクリプトを名指しでコミットする。
 
-別の組（`a_shore` など）を作るときは、`build_kit.py` の `GROUP` と `parts.py` の一覧を組ごとに分ける（今は `common` だけ）。`.glb.import` は最初の 1 回だけ `build_kit.py` が書く。材質の種類を増やしたときは、`.import` を消してから書き出す（消さないと、新しい材質が差し替わらない）。
+別の組（`b_town` など）を作るときは、`parts_shore.py` と同じ形の一覧（`PARTS`・`NODES`・`SURFACE`・`NOTES`）を 1 ファイル作り、`parts.py` の `PARTS`・`NODES`・`GROUP`・`notes()` に足す。組だけ書き出すなら `build_kit.py -- --group a_shore`。`.glb.import` は最初の 1 回だけ `build_kit.py` が書く。材質の種類を増やしたときは、`.import` を消してから書き出す（消さないと、新しい材質が差し替わらない）。
 
 ## 4. 継ぎ目を消す決まり（床と壁を足すときは必ず守る）
 
@@ -106,3 +108,36 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | `far_town_b` 岸（灯鐘の灯 `far_town_b_light` つき） | (6, 0, 30) | 90 | B・D。灯は、灯鐘 A1 を灯した後だけ見せる |
 
 遠景は影を落とさない設定（`cast_shadow` = 切）で置く。
+
+## 8. 区域 A「弔いの岸」の部品の使い方（KIT-2）
+
+物語の筋は 1 つ: **この岸では、輪だけが残り、鐘がない。** 墓標の輪、小舟の舳先、難破船の帆柱、小屋の軒に、小さな鐘を下げた輪がある。鐘は王の命で割られた。輪のそばに鐘を置き足さない。
+
+| 部品 | 形違い | 置き方 |
+|---|---|---|
+| `grave_a` | a 肩の欠けた板・b 折れて上半分が落ちた板・c 輪を彫り出した細い石 | +Z を海へ。もう 5〜12 度、海へ傾けてある。**向き ±35 度・大きさ 0.85〜1.2 倍・`tilt` ±5 度**を場所から決め、4 つに 1 つは裏返す（裏には彫り跡がない）。手本は `kit_shore.gd` の `grave()` |
+| `grave_b` | a 輪と縄の切れ端が残る・b 肩が割れ落ちた | `grave_a` 7 に対して 3 くらい混ぜる。背が高いので、列の端と奥に置くと輪郭が効く |
+| `post_3` | a 高い・b 低い | 底は 0.25 m 埋まる。貝と海藻は下から 1.2 m までなので、**1.2 m の高さが水面の少し上に来る**ように沈める（桟橋では y −1.5〜−2.0） |
+| `net_rack` | a 仕上がった網・b 右の 1 枚が編みかけで、網針が下がる | b はエダの小屋の横に 1 つだけ（わざと仕上げない網） |
+| `boat_a` | a 起きた舟・b 伏せた舟 | 舳先は +Z。**立てて墓標にする**: a を y +0.75〜1.0、`tilt` −74〜−84 度（艫が砂に埋まる）。舟の墓場 A-c は、奥に立てた舟、手前に伏せた舟。浮かべるときは y を海面 −0.1 m（深く沈めると中に水面が見える） |
+| `wreck_12` | a 船体・b 折れた後ろ半分 | 舳先は +Z。a は左（−X）に板、右（+X）が骨。骨の側を月か海へ向けると、影が砂に長く伸びる。どちらも中へは入れない |
+| `pier_4` | a 1 枚抜けて 1 枚割れ・b 同じで場所違い・c 割れだけ | 前後にも左右にもつながる。端は当たりの面とそろう。床の当たりは、続く分を 1 つの箱にまとめる |
+| `aqueduct_8` | a 両側に胸壁・b +Z の胸壁が x −3〜3 で落ちた版 | **原点は地面、床は y 9.0**。区域 A では y 0 に置く（脚は地面の下まで続く）。b は大扉の真上の 1 径間だけ。脚の間は x −3〜3 が空く。脚の当たりは幅 1 m で、隣とつながって 2 m |
+| `hut_8` | a エダの小屋・b トルクの空き小屋 | 戸 `hut_8_door` は共通で、`doors` の軸で**内へ** 100 度開く。b の「歪んだ戸」は 3 度だけ開けて止める。中は空で、内のりは 6.3 × 4.5 m、戸口は幅 1.3 m。火の光は区域の担当が中に置く |
+| `great_gate_6` | — | 下の表 |
+
+- 戸の当たりは `follows` と `optional` を付けた。部屋の表から組む道具は置かないので、戸を動かすシーンが足す。
+- 難破船の `a` は、低い所と帆柱がレイヤー 2（カメラを遮らない）、板の残る左の舷と舳先が 1。
+
+**大扉の印**（`parts.json` の `marks`。灯すときは `kit_marks.tres` の複製で `glow` 1.6）
+
+| 印 | 鐘 | 場所 | 灯すメッシュ |
+|---|---|---|---|
+| `a` | 岸（舟と波） | 左下 | `great_gate_6_mark_a` |
+| `b` | 街（屋根と波） | 右下 | `great_gate_6_mark_b` |
+| `c` | 墓所（塩の結晶） | 上。合わせ目をまたぐ | `great_gate_6_mark_c_l`・`_c_r`（同時に） |
+| `seam` | 三つそろった後 | 錠と、合わせ目の線 | `great_gate_6_seam_l`・`_r` |
+
+- 印ごとに、台の輪・鐘の紋・錠へ向かう溝が一緒に光る。紋は三つの鐘の胴の印（`toll_bell_mark_a`〜`c`）と同じ形なので、打った鐘がどれか分かる。
+- 印の線は `door_l`・`door_r` の子なので、扉と一緒に動く。扉は**奥（−Z）へ** 90 度開く。開くと、光る印が通路の両側に並ぶ。通路の奥 3 m（x ±3）を空けておく。
+- 枠の上の面は y 6.0。区域 A に y 3 で置くと 9.0 になり、水道橋の床と同じ高さでつながる。

@@ -1,4 +1,6 @@
 """区域 A「弔いの岸」の部品 10 の一覧 (KIT-2)。parts.py が読み込む。書き方は parts_more.py と同じ。"""
+import numpy as np
+
 import parts_boats as B
 import parts_coast as C
 import parts_gate as T
@@ -7,6 +9,14 @@ import parts_hut as H
 
 O = (0, 0, 0)
 ABC = "abc"
+
+
+def wrap(P):
+    """点を包む凸形 (24 点まで)。"""
+    dirs = [(np.cos(a), y, np.sin(a)) for y, n in ((-.6, 6), (.15, 8), (1.2, 6)) for a in np.arange(n) * 2 * np.pi / n + .2] + [(0, 1, 0), (.1, -1, 0)]
+    return [list(map(float, p)) for p in sorted({tuple(np.round(P[int(np.argmax(P @ np.array(d)))], 3)) for d in dirs})]
+
+
 box = lambda size, at, **k: dict(shape="box", size=size, at=at, **k)
 only = lambda part, *v: dict(only_for=[f"{part}_{x}" for x in v])
 
@@ -48,6 +58,15 @@ NODES = {
     "post_3": lambda: kinds("post_3", G.post_3, 2, G.post_3_marks),
     "net_rack": lambda: kinds("net_rack", G.net_rack, 2, G.net_rack_marks),
 }
+# 難破船の当たり。中へは入れない。低い所はレイヤー 2 (カメラを遮らない)、板の残る左の舷と舳先だけ 1
+_a, _b = (np.array(B.wreck_12(v).P) for v in (0, 1))
+_hull = lambda P, v, layers: dict(shape="hull", points=wrap(P), layers=layers, only_for=[f"wreck_12_{v}"])
+_bow = _a[(_a[:, 2] > 4.3) & (_a[:, 1] < 4.6)]
+_left = _a[(_a[:, 0] < -1.15) & (_a[:, 1] < 2.6) & (_a[:, 2] < 4.4)]
+_low = lambda P: P[(P[:, 1] < 1.0) & (P[:, 1] > -.3)] * (1, 1, 1)
+_mast = np.array([p + np.array(d) * .17 for p in B.MAST[[0, 2]] for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1))])
+WRECK = [_hull(_low(_a), "a", [2]), _hull(_left[_left[:, 2] < 0], "a", [1]), _hull(_left[_left[:, 2] >= 0], "a", [1]), _hull(_bow, "a", [1]), _hull(_mast, "a", [2]),
+         _hull(_b[(_b[:, 1] < 1.0) & (_b[:, 1] > .12)], "b", [2])]
 PARAPET = lambda x, long, s: box([long, 1.1, .3], [x, C.DECK + .55, s * 1.85], layers=[2])
 WALL = lambda size, at: box(size, at)
 _x0, _x1 = H.DOOR_X - .66, H.DOOR_X + .66                          # 戸口の左右の端
@@ -63,7 +82,7 @@ PARTS = {
     "great_gate_6": (None, 1, 5000, [box([1, 6, 1], [s * 3.5, 3, 0]) for s in (-1, 1)] + [box([6, 1, 1], [0, 5.5, 0])]
                      + [box([2.84, 4.95, .6], [-s * 1.42, 2.48, 0], follows="great_gate_6_door_" + n) for s, n in ((-1, "l"), (1, "r"))], 1, {}),
     "boat_a": (None, 2, 900, [box([1.4, .8, 4.2], [0, .4, 0])], 3, {}),
-    "wreck_12": (None, 2, 4500, [], 2, {}),
+    "wreck_12": (None, 2, 4500, WRECK, 2, {}),
     "grave_a": (None, 3, 180, [box([.80, 1.3, .30], [0, .65, .06], layers=[2], **only("grave_a", "a")), box([.84, .75, .30], [0, .375, 0], layers=[2], **only("grave_a", "b")),
                                box([.54, 1.45, .32], [0, .725, .12], layers=[2], **only("grave_a", "c"))], 3, {}),
     "grave_b": (None, 2, 320, [dict(shape="cylinder", radius=.45, height=1.5, at=[0, .75, .05])], 3, {}),

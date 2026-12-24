@@ -57,7 +57,7 @@ def boat_a(v):
         return m
     gone = lambda i, j: (i, j) in ((3, 1), (4, 1))
     for s in (-1, 1):
-        h.strakes(m, B_TS, B_US, s, th=.024, inner=.016 if s > 0 else 0, gone=gone if s > 0 else None, col=5 + s, occ_in=.25, salt=[.35, .35, .5, .5])
+        h.strakes(m, B_TS, B_US, s, th=.024, inner=.016, gone=gone if s > 0 else None, col=5 + s, occ_in=.25, salt=[.35, .35, .5, .5])
         tube(m, [p + (0, .012, 0) for p in h.line(1, B_TS, s, .006)], (.030, .026), 4, "plank", up=(0, 1, 0), plank=9, smooth=False, caps=(False, False), tag=.1)
     for t in (.46, .56):
         tube(m, [h.at(t, u, 1, -.032) for u in (.9, .55, .25, .02)], (.028, .022), 4, "plank", up=(0, 0, 1), plank=11, smooth=False, caps=(False, False), occ=.5)
@@ -105,7 +105,7 @@ def wreck_12(v):
     h, r = SHIP, m.rng
     # a: 船体の全部。b: 折れた後ろ半分。骨だけで、低く埋もれる
     if v == 0:
-        holes = {(i, 0) for i in range(12)} | {(4, 3), (5, 3), (4, 4), (8, 2), (9, 2), (0, 5), (0, 6), (1, 6), (2, 6), (6, 6), (7, 6), (7, 5), (3, 5), (10, 1), (10, 4), (11, 4), (11, 5)}
+        holes = {(i, 0) for i in range(12)} | {(4, 3), (5, 3), (4, 4), (8, 2), (0, 5), (0, 6), (1, 6), (2, 6), (6, 6), (7, 6), (7, 5), (3, 5), (10, 1), (10, 4), (11, 4), (11, 5)}
         low = {(i, j) for i in range(12) for j in range(7) if j > 1 + (i in (2, 3, 7, 8, 9)) - (i in (0, 5, 11)) or i in (4, 5) or (i, j) in ((8, 1), (0, 0))}
         h.strakes(m, W_TS, W_US, -1, th=.055, inner=.04, gone=lambda i, j: (i, j) in holes, col=1, occ_in=.7)
         h.strakes(m, W_TS, W_US, 1, th=.055, inner=.04, gone=lambda i, j: (i, j) in low, col=6, occ_in=.7)
@@ -206,8 +206,3 @@ def mast(m):
     hoop(m, C + (.06, -2.29, .08), (.09, .09), .018, 6, 3, "iron", axis=(1, 0, .3))        # 船の鐘を吊った輪。空
     return i0
 
-
-def points(part, v, pick):
-    """当たりの凸形に使う、形の点。pick(P) = 使う点の選び方。"""
-    P = np.array((boat_a if part == "boat_a" else wreck_12)(v).P)
-    return P[pick(P)]

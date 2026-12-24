@@ -1,12 +1,13 @@
 """部品の数値の検査 (Blender も Godot も使わない。数秒)。違反があれば終了コード 1。
   .venv/Scripts/python tools/blender/world/check_kit.py [部品 ...]
-1. 三角形の数と上限、寸法  2. 隣り合わせたときの境の点の一致 (隙間 0)  3. 向きの裏返り
+1. 三角形の数と上限、寸法  2. 隣り合わせたときの境の点の一致 (隙間 0)  3. 向きの裏返り  4. 桟橋・水道橋の歩く面の隙間と段
 """
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parts  # noqa: E402
@@ -46,6 +47,48 @@ def edges_on(P, T, axis, value, tol=1e-5):
     return out
 
 
+def walk_heights(P, T, xs, zs, low=-.12, high=.40):
+    """上を向く面の高さを、縦の線 (x, z) ごとに調べる。面が無ければ NaN。"""
+    out = np.full((len(xs), len(zs)), np.nan)
+    A, B, C = (P[T[:, k]] for k in range(3))
+    n = np.cross(B - A, C - A)
+    for a, b, c in zip(*(v[(n[:, 1] > 1e-9) & (np.maximum(np.maximum(A[:, 1], B[:, 1]), C[:, 1]) > low) & (np.minimum(np.minimum(A[:, 1], B[:, 1]), C[:, 1]) < high)] for v in (A, B, C))):
+        lo, hi = np.minimum(np.minimum(a, b), c), np.maximum(np.maximum(a, b), c)
+        i, j = np.where((xs >= lo[0]) & (xs <= hi[0]))[0], np.where((zs >= lo[2]) & (zs <= hi[2]))[0]
+        if not len(i) or not len(j):
+            continue
+        X, Z = np.meshgrid(xs[i], zs[j], indexing="ij")
+        d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2])
+        if abs(d) < 1e-12:
+            continue
+        u = ((b[2] - c[2]) * (X - c[0]) + (c[0] - b[0]) * (Z - c[2])) / d
+        v = ((c[2] - a[2]) * (X - c[0]) + (a[0] - c[0]) * (Z - c[2])) / d
+        inside = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+        y = u * a[1] + v * b[1] + (1 - u - v) * c[1]
+        cell = out[np.ix_(i, j)]
+        out[np.ix_(i, j)] = np.where(inside, np.fmax(cell, y), cell)
+    return out
+
+
+def walk_check(name, meshes, floor, wide, long, along):
+    """歩く面。隙間 (穴に収まるいちばん大きな円の直径) 0.20 m 以下、当たりの面 (y = floor) との差 -0.085〜+0.02 m。
+    along = つなぐ軸 (0 = X、2 = Z)。形違いのどの 2 枚の並びでも、境をまたいで調べる。wide・long = 横と、つなぐ向きの半分。"""
+    step = .02
+    across, run = np.arange(-wide + .09, wide - .08, step), np.arange(-long + step / 2, long, step)
+    H = {n: walk_heights(P - (0, floor, 0), T, *((across, run) if along == 2 else (run, across))) for n, P, *_, T in meshes}
+    H = {n: h if along == 2 else h.T for n, h in H.items()}
+    worst, top, sink = 0.0, -9.0, 9.0
+    for a in H.values():
+        for b in H.values():
+            line = np.concatenate([a, b], 1)
+            solid = np.isfinite(line) & (np.nan_to_num(line, nan=-9) > -.085)
+            top, sink = max(top, np.nanmax(line)), min(sink, line[solid].min())
+            worst = max(worst, (2 * distance_transform_edt(~solid).max() - 1) * step)
+    fine = worst <= .201 and top <= .02
+    print(f"歩く面 {name}: いちばん広い隙間 {worst:.2f} m、高さ {sink:+.3f}〜{top:+.3f} m", "" if fine else "  基準の外")
+    return int(not fine)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")            # 保存したログを grep しても「違反」が読めるように
     names = sys.argv[1:] or list(parts.PARTS)
@@ -79,6 +122,10 @@ def main():
         bad += not ok
         print(f"  -> {name}: {worst} / {cap}", "" if ok else "  上限を超えた")
 
+    if "pier_4" in got:
+        bad += walk_check("pier_4 (奥へつなぐ)", got["pier_4"], 0, 2, 2, 2) + walk_check("pier_4 (横へつなぐ)", got["pier_4"], 0, 2, 2, 0)
+    if "aqueduct_8" in got:
+        bad += walk_check("aqueduct_8", got["aqueduct_8"], 9.0, 1.65, 4, 0)
     # 床: 4 つの辺の線を、内側を向く同じ座標へ直して比べる (どの向き・どの床とも合うか)
     def floor_edges(P, T, half):
         out = []

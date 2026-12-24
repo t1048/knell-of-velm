@@ -119,7 +119,7 @@ def to_world(m, i0, t0, seed):
                 m.UV[v] = np.array(m.seed_uv(np.asarray(seed, float), k))
 
 
-def mark(m, k, at, half, box=(0, 0, 1, 1), color=(.035, .045, .05, 1), back=False):
+def mark(m, k, at, half, box=(0, 0, 1, 1), color=(.020, .026, .030, 1), back=False):
     """印の画像 k 番を 1 枚貼る。at(x, y, z) = 板の上の点を返す関数。half = (x0, x1, y0, y1, z)。"""
     x0, x1, y0, y1, z = half
     q = [at(x0, y0, z), at(x1, y0, z), at(x1, y1, z), at(x0, y1, z)]
@@ -132,7 +132,7 @@ def mark(m, k, at, half, box=(0, 0, 1, 1), color=(.035, .045, .05, 1), back=Fals
         m.C[i] = np.array(color, float)
 
 
-def ribbon_flat(m, line, wide, z, color=(.10, .13, .14, 1), uv=(.375, .625), normal=(0, 0, 1)):
+def ribbon_flat(m, line, wide, z, color=(.022, .030, .034, 1), uv=(.375, .625), normal=(0, 0, 1)):
     """XY の面の上の、細い帯 (扉の溝・印の線)。kit_marks の材質で使う。uv は抜けの無い場所。wide は点ごとでもよい。"""
     L = np.asarray(line, float)
     n = len(L)
@@ -171,6 +171,11 @@ class Hull:
             p = p + n * off
         return np.array([p[0], p[1], self.z(t, u)])
 
+    def normal(self, t, u, s):
+        t, u = min(max(t, .02), .98), min(max(u, .03), .97)
+        n = unit(np.cross(self.at(t + .015, u, s) - self.at(t - .015, u, s), self.at(t, u + .02, s) - self.at(t, u - .02, s)))
+        return n if n[0] * s > 0 or (abs(n[0]) < .05 and n[1] < 0) else -n
+
     def strakes(self, m, ts, us, s, th=.024, inner=.020, gone=None, layer="plank", occ_in=.55, col=0, ends=True, salt=None):
         """板の段。1 段ごとに、下の縁が外へ重なる。gone(i, j) が真の所 (区間 i・段 j) は板がない。inner = 0 なら内側を作らない。"""
         gone = gone or (lambda i, j: False)
@@ -191,14 +196,16 @@ class Hull:
                 mid, core = np.mean(q, 0), (self.at((ta + tb) / 2, 1, s) + self.at((ta + tb) / 2, 1, -s)) / 2
                 n = np.cross(q[1] - q[0], q[3] - q[0])
                 n = n if n @ (mid - core) > 0 else -n
-                m.face(q, n, layer, 0, uv=uv, tag=tag, wear=[.5, .5, 0, 0], salt=salt)
+                ns = [self.normal(t, (u0 + u1) / 2, s) for t in (ta, tb, tb, ta)]       # 曲げた板: 長さの向きはなめらか、段ごとには分ける
+                ns = [x if x @ n > 0 else n for x in ns]
+                m.face(q, ns, layer, 0, uv=uv, tag=tag, wear=[.5, .5, 0, 0], salt=salt)
                 if j or s > 0:                           # 重なりの段
                     lap = [self.at(ta, u0, s, 0.0 if j else -.02), self.at(tb, u0, s, 0.0 if j else -.02), q[1], q[0]]
                     d = self.at(ta, max(0, u0 - .05), s) - self.at(ta, u0 + .05, s)
                     m.face(lap, d, layer, 0, uv=[(c, y) for _, y in uv], occ=.35, tag=tag)
                 if inner:
                     q = [self.at(ta, u0, s, -inner), self.at(tb, u0, s, -inner), self.at(tb, u1, s, -inner), self.at(ta, u1, s, -inner)]
-                    m.face(q, -n, layer, 0, uv=uv, tag=tag - .1, occ=[occ_in * (.6 + .4 * u0)] * 2 + [occ_in * (.6 + .4 * u1)] * 2)
+                    m.face(q, [-x for x in ns], layer, 0, uv=uv, tag=tag - .1, occ=[occ_in * (.6 + .4 * u0)] * 2 + [occ_in * (.6 + .4 * u1)] * 2)
                 if ends:                                 # 折れた板の端
                     for k, tt, d in ((i - 1, ta, -1), (i + 1, tb, 1)):
                         if 0 <= k < len(ts) - 1 and gone(k, j):

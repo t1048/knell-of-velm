@@ -20,10 +20,10 @@ DOOR_H[0, 1] = DOOR_H[-1, 1] = 0.0
 HINGE = -.62                                                             # 戸の軸 (戸口の中心から)
 DOOR_Z = D - T / 2
 
-ROOF = Hull(half=lambda t: .05 + 3.02 * max(0.0, 1 - abs(2 * t - 1) ** 5) ** .52,
+ROOF = Hull(half=lambda t: .05 + 3.02 * max(0.0, 1 - abs(2 * t - 1) ** 3.4) ** .60,
             keel=lambda t: 1.05 * max(0.0, (t - .78) / .22) ** 2 + .70 * max(0.0, (.16 - t) / .16) ** 2,
-            sheer=lambda t: 1.92 + .22 * max(0.0, (t - .70) / .30) ** 2 + .10 * max(0.0, (.25 - t) / .25) ** 2,
-            z=lambda t, u: -4.35 + 8.70 * t + (.35 * u * t ** 8 - .15 * u * (1 - t) ** 8), full=.62, rise=2.1)
+            sheer=lambda t: 1.92 + .62 * max(0.0, (t - .86) / .14) ** 1.6 + .34 * max(0.0, (.14 - t) / .14) ** 1.6,
+            z=lambda t, u: -4.60 + 9.20 * t + (.35 * u * t ** 8 - .15 * u * (1 - t) ** 8), full=.74, rise=1.55)
 R_TS = [0, .06, .17, .32, .48, .64, .79, .90, .97, 1.0]
 R_US = [0, .24, .44, .62, .82, 1.0]
 TURN = rot(0, 90, 0) @ rot(0, 0, 180)                                     # 伏せて、舳先を +X へ
@@ -38,7 +38,7 @@ def hut_shade(p):
 def rubble_row(m, plane, x0, x1, joints, ya, yb, d, first):
     xs = [x0, *joints, x1]
     for i, (a, b) in enumerate(zip(xs, xs[1:])):
-        la, lb = (m.rng.uniform(-.05, .05) if 0 < j < len(xs) - 1 else 0 for j in (i, i + 1))
+        la, lb = (m.rng.uniform(-.085, .085) if 0 < j < len(xs) - 1 else 0 for j in (i, i + 1))
         dy = m.rng.uniform(-.03, .03)
         m.stone(plane, [(a - la, ya), (b - lb, ya), (b + lb, yb + dy), (a + la, yb + dy)], d + m.rng.uniform(-.025, .035), d - .075, .048, skip=[0] if first else [], tilt=.012, vary=.8)
 
@@ -67,10 +67,11 @@ def walls(m, v):
     for a, b, y0 in ((-W, DOOR_X - .66, SKIRT), (DOOR_X + .66, W, SKIRT), (DOOR_X - .70, DOOR_X + .70, 2.0)):
         m.quad(fr, a, b, y0, H, D - .085, occ=.22)
         m.quad(Plane((0, 0, D - T), (1, 0, 0), (0, 1, 0), (0, 0, -1), 3), max(a, -W + T), min(b, W - T), y0, H, 0, occ=.62, seed=(a, 1))
-    for y in (0, 1.08):                                                  # 内側は 2 段だけ
-        m.quad(Plane((0, 0, -D + T), (1, 0, 0), (0, 1, 0), (0, 0, 1), 3), -W + T, W - T, y - (.06 if y == 0 else 0), y + 1.08, 0, occ=.60, seed=(y, y))
-        for s in (-1, 1):
-            m.quad(Plane((s * (W - T), 0, 0), (0, 0, 1), (0, 1, 0), (-s, 0, 0), 1), -D + T, D - T, y - (.06 if y == 0 else 0), y + 1.08, 0, occ=.60, seed=(y, y))
+    pls = [(Plane((0, 0, -D + T), (1, 0, 0), (0, 1, 0), (0, 0, 1), 3), W - T, 4)] + [(Plane((s * (W - T), 0, 0), (0, 0, 1), (0, 1, 0), (-s, 0, 0), 1), D - T, 3) for s in (-1, 1)]
+    for pl, a, n in pls:                                                  # 内側は、大きめの石の 3 段
+        m.quad(pl, -a - .06, a + .06, SKIRT, H, -.045, occ=.2)
+        for k, (ya, yb) in enumerate(((SKIRT, .74), (.74, 1.45), (1.45, H))):
+            rubble_row(m, pl, -a, a, cut(-a, a, n + k % 2, k), ya, yb, 0, k == 0)
     P = Plane((0, H, 0), (1, 0, 0), (0, 0, 1), (0, 1, 0), 2)
     for a, b, c, d in ((-W, W, D - T, D), (-W, W, -D, -D + T), (-W, -W + T, -D + T, D - T), (W - T, W, -D + T, D - T)):
         m.quad(P, a, b, c, d, 0, occ=.6, salt=.7)
@@ -93,7 +94,9 @@ def hut_8(v):
         tube(m, [p + (0, .01, 0) for p in ROOF.line(1, R_TS, s, .01)], (.060, .050), 4, "plank", up=(0, 1, 0), plank=9, smooth=False, caps=(False, False), tag=.1)
     ts = [0, .08, .3, .55, .78, .90, .97]
     P = [ROOF.at(t, 0, 1) + (0, -.07, 0) for t in ts] + [ROOF.at(1, u, 1) * (0, 1, 1) + (0, 0, .06) for u in (.35, .75, 1.0)] + [ROOF.at(1, 1, 1) * (0, 1, 1) + (0, .35, .10)]
-    tube(m, P, (.065, .10), 4, "plank", up=(0, .7, -.7), plank=4, smooth=False, tag=-.15)
+    tube(m, P, (.085, .17), 4, "plank", up=(0, .7, -.7), plank=4, smooth=False, tag=-.15)
+    for t in (.26, .52, .76):                                             # 中から見える肋材
+        tube(m, [ROOF.at(t, u, -1, -.06) for u in (.95, .55, .2)] + [ROOF.at(t, 0, 1) + (0, .10, 0)] + [ROOF.at(t, u, 1, -.06) for u in (.2, .55, .95)], (.05, .045), 4, "plank", up=(0, 0, 1), plank=11, smooth=False, caps=(False, False), occ=.6)
     m.move((0, H + 1.92, 0), (0, 0, 180), i0)                             # 先に伏せて、
     for i in range(i0, m.count):                                         # 次に 90 度回す
         q, n = m.P[i] - np.array([0, H + 1.92, 0]), m.N[i]
@@ -105,13 +108,13 @@ def hut_8(v):
     tip = on_roof(1, 1, 1) * (1, 1, 0) + (.12, -.30, 0)
     hoop(m, tip + (.02, -.10, 0), (.085, .085), .015, 7, 3, "iron", axis=(.2, 0, 1))       # 舳先の輪。鐘はもう無い
     # 屋根を押さえる綱と、重しの石
-    for k, t in enumerate((.20, .50, .82) if v == 0 else (.26, .74)):
+    for k, t in enumerate((.20, .41, .82) if v == 0 else (.26, .74)):
         way = [on_roof(t, u, -1, .045) for u in (1, .82, .5, .2)] + [on_roof(t, 0, 1) + (0, .19, 0)] + [on_roof(t, u, 1, .045) for u in (.2, .5, .82, 1)]
         ends_ = []
         for p, s in ((way[0], 1 if way[0][2] > 0 else -1), (way[-1], 1 if way[-1][2] > 0 else -1)):
             l = .42 + .16 * r.random()
             ends_.append(p + (0, -l, .10 * s))
-        tube(m, [ends_[0], *way, ends_[1]], .024, 3, "rope", caps=(False, False), along=1.0, tag=.1)
+        tube(m, [ends_[0], *way, ends_[1]], .024, 3, "rope", up=(1, 0, 0), caps=(False, False), along=1.0, tag=.1)
         for p in ends_:
             F = hull_box((.30, .24, .24))
             for _ in range(3):
@@ -121,10 +124,10 @@ def hut_8(v):
     if v == 0:
         eda(m)
     else:
-        for y, z0, a, l in ((.0, .02, 6, 1.75), (.0, .06, -9, 1.55), (.0, .10, 68, 1.25)):      # 船底の穴を塞いだ板
-            c = on_roof(.72, .52 + (a - 6) * -.006, 1, .075 + z0)
-            n = unit(on_roof(.72, .52, 1, .3) - on_roof(.72, .52, 1, 0))
-            t1 = unit(on_roof(.80, .52, 1) - on_roof(.64, .52, 1))
+        for u0, z0, a, l in ((.50, .02, 4, 2.1), (.66, .03, -5, 1.8), (.57, .07, -38, 1.5)):      # 船底の穴を塞いだ板
+            c = on_roof(.75, u0, 1, .075 + z0)
+            n = unit(on_roof(.75, u0, 1, .3) - on_roof(.75, u0, 1, 0))
+            t1 = unit(on_roof(.84, u0, 1) - on_roof(.66, u0, 1))
             t2 = np.cross(n, t1)
             b = np.radians(a)
             u, w = t1 * np.cos(b) + t2 * np.sin(b), t2 * np.cos(b) - t1 * np.sin(b)
