@@ -12,11 +12,13 @@ class Clip:
     heading は進む向き (度。0 = 前、90 = 左、-90 = 右、180 = 後ろ)。wind は布が受ける風 (m/s)。無ければ speed から決める。
     drag は、体の移動から布が受ける引きずりの倍率 (短い跳びで裾が上がりすぎるときに下げる)。gust は、はためきの強さ。
     rate は 1 秒のキーの数。転がりのように 1 コマで体が大きく回るクリップは 60 にする (コマの間の布が乱れない)。
+    lead は (前のクリップ, つなぐ時刻)。連撃の 2 段目以降で、布が前の技の流れたまま始まるようにする (姿勢は keyed の start で合わせる)。
     events はゲームへ渡す時刻 (攻撃の判定など)。
     root の移動は、足を床に固定する計算と布の慣性にだけ使い、書き出すときに取り除く
     (体を進めるのはゲームのコード。architecture.md 12.2)。"""
 
-    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS):
+    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9, rate=FPS, lead=None):
+        self.lead = lead
         self.rate = rate
         self.name, self.length, self.ch, self.loop, self.speed = name, length, channels, loop, speed
         self.events, self.note, self.heading, self.drag, self.gust = events or {}, note, heading, drag, gust
@@ -129,13 +131,15 @@ class Sway:
         H = np.stack([self.rig[p].head for p in self.par])
         return np.einsum("cij,ckj->cki", D, self.rest - H[:, None]) + P[:, None], D
 
-    def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9):
+    def run(self, frames, wind=(0, 0, 0), loop=False, warm=1.0, fps=FPS, drag=1.0, gust=.9, lead=()):
         """frames: G の並び。返り値は節点の位置 (コマ, 列, 節, 3)。"""
         n = len(frames)
         if loop:
             seq = list(frames[:-1]) * 3 + [frames[-1]]
         else:
-            seq = [frames[0]] * (warm := int(warm * fps)) + list(frames)
+            lead = list(lead)
+            seq = [(lead or frames)[0]] * int(warm * fps) + lead + list(frames)
+            warm = int(warm * fps) + len(lead)
         tg = [self.targets(g) for g in seq]
         caps = [self._caps(g)[:2] for g in seq]
         roots = [g["Root"][1] for g in seq]
@@ -284,7 +288,18 @@ def build(rig, clip, solver=None, sway=None):
     c = clip.sample(t)
     Gs = [solver.solve({k: v[i] for k, v in c.items()}) for i in range(n)]
     if sway is not None and sway.names:
-        X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust)
+        lead = []
+        if clip.lead:
+            before, at = clip.lead
+            k = int(at * clip.fps)
+            c = before.sample(np.append(at - np.arange(k, 0, -1) / clip.fps, at))
+            gone = c["root"][-1].copy()
+            for f in ("root", "footL", "footR"):
+                c[f] = c[f] - gone
+            report = dict(solver.report)
+            lead = [solver.solve({f: v[i] for f, v in c.items()}) for i in range(k)]
+            solver.report = report
+        X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust, lead=lead)
         for g, x in zip(Gs, X):
             sway.apply(g, x)
     return Gs, dict(solver.report)

@@ -1,0 +1,76 @@
+"""攻撃と連撃の数値確認。Blender を起動せず数秒で終わる (check_clips.py と同じ Python で動かす)。
+  python tools/blender/check_moves.py [player]
+(1) 判定の区間: 刃先と刃の中ほどの高さ、刃が胴の高さ (0.8〜1.4 m) にあるときの届く距離、当たる相手の距離の範囲
+(2) つなぎ目: 前の技を cancel_attack で切った姿勢と、次の技の 1 コマ目の、骨の向きの差 (度)
+距離は、技の始まりの体の中心から前へ測る (+) 。相手は半径 0.32 m・高さ 1.7 m のカプセル (主人公の Hurtbox と同じ)。
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.stdout.reconfigure(encoding="utf-8")
+import numpy as np  # noqa: E402
+from kov import anim, pose  # noqa: E402
+from kov.clips import times  # noqa: E402
+import player_clips  # noqa: E402
+import player_model  # noqa: E402
+
+BLADE = (.07, .95)              # 刃の根元と先 (data/weapons.json の blade_length)
+THICK, R, H = .04, .32, 1.7     # 刃の太さ、相手の半径と高さ
+rig, _ = player_model.build_parts()
+clips = {c.name: c for c in player_clips.build()}
+moves = times("player")["moves"]
+solver = pose.Solver(rig)
+
+
+def solve(clip, t):
+    c = clip.sample([t])
+    return solver.solve({k: v[0] for k, v in c.items()})
+
+
+def blade(g):
+    D, p = g["WeaponR"]
+    y = D @ rig["WeaponR"].R[:, 1]
+    return p + y * BLADE[0], p + y * BLADE[1]
+
+
+def gap(p, q, dist, off=0.0):
+    """刃 p-q と、前へ dist・左へ off の所に立つ相手の芯との距離。"""
+    s = np.linspace(0, 1, 23)[:, None]
+    x = p + (q - p) * s
+    z = np.clip(x[:, 2], R, H - R)
+    return np.linalg.norm(x - np.stack([np.full(23, off), np.full(23, -dist), z], 1), axis=1).min()
+
+
+print("== 判定の区間 ==  高さと距離は m。届く = 刃が胴の高さにあるときの、いちばん前の点")
+for name, mv in moves.items():
+    if name not in clips or not name.startswith("sword"):
+        continue
+    a, b = mv["active"][0]
+    ts = np.linspace(a, b, int(round((b - a) * 240)) + 1)
+    G = [solve(clips[name], t) for t in ts]
+    seg = [blade(g) for g in G]
+    tip = np.array([q for _, q in seg])
+    pts = np.array([p + (q - p) * s for p, q in seg for s in np.linspace(0, 1, 20)])
+    torso = pts[(pts[:, 2] > .8) & (pts[:, 2] < 1.4)]
+    share = np.mean([any(.8 < (p + (q - p) * s)[2] < 1.4 for s in np.linspace(.2, 1, 9)) for p, q in seg])
+    roots = np.array([g["Root"][1][1] for g in G])
+    ang = np.degrees(np.arctan2(tip[:, 0], -(tip[:, 1] - roots)))
+    ds = np.arange(.5, 4, .05)
+    hit = [d for d in ds if any(gap(p, q, d) < R + THICK for p, q in seg)]
+    side = [round(float(max([d for d in ds if any(gap(p, q, d, o) < R + THICK for p, q in seg)], default=0)), 2) for o in (.5, -.5)]
+    when = next((t for t, (p, q) in zip(ts, seg) if gap(p, q, mv["lunge"][2] + .9) < R + THICK), None)
+    print(f"{name:14s} 判定 {a:.2f}-{b:.2f} | 刃先の高さ {tip[0, 2]:.2f} → {tip[len(tip) // 2, 2]:.2f} → {tip[-1, 2]:.2f} | 胴の高さにある割合 {share:.0%} | 届く {-torso[:, 1].min():.2f} (うち前進 {mv['lunge'][2]}) | "
+          f"刃先の向き {ang[0]:.0f} → {ang[len(ang) // 2]:.0f} → {ang[-1]:.0f} 度 | 正面の相手 {min(hit, default=0):.2f}..{max(hit, default=0):.2f} | 左右 0.5 m の相手 {side} | ロックオンの 0.9 m 手前で当たる時刻 {when and round(when, 3)}")
+print("== つなぎ目 ==  骨ごとの向きの差 (度)。0 なら飛びなし")
+MAIN = ["Hips", "UpperChest", "Head", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperArm", "LeftHand", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"]
+pairs = [("sword_light_1", "sword_light_2", None), ("sword_light_2", "sword_light_3", None), ("sword_light_3", "sword_light_1", None), ("dodge_f", "sword_dodge", .5),
+         ("dodge_b", "sword_dodge", .5), ("dodge_l", "sword_dodge", .5), ("dodge_r", "sword_dodge", .5), ("sword_heavy", "sword_light_1", None), ("guard_idle", "guard_hit", 0), ("guard_idle", "guard_break", 0)]
+for x, y, t in pairs:
+    if x in clips and y in clips:
+        t = moves[x]["cancel_attack"] if t is None else t
+        g, h = solve(clips[x], t), solve(clips[y], 0)
+        d = {n: np.degrees(np.arccos(np.clip((np.trace(g[n][0].T @ h[n][0]) - 1) / 2, -1, 1))) for n in MAIN}
+        gr, hr = (k["WeaponR"][1] - k["Root"][1] for k in (g, h))
+        # 直後 1/30 秒の動きの速さとの比べ: つなぎの後に、剣先が逆へ動き出さないか
+        print(f"{x} ({t:.2f}) → {y}: 最大 {max(d.values()):.1f} ({max(d, key=d.get)}), 平均 {np.mean(list(d.values())):.1f}, 握りの位置の差 {np.linalg.norm(gr - hr) * 1000:.0f} mm")

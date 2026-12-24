@@ -39,10 +39,30 @@ def add(stance, name, *off):
     return tuple(np.asarray(stance[name], float) + np.asarray(off, float))
 
 
-def keyed(stance, length, keys):
+def pose_at(clip, t):
+    """クリップの時刻 t の指示。root を 0 に戻し、足もその分ずらす。続きの技の始まりの姿勢に使う。"""
+    v = {k: a[0].copy() for k, a in clip.sample([t]).items()}
+    for f in ("footL", "footR"):
+        v[f] = v[f] - v["root"]
+    v["root"] = v["root"] * 0
+    for f in ("hips_rot", "head"):                  # 転がりの後は 1 回転ぶん多い
+        v[f] = (v[f] + 180) % 360 - 180
+    return v
+
+
+def aim(yaw, v):
+    """世界で見た向き v を、yaw 度だけ左を向いた胸から見た向きに直す。blade・edge・shield のキーを世界の向きで書ける。"""
+    a = np.radians(yaw)
+    x, y, z = v
+    return (x * np.cos(a) + y * np.sin(a), -x * np.sin(a) + y * np.cos(a), z)
+
+
+def keyed(stance, length, keys, start=None):
     """keys: 名前 -> [(時刻, 値), ...]。値が None の所は構えの値。書いていない指示は構えのまま。
-    先頭と末尾に構えのキーが無ければ足す。"""
+    先頭と末尾に構えのキーが無ければ足す。start (pose_at の返り値) を渡すと、先頭は構えでなくその姿勢になる。"""
     out = {k: [(0, v)] for k, v in stance.items()}
+    if start is not None:
+        keys = {**{k: [(length * .75, None)] for k in stance if k not in keys}, **keys}
     for n, ks in keys.items():
         if callable(ks):
             out[n] = ks
@@ -50,7 +70,9 @@ def keyed(stance, length, keys):
         base = stance.get(n)
         ks = [(t, base if v is None else v) for t, v in ks]
         if base is not None and ks[0][0] > 1e-6:
-            ks = [(0, base)] + ks
+            ks = [(0, base if start is None else start[n])] + ks
+        elif start is not None and ks[0][0] > 1e-6:
+            ks = [(0, start[n])] + ks
         if base is not None and ks[-1][0] < length - 1e-6:
             ks = ks + [(length, base)]
         out[n] = ks

@@ -31,4 +31,4 @@ for clip in player_clips.build():
             for k in rows:
                 rows[k].append(s.report.get(k, 0))
         for k, v in rows.items():
-            print("   ", k, " ".join(f"{x:.0f}" for x in (v if clip.frames < 40 else v[::10])))
+            print("   ", k, " ".join(f"{x:.0f}" for x in (v if clip.frames < 40 else v[::3])))

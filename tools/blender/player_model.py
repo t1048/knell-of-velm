@@ -55,7 +55,10 @@ def torso():
         ts = np.array([0, .15, .6, 1])
         z = zt + (zb - zt) * ts
         off = r0 + (r1 - r0) * ts**1.5
-        back = 1 - .45 * bump(np.arange(24) * 15.0, 180, 70)
+        a = np.abs((np.arange(24) * 15.0 + 180) % 360 - 180)
+        back = 1 - .45 * bump(a, 180, 70)
+        if i == 2:                                          # いちばん下の板の角は、背中側で外套を突き抜ける。開きを抑える
+            back = np.minimum(back, 1 - .72 * smoothstep(95, 130, a))
         P = grid_at(TORSO, np.arange(24) * 15.0, z, off[:, None] * back)
         P[..., 2] -= .016 * bump((np.arange(24) * 15.0 + 180) % 360 - 180, 0, 24)[None]
         out.append(thick(P, .004, "iron", True, rim=.003, rim_w=.009, flip=B._grid_flip(P)).weight(
