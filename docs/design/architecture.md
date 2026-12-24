@@ -623,12 +623,17 @@ enum Kind { KEYBOARD, XBOX, PLAYSTATION }
 signal kind_changed(kind: Kind)
 signal gamepad_lost
 signal bindings_changed
+signal bindings_rescued                                # 逃げ道の操作で、割り当てが初めに戻った
 func get_kind() -> Kind
 func get_glyph(action: StringName) -> Texture2D
 func get_glyph_text(action: StringName) -> String      # 絵が無いときの文字
 func get_glyph_parts(action: StringName) -> Array[GlyphMap.Part]   # 組み合わせも含む、左からの絵と重ねる文字
-func rebind(action: StringName, event: InputEvent) -> StringName   # ぶつかった相手の名前。無ければ &""
+func rebind(action: StringName, event: InputEvent) -> StringName   # ぶつかったら変えずに相手の名前。無ければ &""。使えない入力なら action
+func can_swap_binding(action: StringName, event: InputEvent) -> bool
+func swap_binding(action: StringName, event: InputEvent) -> void   # 相手に、action の前の入力を渡す
 func reset_bindings() -> void
+func get_pad() -> int                                  # 使っているコントローラー。無ければ NO_PAD
+func has_playstation_pad() -> bool
 func vibrate(weak: float, strong: float, seconds: float) -> void   # 設定の強さを掛ける。強い振動の途中の弱い振動は出さない
 func stop_vibration() -> void                          # ポーズ・切断・窓から離れたとき・終了では自動
 
@@ -636,11 +641,15 @@ func stop_vibration() -> void                          # ポーズ・切断・�
 signal changed(key: StringName)
 func get_value(key: StringName) -> Variant
 func set_value(key: StringName, value: Variant) -> void
-func reset_section(section: StringName) -> void
-func save() -> void
+func get_default(key: StringName) -> Variant
+func reset_section(section: StringName) -> void        # input には割り当ても入る
+func try_value(key: StringName, value: Variant) -> void   # 試す。end_trial まで、ファイルには前の値が残る
+func end_trial(keep: bool) -> void
+func save() -> void                                    # 変えて 1 秒で自分でも保存する
+func follow_air(air: Environment) -> void              # 自分の世界を持つ絵（SubViewport）の空気にも、明るさを効かせる
 ```
 
-設定のキー（`user://settings.cfg`。セーブ枠とは別）: `video/window_mode`、`video/render_scale`（0.5〜1.0、既定 0.77、FSR）、`video/quality`（low・medium・high）、`video/vsync`、`video/brightness`、`audio/master`、`audio/music`、`audio/sfx`、`audio/ambience`、`input/stick_deadzone`（既定 0.18）、`input/pad_sensitivity`、`input/mouse_sensitivity`、`input/invert_y`、`input/invert_x`、`input/vibration`（0〜1）、`input/bindings`、`game/camera_shake`（0〜1）。壊れていたら既定に戻し、止まらない。
+設定のキー（`user://settings.cfg`。セーブ枠とは別）: `video/window_mode`、`video/render_scale`（0.5〜1.0、既定 0.77、FSR）、`video/quality`（low・medium・high）、`video/vsync`、`video/brightness`（0.6〜1.6）、`video/text_scale`（1.0〜1.3）、`video/show_fps`、`audio/master`、`audio/music`、`audio/sfx`、`audio/ambience`、`input/stick_deadzone`（既定 0.18）、`input/pad_sensitivity`、`input/mouse_sensitivity`、`input/invert_y`、`input/invert_x`、`input/vibration`（0〜1）、`input/bindings`、`game/camera_shake`（0〜1）。壊れていたら 1 つ前の設定、それも駄目なら既定に戻し、止まらない。知らないキーは捨て、範囲の外は端の値、型の違う物は既定。範囲と選ぶ物は `Settings.LIMITS`・`CHOICES`。ファイルは `SettingsFile`（書く順は `SaveFile` と同じ）、窓と描画へ移すのは `SettingsVideo`、割り当ての規則と書く形は `InputBindings`。
 
 ### 5.7 音（`src/audio/`、担当 AUD）
 

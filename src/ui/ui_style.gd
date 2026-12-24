@@ -22,7 +22,7 @@ const SIZE_NOTE := 24
 const DESIGN := Vector2(1920, 1080)  ## 座標の元になる画面
 const OUTLINE := 3  ## 景色に直接のせる文字の縁取り px
 
-## 文字の大きさの倍率。設定のキーがまだ無いので、いつも 1（INP-2 が決まったら、ここへ入れる）。
+## 文字の大きさの倍率。設定 video/text_scale を SettingsVideo が入れる。
 static var text_scale: float = 1.0
 static var _font: SystemFont
 static var _theme: Theme

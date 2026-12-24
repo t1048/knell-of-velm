@@ -12,7 +12,7 @@ const WHEEL_LINES := 2.0  ## ホイール 1 目盛りで送る行
 const STICK_LINES := 16.0  ## 右スティックを倒し切ったとき、1 秒に送る行
 const STICK_REST := 0.2
 ## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
-## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: UI-6・7・END-1）。
+## まだファイルが無い画面は、見出しと「戻る」だけの仮の画面になる（# STUB: UI-7・END-1）。
 const SCREENS: Dictionary[StringName, String] = {
 	&"title": "res://src/ui/title/title_screen.gd",
 	&"slots": "res://src/ui/slots/slots_screen.gd",
@@ -56,6 +56,7 @@ func _ready() -> void:
 		move_child(part, _screens.get_index())
 	InputDevice.gamepad_lost.connect(_on_gamepad_lost)
 	InputDevice.kind_changed.connect(func(_kind: InputDevice.Kind) -> void: _sync_mouse())
+	InputDevice.bindings_rescued.connect(_on_bindings_rescued)
 	Game.mode_changed.connect(_on_mode_changed)
 
 
@@ -292,6 +293,11 @@ func _has_file(id: StringName) -> bool:
 func _on_gamepad_lost() -> void:
 	if _notice == null:
 		(open_screen(DISCONNECTED) as DisconnectedScreen).answered.connect(_on_reconnected)
+
+
+func _on_bindings_rescued() -> void:
+	AudioManager.play_ui(&"ui_accept")
+	show_toast(DataDB.get_text(&"bind_rescued"))
 
 
 ## 遊びを止めているのがこの知らせだけなら、いきなり動き出さないよう、ポーズを開いて戻る（ui.md 6.12）。

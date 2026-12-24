@@ -193,6 +193,7 @@ func _build_air() -> void:
 	air.fog_sky_affect = 0.25
 	var world := WorldEnvironment.new()
 	world.environment = air
+	Settings.follow_air(air)
 	_view.add_child(world)
 	_add_sun(Vector3(-16, 158, 0), Color("dde5e8"), 1.1, true)
 	_add_sun(Vector3(-42, -40, 0), Color("9db4be"), 0.45, false)
