@@ -1156,7 +1156,7 @@ func get_enemy_tuning() -> EnemyTuning                                     # dat
 | 塩の槍兵 `salt_lancer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`strafe_l` 1.1L、`strafe_r` 1.1L | `atk_thrust` 1.5、`atk_double_thrust` 1.95、`atk_sweep` 1.8、`atk_charge` 2.2 | 15 |
 | 灯持ち `lantern_bearer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L | `atk_throw` 1.6、`atk_pour` 1.9、`atk_swing` 1.3 | 12 |
 | 鐘割り `bell_breaker` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2 | `atk_slam` 2.5、`atk_sweep` 2.2、`atk_stomp` 1.7、`atk_toll` 2.4 | 11 |
-| 渡し守ガルム `garum` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `oar_sweep` 2.05、`oar_slam` 2.4、`oar_combo` 2.75、`oar_thrust` 1.75、`row_charge` 2.9、`splash_wave` 2.1、`oar_shove` 1.3 | 16 |
+| 渡し守ガルム `garum` | `idle` 5.6L（手を出しかけてやめる仕草つき。D-021）、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 3.4（story.md 9.2 の身ぶり）、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `oar_sweep` 2.05、`oar_slam` 2.4、`oar_combo` 2.75、`oar_thrust` 1.75、`row_charge` 2.9、`splash_wave` 2.1、`oar_shove` 1.3 | 16 |
 | 塩の聖女イゼル `izel` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `salt_dash` 1.95、`blade_triple` 2.8、`salt_spikes` 1.85、`salt_ring` 2.4、`salt_shards` 1.8、`retreat_cut` 1.25、`dash_chain` 4.2 | 16 |
 | 沈王オルドレン `oldren` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 6、`phase_change` 6 | `king_double` 2.35、`king_overhead` 2.45、`king_thrust` 1.9、`king_leap` 2.7、`king_backcut` 1.55、`bell_toll` 3.6、`toll_slam` 2.9、`tide_sweep` 2.6、`king_frenzy` 4.4 | 19 |
 | 岸守のエダ `eda` | `idle` 4L、`talk` 3L | — | 2 |
@@ -1166,6 +1166,7 @@ func get_enemy_tuning() -> EnemyTuning                                     # dat
 **クリップの総数は 175**（プレイヤー 51、通常敵 5 種 67、ボス 3 体 51、NPC 3 人 6）。
 
 - 民から灯持ちまでの共通の動き（`idle`〜`death`、`walk_b`・`strafe_*`）は、同じ生成関数に体格・姿勢・速さを渡して作る。
+- 鐘割りとボスは倒れない（D-016）: `stagger` は武器を杖にして片膝で耐え、`crit_victim_front` は最後に構えへ戻る。
 - `crit_front`・`crit_back`（プレイヤー）と `crit_victim_*`（相手）は、同じ時刻表で作る: 刺さる 0.55 秒、抜く 1.25 秒。相手の `Hips` から見たプレイヤーの位置は、正面 1.1 m、背後 0.9 m（鐘割りとボスは 1.6 m）。
 - 王女の姿を出すかは物語の設計（DOC-2）で決める。出すなら止まった姿勢 1 つを足す（上の総数に含めていない）。
 

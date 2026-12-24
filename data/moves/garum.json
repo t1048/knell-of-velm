@@ -22,7 +22,7 @@
   "moves": {
     "oar_sweep": {
       "clip": "oar_sweep", "active": [[0.8, 1.02]], "hitbox": "oar",
-      "track_until": 0.68, "lunge": [0.7, 1.02, 0.4],
+      "track_until": 0.68, "lunge": [0.76, 1.02, 0.4],
       "damage": 120.0, "poise": 45.0, "guard_stamina": 42.0,
       "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.08,
       "range": [0.0, 4.6], "angle": 60.0, "weight_ai": 1.0, "cooldown": 0.0,
@@ -30,7 +30,7 @@
     },
     "oar_slam": {
       "clip": "oar_slam", "active": [[1.0, 1.16]], "hitbox": "oar",
-      "track_until": 0.88, "lunge": [0.9, 1.14, 0.5],
+      "track_until": 0.88, "lunge": [0.95, 1.14, 0.5],
       "damage": 170.0, "poise": 60.0, "guard_stamina": 55.0,
       "guardable": true, "parryable": false, "weight": "knockdown", "hit_stop": 0.1,
       "range": [2.4, 5.0], "angle": 35.0, "weight_ai": 0.8, "cooldown": 4.0,
@@ -38,7 +38,7 @@
     },
     "oar_combo": {
       "clip": "oar_combo", "active": [[0.7, 0.88], [1.38, 1.58]], "hitbox": "oar",
-      "track_until": 0.58, "lunge": [0.6, 1.58, 0.5],
+      "track_until": 0.58, "lunge": [0.66, 1.58, 0.5],
       "damage": 95.0, "poise": 38.0, "guard_stamina": 34.0,
       "guardable": true, "parryable": [false, true], "weight": "heavy", "hit_stop": 0.07,
       "range": [1.8, 4.4], "angle": 60.0, "weight_ai": 0.9, "cooldown": 3.0,
@@ -46,7 +46,7 @@
     },
     "oar_thrust": {
       "clip": "oar_thrust", "active": [[0.65, 0.79]], "hitbox": "oar",
-      "track_until": 0.53, "lunge": [0.55, 0.77, 0.6],
+      "track_until": 0.53, "lunge": [0.61, 0.79, 0.6],
       "damage": 110.0, "poise": 36.0, "guard_stamina": 32.0,
       "guardable": true, "parryable": true, "weight": "heavy", "hit_stop": 0.07,
       "range": [3.4, 5.6], "angle": 25.0, "weight_ai": 0.9, "cooldown": 2.0,
@@ -62,15 +62,15 @@
     },
     "splash_wave": {
       "clip": "splash_wave", "active": [[0.95, 0.95]],
-      "track_until": 0.83, "lunge": [0.8, 1.0, 0.3],
+      "track_until": 0.83, "lunge": [0.91, 1.05, 0.3],
       "damage": 85.0, "poise": 30.0, "guard_stamina": 30.0,
       "guardable": true, "parryable": false, "weight": "light", "hit_stop": 0.05,
       "range": [5.0, 12.0], "angle": 25.0, "weight_ai": 0.7, "cooldown": 5.0,
-      "events": [[0.0, "sfx", "garum_voice"], [0.62, "strike", "dip"], [0.95, "sfx", "oar_splash"], [0.98, "foot", "R"], [1.13, "foot", "L"], [1.88, "foot", "R"]]
+      "events": [[0.0, "sfx", "garum_voice"], [0.62, "strike", "dip"], [0.95, "sfx", "oar_splash"], [1.04, "foot", "R"], [1.12, "foot", "L"], [1.85, "foot", "R"]]
     },
     "oar_shove": {
       "clip": "oar_shove", "active": [[0.45, 0.57]], "hitbox": "butt",
-      "track_until": 0.33, "lunge": [0.37, 0.57, 0.2],
+      "track_until": 0.33, "lunge": [0.41, 0.57, 0.2],
       "damage": 55.0, "poise": 50.0, "guard_stamina": 30.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.05,
       "range": [0.0, 1.8], "angle": 60.0, "weight_ai": 0.6, "cooldown": 4.0,

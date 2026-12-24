@@ -47,13 +47,36 @@ def side(az, el, turn):
     return u * np.cos(f)[..., None] + v * np.sin(f)[..., None]
 
 
-def strike(m, name, L, body, path, face=None, hands=None, world=None, lunge=None, **kw):
+def _hush(ks, still, flat):
+    """still の各時刻 a (判定の始まり) の前 0.145〜0.04 秒を、ほとんど止まった間にする。その分、振りかぶりは早く終わる。
+    元の a−0.062 と a−0.050 の姿勢をキーとして打ち、その 2 つが a−0.145 と a−0.040 に来るように、前後のキーの時刻を直す。
+    flat: キーが (秒, 値, 値) の形 (太刀筋) なら True、(秒, 値) なら False。"""
+    if callable(ks) or ks is None:
+        return ks
+    ks = [(k[0], k[1:] if flat else k[1]) for k in ks]
+    for a in still:
+        full = [k for k in ks if k[1] is not None]
+        for q in (a - .062, a - .050):
+            near = [max((k for k in ks if k[0] <= q), key=lambda k: k[0], default=None), min((k for k in ks if k[0] >= q), key=lambda k: k[0], default=None)]
+            if all(k is not None and k[1] is not None and abs(k[0] - q) > 1e-3 for k in near):
+                ks.append((q, tuple(np.atleast_1d(pchip([k[0] for k in full], np.array([np.atleast_1d(k[1]) for k in full], float), q)))))
+        ks.sort(key=lambda k: k[0])
+        ks = [(float(np.interp(t, [a - .36, a - .062, a - .050, a], [a - .36, a - .145, a - .040, a])) if a - .36 < t < a else t, v) for t, v in ks]
+    return [(t, *v) if flat else (t, v) for t, v in ks]
+
+
+def strike(m, name, L, body, path, face=None, hands=None, world=None, lunge=None, still=(), **kw):
     """武器を振るクリップ。
     path: 武器の向き [(秒, 方位, 仰角), ...]。仰角で頭の上を越えた後は書き方が変わるので、その時刻で区切って [[...], [...]] と並べてよい。
           先頭と末尾に構えの向きを自動で足す (kw の ends=(False, True) などで切れる)。
     face: 面の向き [(秒, side の turn, 効き 0..1), ...]。柄を手の中で回して面を向ける (feather)。効き 0 なら前腕から自然に決まる。
+    still: 判定の始まりの時刻の並び。その直前の約 0.1 秒を「止まって見える間」にする (避ける合図)。足と root は変えない。
     hands: act の arms と同じ (水平の胸の座標)。world: {"handR": [...]} 胸の中心から見て、体の向きによらない座標 (突き)。"""
     root, _ = go(lunge)
+    if still:
+        body = {k: v if k.startswith("foot") else _hush(v, still, False) for k, v in body.items()}
+        path = [_hush(s, still, True) for s in (path if isinstance(path[0], list) else [path])]
+        hands, world = ({k: _hush(v, still, False) for k, v in (d or {}).items()} for d in (hands, world))
     ends = kw.pop("ends", (True, True))
     body = dict(body, root=root)
     ch = keyed(m.stance, L, {k: v for k, v in body.items()}, start={**m.stance, **kw["start"]} if kw.get("start") else None)
