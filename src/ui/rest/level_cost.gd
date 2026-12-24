@@ -3,7 +3,7 @@ extends Control
 ## 能力を高める費用（docs/design/ui.md 6.6）: レベル、要る残響、持っている残響、次の 1 つに要る残響と足りない分。
 
 const LINE := 48.0
-const VALUE_X := 560.0
+const VALUE_X := 520.0  ## 文字 1.3 倍で「→ 19,590」が矢印に接しない所。上の能力の「今」の数とそろう
 const SHORT_X := 744.0
 const DENY := 0.35
 

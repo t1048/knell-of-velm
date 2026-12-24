@@ -3,8 +3,9 @@ extends UiItem
 ## 割り当て 1 つの行（docs/design/ui.md 6.4）。行動の名前、コントローラーの絵、キーの絵。
 ## どちらの列を変えるかは画面で 1 つなので、SettingsScreen が on_pad に入れる。
 
-const PAD_CELL := Rect2(552.0, 4.0, 196.0, 52.0)
-const KEY_CELL := Rect2(764.0, 4.0, 276.0, 52.0)
+## 列の名前（SettingsScreen）は欄の中央に出る。文字 1.3 倍でも、2 つの名前と、長い行の名前が接しない間を空けてある。
+const PAD_CELL := Rect2(536.0, 4.0, 196.0, 52.0)
+const KEY_CELL := Rect2(776.0, 4.0, 264.0, 52.0)
 const GLYPH := 44.0
 const BETWEEN := 14.0  ## 入力が 2 つあるときの間
 

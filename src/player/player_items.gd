@@ -4,6 +4,7 @@ extends Node
 ## 飲む動きは states/use_item.gd、持ち替えは移動しながら（states/move.gd）。
 
 const SWAP := &"weapon_swap"
+const SWAP_INTENTS: Array[PlayerInput.Intent] = [PlayerInput.Intent.WEAPON_NEXT, PlayerInput.Intent.WEAPON_PREV]
 
 var _player: Player
 var _health: Health
@@ -36,6 +37,7 @@ func tick(delta: float) -> void:
 		_swap_left -= delta
 		if _swap_left <= 0.0001:
 			cancel_swap()
+	_deny_swap()
 
 
 ## 効く瞬間。回数を 1 減らし、体力を戻し始める。飲んだ後に攻撃を受けても、戻り続ける。
@@ -56,6 +58,14 @@ func begin_swap(direction: int) -> bool:
 	_player.get_looks().prepare_weapon(next)
 	_player.get_looks().play_overlay(SWAP)
 	return true
+
+
+## 替えられる武器をほかに持っていない。行動の途中でも、押すたびに 1 回知らせる（鐘技の切替と同じ）。
+func _deny_swap() -> void:
+	var input := _player.get_input()
+	if SWAP_INTENTS.has(input.peek_intent()) and _player.is_alive() and _find_next(1) == &"":
+		input.consume_intent()
+		_player.action_denied.emit(&"weapon")
 
 
 ## 持ち替えの動きの間。攻撃とガードを受け付けない。

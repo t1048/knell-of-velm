@@ -173,6 +173,8 @@ func _on_action_denied(reason: StringName) -> void:
 		_slots.deny_heal()
 	elif reason == &"art":
 		_slots.deny_art()
+	elif reason == &"weapon":
+		_slots.deny_weapon()
 	else:
 		_bell.deny()
 

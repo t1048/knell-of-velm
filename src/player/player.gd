@@ -7,7 +7,7 @@ extends ActorBase
 
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
-signal action_denied(reason: StringName)  ## 押した行動が今は出せない。1 回の押しに 1 回。&"stamina" … スタミナが無い、&"heal" … 澄み水が無い、&"resonance" … 共鳴が足りない、&"art" … 替える鐘技が無い
+signal action_denied(reason: StringName)  ## 押した行動が今は出せない。1 回の押しに 1 回。&"stamina" … スタミナが無い、&"heal" … 澄み水が無い、&"resonance" … 共鳴が足りない、&"art" … 替える鐘技が無い、&"weapon" … 替える武器が無い
 signal charge_ready  ## 強攻撃が十分に溜まった瞬間
 signal art_rung(art: StringName)  ## 鐘技が効いた瞬間（波が出る・剣が響く）
 

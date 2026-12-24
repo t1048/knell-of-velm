@@ -156,7 +156,7 @@
 | 転がり・跳びのき・着地 | `dodge_roll`・`dodge_step`・`land` | 状態の始まり |
 | ボスの受け流せる判定の 0.30 秒前 | `cue_parry` | 判定ごと。1 撃目が受け流せない技では鳴らさない |
 | スタミナ不足（`action_denied`） | `ui_no_stamina` | |
-| 共鳴不足で鐘技 | `ui_denied` | |
+| 共鳴不足で鐘技、替える武器・鐘技が無いのに切替 | `ui_denied` | |
 | 澄み水を飲む・効く（0.70 秒）・空 | `drink`・`heal`・`drink_empty` | |
 | 溜まった（`charge_ready`） | `charge_ready` | |
 | 灯鐘を打つ | `rest_bell`、初回は `rest_bell_first` | `strike_bell` の撞く時刻 |

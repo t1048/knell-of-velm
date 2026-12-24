@@ -725,7 +725,7 @@
 | `toast_water_gate` | 水門が開いた | 鐘 B の知らせの後 |
 | `toast_great_gate` | 岸の大扉が開いた | 鐘 C の知らせの後 |
 | `toast_echo_back` | 残響を取り戻した | 響き溜まりを拾った時 |
-| `toast_echo_lost` | 前の残響は消えた | 溜まりを残したまま死んで、復帰した時 |
+| `toast_echo_lost` | 響き溜まりが消えた | 溜まりを残したまま死んで、復帰した時 |
 | `toast_save_failed` | 記録を書けなかった | `save_failed` |
 
 拾った物は、名前だけを出す（「×2」は UI が足す）。

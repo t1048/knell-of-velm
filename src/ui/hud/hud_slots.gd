@@ -26,6 +26,7 @@ var _weapon_shown: StringName
 var _weapon_picture: Texture2D  ## _weapon_shown の絵。まだ無い武器は null
 var _weapon_level: int = 0
 var _weapon_flip: float = 0.0
+var _weapon_shake: float = 0.0
 var _art: StringName
 var _art_shown: StringName
 var _art_flip: float = 0.0
@@ -92,10 +93,18 @@ func deny_heal() -> void:
 	bump()
 
 
+## 替える武器を、まだ持っていない。
+func deny_weapon() -> void:
+	_weapon_shake = SHAKE_TIME
+	bump()
+	AudioManager.play_ui(&"ui_denied")
+
+
 ## 替える鐘技を、まだ持っていない。
 func deny_art() -> void:
 	_art_shake = SHAKE_TIME
 	bump()
+	AudioManager.play_ui(&"ui_denied")
 
 
 ## 札の上に、しばらくボタンの絵を出す。
@@ -107,6 +116,7 @@ func show_hints() -> void:
 func advance(delta: float) -> void:
 	_water = move_toward(_water, _get_water(), delta / DRINK_TIME)
 	_shake = maxf(_shake - delta, 0.0)
+	_weapon_shake = maxf(_weapon_shake - delta, 0.0)
 	_art_shake = maxf(_art_shake - delta, 0.0)
 	_weapon_flip = maxf(_weapon_flip - delta, 0.0)
 	_art_flip = maxf(_art_flip - delta, 0.0)
@@ -121,14 +131,14 @@ func advance(delta: float) -> void:
 
 
 func _get_look() -> Array:
-	return [_charges, _water, _shake, _weapon_picture, _weapon_level, _weapon_flip, _art_shown, _art_flip, _art_shake, art_ready]
+	return [_charges, _water, _shake, _weapon_picture, _weapon_level, _weapon_flip, _weapon_shake, _art_shown, _art_flip, _art_shake, art_ready]
 
 
 func _draw() -> void:
 	draw_line(Vector2(0, 1), Vector2(RECT.size.x, 1), UiStyle.ROPE, 4.0)
 	_begin_card(0, 0.0, _get_shake(_shake))
 	_draw_vial()
-	_begin_card(1, _weapon_flip)
+	_begin_card(1, _weapon_flip, _get_shake(_weapon_shake))
 	_draw_weapon()
 	_begin_card(2, _art_flip, _get_shake(_art_shake))
 	_draw_art()

@@ -8,6 +8,8 @@ const SHIELD := &"keeper_shield"
 const HANDS: Array[StringName] = [&"WeaponR", &"WeaponL"]
 const VIAL := preload("res://assets/characters/player/clear_vial.glb")
 const AURA := "res://assets/fx/clear_aura.gdshader"
+const WARM_FRAMES := 3  ## 現れてすぐ、暗転の間に薄い描き方を 1 度使っておくフレームの数。初めて薄くなる瞬間に、描き方の用意で止まらない
+const WARM_CLEAR := 0.004  ## その間の透け具合。目には見えない
 const LIGHT_LAYER := 0b10  ## 主人公だけを照らす光 HeroLight が当たる、見た目の層 2（art.md 2 章）
 const RATE_MIN := 0.35  ## 走り出しで足が止まって見えないようにする、再生の速さの下限
 const RATE_MAX := 1.3
@@ -21,7 +23,9 @@ var _base_yaw: float = 0.0  ## AnimDriver.setup が入れた向き
 var _twist: float = 0.0
 var _wanted_twist: float = 0.0
 var _parts: Array[GeometryInstance3D] = []  ## 体・武器・盾の、今ある全部
-var _clear: float = 0.0
+var _clear: float = 0.0  ## 透け具合。0 = ふつう
+var _thin := ThinLook.new()
+var _warm_up: int = WARM_FRAMES
 var _aura: float = 0.0  ## 清鐘の光 0〜1
 var _aura_body := ShaderMaterial.new()
 var _aura_blade := ShaderMaterial.new()
@@ -107,13 +111,25 @@ func _add_vial() -> void:
 	holder.visible = false
 
 
-## 0 = ふつう、1 = 見えない。カメラが近すぎるときに、毎フレーム呼んでよい。
+## 0 = ふつう、1 = 見えない。カメラが近すぎるときに、毎フレーム呼んでよい。薄くても、体の中や奥の面は見せない（ThinLook）。
 func set_transparency(clear: float) -> void:
+	if _warm_up > 0:
+		_warm_up -= 1
+		clear = maxf(clear, WARM_CLEAR)
 	if clear == _clear:
 		return
+	var toggled := (clear > 0.0) != (_clear > 0.0)
 	_clear = clear
 	for part: GeometryInstance3D in _parts:
 		part.transparency = clear
+	if toggled:
+		_show_thin()
+
+
+func _show_thin() -> void:
+	_thin.show(_parts, _clear > 0.0)
+	for material: ShaderMaterial in [_aura_body, _aura_blade]:
+		material.render_priority = ThinLook.LIGHT_ORDER if _clear > 0.0 else 0
 
 
 ## 清鐘の光。0 = 無し、1 = いっぱい。体と盾は輪郭だけ、手の剣は刃も光る。
@@ -142,6 +158,8 @@ func _collect_parts() -> void:
 		if part is MeshInstance3D:
 			part.layers |= LIGHT_LAYER
 		part.transparency = _clear
+	if _clear > 0.0:
+		_show_thin()
 	_show_aura()
 
 

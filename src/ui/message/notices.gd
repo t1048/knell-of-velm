@@ -9,7 +9,7 @@ const SCREENS_BELOW: Array[StringName] = [&"", &"rest", &"dialogue"]  ## この�
 
 var _hud: Hud
 var _region: StringName  ## 最後に名前を出した区域。境の通路から戻っただけでは、もう出さない
-var _had_pool: bool = false  ## 響き溜まりが残っている
+var _had_pool: bool = false  ## 響き溜まりが残っている。保存を読んだときは知らせが来ないので、体が現れた時にも見直す
 var _lost: bool = false  ## 溜まりを残したまま倒れた
 var _note: StringName  ## これから開く記録
 var _note_wait: float = 0.0
@@ -88,7 +88,7 @@ func _on_region_entered(id: StringName) -> void:
 	_banner.add(Banner.REGION, DataDB.get_region(id).name)
 
 
-## 倒れたときは、前の溜まりがあったかを覚えてから、新しい溜まりに替える。保存を読んだときにも来る。
+## 倒れたときは、前の溜まりがあったかを覚えてから、新しい溜まりに替える。
 func _on_echo_pool_changed(exists: bool) -> void:
 	var player := Game.get_player()
 	if _had_pool and player != null and not player.is_alive():
@@ -100,6 +100,7 @@ func _on_player_spawned(_player: Player) -> void:
 	if _lost:
 		_lost = false
 		_toasts.add(DataDB.get_text(&"toast_echo_lost"), null, 1, Toasts.Look.LOSS)
+	_had_pool = not GameState.get_echo_pool().is_empty()
 
 
 func _on_mode_changed(mode: Game.Mode) -> void:
