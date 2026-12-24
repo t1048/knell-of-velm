@@ -14,9 +14,10 @@ const RING_GLOW := 1.7
 const RING_CHIPS := 110  ## 輪が通った床から跳ねる塩
 const AIM_ANGLE := 60.0  ## 塩片が相手を狙える、正面からの片側の度
 const FLOAT_EVERY := 0.07  ## 塩片が 1 つずつ浮き上がる間隔 秒
+const TIP_OVER := Vector2(0.24, 0.05)  ## 立って浮いている塩片が、放つ何秒前から倒れ始め、何秒前に相手を指し終えるか
 ## 塩片の並ぶ所。x = 0 右・1 左の刃の先・0.5 その真ん中、y = 外へ m、z = 上へ m。放つ順
 const PLACES: Array[Vector3] = [
-	Vector3(0.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(0.0, 0.5, -0.22), Vector3(1.0, 0.5, -0.22), Vector3(0.5, 0.0, 0.32),
+	Vector3(0.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(0.0, 0.6, -0.25), Vector3(1.0, 0.6, -0.25), Vector3(0.5, 0.0, 0.35),
 ]
 
 var _izel: BossBase
@@ -26,7 +27,7 @@ var _floor: SaltFloor
 var _held: Array[SaltShard] = []  ## 浮いている塩片。放った所と砕けた所は null
 var _floated: float = -1.0  ## 浮かせ始めた技の秒。負なら浮かせていない
 var _volley: HitData  ## 飛ばしている塩片の雛形。null なら飛ばしていない
-var _volley_start: float = 0.0
+var _volley_start: float = 0.0  ## 1 つ目を放つ技の秒
 var _volley_range: float = 0.0
 var _sent: int = 0
 
@@ -80,7 +81,6 @@ func _on_fired(move: MoveData, index: int, hit: HitData) -> void:
 			_send_ring(move, index, hit)
 		SHARDS:
 			_volley = hit
-			_volley_start = move.active[index].x
 			_volley_range = move.range.y
 			_sent = 0
 
@@ -143,10 +143,11 @@ func glow_floor(on: bool) -> void:
 
 # --- 浮く塩片 ---
 
-## 手を上げ始めた。1 つずつ浮き上がり、刃の先のまわりに並んで、相手を指す。
+## 手を上げ始めた。1 つずつ浮き上がり、刃の先のまわりに立って並ぶ。放つ直前に、順に倒れて相手を指す。
 func float_shards() -> void:
 	_held.clear()
 	_floated = _izel.get_anim().get_time()
+	_volley_start = DataDB.get_move(_izel.actor_id, SHARDS).active[0].x
 
 
 func _float_shards(time: float) -> void:
@@ -169,7 +170,9 @@ func _place_shard(index: int, time: float) -> void:
 	var out := right * place.y * (1.0 if place.x < 0.5 else -1.0)
 	var bob := Vector3.UP * (place.z + 0.05 * sin(time * 5.0 + index * 1.7))
 	var at := _blades.get_point(0).lerp(_blades.get_point(1), place.x) + out + bob
-	_held[index].hover(at, _aim(at))
+	var release := _volley_start + index * _izel.get_boss_data().special[&"shard_interval"]
+	var tipped := smoothstep(release - TIP_OVER.x, release - TIP_OVER.y, time)
+	_held[index].hover(at, Vector3.UP.slerp(_aim(at), tipped).normalized(), right)
 
 
 func _is_held(index: int) -> bool:

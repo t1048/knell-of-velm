@@ -146,7 +146,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 - 灯持ちの `events`: `lamp`（値 `"強さ,かける秒"`。その時刻から、その秒をかけて提灯の灯を移す。ふだん 1.0、消えると 0）、`shell`（`show` で右手の玉を見せる）、`throw`（`WeaponR`。玉を放す時刻）、`pour`（`Jar`。油が出る時刻）。`throw` と `pour` は動きを作る側の目印で、火の玉と火だまりが実際に出るのは同じ時刻の `active`。技が止められれば、玉は自分で隠れる。
 - 槍兵の `events`: `seam`（値 `"強さ,かける秒"`。`lamp` と同じ書き方で、関節の目地の青い光を移す。ふだん 1.0、突進の構えで 4.0、死亡で 0）。死亡の `seam` が 0 に着くのは 1.70 秒。塩になって崩れる効果は、体が動かなくなる 1.8 秒より後に重ねる。
 - 鐘割りの `events`: `glow`（`on`・`off`。背の鐘の割れ目の赤橙）、`strike`（`maul` 床を打つ・`foot` 踏む・`bell` 鐘に当たる）、`pull`（槌が抜ける）、`brace`（槌にすがる）、`knee`（`L`・`R`。膝が着く）、`toll`（倒れた背の鐘が鳴る）。粉と揺れは、この時刻に出る。輪が出るのは、同じ時刻の `active`。
-- イゼルの `events`: `blade`（値 `"割合,かける秒"`。両手の塩の刃の出ている割合。ふだん 1、登場の始めと撃破で 0。出し入れの手本は `tools/preview/izel_stage.gd` の `grow` と `share_at`）、`floor_glow`（`on`・`off`。`salt_ring` の床の塩が危険の色になる。体の `glow` とは別）、`dash`（値 `"距離 m,秒"`。`dash_chain` の 2・3 回目の前進。1 回目は `lunge`）、`aim`（`on`・`off`。技の途中で向き直ってよい間）、`plant`・`pull`（刃が床に入る・抜ける）、`knee`（膝が着く）、`listen`（登場で、主人公の胸の鐘 `chest_bell` が 1 回鳴り、聞いて止まる）、`clasp`（両手が組み合わさる）、`harden`（値 `"割合,かける秒"`。撃破で体が白く固まる）。`dash` と `aim` は、どのボスの技にも書ける（`src/bosses/states/boss_attack.gd`）。ほかは `src/bosses/izel/izel_moves.gd` が読む。`plant`・`pull`・`knee`・`clasp` は、まだ読んでいない。
+- イゼルの `events`: `blade`（値 `"割合,かける秒"`。両手の塩の刃の出ている割合。ふだん 1、登場の始めと撃破で 0。出し入れの手本は `tools/preview/izel_stage.gd` の `grow` と `share_at`）、`floor_glow`（`on`・`off`。`salt_ring` の床の塩が危険の色になる。体の `glow` とは別）、`dash`（値 `"距離 m,秒"`。`dash_chain` の 2・3 回目の前進。1 回目は `lunge`）、`aim`（`on`・`off`。技の途中で向き直ってよい間）、`plant`・`pull`（刃が床に入る・抜ける。`salt_spikes` の `plant` で列の向きが決まり、ひびが走る。`track_until` と同じ秒にする）、`float`（`salt_shards` の塩片が浮き始める）、`knee`（膝が着く）、`listen`（登場で、主人公の胸の鐘 `chest_bell` が 1 回鳴り、聞いて止まる）、`clasp`（両手が組み合わさる）、`harden`（値 `"割合,かける秒"`。撃破で体が白く固まる）。`dash` と `aim` は、どのボスの技にも書ける（`src/bosses/states/boss_attack.gd`）。ほかは `src/bosses/izel/izel_moves.gd` が読む。`pull`・`knee`・`clasp` は、まだ読んでいない。
 - `events` の `use` は、主人公の手が物に効く時刻。値は `interactions` の `use` と同じ（`take`・`door`・`lever`・`rest`・`toll`・`knell`）。`weapon_swap` の `swap` は武器が替わる時刻。
 - 回避・受け流し・致命・回復には `moves` の行がない。時刻は `player.json`、全長は `clips` にある。
 
@@ -608,7 +608,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `salt_lancer` | `pocket` 懐とみなす距離 m、`pocket_sweep` 入られた時にすぐ払う確率、`pocket_patience` 払わずに下がる秒、`sweep_near`・`sweep_far` 懐の内と外で払いの重みに掛ける、`retreat_speed` 下がる速さ m/s、`retreat_time` 続けて下がる秒、`charge_chance` 突進の間合いで 1 秒ごとに選ぶ確率、`charge_stiff` 突進の後に向き直れない秒 |
 | `garum` | `wave_speed` 掬い波の速さ m/s、`wave_width` 幅 m |
 | どのボスにも | `charge_keep` 突進が相手の手前で止まる距離 m（体の中心どうし）、`aim_turn` 技の途中の向き直り 度/秒。書かなければ、敵と同じ動き |
-| `izel` | `spike_rows` 塩柱の列、`spike_angle` 隣の列との角度 度、`spike_speed` 先頭の速さ m/s、`spike_width` 列の幅 m、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒、`shard_speed` 塩片の速さ m/s |
+| `izel` | `spike_rows` 塩柱の列、`spike_angle` 隣の列との角度 度、`spike_speed` 先頭の速さ m/s、`spike_width` 列の幅 m、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒、`shard_speed` 塩片の速さ m/s、`pillar_reel` 柱にぶつかってよろける秒、`pillar_poise` その時に減る体幹（最大に対する割合）、`hidden_rush`・`hidden_salt` 相手が柱の陰にいる間、突進の重みと、塩柱・塩片の重みに掛ける |
 | `oldren` | `toll_speed` 輪の速さ m/s、`toll_thickness` 輪の厚み m、`toll_beat` 鐘の拍 秒、`toll_double_below` 2 段階目の体力の割合がこれ以下で輪 2 本、`toll_double_interval` 2 本の間隔 秒、`slam_ring_radius` `toll_slam` の輪の半径 m、`slam_ring_delay` 輪が出るまでの遅れ 秒 |
 
 - 武器・盾・鐘技の `description` と、`regions.json` の `bells` の名前・`ambience`・`start_marker` は仮。DOC-1・DOC-2・DOC-4 で決まったら直す。

@@ -12,7 +12,7 @@ uniform float swept = -1.0;
 uniform float life : hint_range(0.0, 1.0) = 0.0;
 uniform float reach[72];
 uniform vec3 tint : source_color = vec3(1.0, 0.294, 0.122);
-uniform float energy = 1.5;
+uniform float energy = 0.95; // 上げすぎると、画面の明るさの処理で桃色に抜ける
 
 uint mix_bits(uvec3 p) {
 	uint h = p.x * 1664525u + p.y * 1013904223u + p.z * 747796405u;
@@ -55,10 +55,10 @@ void fragment() {
 	float front = fill * radius;
 	float hot = 1.0 - smoothstep(front - 0.5, front, far);
 	float flare = exp(-pow((far - front) / 0.22, 2.0)) * step(0.01, fill) * step(fill, 0.999);
-	float body = (0.17 + 0.75 * ridge + 0.38 * grain) * mix(0.28, 1.0, hot) + flare * (0.35 + 0.5 * ridge);
+	float body = (0.15 + 0.80 * ridge + 0.38 * grain) * mix(0.28, 1.0, hot) + flare * (0.35 + 0.5 * ridge);
 	body *= 1.0 - 0.8 * smoothstep(0.0, 0.3, swept - far);
 	float edge = exp(-pow((far - radius + 0.06) / 0.055, 2.0));
 	float inside = 1.0 - smoothstep(radius - 0.02, radius + 0.02, far);
-	ALBEDO = tint * energy * (0.75 + 0.5 * max(ridge * hot, edge));
+	ALBEDO = tint * energy * (0.55 + 0.60 * max(ridge * hot, edge));
 	ALPHA = clamp(max(body * inside, edge), 0.0, 0.95) * life * (1.0 - smoothstep(limit - 0.1, limit, far));
 }

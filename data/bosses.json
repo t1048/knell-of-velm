@@ -55,7 +55,7 @@
         "charge_keep": 1.1, "aim_turn": 360,
         "spike_rows": 3, "spike_angle": 30, "spike_speed": 14, "spike_width": 0.6,
         "shard_count": 5, "shard_interval": 0.18, "shard_speed": 13,
-        "pillar_reel": 1.5, "pillar_poise": 0.25
+        "pillar_reel": 1.5, "pillar_poise": 0.25, "hidden_rush": 3.0, "hidden_salt": 0.0
       },
       "rules": [
         { "on": "close", "distance": 2.6, "hold": 3.0, "moves": ["retreat_cut"], "rest": 3.0 },

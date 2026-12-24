@@ -171,6 +171,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 - 境の通路の扉は、印が立っても近づくまで閉じたままで、離れると閉じる。離れた所から開いた姿を見せたり、開けたままにしたりするときは `RegionGate.keep_open` を使う（手本 `src/world/objects/gate_reveal.gd`）。
 
+- `_init` で `set_physics_process(false)` や `set_process(false)` をしても、木に入る時に Godot が自動で入れ直す。`_ready` で切る（イゼルの塩片が、放つ前から飛ぶ処理をして落ちた。手本 `src/bosses/izel/salt_spikes.gd`）。
+- 描き方の準備で止まる時間は、2 回目の起動から短く見える（グラフィックのドライバが覚える）。初回を測るときは、環境変数 `LOCALAPPDATA` を空のフォルダに向けて起動する。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

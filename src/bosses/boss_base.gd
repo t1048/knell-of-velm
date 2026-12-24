@@ -165,6 +165,11 @@ func begin_vanish(_seconds: float) -> void:
 	pass
 
 
+## 技を選ぶときの重み。そのボスだけの事情（相手が物陰にいるなど）で変えるなら、固有のコードで上書きする。
+func weigh_move(_id: StringName, weight: float) -> float:
+	return weight
+
+
 func is_fighting() -> bool:
 	return _progress == Progress.FIGHT
 

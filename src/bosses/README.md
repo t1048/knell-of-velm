@@ -9,6 +9,7 @@
 | `boss.tscn`・`boss_base.gd` | ボスの体。段階、受け流し、防げない技の合図、場の外へ出ないこと |
 | `boss_brain.gd`・`states/` | 技の選び方、間合いの取り方。`states/boss_attack.gd` は技の途中の前進と向き直り（下の「突進」） |
 | `boss_arena.gd` | 闘技場。霧・登場・開始・敗北・撃破・相打ち・印・残響 |
+| `states/boss_reel.gd` | 物に激しくぶつかった後の、短いよろけ。使うボスだけが、シーンの `StateMachine` に `reel` の名前で足し、`BossBase.REEL` へ移す（手本 `izel_moves.gd` の `_reel`） |
 | `boss_scene_player.gd` | 演出（カメラと合図） |
 | `boss_glow.gd` | 武器の一部を赤橙に光らせる |
 | `src/ui/hud/boss_bar.gd`・`skip_hint.gd` | 体力の棒・演出を飛ばす印 |
@@ -101,6 +102,8 @@
 
 どれも `moves`・`chance`・`below`（段階の体力の割合）・`phase`・`rest`（次に使うまでの秒）を付けられる。
 
+そのボスだけの事情で重みを変えるなら、`weigh_move(技, 重み)` を上書きする（抽選にも答えにも効く。0 を返すと、ほかの技があれば選ばない）。手本はイゼルの、柱に隠れた相手への突進。
+
 調べるときは `BossBrain.move_started(技, 決め方)` を聞く。決め方は `pick`・`far`・`close`・`behind`・`drink`・`chain`・`blocked`。
 
 ## 演出（`intro`・`defeat`・段階の `scene`）
@@ -142,6 +145,22 @@
 
 - `charge_keep` は、体の半径の和（主人公は 0.35 m）より大きく、刃が前を通る所より近くにする。イゼルは 0.8〜1.4 m のどれでも当たった。
 - どれも書いていないボス（ガルム）は、敵の技と同じに動く。
+- 突進で進んでいる刻みかは、`boss_attack.gd` の `is_rushing()` で分かる。
+
+## イゼルの塩（`izel/`。BOS-3b）
+
+| ファイル | 受け持ち |
+|---|---|
+| `izel_salt.gd` | いつ何を出すか、止められた時の片付け |
+| `salt_spikes.gd` | ひびと走る塩柱。`lay` → `launch`、出す前に止められたら `cancel` |
+| `salt_floor.gd` | 塩の輪の前触れ（床の色）。輪そのものは共用の `RingWave` |
+| `salt_shard.gd` | 浮く塩片。`hover` → `launch` |
+| `salt_look.gd`・`.gdshader` 3 つ | 形と材質。画像は使わない |
+| `salt_warm_up.gd` | 戦いの前に、塩の描き方を 1 度使っておく。初めての技で画面が止まらない（塩の輪で 120 → 13 ms） |
+| `src/fx/salt_chips.gd` | 飛び散るかけら。粒の処理を使わず、描画 1 回で済む。柱も使う |
+
+- 出した物は全部 `SHOT_GROUP`。新しい描き方を足したら、`salt_warm_up.gd` にも足す。
+- 折れる柱は、背景の部品 [`salt_pillar.tscn`](../world/objects/README.md)。
 
 ## 防げない技・受け流せる技の合図
 

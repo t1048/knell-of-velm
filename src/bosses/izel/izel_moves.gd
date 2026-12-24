@@ -13,6 +13,8 @@ const STEP_DUST := 0.55
 const FEET: Dictionary[String, StringName] = {"L": &"LeftFoot", "R": &"RightFoot"}
 const HARD := Color(0.80, 0.85, 0.84)  ## 固まった塩の白（art.md 1 章）
 const HARD_COVER := 0.9  ## 固まり切ったとき、元の色を隠す割合
+const RUSHES: Array[StringName] = [&"salt_dash", &"dash_chain"]
+const BLOCKED: Array[StringName] = [IzelSalt.SPIKES, IzelSalt.SHARDS]  ## 柱に防がれる技
 const RAM := 0.15  ## 突進で柱をかすめても、ぶつかったとみなす余裕 m
 const RAM_STOP := 0.12  ## ぶつかった瞬間に止まる秒
 const LAMP_FADE := 0.8
@@ -69,6 +71,25 @@ func _ram_pillar() -> void:
 			pillar.shatter(way)
 			_reel(-way)
 			return
+
+
+## 相手が柱の陰にいれば、防がれる塩の技をやめ、突進の届く所まで寄って、柱ごと打ち抜こうとする。だから、柱へ誘える。
+func weigh_move(id: StringName, weight: float) -> float:
+	var special := get_boss_data().special
+	if RUSHES.has(id) and _is_target_hidden():
+		return weight * special[&"hidden_rush"]
+	if BLOCKED.has(id) and _is_target_hidden():
+		return weight * special[&"hidden_salt"]
+	return weight
+
+
+func _is_target_hidden() -> bool:
+	var target := get_target()
+	if target == null:
+		return false
+	var seen := get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(get_lock_point(), target.get_lock_point(), Hitbox.WALL_MASK))
+	return not seen.is_empty() and (seen["collider"] as Node).get_parent() is SaltPillar
 
 
 func _reel(way: Vector3) -> void:

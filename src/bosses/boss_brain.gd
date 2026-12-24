@@ -197,6 +197,7 @@ func _draw_among(distance: float, angle_deg: float, again: bool) -> MoveData:
 			weight *= _boss.get_boss_data().repeat_weight
 		elif id == _older:
 			weight *= OLDER_WEIGHT
+		weight = _boss.weigh_move(id, weight)
 		if weight > 0.0:
 			ready.append(move)
 			weights.append(weight)
@@ -323,5 +324,20 @@ func _pick_from(ids: Array[StringName], reach_only: bool) -> MoveData:
 		elif get_distance() > move.range.x:
 			others.append(move)
 	if not near.is_empty():
-		return near.pick_random()
-	return others.pick_random() if not reach_only and not others.is_empty() else null
+		return _pick_weighed(near)
+	return _pick_weighed(others) if not reach_only and not others.is_empty() else null
+
+
+## どれも同じ重みから、ボスの事情だけを掛けて 1 つ引く。
+func _pick_weighed(moves: Array[MoveData]) -> MoveData:
+	var weights := PackedFloat32Array()
+	var total := 0.0
+	for move: MoveData in moves:
+		weights.append(_boss.weigh_move(move.id, 1.0))
+		total += weights[-1]
+	var pick := randf() * total
+	for index: int in moves.size():
+		pick -= weights[index]
+		if pick <= 0.0:
+			return moves[index]
+	return moves[-1]

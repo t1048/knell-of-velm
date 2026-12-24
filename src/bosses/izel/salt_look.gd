@@ -57,7 +57,7 @@ static func make_trail() -> MeshInstance3D:
 	if _trail == null:
 		var tool := _begin()
 		for side: Vector3 in [Vector3.RIGHT, Vector3.UP]:
-			for corner: Array in [[side * 0.05, 0.55], [side * -0.05, 0.55], [Vector3.BACK, 0.0]]:
+			for corner: Array in [[side * 0.075, 0.6], [side * -0.075, 0.6], [Vector3.BACK, 0.0]]:
 				tool.set_color(Color(1.0, 1.0, 1.0, corner[1]))
 				tool.add_vertex(corner[0])
 		_trail = tool.commit()

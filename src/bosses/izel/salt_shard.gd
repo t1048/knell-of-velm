@@ -9,6 +9,7 @@ const EAR := 0.35  ## 響きに触れる太さ m
 const GROW := 0.22  ## 浮き上がって育つ 秒
 const TRAIL := 1.5  ## 後ろの筋の長さ m
 const CHIPS := 7
+const SIZE := 1.4  ## 見た目の大きさ。形は SaltLook の 0.62 m
 
 var _look: MeshInstance3D
 var _trail: MeshInstance3D
@@ -17,6 +18,7 @@ var _flown: float = 0.0
 
 
 func _ready() -> void:
+	set_physics_process(false)  # _init で切っても、木に入ると自動で戻る。浮いている間は飛ばさない
 	radius = THICKNESS
 	_look = make_look()
 	_look.scale = Vector3.ONE * 0.01
@@ -31,15 +33,15 @@ static func make_look() -> MeshInstance3D:
 	var shown := MeshInstance3D.new()
 	shown.mesh = SaltLook.get_shard()
 	var material := SaltLook.make_material(SaltLook.CRYSTAL)
-	material.set_shader_parameter(&"shine", 0.32)
+	material.set_shader_parameter(&"shine", 0.5)
 	shown.material_override = material
 	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return shown
 
 
-## 放つ前。at に浮き、先を way へ向ける。刻みごとに呼ぶ。
-func hover(at: Vector3, way: Vector3) -> void:
-	global_transform = Transform3D(_face(way), at)
+## 放つ前。at に浮き、先を way へ向ける。side は way と直角の向き。刻みごとに呼ぶ。
+func hover(at: Vector3, way: Vector3, side: Vector3) -> void:
+	global_transform = Transform3D(Basis.looking_at(way, side), at)
 
 
 func launch(hit: HitData, from: Vector3, velocity: Vector3, homing_deg_per_sec: float, target: ActorBase) -> void:
@@ -59,7 +61,7 @@ func crumble() -> void:
 func _process(delta: float) -> void:
 	_grown = minf(_grown + delta, GROW)
 	var size := smoothstep(0.0, GROW, _grown)
-	_look.scale = Vector3.ONE * maxf(size, 0.01)
+	_look.scale = Vector3.ONE * maxf(size * SIZE, 0.01)
 	_look.rotation.z += delta * (14.0 if _trail.visible else 2.5)
 	if _trail.visible:
 		_flown += get_velocity().length() * delta

@@ -18,6 +18,9 @@ var _material: ShaderMaterial
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _ready() -> void:
 	set_process(false)
 
 

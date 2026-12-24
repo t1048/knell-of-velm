@@ -37,6 +37,10 @@ var _salt: ShaderMaterial
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	process_physics_priority = 100  # 体の動きが決まった後に調べる（Hitbox と同じ）
+
+
+## _init で切っても、木に入ると自動で戻るので、ここで切る。
+func _ready() -> void:
 	set_physics_process(false)
 	set_process(false)
 

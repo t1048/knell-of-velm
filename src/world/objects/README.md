@@ -1,4 +1,4 @@
-# 世界の物の置き方（灯鐘・三つの鐘・響き溜まり・落下死・扉・拾い物・壊れる壁・霧の壁・昇降機）
+# 世界の物の置き方（灯鐘・三つの鐘・響き溜まり・落下死・扉・拾い物・壊れる壁・塩の柱・霧の壁・昇降機）
 
 区域の担当は、`.tscn` をそのまま置き、下の値だけを書く。約束（署名）は [architecture.md](../../../docs/design/architecture.md) 4.7・5.9、数と場所は [world.md](../../../docs/design/world.md)。動いている見本は `--level=test_room`（鐘・扉・拾い物）、`--level=sample_lift`（昇降機・斬ると割れる石板・霧の壁）、`--level=a_shore`（全部の組み合わせ）。
 
@@ -14,6 +14,7 @@
 | `inscription.tscn` 床の碑文 | `Interactables` | `flag_id`（`a.read.move` など。story.md 5 章）と、区域の材質 `kit`。割れた版は `cracked` | 原点は床。1.2 × 0.8 m で、当たりは無い。踏むか 1.3 m まで近づくと読める。文は `ui.json` の、印と同じ名前のキー（全区域ぶん入っている） |
 | `pickup.tscn` 拾い物 | `Interactables` | `item_id`・`count`・`flag_id` | 原点は、立てる床。**台の上の物は、原点を台の手前の床に置き、`look_offset` で光だけを台へ上げる**（手本 `a_shore` の `PickupVessel01`） |
 | `break_wall.tscn` 壊れる壁・石板 | `Props/<部屋>`。口（`arch_2`）と同じ原点 | `flag_id`、`fragile`、`kit`（区域の材質） | どちらの側からでも壊せる |
+| `salt_pillar.tscn` 折れる塩の柱 | `Props/<部屋>`。原点は床 | `look`（a・b）、`hang`、`kit`（区域の材質） | 向きは自由。下の「塩の柱」 |
 | `fog_gate.tscn` 霧の壁 | `Interactables` | `flag_id`（ボスを倒した印）、`passable`、`wide`（幅 8 m） | 外が +Z、闘技場の中が −Z。前後 1.5 m を平らに空ける |
 | `first_look.gd` 出た時の見せ方 | 近道の扉と同じ場面に `Node3D` で | `flag_id`（扉の印）、`target`（見せたい物の場所）、`max_turn` | 外が +Z。初めて開けて出た時の 1 回だけ、カメラがその向きへ回る（手本 `gates/g2.tscn`） |
 | `gate_reveal.gd` 鐘で開く門を見せる | `Zones` に `Camera3D` で。置いた位置と向きが画になる | `flag_id`（鐘の印）、`gate`（同じ区域の `RegionGate`）、`seconds` | 門は、その後ずっと開けたまま。敵に追われている間は画を替えない（手本 `b_town` の `WaterGateView`） |
@@ -48,6 +49,16 @@
 - `fragile` が false なら、響撃だけで壊れる。鐘技の側は、`enemy_hurt` の `Hurtbox` へ `move_id` が `art_shockwave` の `HitData` を渡すか、`take_shockwave(撃った人の位置)` を呼ぶ。武器で叩くと鈍い音がするだけ。
 - true なら、斬る・回避やダッシュで突っ込む・響撃のどれでも割れる。歩き・ふつうの走りでは割れない。
 - 部屋の表の `parts` に `wall_crack_2` を書かない（壊せない壁が重なる）。
+
+## 塩の柱（イゼルの聖堂 C-k）
+
+イゼルの突進が当たると折れる。塩片・塩柱・塩の輪を防ぐ。休息・復帰で戻り、保存はしない。見本は `--level=sample_boss`。
+
+- 場所は world.md 11 章（中心から 9 m、15・75・135・195・255・315 度）。`look` は a と b を混ぜる。
+- **部屋の表の `parts` に `salt_pillar` を書かない**（折れない柱が重なる）。代わりに **`cuts` へ、柱の中心から ±0.6 m の箱を書く**（手本 `sample_arena_rooms.json`）。立っている間、敵の道は柱を避け、折れると柱が自分で道を足す。
+- `hang` は天井 9 m へ継ぐ塩で、折れても残る。聖堂では入れたまま、天井の無い場では切る。
+- 折る側は `is_rammed(体の位置, 進む向き, 体の半径と余裕)` で調べ、`shatter(向き)` を呼ぶ。折れると `broken` が出る。根元の当たりは高さ 0.3 m の緩い台、破片に当たりは無い。
+- 破片の位置は `assets/world/parts.json` の `shards` の写し。部品を作り直したら、`salt_pillar.gd` の `SHARDS` も直す。
 
 ## 霧の壁（ボスの闘技場が使う関数）
 
