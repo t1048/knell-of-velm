@@ -96,7 +96,20 @@ def crown(rig):
 SKULL = Loft([(z, z, x, f, b, dy, 2.1) for z, x, f, b, dy in [
     (2.420, .100, .100, .106, 0), (2.480, .098, .118, .118, 0), (2.550, .120, .152, .136, 0), (2.620, .134, .160, .156, 0), (2.700, .138, .156, .166, 0), (2.770, .126, .136, .156, 0), (2.820, .094, .098, .118, -.004), (2.850, .050, .052, .066, -.006), (2.862, .001, .001, .001, -.008)]])
 WRAPS = ((2.500, .010, .012, .086, .006, 3), (2.545, -.010, -.018, .090, .012, 3), (2.600, .014, .016, .094, .008, 2), (2.655, -.012, .020, .096, .016, 2), (2.700, .018, -.016, .092, .011, 2), (2.748, -.006, .020, .086, .015, 1), (2.788, .012, -.010, .076, .010, 1), (2.828, .004, .006, .066, .006, 1))
-CHIN = [(0, -.165, 2.565), (0, -.376, 2.478), (0, -.412, 1.700)]      # 垂れた端の骨。王冠の前の縁を越えて、胸へ下がる
+NOD = np.radians(10)                                         # 待機では頭がうなだれる。その分だけ、垂れた物を後ろへ起こして作る (作った形のままだと、1 回きりのクリップの始めと終わりで前へ浮く)
+
+
+def plumb(P):
+    """王冠の縁を越えて下がる所を、縁の点のまわりに NOD だけ後ろへ起こす。"""
+    P = np.array(P, float)
+    d = P - [0, -.376, 2.478]
+    a = NOD * smoothstep(2.478, 2.400, P[..., 2]) * (P[..., 1] < -.30)
+    P[..., 1] = -.376 + d[..., 1] * np.cos(a) - d[..., 2] * np.sin(a)
+    P[..., 2] = 2.478 + d[..., 1] * np.sin(a) + d[..., 2] * np.cos(a)
+    return P
+
+
+CHIN = plumb([(0, -.165, 2.565), (0, -.376, 2.478), (0, -.412, 1.700)])      # 垂れた端の骨。王冠の前の縁を越えて、胸へ下がる
 
 
 def relief(H, z):
@@ -136,7 +149,7 @@ def shroud(rig):
     t = np.linspace(0, 2 * np.pi, 9)
     out.append(tube(k + np.stack([np.cos(t) * .016, np.sin(t) * .022, .006 * np.sin(t * 2)], 1), .013, "old_shroud", 6, caps=False, up=UP, name="wrap").weight("Wrap1"))
     # 垂れた端 2 枚
-    rig.add_chain("Veil_", "Head", CHIN, z=FRONT, stiff=3.4, damp=5.5, grav=9.5, r=.105, inertia=.12, limit=34, fold=100, follow=.5)
+    rig.add_chain("Veil_", "Head", CHIN, z=FRONT, stiff=3.4, damp=3.6, grav=9.5, r=.105, inertia=.12, limit=34, fold=100, follow=.5)
     for x0, wd, end, sd, y in ((.018, .150, 1.0, 2, 0), (-.062, .092, .74, 6, -.012)):
         L = np.array([(-.150, 2.572), (-.250, 2.520), (-.345, 2.496), (-.394, 2.440), (-.400, 2.300), (-.414, 2.080), (-.412, 1.880), (-.405, 1.690)])
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]) / 1.13
@@ -146,16 +159,17 @@ def shroud(rig):
         x = x0 * smoothstep(0, .35, V) + U * wd / 2 * gather + .018 * np.sin(V * 5 + sd) * V
         f = (.006 + .015 * V) * B.pleat(U * 1.6 + .5 * noise2(U * 2, V * 2, sd), .8)
         z = q[..., 1] - .055 * noise2(U * 2.6, .4, sd) * smoothstep(.85, 1, V)
-        P = np.stack([x, q[..., 0] - f - .012 + y, z], -1)
+        P = plumb(np.stack([x, q[..., 0] - f - .012 + y, z], -1))
         W1, W2 = smoothstep(.0, .12, V * end), smoothstep(.17, .32, V * end)
-        out.append(thick(P, .005, "old_shroud", rim=.0015, ref=[0, 0, 2.1], name="end").weight(B.by_grid(P, {"Head": 1 - W1, "Veil_1": W1 * (1 - W2), "Veil_2": W1 * W2})).density(1.2))
+        out.append(thick(P, .005, "old_shroud", rim=.0015, ref=[0, 0, 2.1], name="end").weight(B.by_grid(P, {"Wrap3": 1 - W1, "Veil_1": W1 * (1 - W2), "Veil_2": W1 * W2})).density(1.2))
     from oldren_model import TIDE
     return [p.tint(wet=lambda V: np.clip(.60 + (TIDE - V[:, 2]) / .5, 0, 1)) for p in out]
 
 
 def bare(rig):
-    """布の下の頭。濡れた長い髪が顔の両脇へ落ち、間は影だけ。前の 4 筋は王冠の縁を越えて下がり、弔い布の端と同じ骨で揺れる。"""
+    """布の下の頭。濡れた長い髪が顔の両脇へ落ち、間は影だけ。前の 4 筋は王冠の縁を越えて下がり、揺れる (弔い布の端と骨を分けるのは、布だけを落とせるように)。"""
     from garum_model import strip
+    rig.add_chain("Lock_", "Head", [CHIN[0], CHIN[1], plumb([(0, -.412, 2.04)])[0]], z=FRONT, stiff=7.0, damp=3.6, grav=9.5, r=.105, inertia=.12, limit=34, fold=100, follow=.5)
     ths = np.arange(18) * 20.0
     H, Z = np.meshgrid(ths, np.array([2.42, 2.48, 2.55, 2.62, 2.70, 2.76, 2.80, 2.828]))
     P = SKULL.at(H, Z, -.016)
@@ -187,11 +201,12 @@ def bare(rig):
         p = np.array([(.62 * x, -.118, 2.80), (.86 * x, -.150, 2.71), (.98 * x, -.190, 2.60), (x, -.262, 2.525), (x, -.350, 2.498), (x, -.398, 2.430), (x, -.402, 2.30), (x - s * .006, -.412, 2.18), (x - s * .010, -.412, end)])
         p[-2:, 2] = [(2.30 + end) / 2, end]
         p[5:, 0] += .010 * np.sin(np.arange(4) * 2.1 + x * 40)     # 濡れて、少しうねる
+        p = plumb(p)
         o = np.array([(s * .3, -1, .3)] * 3 + [(0, -.6, 1)] * 2 + [(0, -1, .2)] * 4)
         q = np.clip(p[:, 2], 0, 9)
         W1 = np.array([0, 0, .1, .6, 1, 1, 1, 1, 1.]).repeat(3)
         W2 = np.array([0, 0, 0, 0, .25, .8, 1, 1, 1.]).repeat(3)
-        out.append(strip(p, w * np.array([.8, 1, 1.1, 1.1, 1.0, .85, .70, .50, .12]), o, "old_hair", .009, "hair").weight({"Head": 1 - W1, "Veil_1": W1 * (1 - W2), "Veil_2": W1 * W2}).density(1.2))
+        out.append(strip(p, w * np.array([.8, 1, 1.1, 1.1, 1.0, .85, .70, .50, .12]), o, "old_hair", .009, "hair").weight({"Head": 1 - W1, "Lock_1": W1 * (1 - W2), "Lock_2": W1 * W2}).density(1.2))
     return [p.tint(wet=.6) for p in out]
 
 

@@ -14,12 +14,12 @@
     },
     {
       "root": "SkirtBL_1",
-      "end": "SkirtBL_2",
+      "end": "SkirtBL_1",
       "limit": 60
     },
     {
       "root": "SkirtBR_1",
-      "end": "SkirtBR_2",
+      "end": "SkirtBR_1",
       "limit": 60
     },
     {
@@ -50,6 +50,11 @@
     {
       "root": "Veil_1",
       "end": "Veil_2",
+      "limit": 34
+    },
+    {
+      "root": "Lock_1",
+      "end": "Lock_2",
       "limit": 34
     }
   ],

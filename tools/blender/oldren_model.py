@@ -31,6 +31,7 @@ TIDE = 1.97                                                  # 潮の線の高�
 # ---------------------------------------------------------------- 素材
 def plate(g, base, bright, dark, salt=(.40, .46, .45), rough=.42, metalness=.55, line=1.0, groove=False, green=None):
     """潮に浸かった板金。wet が .5 を越える所から下が浸かった所で、その境に白い線が残る。くぼみに塩が吹く。"""
+    g.lift = .30                                            # 屋内の環境光で、黒い鎧が沈みきらないように
     n1, n2, n3 = g.noise(5, 5), g.noise(40, 4), g.noise(150, 2)
     cav = 1.0 - g.ao
     c = g.mix(dark, base, (n1 * .8 + n2 * .45 - cav * .8).step(.28, .74))
@@ -44,7 +45,7 @@ def plate(g, base, bright, dark, salt=(.40, .46, .45), rough=.42, metalness=.55,
     worn = ((g.edge.step(.007, .001) * .8 + g.convex) * n2.step(.32, .58) + (g.wear - .5) * n1.step(.5, .75)).clamp()
     c = g.mix(c, bright, worn * (1.0 - low * .45) * .85)
     band = sunk.step(.49, .53) * sunk.step(.635, .545) * (n2 * .7 + g.noise(13, 4) * .7).step(.52, .82) * line
-    bloom = low * (cav * 1.3 + (n2 - .5) * 1.1 + (n1 - .5) * .8).step(.42, .95) * .45 * line
+    bloom = low * (cav * 1.3 + (n2 - .5) * 1.1 + (n1 - .5) * .8).step(.60, 1.10) * .40 * line
     white = (band + bloom).clamp()
     c = g.mix(c, salt, white)
     c = g.mix(c, tuple(x * .3 for x in dark), cav.step(.45, 1.0) * .55)
@@ -54,6 +55,7 @@ def plate(g, base, bright, dark, salt=(.40, .46, .45), rough=.42, metalness=.55,
 
 def mantle(g, dark, light, thread, wet_dark=.62, bands=(), rough=1.0):
     """重い毛織りのマント。潮の線と、裾の近くに 3 本の波の帯 (大鐘の胴と同じ数)、縁に色の抜けた真鍮の糸。"""
+    g.lift = .30
     n1, n2 = g.noise(3.5, 5), g.noise(60, 3)
     fib = g.noise(1.0, 3, coord=g.uv, stretch=(150, 20, 1)) * .5 + g.noise(1.0, 3, coord=g.uv, stretch=(20, 150, 1)) * .5
     c = g.mix(dark, light, (n1 * .85 + (fib - .5) * 1.0 + g.ao * .55 - .15).step(.30, .98))
@@ -75,13 +77,13 @@ def mantle(g, dark, light, thread, wet_dark=.62, bands=(), rough=1.0):
     g.finish(c, (rough + (fib - .5) * .1 - sunk.step(.5, .8) * .16).clamp(), n1 * 0.0, fib * .0018 + g.noise(20, 3) * .0030)
 
 
-BRASS = dict(base=(.138, .118, .080), bright=(.36, .325, .245), dark=(.038, .035, .028), green=(.062, .118, .104), rough=.46, metalness=.72)
+BRASS = dict(base=(.190, .160, .104), bright=(.44, .395, .295), dark=(.056, .050, .038), green=(.062, .118, .104), rough=.46, metalness=.50)
 EXTRA = {
-    "old_plate": (plate, dict(base=(.0135, .0285, .0345), bright=(.115, .165, .175), dark=(.0050, .0105, .0135))),
+    "old_plate": (plate, dict(base=(.0190, .0390, .0470), bright=(.150, .210, .222), dark=(.0070, .0145, .0185))),
     "old_brass": (plate, dict(BRASS, groove=True)),
     "old_brass_s": (plate, BRASS),
-    "old_mantle": (mantle, dict(dark=(.0100, .0215, .0260), light=(.0380, .0620, .0690), thread=(.175, .150, .098), bands=(.56, .66, .76))),
-    "old_cape": (mantle, dict(dark=(.0140, .0270, .0315), light=(.0560, .0830, .0900), thread=(.175, .150, .098))),
+    "old_mantle": (mantle, dict(dark=(.0145, .0305, .0370), light=(.0560, .0890, .0985), thread=(.225, .195, .130), bands=(.56, .66, .76))),
+    "old_cape": (mantle, dict(dark=(.0190, .0360, .0420), light=(.0760, .1110, .1200), thread=(.225, .195, .130))),
     "old_coat": (cloth, dict(dark=(.0170, .0310, .0360), light=(.0640, .0930, .0990), salt=1.0, wet_dark=.5, rough=1.0, trim=(.150, .130, .086))),
     "old_under": (cloth, dict(dark=(.0090, .0170, .0210), light=(.0300, .0460, .0520), salt=.8, wet_dark=.55, rough=1.0)),
     "old_belt": (leather, dict(dark=(.016, .020, .021), light=(.052, .062, .062), rough=.62)),
@@ -216,7 +218,7 @@ def cuirass():
         g_ = np.stack([G - S, G + S], 1)
         f = np.cross(g_[0, 1] - g_[0, 0], g_[1, 0] - g_[0, 0])
         p = sheet(g_, "old_tongue", flip=bool(np.dot(f, N[0]) < 0), name="crack").density(1.4)
-        p.wear = np.repeat(np.interp(fine, [0, len(pts) - 1], [.9, .55]), 2)
+        p.wear = np.repeat(np.interp(fine, [0, len(pts) - 1], [.55, .22]), 2)
         out.append(p.weight(w))
     rs, salt = np.random.RandomState(5), []                  # 割れた縁に育った塩
     for i in range(22):
@@ -248,7 +250,7 @@ def torso():
         q = np.concatenate([P[-1], P[-1][:1]])
         out.append(flat_ring(q, .0085, "old_brass_s", UP, "fauld", 4, 1.3).weight(hip[i]).tint(wet=soak))
     # 帯と、大きな輪の留め具
-    P = grid_at(TORSO, np.arange(30) * 12.0, [1.655, 1.650, 1.592, 1.587], np.array([.040, .050, .054, .046])[:, None])
+    P = grid_at(TORSO, np.arange(30) * 12.0, [1.655, 1.650, 1.592, 1.587], np.array([.040, .050, .054, .046])[:, None] * (1 - .60 * bump(wrap(np.arange(30) * 12.0), 180, 70)))
     out.append(sheet(P, "old_belt", True, flip=B._grid_flip(P), edge=np.array([0, .005, .005, 0])[:, None] * np.ones(30), name="belt").weight(hip[0]).tint(wet=soak))
     c = TORSO.at(4, 1.620, .066)
     t = np.linspace(0, 2 * np.pi, 15)
@@ -264,11 +266,11 @@ def skirts(rig):
     for n, th in (("SkirtFL_", 30), ("SkirtBL_", 142), ("SkirtBR_", -142), ("SkirtFR_", -30)):
         d = np.array([np.sin(np.radians(th)), -np.cos(np.radians(th)), 0])
         p0, f = TORSO.at(th, top, .035), n[5] == "F"
-        rig.add_chain(n, "Hips", [p0 + d * .12 * q**.8 + UP * ((low - top) * q) for q in (0, .5, 1)], z=d, stiff=5.5, damp=5.5, grav=12.0, r=.045, inertia=.16, limit=80 if f else 60, fold=88 if f else 44, lap=1, drape=f)
+        rig.add_chain(n, "Hips", [p0 + d * .12 * q**.8 + UP * ((low - top) * q) for q in ((0, .5, 1) if f else (0, 1))], z=d, stiff=5.5, damp=5.5, grav=12.0, r=.045, inertia=.16, limit=80 if f else 60, fold=88 if f else 44, lap=1, drape=f)
     sv = [0, .5, 1]
     kw = dict(wet=False, inner="strip", strip=.3)
     fr = B.panel(rig, "old_coat", -60, 60, TORSO, 1.50, .860, ["SkirtFR_", "SkirtFL_"], [-30, 30], sv, .115, 4, 27, 13, amp=.022, off=.030, seed=5, th=.010, ragged=.10, name="coat", **kw)
-    bk = B.panel(rig, "old_coat", 104, 256, TORSO, 1.50, .760, ["SkirtBL_", "SkirtBR_"], [142, 218], sv, .070, 5, 25, 11, amp=.022, off=.020, seed=8, th=.010, ragged=.14, name="coat", **kw)
+    bk = B.panel(rig, "old_coat", 104, 256, TORSO, 1.50, .760, ["SkirtBL_", "SkirtBR_"], [142, 218], [0, 1], .070, 5, 25, 11, amp=.022, off=.020, seed=8, th=.010, ragged=.14, name="coat", **kw)
     # 前に重なる細い垂れ (鐘の輪郭の裾)
     tab = B.panel(rig, "old_cape", -21, 21, TORSO, 1.47, .900, ["SkirtFR_", "SkirtFL_"], [-30, 30], sv, .146, 1.5, 11, 12, amp=.006, off=.066, seed=9, th=.010, ragged=.03, point=.05, name="coat", **kw)
     return [p.tint(wet=soak) for p in (fr, bk, tab)]
@@ -309,7 +311,7 @@ def cape(rig):
     for i, s in enumerate(CAPE_COLS):
         pts = cape_at(np.full(6, s), CAPE_AT, .010)
         pts[-1, 2] = .022
-        rig.add_chain(f"Cloak{'ABCD'[i]}_", "UpperChest", pts, z=[np.sin(s * 1.67), np.cos(s * 1.67), .1], stiff=3.4, damp=5.2, grav=13.0, r=.110, inertia=.20, limit=56, fold=56, behind=1, floor=1)
+        rig.add_chain(f"Cloak{'ABCD'[i]}_", "UpperChest", pts, z=[np.sin(s * 1.67), np.cos(s * 1.67), .1], stiff=3.4, damp=5.2, grav=13.0, r=.150, inertia=.20, limit=56, fold=56, behind=1, floor=1)
     S, V = np.meshgrid(lin(-1, 1, 51), np.concatenate([lin(0, .84, 21), lin(.875, 1, 6)]))
     end = 1 - .040 * np.abs(noise2(S[0] * 6, .3, 5)) - .030 * np.abs(noise2(S[0] * 17, .3, 6)) - .035 * np.abs(S[0])**3
     end -= .075 * bump(S[0], -.52, .030) + .055 * bump(S[0], .33, .025) + .045 * bump(S[0], .80, .03)       # 裂け目

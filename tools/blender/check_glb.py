@@ -152,7 +152,7 @@ for name, c in clips.items() if "CloakA_1" in index else ():
     top = np.max([(head + R[:, :, 1] * .30)[:, 1]] + [world(loc, b, 60, cache)[1][:, 1] for b in ("Hips", "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot")], axis=0)
     up = world(loc, "Chest", 60, cache)[0][:, 1, 1] > .5
     tops, over, tilt = [], [], []
-    for k in "ABCDE":
+    for k in [q for q in "ABCDE" if f"Cloak{q}_1" in index]:
         root = world(loc, f"Cloak{k}_1", 60, cache)[1]
         Rt, p3 = world(loc, f"Cloak{k}_3", 60, cache)
         tip = p3 + Rt[:, :, 1] * .35

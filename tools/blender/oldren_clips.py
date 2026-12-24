@@ -26,10 +26,16 @@ NAMES = ["idle"] + (TRY if "OLDREN_TRY" in os.environ else [])
 
 # まっすぐ立つ王の背に、重さだけが乗っている。頭は王冠の中へ垂れる
 MANNER = shared.Manner(Rig(BUILD), hunch=10, crouch=.022, skew=.22, head=(17, -3, 4), step=(-.070, .075), width=.155, toes=(14, -22), hang=(0, 0), loose=0,
-                       hold=dict(handR=(-.500, -.165, -.775), blade=norm([-.16, -.60, -.77]), elbowR=(-.9, .7, -.2), handL=(.345, -.440, -.590), shield=(.10, -.28, 1), elbowL=(.95, .45, -.45)),
+                       hold=dict(handR=(-.500, -.150, -.775), blade=norm([-.16, -.60, -.77]), elbowR=(-1, .15, -.1), handL=(.345, -.440, -.590), shield=(.10, -.28, 1), elbowL=(.95, .45, -.45)),
                        pole=GRIP2, tip=SWORD_TIP, sway=.5, breath=1.6, weight=1.9)
 MANNER.stance["poleL"] = (0, GRIP2)
 MANNER.stance["openL"] = (.62,)
+
+
+def m_first(m):
+    """構えの姿勢の指示 (右手は構えの位置)。"""
+    c = shared.act(m, "stand", 1.0, {}, loop=True).sample([0])
+    return {k: v[0] for k, v in c.items()}
 
 
 def planted(clip, m, tip, rounds=3):
@@ -67,16 +73,16 @@ def idle(L):
         base = np.asarray(m.stance[key], float)
         return lambda t: base + np.outer(a(t, lag), breath) + np.outer(np.sin(w * np.asarray(t)), slow)
     arm = lambda key, *d: (lambda t: np.asarray(m.hold[key], float) + np.outer(a(t, d[0]), d[1]))
+    g = m.solver.solve(m_first(m), "arms")
+    p, d = g["WeaponR"][1], norm(np.array([-.16, -.60, 0]))
+    tip = p * [1, 1, 0] + d * np.sqrt(SWORD_TIP**2 - (p[2] - .012)**2) + UP * .012
     clip = shared.act(m, "idle", L, dict(
         hips=wave("hips", (0, -.006, .012), (.008, 0, 0)), hips_rot=wave("hips_rot", (-1.0, 0, 0), (0, .5, .4)),
         spine=wave("spine", (-5.5, 0, 0), (0, -.4, -.5), .02), head=wave("head", (-11.0, 1.5, -2.0), (0, .7, .3), .12),
         shrugR=lambda t: np.outer(a(t, .04), (5.0, -2)), shrugL=lambda t: np.outer(a(t, .05), (6.5, -2)),
         openL=lambda t: .62 + .22 * a(t, .10)[:, None],
-    ), dict(handR=arm("handR", .06, (-.004, -.004, .006)), handL=arm("handL", .16, (.004, -.018, .052)),
-            shield=lambda t: norm(np.asarray(m.hold["shield"], float) + np.outer(a(t, .20), (0, .22, 0)))), loop=True)
-    g = m.solver.solve({k: v[0] for k, v in clip.sample([0]).items()}, "arms")
-    p, d = g["WeaponR"][1], norm(np.array([-.16, -.60, 0]))
-    tip = p * [1, 1, 0] + d * np.sqrt(SWORD_TIP**2 - (p[2] - .012)**2) + UP * .012
+    ), dict(handL=arm("handL", .16, (.004, -.018, .052)),
+            shield=lambda t: norm(np.asarray(m.hold["shield"], float) + np.outer(a(t, .20), (0, .22, 0)))), loop=True, reach={"R": ([(0, 1)], [(0, p)])})      # 右手と剣は床に留まったまま、体だけが息で動く
     return planted(clip, m, tip)
 
 

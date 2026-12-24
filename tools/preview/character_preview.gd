@@ -22,6 +22,7 @@ extends Node3D
 ##   --mode=lancer        目地の光る槍兵を、点けた・消した姿、握り、2 通りの並び、墓所の暗さの 8・14・25 m、ほかの敵との並びで撮る (lancer_stage.gd)
 ##   --mode=lancer_moves  槍兵の動きを、目地の強さと判定の形を付けて撮る: 構えの見分け (輪郭、墓所の暗さの 8・14 m)、技、ほかのクリップ、暗い所の死亡 (lancer_moves.gd)
 ##   --mode=izel          塩の聖女イゼルを、刃 0・50・100%、拡大、待機、並び、聖堂の暗さの 8・14・25 m、下見の歩きとひざまずきで撮る (izel_stage.gd)
+##   --mode=oldren        沈王オルドレンを、2 つの段階、胸の光 0・50・100%、弔い布のほどけ、並び、大鐘楼の明るさの 8・14・25 m、座った背中で撮る (oldren_stage.gd)
 ##   --mode=arms          主人公の武器を直剣と並べて撮る: 並び、溜めの見分け (後ろのカメラから。白黒の輪郭も)、致命で刃が相手を通る所 (weapon_stage.gd。--character は受ける相手 = risen_folk)。--arm=cleaver (,区切りで複数)。--clips=rack で武器 4 つの並び
 ##   --arm=cleaver        --mode=arms と duel で、主人公の右手に持たせる武器
 ##   --mode=giant         通路に立つ大型の敵 (鐘割り) を、光る割れ目、主人公・兵・ガルムとの並び、幅 4 m の通路の奥 12 m と 20 m で撮る (giant_stage.gd)
@@ -125,6 +126,8 @@ func _ready() -> void:
 		await (load("res://tools/preview/lancer_moves.gd") as GDScript).new().run(self)
 	elif _mode == "izel":
 		await (load("res://tools/preview/izel_stage.gd") as GDScript).new().run(self)
+	elif _mode == "oldren":
+		await (load("res://tools/preview/oldren_stage.gd") as GDScript).new().run(self)
 	elif _mode == "cast":
 		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().cast(self)
 	elif _mode == "lineup":
