@@ -370,7 +370,7 @@
 | FIX-2a | 区切り 1 のまとめ直し: 主人公・敵・画面 | A | src/player/、src/enemies/、src/bosses/、src/fx/、src/ui/ | GATE-1a、GATE-1b、REV-2 | G | 済 |
 | FIX-2b | 同: 世界とカメラ | A | src/world/、src/camera/、src/save/safe_ground.gd | 同上 | G | 済 |
 | FIX-2c | 試遊前の確認で見つけたカメラの 2 件（小舟の際の跳び、撃破の直後に岩の中を通る）と重さ | A | src/camera/、data/camera.json | FIX-2b | G | 済 |
-| FIX-2d | 岸の試遊の感想: 転がりの終わりの勢い、キャンセルの音 | A | src/player/、data/player.json、tools/audio/、assets/audio/sfx/ | FIX-2c | G・音 | 進行中 |
+| FIX-2d | 岸の試遊の感想: 転がりの終わりの勢い、キャンセルの音 | A | src/player/、data/player.json、tools/audio/、assets/audio/sfx/ | FIX-2c | G・音 | 済 |
 | PLAY-2 | **ディレクターのプレイ 2**: タイトルからガルム撃破まで | 遊 | — | REV-2、AUD-4、AUD-4b、AUD-4c | 人 | 進行中 |
 
 #### M3 区域 B と C（33 行）
@@ -395,7 +395,7 @@
 | KIT-3 | 区域 B の背景部品（家・屋根・水路・橋・昇降機） | B | tools/blender/world/、assets/world/b_town/ | KIT-2 | B | 済 |
 | WLD-8 | 区域 B の地形・衝突・ナビ・近道 | A | src/world/levels/b_town/ | WLD-5、KIT-3 | G | 済 |
 | WLD-9 | 区域 B の配置・鐘・NPC | A | src/world/levels/b_town/ | WLD-8、WLD-6、ENM-3、ENM-5、NPC-2、PLY-7 | G | 済 |
-| WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 未 |
+| WLD-10 | 区域 B の光・霧・水 | B | src/world/levels/b_town/ | WLD-9 | G | 進行中 |
 | AUD-5 | 曲「沈み街」「塩の墓所」（4 本） | B | tools/audio/、assets/audio/music/ | AUD-3 | 音 | 済 |
 | AUD-5b | 環境音「沈み街」「墓所」「鐘楼」「通路」と B の物の音 | B | tools/audio/、assets/audio/ | AUD-4 | 音 | 済 |
 | AUD-6 | 槍兵・灯持ち・鐘割り・王の剣の波の音（26 ID・52 本） | B | tools/audio/、assets/audio/sfx/ | AUD-2 | 音 | 済 |
