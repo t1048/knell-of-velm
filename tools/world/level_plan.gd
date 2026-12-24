@@ -34,6 +34,7 @@ class Room:
 	var soffits: Array[AABB] = []  ## 口の上の壁の下の面。高さ 0 の箱
 	var faces: Array[Dictionary] = []  ## 作った面（二階の床の縁と下、妻の壁）。LevelTown.add_face
 	var water: Array[Rect2] = []  ## 水面
+	var ledges: Array[Rect2] = []  ## 水路の縁の段の線（canals）。幅 0 の四角
 	var roof: AABB  ## 天井の上に置く、影だけの板。天井が無ければ大きさ 0
 
 

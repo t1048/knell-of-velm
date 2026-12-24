@@ -16,6 +16,7 @@ const BLENDED: Array[StringName] = [
 const SHADERS: Array[Shader] = [
 	preload("res://src/world/shaders/sky.gdshader"), preload("res://src/world/shaders/sea.gdshader"),
 	preload("res://src/world/shaders/shallow.gdshader"), preload("res://src/world/shaders/mist.gdshader"),
+	preload("res://src/world/shaders/canal.gdshader"),
 ]
 
 

@@ -12,6 +12,10 @@ const TURN_RATE := 0.6  ## 足踏みの速さ
 const RUN_MARGIN := 0.25  ## 歩きと走りの切り替えの幅 m/s
 const SIDE_ANGLE := 50.0  ## 進む向きと体の向きの差がこれ以上なら横歩き 度
 const BACK_ANGLE := 130.0
+## 離れた敵の描き方。カメラからの距離 m の [x より近いと戻す, y より遠いと変える]。間を空けて、境目で切り替わり続けない。
+const SHADOW_RANGE := Vector2(16.0, 18.0)  ## 影を落とす範囲
+const DETAIL_RANGE := Vector2(9.0, 10.5)  ## 細かい形で描く範囲
+const FAR_DETAIL := 0.35  ## 離れたとき、粗い形へ早く替える割合（lod_bias）
 
 ## 着せ方の候補。1 つが 1 通りで、付ける部品のメッシュ名を「,」で並べる。どの候補にも無いメッシュは体とみなし、いつも見せる。
 ## 色も組で決めるときは、色の番号を前に付ける（"0:Salt"）。付けなければ、色は抽選。
@@ -24,6 +28,9 @@ var _clips: Dictionary = {}
 var _pace: float = 1.0
 var _phase: float = 0.0
 var _running: bool = false
+var _meshes: Array[MeshInstance3D] = []  ## 影を落とす体と部品。初めて離れたときに集める
+var _casts: bool = true
+var _fine: bool = true
 
 
 func setup(enemy: EnemyBase) -> void:
@@ -82,6 +89,25 @@ func show_gait() -> void:
 		clip = &"strafe_l" if side > 0.0 else &"strafe_r"
 	var natural: float = _clips.get(clip, {}).get("speed", 0.0)
 	_anim.play_loop(clip, clampf(speed / natural, RATE_MIN, RATE_MAX) if natural > 0.0 else 1.0, 0.2)
+
+
+## カメラからの距離で、影と形の細かさを切り替える。EnemyDirector が順番に呼ぶ。ボスには使わない。
+func set_distance(distance: float) -> void:
+	var casts := distance < (SHADOW_RANGE.y if _casts else SHADOW_RANGE.x)
+	var fine := distance < (DETAIL_RANGE.y if _fine else DETAIL_RANGE.x)
+	if casts == _casts and fine == _fine:
+		return
+	if _meshes.is_empty():
+		for node: Node in _anim.find_children("*", "MeshInstance3D", true, false):
+			if (node as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+				_meshes.append(node as MeshInstance3D)
+	_casts = casts
+	_fine = fine
+	for mesh: MeshInstance3D in _meshes:
+		if is_instance_valid(mesh):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts \
+					else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mesh.lod_bias = 1.0 if fine else FAR_DETAIL
 
 
 ## 使わない部品は、隠すより消すほうが軽い。

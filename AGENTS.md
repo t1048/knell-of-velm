@@ -177,6 +177,10 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 敵の視界（14 m・110 度）は、胸壁と瓦礫では切れず、口の向こうや上の階も見る。隣の部屋の敵が戦いに加わったら、向きか位置で切る。見通す点の数は計算で出せる（手本 `docs/screenshots/wld12/scripts/probe.gd.txt` の `cross`）。
 - 確認の外側の時間制限（`timeout`）に、ロックの待ちを含めない。待っている間に自分で打ち切り、記録が空になる。
 
+- 影つきの `OmniLight3D` は 6 面を描き直す。部屋ごとに 1 束の部品は、少し触れるだけで部屋いっぱい数えられ、提灯 1 つで三角形が約 20 万増えた。床と屋根は `FireLight.SHELL_LAYER` に置いて外す。
+- 止めた敵の前で三角形を数えると、灯の影が使い回されて少なく出ることがある。毎コマ少し動かして数える（手本 `docs/screenshots/wld10/scripts/view.txt` の `live`）。
+- 色の測定は、流れる雲の影で L* が 6 ほど揺れる。材質の `cloud_shade` を 0 にした値も並べる。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

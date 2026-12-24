@@ -11,6 +11,7 @@ const Ground := preload("res://tools/world/level_ground.gd")
 const Town := preload("res://tools/world/level_town.gd")
 const KIT := "res://assets/world/shared/kit.tres"
 const SMALL: Array[String] = ["parapet_2", "rubble_2", "read_slab", "chain_4"]  ## 高さが低く、遠くでは描かない部品
+const SHELL: Array[String] = ["floor_2", "floor_4", "roof_4", "roof_ridge_4", "canal_4", "vault_4"]  ## 提灯と灯鐘の影に描かない部品（FireLight.SHELL_LAYER）
 const SMALL_HEIGHT := 1.5  ## これより低い部品も小物とみなす m（床は除く）
 const LIMIT_SECONDS := 100.0
 
@@ -84,7 +85,8 @@ func _build(path: String) -> bool:
 		if not room.faces.is_empty():
 			_add(geometry, looks, Town.make_faces(room, load(plan.kit if plan.kit != "" else KIT) as Material))
 		if not room.water.is_empty():
-			_add(geometry, looks, Town.make_water("Water", room.water, plan.sea_row["y"], load(plan.sea_row["shallow_material"]) as Material))
+			var look := "roofed_material" if room.roof.has_volume() and plan.sea_row.has("roofed_material") else "shallow_material"
+			_add(geometry, looks, Town.make_canal(plan, room, plan.sea_row["y"], load(plan.sea_row[look]) as Material))
 		if room.roof.has_volume():
 			_add(geometry, looks, _make_roof(room.roof))
 		for body: StaticBody3D in _make_bodies(room):
@@ -150,6 +152,8 @@ func _make_batch(plan: Plan, room: Plan.Room, mesh_name: String) -> PartBatch:
 	# 限度は束の真ん中からの距離なので、部屋の大きさの半分を足す。
 	var small := part in SMALL or not part.begins_with("floor") and mesh.get_aabb().size.y < SMALL_HEIGHT
 	batch.visibility_range_end = (plan.draw.y if small else plan.draw.x) + room.box.size.length() / 2.0
+	if part in SHELL:
+		batch.layers = FireLight.SHELL_LAYER
 	if plan.parts[batch.get_meta(&"id")].get("flat", false):  # 床に薄く乗る物。影は見えない
 		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return batch

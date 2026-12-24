@@ -91,7 +91,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | `canals` | 水路の縁の段 `[[x0, z0], [x1, z1], 水の向き, 岸の高さ]`。2 m の倍数 |
 | `water` | 水面の四角 `[[x0, z0, x1, z1], …]`。高さと材質は、表の全体の `sea` |
 
-全体の `sea` = `{ "y", "rect", "keep", "material", "shallow_material" }`。街の外と建物の間に深い水を張る。地面に建つ部屋と、`keep`（境の通路）の中には張らない。
+全体の `sea` = `{ "y", "rect", "keep", "material", "shallow_material", "roofed_material" }`。街の外と建物の間に深い水を張る。`roofed_material` は、天井のある部屋の水（月の道を消したもの。書かなければ `shallow_material`）。地面に建つ部屋と、`keep`（境の通路）の中には張らない。
 
 - 瓦の坂の下の端は、つなぐ床より 0.2 m 低くすると、上の端が 3 列（12 m）でちょうど 3 m 上の床に合う（15 度）。
 - 階段の部品は、中まで詰まった形。上の階段の真下に、別の階段を重ねられない（列をずらす）。
@@ -136,6 +136,9 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 |---|---|
 | 空 | `a_shore_sky.tres` を写し、`Environment` の `sky` に入れる。`top`・`middle`・`horizon`・`low`（水平線の下。霧の色に近づける）・`cover`（雲の量）・`moon_energy`（0 で月なし） |
 | 海・浅瀬 | `ground` の `sea_material`・`shallow_material` に `sea.gdshader`・`shallow.gdshader` の材質。水の深さは `level_ground.gd` が頂点の UV2.x に焼く。地面を使わない水面で使うなら、UV2.x に深さ m を入れる |
+| 街の水路と深い水 | 手本は `b_town/`。水路は `canal.gdshader`（浅瀬に、提灯と灯鐘の照り返しを足したもの）、街の外は `sea.gdshader` を暗い色で。深さは `level_town.gd` が焼き、岸と壁の際だけ浅くして泡を出す。**浅い所は底が見える明るい青緑、落ちて死ぬ所は黒**で見分ける |
+| 道しるべの月の光 | 影なしの `SpotLight3D`。向きは月と同じ、目当てから 22 m。目当てが遠くから見えるように `distance_fade_begin` は 90 m（光までの距離で測るため、60 m では手前で消えた） |
+| 灯の影に描かない部品 | 床・屋根・水路の縁・丸天井は `FireLight.SHELL_LAYER` に置かれる（`build_level.gd` の `SHELL`）。影つきの灯を足すときは、`shadow_caster_mask` からこの層を外す。外さないと、灯 1 つで三角形が 20 万増える |
 | 霧の層 | `Lights/Mist` の下に `MistSheet`。立てた板は人の行けない所（海・谷）、`flat` の板は低い地面の 0.3〜0.4 m 上。`optional` は画質「低」で消える |
 | 床と砂 | 区域の材質の `floor_tone`・`sand_tone`・`puddle`・`cloud_shade`・`water_y`（砂がこの高さの近くだけ濡れて照る）。書かなければ、前と同じ見た目 |
 | 月だまり | `MoonPool`（影なしの `SpotLight3D`）。眠る灯鐘へ、月の向きから当てる |

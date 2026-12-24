@@ -13,6 +13,11 @@ const ROOF_KEYS: Array[String] = ["rows", "edge", "edge_back", "left", "right", 
 const SLAB_KEYS: Array[String] = ["under", "surface", "floor", "thick", "salt", "wet"]
 const ENDS: Dictionary[String, int] = {"ashlar": 0, "plaster": 4, "plank": 6}  ## 妻の壁の材質（kit.gdshader の層）
 const FAR := 420.0
+const DEEP := 4.0  ## 街の外の水の深さ m
+const CANAL_DEPTH := 0.3  ## 水路・長屋・水門の前の水の深さ m
+const EDGE_DEPTH := 0.035  ## 縁に焼く深さ。寄せ波の泡が出る
+const LEDGE := 0.5  ## canal_4 の下の段の幅 m。ここまで水が隠れる
+const LAP := 0.6  ## 縁から、元の深さになるまで m
 
 
 # --- 家と屋根 ---
@@ -138,6 +143,7 @@ static func put_canal(plan: Plan, room: Plan.Room, y: float, row: Array, look: D
 	var way := (to - from).normalized()
 	var left := from.distance_to(to)
 	var up: float = row[3] if row.size() > 3 else 0.0
+	room.ledges.append(Rect2(from, Vector2.ZERO).expand(to))
 	var at := 0.0
 	while left - at > 0.5:
 		var length := minf(TILE, left - at)
@@ -181,16 +187,83 @@ static func make_faces(room: Plan.Room, kit: Material) -> MeshInstance3D:
 
 # --- 水面 ---
 
-## 部屋の water の四角。高さは表の sea.y。
+## 深い水の四角。頂点の UV2.x に水の深さ m を焼く（water.gdshaderinc）。
 static func make_water(name: String, rects: Array[Rect2], y: float, material: Material) -> MeshInstance3D:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for r: Rect2 in rects:
-		for corner: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, r.position, r.end, Vector2(r.position.x, r.end.y)]:
-			tool.set_normal(Vector3.UP)
-			tool.set_tangent(Plane(1, 0, 0, 1))
-			tool.set_uv(corner / 4.0)
-			tool.add_vertex(Vector3(corner.x, y, corner.y))
+		_put_water(tool, r, y, [DEEP, DEEP, DEEP, DEEP])
+	return _end_water(tool, name, material)
+
+
+## 部屋の water の四角。2 m のます目ごとに、岸か壁に沿った所だけを浅く焼く（縁に泡の筋が寄せる）。隣の水とは切れ目なく続く。
+static func make_canal(plan: Plan, room: Plan.Room, y: float, material: Material) -> MeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for r: Rect2 in room.water:
+		for i: int in range(int(r.position.x) / 2, int(r.end.x) / 2):
+			for j: int in range(int(r.position.y) / 2, int(r.end.y) / 2):
+				_put_canal_cell(tool, plan, Vector2(i * 2, j * 2), y)
+	return _end_water(tool, "Water", material)
+
+
+static func _put_canal_cell(tool: SurfaceTool, plan: Plan, corner: Vector2, y: float) -> void:
+	var dry: Array[Vector2] = []  ## 乾いた隣の向き
+	for x: int in [-1, 0, 1]:
+		for z: int in [-1, 0, 1]:
+			if not _is_wet(plan, corner + Vector2.ONE + Vector2(x, z) * 2.0):
+				dry.append(Vector2(x, z))
+	# 角の隣は、両側が水のとき（岸の出っ張った角）だけ効く
+	dry = dry.filter(func(side: Vector2) -> bool:
+		return side.x * side.y == 0.0 or not (dry.has(Vector2(side.x, 0.0)) or dry.has(Vector2(0.0, side.y))))
+	var ledge_of: Dictionary[Vector2, float] = {}
+	var cuts: Array[PackedFloat32Array] = [[0.0, 2.0], [0.0, 2.0]]
+	for side: Vector2 in dry:
+		ledge_of[side] = LEDGE if _has_ledge(plan, corner + Vector2.ONE + side) else 0.0
+		for axis: int in 2:
+			if side[axis] != 0.0:
+				for gap: float in [ledge_of[side], ledge_of[side] + LAP]:
+					var cut := gap if side[axis] < 0.0 else 2.0 - gap
+					if not cuts[axis].has(cut):
+						cuts[axis].append(cut)
+	cuts[0].sort()
+	cuts[1].sort()
+	var depth := func(at: Vector2) -> float:
+		var least := 1.0
+		for side: Vector2 in dry:
+			var gap := Vector2(at.x if side.x < 0.0 else 2.0 - at.x, at.y if side.y < 0.0 else 2.0 - at.y)
+			var from_edge := maxf(gap.x if side.x != 0.0 else 0.0, gap.y if side.y != 0.0 else 0.0)
+			least = minf(least, clampf((from_edge - ledge_of[side]) / LAP, 0.0, 1.0))
+		return lerpf(EDGE_DEPTH, CANAL_DEPTH, least)
+	for i: int in cuts[0].size() - 1:
+		for j: int in cuts[1].size() - 1:
+			var low := Vector2(cuts[0][i], cuts[1][j])
+			var high := Vector2(cuts[0][i + 1], cuts[1][j + 1])
+			_put_water(tool, Rect2(corner + low, high - low), y,
+					[depth.call(low), depth.call(Vector2(high.x, low.y)), depth.call(high), depth.call(Vector2(low.x, high.y))])
+
+
+static func _is_wet(plan: Plan, at: Vector2) -> bool:
+	return plan.rooms.any(func(room: Plan.Room) -> bool:
+		return room.water.any(func(r: Rect2) -> bool: return r.has_point(at)))
+
+
+## その縁に、水の上へ出た段（canal_4 の下の段）があるか。
+static func _has_ledge(plan: Plan, at: Vector2) -> bool:
+	return plan.rooms.any(func(room: Plan.Room) -> bool:
+		return room.ledges.any(func(r: Rect2) -> bool: return r.grow(0.1).has_point(at)))
+
+
+## 四角 1 枚。depths は、北西・北東・南東・南西の角の水の深さ。
+static func _put_water(tool: SurfaceTool, r: Rect2, y: float, depths: Array[float]) -> void:
+	var corners: Array[Vector2] = [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	for index: int in [0, 1, 2, 0, 2, 3]:
+		tool.set_normal(Vector3.UP)
+		tool.set_uv2(Vector2(depths[index], 0.0))
+		tool.add_vertex(Vector3(corners[index].x, y, corners[index].y))
+
+
+static func _end_water(tool: SurfaceTool, name: String, material: Material) -> MeshInstance3D:
 	tool.index()
 	tool.set_material(material)
 	var node := MeshInstance3D.new()

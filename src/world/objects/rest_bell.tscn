@@ -41,6 +41,7 @@ visible = false
 light_color = Color(1, 0.7176471, 0.39607844, 1)
 light_energy = 2.4
 shadow_enabled = true
+shadow_caster_mask = 917503
 distance_fade_enabled = true
 distance_fade_begin = 45.0
 distance_fade_shadow = 28.0

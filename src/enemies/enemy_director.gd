@@ -31,6 +31,7 @@ func _physics_process(delta: float) -> void:
 	if not _enemies.is_empty():
 		_next = (_next + 1) % _enemies.size()
 		_update_rest(_enemies[_next])
+		update_look(_enemies[_next])
 
 
 func register(enemy: EnemyBase) -> void:
@@ -205,6 +206,13 @@ func _update_rest(enemy: EnemyBase) -> void:
 		var camera := enemy.get_viewport().get_camera_3d()
 		var shown := camera == null or camera.is_position_in_frustum(enemy.get_lock_point())
 		enemy.get_anim().set_sparse(not enemy.is_aggro() and (distance > SPARSE_RANGE or not shown))
+
+
+## 離れた敵は、影を落とさず、粗い形で描く（休んでいる敵も）。
+func update_look(enemy: EnemyBase) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera != null and is_instance_valid(enemy) and not enemy is BossBase:
+		enemy.get_looks().set_distance(enemy.global_position.distance_to(camera.global_position))
 
 
 func _is_walled(from: Vector3, to: Vector3, asker: EnemyBase) -> bool:
