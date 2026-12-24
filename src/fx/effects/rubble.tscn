@@ -23,8 +23,8 @@ shader_parameter/puff_gravity = -0.03
 [sub_resource type="ShaderMaterial" id="draw"]
 render_priority = 0
 shader = ExtResource("burst_draw")
-shader_parameter/tint = Color(0.62, 0.69, 0.7, 1)
-shader_parameter/tint_end = Color(0.4, 0.48, 0.51, 1)
+shader_parameter/tint = Color(0.52, 0.67, 0.73, 1)
+shader_parameter/tint_end = Color(0.35, 0.48, 0.54, 1)
 shader_parameter/energy = 0.9
 shader_parameter/opacity = 0.5
 shader_parameter/puff_opacity = 0.42
