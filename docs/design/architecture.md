@@ -121,7 +121,7 @@ func set_paused(paused: bool) -> void       # PLAYING と PAUSED の間だけ
 func set_scripted(active: bool) -> void     # 会話・休息・演出の間は true。操作を止める
 func rest_at(bell_id: StringName) -> void    # RestBell が、鳴った瞬間に呼ぶ。8.2 の休息
 func finish_rest() -> void                  # 立たせて操作を戻す。画面 rest は閉じるだけでよく、呼ばなくてよい
-func travel_to(bell_id: StringName) -> void # 打ったことのある灯鐘だけ。開いている画面は、暗くなってから Game が閉じる
+func travel_to(bell_id: StringName) -> void # 打ったことのある灯鐘だけ。開いている画面は、暗くなってから Game が閉じる。着いた灯鐘が RestBell.greet で迎える
 func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめると同じ道。澄み水は満ち、着いたら保存する。await できる
 func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）
 func quit_game() -> void
@@ -310,7 +310,7 @@ signal active_ended(index: int)                              # 判定の終了�
 func setup(character_id: StringName) -> void
 func play_loop(clip: StringName, speed_scale: float = 1.0, blend: float = 0.15) -> void
 func play_action(move: MoveData, blend: float = 0.08) -> void
-func play_clip(clip: StringName, blend: float = 0.10, from: float = 0.0) -> void   # 技でない 1 回再生。from 秒から始められる
+func play_clip(clip: StringName, blend: float = 0.10) -> void     # 技でない 1 回再生
 func set_loop_phase(share: float) -> void                          # ループの位置を 0〜1 で決める（群れの動きをずらす）
 func set_upper_body(clip: StringName, weight: float) -> void      # ガードなどを上半身へ重ねる
 func play_upper_body(clip: StringName) -> void                     # 上半身へ 1 回だけ重ねる（飲む・持ち替え）。events も出る
@@ -574,6 +574,9 @@ func set_glyph_text(text: String) -> void
 
 class_name DialogueScreen extends UiScreen             # 画面 dialogue。params は name・lines・choices
 signal finished(result: StringName)                    # DONE・SKIPPED・選んだ物の ID。閉じてから 1 回だけ
+
+class_name LevelUpScreen extends UiScreen              # 画面 level_up。params は要らない。灯鐘の外（エダ）から開くときは、呼ぶ側が set_scripted で操作を止める
+signal finished()                                      # 閉じた
 ```
 
 | 画面 ID | 内容 | 開く側 |
@@ -582,7 +585,7 @@ signal finished(result: StringName)                    # DONE・SKIPPED・選ん
 | `slots` | セーブ 3 枠の選択・消去 | `title` |
 | `pause` | 所持品・能力・記録・設定・タイトルへ | 入力 `pause` |
 | `settings` | 画面・音・操作・割り当て | `title`、`pause` |
-| `rest` | 灯鐘のメニュー（休む・レベルアップ・移動） | `Game.rest_at` |
+| `rest` | 灯鐘のメニュー（レベルアップ・移動・立つ） | `Game.rest_at` |
 | `level_up` | 能力の強化 | `rest`、エダ |
 | `travel` | 灯鐘どうしの移動 | `rest` |
 | `shop` | 売買 | トルク |
@@ -678,6 +681,7 @@ func get_attack_power(weapon_id: StringName, plus: int = 0) -> float   # plus = 
 func get_art_power(art_id: StringName) -> float        # 共鳴の倍率を掛けた威力
 func get_resonance_gain() -> float                     # 得るゲージに掛ける倍率
 func get_derived(raise: int = -1) -> Dictionary[StringName, float]     # health・stamina・poise・attack・art・parry_gain。raise の能力を 1 上げた後の値も出せる
+func preview_derived(steps: Dictionary[Defs.Stat, int]) -> Dictionary[StringName, float]   # 能力をまとめて上げた後の値
 func get_echoes() -> int
 func add_echoes(amount: int) -> void
 func spend_echoes(amount: int) -> bool
@@ -764,6 +768,9 @@ func get_sky() -> LevelSky                             # blend_to(environment, �
 class_name RestBell extends Interactable               # 灯鐘
 @export var bell_id: StringName
 func get_spawn() -> Transform3D
+static func find(level: LevelRoot, id: StringName) -> RestBell   # 無ければ null
+func get_view() -> RestView                            # 休む間のカメラの位置。CameraRig.set_override へ渡す
+func greet() -> void                                   # 渡って着いたとき、小さく鳴る
 
 class_name TollBell extends Interactable               # 打ち直す三つの鐘。2 度目からは鳴るだけ
 @export var flag_id: StringName                        # &"a.bell.rung" など
