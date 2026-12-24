@@ -14,6 +14,7 @@ from kov import anim, pose  # noqa: E402
 ID = next((a.split("=")[1] for a in sys.argv if a.startswith("--character=")), "player")
 if ID != "player":
     anim.HELD[:] = getattr(import_module(ID + "_model"), "HELD", [])          # 剣と盾の端の点検
+SWORD = anim.HELD[0] if anim.HELD else None
 rig, _ = import_module(ID + "_model").build_parts()
 sway = anim.Sway(rig)
 
@@ -49,6 +50,8 @@ for clip in make(names) if names and make.__code__.co_argcount else make():
     if names and clip.name not in names:
         continue
     s = pose.Solver(rig)
+    if ID == "player":                          # 大鉈は幅が広く、刃の角が床に近い
+        anim.HELD[0] = ("WeaponR", "刃の角", [(0, 1.00, .178), (0, .95, -.06)]) if clip.name.startswith("cleaver") else SWORD
     Gs, rep = anim.build(rig, clip, s, sway)
     print(anim.summary(rig, clip, Gs, rep))
     if BOARD:

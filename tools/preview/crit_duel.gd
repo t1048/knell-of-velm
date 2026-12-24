@@ -20,7 +20,7 @@ func run(preview: Preview) -> void:
 	visual.rotation_degrees.y = 180.0
 	_hero.add_child(visual)
 	visual.add_child((load("res://assets/characters/player/player.glb") as PackedScene).instantiate())
-	_p.hold(visual, &"WeaponR", "res://assets/characters/weapons/keeper_sword.glb")
+	_p.hold(visual, &"WeaponR", "res://assets/characters/weapons/%s.glb" % _p.arm)
 	_p.hold(visual, &"WeaponL", "res://assets/characters/weapons/keeper_shield.glb")
 	var clips: Dictionary = _p.info["clips"]
 	if clips.has("crit_victim_front"):

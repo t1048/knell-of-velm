@@ -138,7 +138,10 @@ def elbows(m, clip, t, S, grain=12):
         os.makedirs(CACHE, exist_ok=True)
         tmp = f"{path[:-4]}_{os.getpid()}.npy"
         np.save(tmp, ab)
-        os.replace(tmp, path)
+        try:
+            os.replace(tmp, path)
+        except PermissionError:                     # 並行して走る別のクリップが、同じ中身を先に書いている (連撃は前の技も計算する)
+            os.remove(tmp)
     ab, c, poles = pchip(T, ab, t), clip.sample(t), []
     for i in range(len(t)):
         v = {k: x[i] for k, x in c.items()}

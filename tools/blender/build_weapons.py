@@ -1,5 +1,5 @@
 """武器と盾の glb を作る。
-blender --background --python tools/blender/build_weapons.py -- [--bake 1024] [--look] [名前 ...]
+blender --background --python tools/blender/build_weapons.py -- [--bake 1024] [--look] [--shots フォルダ] [名前 ...]
 """
 import os
 import sys
@@ -17,6 +17,7 @@ OUT = os.path.join(ROOT, "assets", "characters", "weapons")
 VIAL_OUT = os.path.join(ROOT, "assets", "characters", "player")      # 回復で手に持つ瓶は主人公だけの物
 SHOTS = os.path.join(ROOT, "docs", "screenshots", "a0")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+SHOTS = SHOTS if "--shots" not in ARGS else os.path.join(ROOT, "docs", "screenshots", ARGS[ARGS.index("--shots") + 1])
 SIZE = int(ARGS[ARGS.index("--bake") + 1]) if "--bake" in ARGS else 1024
 
 
@@ -25,7 +26,7 @@ def shield_side():
     return float(np.sign(np.dot(r["WeaponL"].R[:, 0], r.hand["Left"]["along"])))
 
 
-ITEMS = {"keeper_sword": lambda: W.keeper_sword(), "keeper_shield": lambda: W.keeper_shield(shield_side()), "clear_vial": lambda: W.clear_vial()}
+ITEMS = {"keeper_sword": lambda: W.keeper_sword(), "cleaver": lambda: W.cleaver(), "keeper_shield": lambda: W.keeper_shield(shield_side()), "clear_vial": lambda: W.clear_vial()}
 names = [a for a in ARGS if a in ITEMS] or list(ITEMS)
 for name in names:
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -39,9 +40,10 @@ for name in names:
         materials.bake(ob, SIZE, 12, os.path.join(HERE, "_tmp", "bake"), name)
         export.glb(os.path.join(VIAL_OUT if name == "clear_vial" else OUT, name + ".glb"), [ob])
     st = render.stage(floor=False)
-    c = (0, 0, .40) if "sword" in name else (0, -.05, 0)
-    d = 3.0 if "sword" in name else 2.4
+    long = name in ("keeper_sword", "cleaver")
+    c = (0, 0, .40) if long else (0, -.05, 0)
+    d = 3.0 if long else 2.4
     big = [render.shot(st, a, 8, c, d, (420, 620)) for a in (0, 60, 90, 180)]
-    if "sword" in name:
+    if long:
         big = [render.shot(st, 90, 5, c, d, (420, 620)), render.shot(st, 60, 5, c, d, (420, 620)), render.shot(st, 75, 12, (0, 0, 0), .95, (420, 620)), render.shot(st, 20, -20, (0, 0, -.03), .8, (420, 620))]
     render.contact(big, 4, os.path.join(SHOTS, f"weapon_{name}.png"))

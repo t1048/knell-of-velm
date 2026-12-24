@@ -244,6 +244,72 @@
         0.28
       ]
     },
+    "cleaver_light_1": {
+      "length": 1.3,
+      "loop": false,
+      "active": [
+        0.5,
+        0.66
+      ],
+      "lunge": [
+        0.4,
+        0.66,
+        0.7
+      ]
+    },
+    "cleaver_light_2": {
+      "length": 1.35,
+      "loop": false,
+      "active": [
+        0.48,
+        0.64
+      ],
+      "lunge": [
+        0.38,
+        0.64,
+        0.8
+      ]
+    },
+    "cleaver_heavy": {
+      "length": 1.75,
+      "loop": false,
+      "active": [
+        0.85,
+        1.03
+      ],
+      "lunge": [
+        0.75,
+        1.03,
+        1.0
+      ],
+      "hold_at": 0.638
+    },
+    "cleaver_run": {
+      "length": 1.4,
+      "loop": false,
+      "active": [
+        0.52,
+        0.7
+      ],
+      "lunge": [
+        0.42,
+        0.7,
+        1.8
+      ]
+    },
+    "cleaver_dodge": {
+      "length": 1.15,
+      "loop": false,
+      "active": [
+        0.38,
+        0.52
+      ],
+      "lunge": [
+        0.28,
+        0.52,
+        1.0
+      ]
+    },
     "hit_light": {
       "length": 0.45,
       "loop": false
