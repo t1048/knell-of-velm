@@ -321,7 +321,7 @@ def cloak(rig, mat, inner_mat, top_z=1.425, hem_z=0.27, width=0.40, depth=0.25, 
     for i, c in enumerate(cs):
         pts = [surf(np.array(c), np.array(v), 0) for v in sv]
         ch = f"{name}{'ABCDEFG'[i]}_"
-        rig.add_chain(ch, parent, pts, z=np.array([np.sin(c * 1.7), np.cos(c * 1.7), 0]), **(phys or dict(stiff=8.0, damp=5.0, grav=9.0, r=.035, inertia=.22, limit=68, fold=36, behind=1)))
+        rig.add_chain(ch, parent, pts, z=np.array([np.sin(c * 1.7), np.cos(c * 1.7), 0]), **(phys or dict(stiff=8.0, damp=5.0, grav=14.0, r=.035, inertia=.22, limit=68, fold=36, behind=1)))
         chains.append(ch)
     S, V = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(0, 1, nv) ** .92, indexing="xy")
     P = surf(S, V)

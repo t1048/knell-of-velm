@@ -9,17 +9,27 @@ FPS = 30
 class Clip:
     """channels: 指示の名前 -> [(時刻, 値), ...] か、時刻の配列を受けて値を返す関数。
     loop なら最後のコマ = 最初のコマ。speed は「その場で走る」クリップの移動速度 (風と台帳に使う)。
+    heading は進む向き (度。0 = 前、90 = 左、-90 = 右、180 = 後ろ)。wind は布が受ける風 (m/s)。無ければ speed から決める。
+    drag は、体の移動から布が受ける引きずりの倍率 (短い跳びで裾が上がりすぎるときに下げる)。gust は、はためきの強さ。
     events はゲームへ渡す時刻 (攻撃の判定など)。
     root の移動は、足を床に固定する計算と布の慣性にだけ使い、書き出すときに取り除く
     (体を進めるのはゲームのコード。architecture.md 12.2)。"""
 
-    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note=""):
+    def __init__(self, name, length, channels, loop=False, speed=0.0, events=None, note="", heading=0.0, wind=None, drag=1.0, gust=.9):
         self.name, self.length, self.ch, self.loop, self.speed = name, length, channels, loop, speed
-        self.events, self.note = events or {}, note
+        self.events, self.note, self.heading, self.drag, self.gust = events or {}, note, heading, drag, gust
+        self.dir = np.array([np.sin(np.radians(heading)), -np.cos(np.radians(heading)), 0.0])
+        self.wind = -self.dir * speed * .36 if wind is None else np.asarray(wind, float)
 
     @property
     def frames(self):
-        return (int(round(self.length * FPS)) if self.loop else int(np.ceil(self.length * FPS - 1e-6))) + 1
+        return int(np.ceil(self.length * FPS - 1e-6)) + 1
+
+    @property
+    def fps(self):
+        """コマの間隔の逆数。長さが 1/30 秒で割り切れないクリップは、少し細かく刻んで長さを正確に合わせる。
+        Blender の中では 30 fps の整数コマに置き、書き出しの最後に時刻を直す (export.retime)。"""
+        return (self.frames - 1) / self.length
 
     def sample(self, t):
         t = np.asarray(t, float)
@@ -71,6 +81,8 @@ class Sway:
         self.cone0 = np.cos(np.radians(get("limit", 70)))[..., 0]       # 付け根の節が基準から振れてよい角度
         self.cone1 = np.cos(np.radians(get("fold", 42)))[..., 0]        # 節どうしの折れてよい角度
         self.behind = get("behind", 0)[..., 0] > 0                      # 親の骨から見て背中側に保つ
+        # 前の腰布は、同じ側の太ももと膝当てより前に保つ (布の節が裾にしか無く、当たりの形だけでは膝が突き抜けるため)
+        self.front = [(i, side) for i, c in enumerate(self.names) for side, tag in (("Left", "FL"), ("Right", "FR")) if c.startswith("Skirt" + tag)]
         self.par = [rig.chains[c]["parent"] for c in self.names]
         for i, c in enumerate(self.names):
             bs = [rig[b] for b in rig.chains[c]["bones"]]
@@ -86,6 +98,16 @@ class Sway:
         A, B, R = self._caps(rest_G)
         d = self._dist(self.rest[:, 1:], A, B)[0]
         self.capr = np.minimum(R[None, None] + self.r[..., None], d - .002)     # 基準で触れている所は、その距離を保つ
+
+        self.thigh_r = [np.minimum(.125, self._over_thigh(rest_G, s, self.rest[i, 1:])[0] - .002) for i, s in self.front]
+
+    @staticmethod
+    def _over_thigh(G, side, x):
+        """太ももの軸を通る面から、点 x がどれだけ前へ出ているか。返り値 (距離, 面の向き)。"""
+        a, b = G[side + "UpperLeg"][1], G[side + "LowerLeg"][1]
+        lat = G["Hips"][0][:, 0]
+        n = norm(np.cross(b - a, lat))              # 太もも x 左右の軸 = 前向き
+        return (x - a) @ n, n
 
     def _caps(self, G):
         A = np.array([G[a][1] + G[a][0] @ np.array(o) for a, o, _, _, _ in CAPSULES])
@@ -105,7 +127,7 @@ class Sway:
         H = np.stack([self.rig[p].head for p in self.par])
         return np.einsum("cij,ckj->cki", D, self.rest - H[:, None]) + P[:, None], D
 
-    def run(self, frames, wind=0.0, loop=False, warm=30):
+    def run(self, frames, wind=(0, 0, 0), loop=False, warm=30, fps=FPS, drag=1.0, gust=.9):
         """frames: G の並び。返り値は節点の位置 (コマ, 列, 節, 3)。"""
         n = len(frames)
         if loop:
@@ -116,32 +138,36 @@ class Sway:
         caps = [self._caps(g)[:2] for g in seq]
         roots = [g["Root"][1] for g in seq]
         H = np.stack([self.rig[p].head for p in self.par])
+        plane = [[self._over_thigh(g, s, np.zeros(3)) for _, s in self.front] for g in seq]     # (−面の位置, 面の向き)
+        hips = [(g["Hips"][1], g["Hips"][0]) for g in seq]
         ymin = (self.rest[..., 1] - H[:, None, 1]) * .45
         x = tg[0][0].copy()
         prev = x.copy()
-        dt = 1 / FPS / self.sub
+        dt = 1 / fps / self.sub
         out = [x.copy()]
-        W = np.array([0, wind, 0.0])
+        W = np.asarray(wind, float)
+        flap = float(np.linalg.norm(W)) * gust
         for f in range(1, len(seq)):
             for s in range(self.sub):
                 k = (s + 1) / self.sub
                 q = tg[f - 1][0] * (1 - k) + tg[f][0] * k
                 D = tg[f - 1][1] * (1 - k) + tg[f][1] * k
-                sh = (roots[f] - roots[f - 1]) / self.sub * (1 - self.inertia[..., None])
+                sh = (roots[f] - roots[f - 1]) / self.sub * (1 - drag * self.inertia[..., None])
                 x, prev = x + sh, prev + sh
                 v = (x - prev) / dt
                 g = -UP - np.einsum("cij,j->ci", D, -UP)
                 acc = self.stiff[..., None] * (q - x) * 2.2 + self.grav[..., None] * g[:, None] + self.damp[..., None] * (W - v)
-                if wind:                                    # 布のはためき
-                    tt = (f + k) / FPS
+                if flap > 0:                                  # 布のはためき
+                    tt = (f + k) / fps
                     ph = np.arange(len(self.names))[:, None] * 1.7 - np.arange(self.n + 1)[None] * 1.1
-                    w0 = 2 * np.pi * 2 / ((n - 1) / FPS)    # ループ 1 回で 2 回波打つ (つなぎ目が合う)
-                    acc = acc + (np.sin(w0 * tt + ph) * wind * .9)[..., None] * np.array([.5, .8, .5])
+                    w0 = 2 * np.pi * 2 / ((n - 1) / fps)    # ループ 1 回で 2 回波打つ (つなぎ目が合う)
+                    acc = acc + (np.sin(w0 * tt + ph) * flap)[..., None] * np.array([.5, .8, .5])
                 new = x + v * dt + acc * dt * dt
                 prev = x
                 new[:, 0] = q[:, 0]
                 A = caps[f - 1][0] * (1 - k) + caps[f][0] * k
                 B = caps[f - 1][1] * (1 - k) + caps[f][1] * k
+                roof = max(A[:, 2].max(), B[:, 2].max()) + .12        # 体のいちばん高い所
                 for _ in range(2):
                     for (i, j), d0 in zip(self.pairs, self.pd):
                         dv = new[j, 1:] - new[i, 1:]
@@ -155,16 +181,28 @@ class Sway:
                     new[:, 1:] += (vec / np.maximum(d, 1e-6)[..., None] * pen[..., None]).sum(-2)
                     new[..., 2] = np.maximum(new[..., 2], .02)
                     head = q[:, 0] - np.einsum("cij,cj->ci", D, self.rest[:, 0] - H)
-                    loc = np.einsum("cji,ckj->cki", D, new - head[:, None])
-                    push = np.maximum(ymin - loc[..., 1], 0) * self.behind[:, None]
-                    new += push[..., None] * D[:, None, :, 1]
+                    # 背中側の向き。前かがみの間は半分だけ水平へ寄せ、布が背中から離れて垂れられるようにする
+                    flat = norm(D[:, :, 1] * [1, 1, 0])
+                    w = .5 * smoothstep(-.1, .35, D[:, 2, 2])[:, None]
+                    bk = norm(flat * w + D[:, :, 1] * (1 - w))
+                    push = np.maximum(ymin - np.einsum("ckj,cj->ck", new - head[:, None], bk), 0) * self.behind[:, None]
+                    new += push[..., None] * bk[:, None]
+                    # 腰より下は、尻より後ろに保つ
+                    hp, hb = hips[f - 1][0] * (1 - k) + hips[f][0] * k, hips[f - 1][1] * (1 - k) + hips[f][1] * k
+                    if hb[2, 2] > .3:
+                        below = np.clip((.20 - (new[..., 2] - hp[2])) / .20, 0, 1)
+                        push = np.maximum(.150 * below - (new - hp) @ norm(hb[:, 1]), 0) * self.behind[:, None] * (below > 0)
+                        new += push[..., None] * norm(hb[:, 1])
+                    for (i, _), r0, (d0, n0), (d1, n1) in zip(self.front, self.thigh_r, plane[f - 1], plane[f]):
+                        nn = norm(n0 * (1 - k) + n1 * k)
+                        new[i, 1:] += np.maximum(r0 - (new[i, 1:] @ nn + d0 * (1 - k) + d1 * k), 0)[:, None] * nn
                     ref = norm(np.einsum("cij,cj->ci", D, self.rest[:, 1] - self.rest[:, 0]))
                     for j in range(self.n):
                         d = clamp_cone(norm(new[:, j + 1] - new[:, j]), ref, self.cone0 if j == 0 else self.cone1)
                         new[:, j + 1] = new[:, j] + d * self.len[:, j:j + 1]
                         ref = d
-                        # 裾は付け根より上へ行かない (体が逆さのときは、体に付いた形の高さまで許す)
-                        top = np.maximum(new[:, 0, 2], q[:, j + 1, 2])
+                        # 裾は付け根より上へ行かない (体が逆さのときは、体に付いた形の高さまで許すが、体のいちばん高い所は越えない)
+                        top = np.maximum(new[:, 0, 2], np.minimum(q[:, j + 1, 2], roof))
                         over = new[:, j + 1, 2] > top
                         if over.any():
                             new[over, j + 1, 2] = top[over]
@@ -213,13 +251,13 @@ def build(rig, clip, solver=None, sway=None):
     solver = solver or Solver(rig)
     solver.report = {}
     n = clip.frames
-    t = np.arange(n) / FPS
+    t = np.arange(n) / clip.fps
     if clip.loop:
         t[-1] = 0.0
     c = clip.sample(t)
     Gs = [solver.solve({k: v[i] for k, v in c.items()}) for i in range(n)]
     if sway is not None and sway.names:
-        X = sway.run(Gs, wind=clip.speed * .36, loop=clip.loop)
+        X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust)
         for g, x in zip(Gs, X):
             sway.apply(g, x)
     return Gs, dict(solver.report)
@@ -263,6 +301,10 @@ def write_action(arm, rig, clip, Gs):
     return act
 
 
+# 持ち物の端の点 (武器の骨の座標)。主人公の直剣と盾
+HELD = [("WeaponR", "剣先", [(0, .926, 0)]), ("WeaponL", "盾の縁", [(-.23, -.39, 0), (.23, -.39, 0), (0, .355, 0)])]
+
+
 def summary(rig, clip, Gs, rep):
     """1 クリップの数値の要約 (目安: 手首の曲げ 62 度以下・ひねり 100 度以下、滑り 0.05 m/s 以下、伸び切り 0)。"""
     y = [float(g["Hips"][1][1] - g["Root"][1][1]) for g in Gs]
@@ -275,6 +317,14 @@ def summary(rig, clip, Gs, rep):
             up[name] = round(max(d), 3)
     if up:
         out.append(f"  付け根より上に出た揺れ骨 {up}")
+    low = {}
+    for bone, name, pts in HELD:            # 持ち物が床へ刺さる深さ
+        b = rig[bone]
+        z = [min(float((g[bone][1] + g[bone][0] @ b.R @ np.array(q))[2]) for q in pts) for g in Gs]
+        if min(z) < -.005:
+            low[name] = f"{min(z) * 1000:.0f} mm (コマ {int(np.argmin(z))})"
+    if low:
+        out.append(f"  床より下 {low}")
     out.append("  " + ", ".join(f"{k} {v:.0f}" for k, v in rep.items() if v > .5))
     return "\n".join(out)
 
@@ -285,8 +335,7 @@ def slip(rig, clip, Gs):
     for s in ("Left", "Right"):
         p = np.array([g[s + "Toes"][1] for g in Gs])
         z = p[:, 2] - rig[s + "Toes"].head[2]
-        v = np.diff(p[:, :2], axis=0) * FPS
-        v[:, 1] -= clip.speed
+        v = np.diff(p[:, :2], axis=0) * clip.fps + clip.dir[:2] * clip.speed
         on = (z[1:] < .004) & (z[:-1] < .004)
         out[s] = (round(float(np.linalg.norm(v[on], axis=1).max()), 3) if on.any() else None, int(on.sum()))
     return out

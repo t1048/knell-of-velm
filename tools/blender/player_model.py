@@ -218,7 +218,7 @@ def cloths(rig):
         p0 = TORSO.at(th, .955, .030 if abs(th) < 90 else .012)
         fl = .055 if k == "a" else .07 if abs(th) < 90 else .035
         pts = [p0 + d * fl * f**.8 + UP * ((hem[k] - .955) * f) for f in (0, .5, 1)]
-        rig.add_chain(n, "Hips", pts, z=d, **ph)
+        rig.add_chain(n, "Hips", pts, z=d, **{**ph, **(dict(limit=95, fold=60) if k == "a" else {})})   # 前の 2 列は、上げた太ももに乗るので大きく振れてよい
     sv = [0, .5, 1]
     out.append(B.panel(rig, "indigo_trim", -33, 33, TORSO, .965, .43, ["SkirtFR_", "SkirtFL_"], [-20, 20], sv, .055, 2.5, 17, 11, .010, off=.030, point=.05).density(1.25))
     for s, n in ((1, "L"), (-1, "R")):

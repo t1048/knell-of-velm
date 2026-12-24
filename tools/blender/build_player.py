@@ -6,6 +6,7 @@ blender --background --python tools/blender/build_player.py -- [--look] [--bake 
   --bake N   焼く画像の大きさ (既定 2048)
   --reuse    前回の形と焼き込み (tools/blender/_tmp/player.blend) を使い、動きと書き出しだけやり直す
   --sheets [名前,...]  動きのコマ並びの画像も出す (名前を省くと全部)
+  --shots 名  確認画像を置くフォルダ docs/screenshots/<名>/ (既定 a0)
   --no-glb   glb を書き出さない (動きの下見)
 """
 import os
@@ -22,7 +23,6 @@ from kov import anim, export, materials, mesh, pose, render  # noqa: E402
 import player_clips  # noqa: E402
 import player_model  # noqa: E402
 
-SHOTS = os.path.join(ROOT, "docs", "screenshots", "a0")
 OUT = os.path.join(ROOT, "assets", "characters", "player")
 CACHE = os.path.join(HERE, "_tmp", "player.blend")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -30,6 +30,9 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 def opt(name, default):
     return type(default)(ARGS[ARGS.index(name) + 1]) if name in ARGS else default
+
+
+SHOTS = os.path.join(ROOT, "docs", "screenshots", opt("--shots", "a0"))
 
 
 def look(tag, only=None):
@@ -143,11 +146,12 @@ def main():
         Gs, rep = anim.build(rig, clip, solver, sway)
         anim.write_action(arm, rig, clip, Gs)
         print("CLIP", anim.summary(rig, clip, Gs, rep))
-        info[clip.name] = dict(length=clip.length, key_length=round((clip.frames - 1) / anim.FPS, 4), loop=clip.loop, **({"speed": clip.speed} if clip.speed else {}), **clip.events)
+        info[clip.name] = dict(length=clip.length, loop=clip.loop, **({"speed": clip.speed} if clip.speed else {}), **({"heading": clip.heading} if clip.heading else {}), **clip.events)
     arm.animation_data.action = bpy.data.actions[clips[0].name]
     lap("動き")
     if "--no-glb" not in ARGS:
         export.glb(os.path.join(OUT, "player.glb"), [arm, ob], animations=True)
+        export.retime(os.path.join(OUT, "player.glb"), {c.name: c.length for c in clips})
         sway_list = [dict(root=c["bones"][0], end=c["bones"][-1], limit=c.get("limit", 70)) for c in rig.chains.values()]
         json.dump(dict(character="player", clips=info, sway=sway_list), open(os.path.join(OUT, "player_clips.json"), "w", encoding="utf8"), ensure_ascii=False, indent=2)
         lap("書き出し")
@@ -157,7 +161,8 @@ def main():
         hold_weapons(arm)
         if only != ["hands"]:
             sheets(arm, clips, only)
-        hands(arm)
+        if only is None or "hands" in only:
+            hands(arm)
         lap("コマ並び")
 
 
