@@ -47,7 +47,7 @@ def at(ts, v, t, quat):
 
 class Clip:
     def __init__(self, an):
-        self.name, self.tr = an["name"], {}
+        self.name, self.tr = an["name"].replace("_loop_loop", "_loop"), {}       # export.retime を見る
         self.length = max(doc["accessors"][s["input"]]["max"][0] for s in an["samplers"])
         grid = np.append(np.arange(0, self.length - 1e-6, 1 / BAKE), self.length)
         for c in an["channels"]:
@@ -121,7 +121,7 @@ def stride_of(c):
     return np.array([np.sin(h), np.cos(h)]) * i["speed"] * c.length
 
 
-clips = {a["name"]: Clip(a) for a in doc["animations"]}
+clips = {c.name: c for c in map(Clip, doc["animations"])}
 bad = 0
 print("== data/moves との照合 ==")
 for name, c in clips.items():

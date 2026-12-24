@@ -2,6 +2,7 @@
 import numpy as np
 import player_attacks
 import player_reactions
+import player_rites
 from kov.anim import Clip
 from kov.clips import ground_dir, idle, keyed, locomotion, roll, roll_back, times, travelled, tuning
 
@@ -146,7 +147,8 @@ def backstep(length, distance, travel):
     return Clip("backstep", length, ch, heading=180.0, drag=.2, events={"distance": distance, "travel": travel})
 
 
-def build():
+def build(only=None):
+    """only に名前の並びを渡すと、そのクリップだけを返す。"""
     tm, pt = times("player"), tuning("player")
     c = tm["clips"]
     dodge = lambda n: (STANCE, c[n]["length"], pt["dodge_distance"], pt["dodge_travel"], n)
@@ -162,4 +164,12 @@ def build():
         backstep(c["backstep"]["length"], pt["backstep_distance"], pt["backstep_travel"]),
         sword_light_1(tm),
     ]
-    return out + player_attacks.build(tm, pt, STANCE, RUN, {k.name: k for k in out}) + player_reactions.build(tm, pt, STANCE)
+    want = lambda part: not only or set(only) & set(part.NAMES)       # 要らない組は作らない (手を留める計算が重い)
+    out += player_attacks.build(tm, pt, STANCE, RUN, {k.name: k for k in out}) if want(player_attacks) else []
+    out += player_reactions.build(tm, pt, STANCE) if want(player_reactions) else []
+    out += player_rites.build(tm, STANCE, only) if want(player_rites) else []
+    return [k for k in out if k.name in only] if only else out
+
+
+NAMES = ["idle", "walk_f", "run_f", "run_b", "run_l", "run_r", "sprint", "fall", "land", "dodge_f", "dodge_b", "dodge_l", "dodge_r", "backstep",
+         "sword_light_1", *player_attacks.NAMES, *player_reactions.NAMES, *player_rites.NAMES]          # 並行に計算する (kov/build.py)

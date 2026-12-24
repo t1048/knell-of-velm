@@ -51,6 +51,9 @@ def retime(path, lengths):
                 acc.append(dict(bufferView=len(views) - 1, componentType=5126, count=len(ts), type="SCALAR", min=[ts[0]], max=[ts[-1]]))
                 new[i] = len(acc) - 1
             s["input"] = new[i]
+    for an in doc["animations"]:            # Godot は取り込むとき、名前の終わりの _loop を 1 つ外す。外した後に決めた名前になるようにする
+        if an["name"].endswith("_loop"):
+            an["name"] += "_loop"
     blob += b"\0" * (-len(blob) % 4)
     doc["buffers"][0]["byteLength"] = len(blob)
     js = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode()

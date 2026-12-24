@@ -17,6 +17,8 @@ def show_vial(clip=None, t=0.0):
     for o in bpy.data.objects:
         if o.get("held") == "clear_vial":
             o.hide_render = not a <= t <= b
+        elif "held" in o:                       # 大鐘の綱は両手で引く。剣も盾も持たない
+            o.hide_render = bool(clip) and clip.events.get("weapons") is False
 
 
 def hands(job):

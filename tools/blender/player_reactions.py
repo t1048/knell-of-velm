@@ -292,3 +292,6 @@ def build(tm, pt, stance):
         crit_back(n("crit_back"), stance),
         drink(n("drink"), stance, pt["heal_at"]),
     ]
+
+
+NAMES = ["hit_light", "hit_heavy", "knockdown", "death", "crit_front", "crit_back", "drink"]

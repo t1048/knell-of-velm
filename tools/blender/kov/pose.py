@@ -25,6 +25,7 @@ DEFAULTS = dict(
     blade=(0, -1, 0),          # 剣の向き (胸から見て)
     edge=(0, 0, 0),            # 刃の向き。0 なら前腕から自然に決める
     shield=(0.4, -1, 0),       # 盾の面の向き (胸から見て)
+    gripL=(0, 0, 0),           # 左手で握る棒や綱の向き (親指の側。胸から見て)。長さ 1 で shield の代わりになり、0〜1 はその割合で混ぜる
     elbowR=(-0.5, 0.5, -1), elbowL=(0.6, 0.4, -1),  # 肘の向き (胸から見て)
     shrugR=(0, 0), shrugL=(0, 0),                   # 鎖骨の足し分 (上げ, 前へ) 度
     ground=(0,),               # 1 にすると、体のいちばん低い所が床に着くように腰を上下する
@@ -133,6 +134,15 @@ class Solver:
                 a0 = w.R[:, 0] * np.sign(np.dot(w.R[:, 0], ha.dir))
                 x = ortho(fore, n) * np.sign(np.dot(w.R[:, 0], ha.dir))
                 Rw = np.stack([x, np.cross(n, x), n], 1)
+                hold = min(1.0, float(np.linalg.norm(c["gripL"])))
+                if hold > 1e-3:         # 棒や綱を握る、盾を床に立てる: 握りの向きを守る。手首が曲がりすぎる分だけ前腕から離す
+                    a0 = Dc @ norm(np.asarray(c["gripL"], float))
+                    a = np.arccos(np.clip(np.dot(a0, fore), -1, 1))
+                    lim = np.clip(a, np.pi / 2 - WRIST, np.pi / 2 + WRIST)
+                    y = norm(fore * np.cos(lim) + ortho(a0, fore) * np.sin(lim)) if abs(lim - a) > 1e-3 else a0
+                    self.note("左の握りの向きの補正(度)", np.degrees(abs(lim - a)) * hold)
+                    x = ortho(fore, y) * np.sign(np.dot(w.R[:, 0], ha.dir))
+                    Rw = blend_rot(Rw, np.stack([x, y, np.cross(x, y)], 1), hold)
             Dw = Rw @ w.R.T
             wrist = C - Dw @ grip0
             el, wr, dist = two_bone(ps, wrist, ua.length, la.length, pole)

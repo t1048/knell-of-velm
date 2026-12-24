@@ -12,6 +12,7 @@ extends Node3D
 ##   --mode=lineup        色違い x 部品の一覧と、暗い所で主人公と並べた遠目の輪郭を撮る (looks のあるキャラクターだけ)
 ##   --mode=duel          致命の一撃を、主人公の実物と 2 体並べて撮る (crit_victim_* のあるキャラクターだけ)。--distance=1.1,0.9 で正面と背後の距離を変える
 ##   --mode=herd          6 体を、始まりと速さ (±10%) をずらして並べ、群れで同じ動きに見えないかを撮る (looks のあるキャラクターだけ)
+##   --mode=props         主人公の道具と演出のクリップを、実物の鐘・扉・梃子・綱と並べて撮る。--clips=rest,rope などで場面を選ぶ (player_props.gd)
 ##   --clips=walk_f,death  sheet で撮るクリップを選ぶ
 ##   --clean              描画の縮小をやめ、MSAA 4x にする (ギザギザが素材のせいか描画の設定のせいかを分ける)
 ##   --no-shadow          影を切る (細い部品のちらつきが、影のマップのせいかを分ける)
@@ -38,7 +39,7 @@ var _look_name: String = ""
 var _color: String = ""
 var _parts: PackedStringArray = []
 var _parts_set: bool = false
-var _only: PackedStringArray = []
+var only: PackedStringArray = []
 var distances: PackedFloat64Array = [1.1, 0.9]
 var info: Dictionary = {}
 var environment: Environment
@@ -67,7 +68,7 @@ func _ready() -> void:
 		elif arg.begins_with("--distance="):
 			distances = arg.get_slice("=", 1).split_floats(",")
 		elif arg.begins_with("--clips="):
-			_only = arg.get_slice("=", 1).split(",", false)
+			only = arg.get_slice("=", 1).split(",", false)
 		elif arg == "--no-shadow":
 			_shadow = false
 		elif arg == "--clean":
@@ -85,6 +86,8 @@ func _ready() -> void:
 		await _run_demo()
 	elif _mode == "duel":
 		await (load("res://tools/preview/crit_duel.gd") as GDScript).new().run(self)
+	elif _mode == "props":
+		await (load("res://tools/preview/player_props.gd") as GDScript).new().run(self)
 	elif _mode == "herd":
 		await (load("res://tools/preview/character_lineup.gd") as GDScript).new().herd(self)
 	elif _mode == "lineup":
@@ -290,6 +293,19 @@ func _extent_mm(values: PackedFloat32Array) -> float:
 	return snappedf((sorted[-1] - sorted[0]) * 1000.0, 0.1)
 
 
+func get_body() -> Node3D:
+	return _body
+
+
+func get_skeleton() -> Skeleton3D:
+	return _skeleton
+
+
+func show_weapons(shown: bool) -> void:
+	for holder: Node in _skeleton.find_children("*", "BoneAttachment3D", true, false):
+		(holder as BoneAttachment3D).visible = shown
+
+
 func get_model() -> Node:
 	return _visual.get_child(0)
 
@@ -357,7 +373,7 @@ func _run_sheets() -> void:
 	views.append(await shot(Vector2i(560, 560)))
 	save(views, 4, "godot_%s_close.png" % character)
 	for clip: String in _clips:
-		if not _only.is_empty() and not _only.has(clip):
+		if not only.is_empty() and not only.has(clip):
 			continue
 		var shots: Array[Image] = []
 		var length: float = _player.get_animation(clip).length

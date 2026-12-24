@@ -283,3 +283,6 @@ def build(tm, pt, stance, run, made):
         guard_break(c["guard_break"]["length"], stance),
         parry(c["parry"]["length"], stance, pt["parry_window"]),
     ]
+
+
+NAMES = ["sword_light_2", "sword_light_3", "sword_heavy", "sword_run", "sword_dodge", "guard_idle", "guard_hit", "guard_break", "parry"]
