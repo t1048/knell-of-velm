@@ -459,7 +459,7 @@
 | [design/characters.md](design/characters.md)・[design/animation.md](design/animation.md) | キャラクター制作の工程（形・骨格・敵を足す手順）・動きの作り方。体ごとの記録は [characters-notes.md](design/characters-notes.md)・[animation-notes.md](design/animation-notes.md) | CHR |
 | `design/world.md`（DOC-1） | マップと配置 | WLD・KIT |
 | `design/story.md`（DOC-2） | 会話・文言・結末 | NPC・UI・END |
-| `design/art.md`・`design/ui.md`（DOC-3） | 美術・画面 | KIT・UI・FX |
+| `design/art.md`・`design/ui.md`（DOC-3） | 美術・画面。部品と光の実測は [art-notes.md](design/art-notes.md) | KIT・UI・FX |
 | `design/audio.md`（DOC-4） | 曲と効果音 | AUD |
 | [test-report.md](test-report.md) | テスト観点と最新の結果 | 全員 |
 | [pm/README.md](pm/README.md)、[pm/decisions.md](pm/decisions.md) | 体制と決定ログ | PL・PM |

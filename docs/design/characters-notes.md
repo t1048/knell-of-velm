@@ -21,7 +21,7 @@
 - 形: 鐘形の兜（上の輪・いぼ・帯・閉じた面頬）、胸の割れた小鐘、真鍮の胸当て・肩当て・籠手・すね当て、黒い鉄の腰板、藍の袖と腰布、青緑の外套と肩の重ね布（背に割れた鐘と波の紋、裾に潮の白い線）。
 - 盾は鐘の輪郭、直剣は鍔と柄頭が鐘。物語の中心を、遠目でも分かる形で繰り返す。
 - 動き: 移動 9（`idle`・`walk_f`・`run_f`・`run_b`・`run_l`・`run_r`・`sprint`・`fall`・`land`）、回避 5（`dodge_f`・`dodge_b`・`dodge_l`・`dodge_r`・`backstep`）、直剣 6（`sword_light_1`〜`3`・`sword_heavy`・`sword_run`・`sword_dodge`）、防御 4（`guard_idle`・`guard_hit`・`guard_break`・`parry`）、被弾 4（`hit_light`・`hit_heavy`・`knockdown`・`death`）、致命 2（`crit_front`・`crit_back`）、回復 1（`drink`）、道具と演出 9（CHR-6: `strike_bell`・`kneel_loop`・`kneel_up`・`push`・`pickup`・`weapon_swap`・`art_shockwave`・`art_clear`・`ring_great_bell`）。大鉈 5（CHR-13: `cleaver_light_1`・`cleaver_light_2`・`cleaver_heavy`・`cleaver_run`・`cleaver_dodge`）、長槍 5（CHR-14: `spear_light_1`・`spear_light_2`・`spear_heavy`・`spear_run`・`spear_dodge`）、王の剣 1（`royal_heavy`）。計 51。
-- 外套の色（CHR-13、D-027）: `cloak`・`cloak_back`・`cowl` を線形で約 0.55 倍にした。裾の塩の線・背の紋・濡れたつや・兜と肩の真鍮・藍の布は前のまま。岸での見え方の表は art.md 11 章。
+- 外套の色（CHR-13、D-027）: `cloak`・`cloak_back`・`cowl` を線形で約 0.55 倍にした。裾の塩の線・背の紋・濡れたつや・兜と肩の真鍮・藍の布は前のまま。岸での見え方の表は art-notes.md 11 章。
 
 ### 10.1 大鉈 `cleaver`（CHR-13）
 
