@@ -373,7 +373,7 @@ func sample(time: float) -> float
 | `look` | 読む・話す・開かない扉。体は向くだけ | 向き終えた時 | — |
 
 - 種類を足すときは `interactions` に行を足し、クリップの `events` に `[秒, "use", 値]` を書く。
-- **物を動かすのは物の側。** `advance_use` の秒で表を引き、式は characters.md 5.2i のとおり。`end_use` の後と、扉のように手より先へ進む所からは、自分の `_physics_process` で動く。`end_use(false)` なら元へ戻す。
+- **物を動かすのは物の側。** `advance_use` の秒で表を引き、式は animation.md 8 章のとおり。`end_use` の後と、扉のように手より先へ進む所からは、自分の `_physics_process` で動く。`end_use(false)` なら元へ戻す。
 - 動くメッシュは `physics_interpolation_mode` を OFF にする。主人公の手は補間されないので、そのままでは物だけ 1 刻み遅れて見える。`PropTrack.find` は `_ready` で呼ぶ（区域は裏のスレッドで組むため）。
 - 読む・話す画面を開くときは、`interact` の中で `Game.set_scripted(true)`、閉じたら `false`。
 - `interact` の中で自分を消してよい。
@@ -1115,7 +1115,7 @@ func get_enemy_tuning() -> EnemyTuning                                     # dat
 
 ## 12. 骨格とアニメーションの約束
 
-制作の手順は `docs/design/characters.md`（A0 が書く）。ここは受け渡しの約束だけ。
+制作の手順は [characters.md](characters.md)（形・骨格・敵を足す手順）と [animation.md](animation.md)（動きの作り方）。ここは受け渡しの約束だけ。
 
 ### 12.1 骨
 

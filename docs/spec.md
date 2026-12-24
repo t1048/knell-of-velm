@@ -441,7 +441,7 @@
 | [design/architecture.md](design/architecture.md) | フォルダ、部品どうしの約束、レイヤー、入力、データ、セーブ、読み込み、骨とクリップ | 全員（自分の部品の節） |
 | [design/save.md](design/save.md) | 進行とセーブを呼ぶ側の約束、書く順、壊れた記録、抜け道の点検 | SAV・GAM・WLD・UI・BOS |
 | [design/combat.md](design/combat.md) | 戦闘の規則と数値、敵とボスの技、収支 | PLY・ENM・BOS・CAM・CHR・CORE-7 |
-| `design/characters.md`（A0 が作る） | キャラクター制作の工程 | CHR |
+| [design/characters.md](design/characters.md)・[design/animation.md](design/animation.md) | キャラクター制作の工程（形・骨格・敵を足す手順）・動きの作り方 | CHR |
 | `design/world.md`（DOC-1） | マップと配置 | WLD・KIT |
 | `design/story.md`（DOC-2） | 会話・文言・結末 | NPC・UI・END |
 | `design/art.md`・`design/ui.md`（DOC-3） | 美術・画面 | KIT・UI・FX |
