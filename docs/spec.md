@@ -335,11 +335,11 @@
 | WLD-2 | 区域の読み込みと境の通路 | A | src/world/level_loader*、region_gate* | CORE-6 | G | 済 |
 | KIT-1a | 材質と、共通の建物の部品 17（石壁・床・階段・柱・扉・丸天井） | B | tools/blender/world/、assets/world/ | DOC-3 | B | 済 |
 | KIT-1b | 共通の仕掛け・自然・遠景の部品 10（灯鐘・三つの鐘・霧の壁・昇降機・瓦礫・岩・遠景） | B | tools/blender/world/、assets/world/common/ | KIT-1a | B | 済 |
-| WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1b | G | 未 |
+| WLD-3 | 灯鐘・打ち直す三つの鐘・落下死・響き溜まり | A | src/world/objects/（灯鐘・溜まり） | SAV-1、WLD-2、PLY-3、KIT-1b | G | 進行中 |
 | WLD-4 | 拾い物・扉・近道・環境の領域 | A | src/world/objects/（拾い物・扉） | SAV-1、WLD-2、KIT-1b | G | 未 |
 | GAM-1 | 進行の流れ（開始・続き・死亡・復帰・休息・移動・ポーズ） | A | src/autoload/game.gd | SAV-2、WLD-3 | G | 未 |
 | CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 済 |
-| PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 進行中 |
+| PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 済 |
 | PLY-6 | 鐘技 2 種と共鳴ゲージ、広がる輪 `RingWave` | A | src/player/、src/bosses/ring_wave* | PLY-5 | G | 未 |
 | UI-2 | 画面の土台とテーマ・タイトル・セーブ枠 | A | src/ui/ | DOC-3、INP-1、SAV-2 | G | 済 |
 | UI-3 | 会話・碑文・確認・お知らせ・区域名（ボタンの絵の差し込み） | A | src/ui/message/ | UI-2、DOC-2 | G | 未 |
@@ -356,8 +356,8 @@
 | CHR-11 | NPC 3 人のモデル | B | tools/blender/、assets/characters/（eda・tolk・pilgrim） | CHR-5 | B | 未 |
 | CHR-12 | NPC のクリップ 6 | B | 同上 | CHR-11 | B | 未 |
 | NPC-1 | 会話の仕組みとエダ（レベルアップ） | A | src/npc/、data/text/dialogue.json | UI-3、UI-4、CHR-12 | G | 未 |
-| KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 進行中 |
-| WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 未 |
+| KIT-2 | 区域 A の背景部品（船着き場・墓標・舟・岸の小屋） | B | tools/blender/world/、assets/world/a_shore/ | KIT-1b | B | 済 |
+| WLD-5 | 区域 A の地形・衝突・ナビ | A | src/world/levels/a_shore/ | WLD-2、KIT-2 | G | 進行中 |
 | WLD-6 | 区域 A の配置（敵・拾い物・碑文の導入・エダ・ボス） | A | src/world/levels/a_shore/ | WLD-5、WLD-3、WLD-4、NPC-1、ENM-2、BOS-2 | G | 未 |
 | WLD-7 | 区域 A の光・霧・水 | B | src/world/levels/a_shore/、src/fx/water* | WLD-6 | G | 未 |
 | AUD-3 | 曲「タイトル」「岸」（3 本）、`music.json` の始まり | B | tools/audio/、assets/audio/music/ | AUD-2 | 音 | 進行中 |
