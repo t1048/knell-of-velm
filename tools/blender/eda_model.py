@@ -9,7 +9,7 @@ from kov.mathx import norm, ortho, pchip, smoothstep, bump, noise2, UP, FRONT, L
 from kov.mesh import Loft, join, sheet, thick, tube, revolve, dome, mirror, grid_at, lin
 from kov import body as B
 from kov.materials import cloth, leather, plain, wood
-from kov.posed import Rings, lattice, near, push, stand, unpose
+from kov.posed import Rings, at_bone, lattice, near, push, stand, unpose
 from kov.rig import Build, Rig
 
 thick = partial(thick, strip=.3)
@@ -53,7 +53,7 @@ EXTRA = {
     "eda_patch": weave((.055, .053, .050), (.168, .160, .146)),
     "eda_felt": weave((.040, .034, .028), (.125, .108, .090)),
     "eda_skin": (leather, dict(dark=(.150, .102, .076), light=(.360, .262, .204), stitch=False, rough=.70)),
-    "eda_shade": (leather, dict(dark=(.012, .009, .007), light=(.034, .025, .020), stitch=False, rough=.85)),
+    "eda_shade": (leather, dict(dark=(.024, .017, .013), light=(.068, .049, .038), stitch=False, rough=.85)),
     "eda_hair": (leather, dict(dark=(.170, .165, .155), light=(.400, .388, .360), stitch=False, wrap=.013, rough=.65)),
     "eda_cord": (leather, dict(dark=(.140, .118, .085), light=(.400, .350, .265), stitch=False, wrap=.008, rough=.85)),
     "eda_net": (plain, dict(color=(.330, .300, .240), rough=.95)),
@@ -123,7 +123,7 @@ def arms(rig):
     L = Loft([(0, fa.length * .52, .043, .041, .041), (.12, fa.length * .56, .041, .039, .039), (.8, fa.length * .93, .034, .032, .032), (1, fa.length * .985, .036, .034, .034)], el, fa.dir, FRONT)     # 毛糸の手首の覆い
     P = grid_at(L, np.arange(11) * 360 / 11, [0, .12, .4, .65, .8, 1], .002 * np.sin(np.arange(6) * 2.2)[:, None])
     c = thick(P, .004, "eda_scarf", True, flip=B._grid_flip(P), name="cuff").weight("LeftLowerArm")
-    left = [s, c, B.hand(rig, "eda_skin", finger_r=.0112), B.boot(rig, "eda_felt", "eda_wood", top=.17, width=.93, nu=10, rows=10)]
+    left = [s, c, B.hand(rig, "eda_skin", finger_r=.0112), B.boot(rig, "eda_felt", "eda_wood", top=.17, width=.93, nu=10, rows=10, cap=True)]
     return left + [mirror(p) for p in left]
 
 
@@ -195,7 +195,7 @@ def hood(rig):
     P = S.at(H, T, .006 * np.sin(T * 5 + np.radians(H) * 1.0))
     out.append(sheet(P, "eda_scarf", True, flip=B._grid_flip(P), name="scarf").weight(lambda V: (lambda k: {"Head": k, "Neck": 1 - k})(smoothstep(h[2] - .070, h[2] + .010, V[:, 2]))))
     ph = dict(stiff=12.0, damp=7.0, grav=9.0, r=.012, inertia=.2, limit=100, fold=55, follow=.6)
-    p0 = h + [.066, -.120, -.012]
+    p0 = h + [.058, -.112, -.046]
     pts = [p0, p0 + [.004, -.012, -.115], p0 + [.0, -.012, -.235]]
     rig.add_chain("Braid_", "Head", pts, **ph)
 
@@ -207,7 +207,7 @@ def hood(rig):
             return {"Head": top, name + "1": (1 - top) * (1 - low), name + "2": (1 - top) * low}
         return f
     t = lin(-.18, 2, 17)
-    out.append(braid(np.stack([np.interp(t, [-.18, 0, 1, 2], [x, *[p[i] for p in pts]]) for i, x in enumerate(p0 + [-.022, .060, .022])], 1), .0110, "eda_hair").weight(hang("Braid_", pts)))
+    out.append(braid(np.stack([np.interp(t, [-.18, 0, 1, 2], [x, *[p[i] for p in pts]]) for i, x in enumerate(p0 + [-.016, .062, .006])], 1), .0110, "eda_hair").weight(hang("Braid_", pts)))
     out.append(tube([pts[2] + UP * .024, pts[2] + UP * .010], .0115, "eda_cord", 6, up=FRONT, name="tie").weight("Braid_2"))
     for s, n, ln in ((1, "CordL_", .150), (-1, "CordR_", .175)):
         p0 = h + [s * .093, -.120, .062]
@@ -222,7 +222,7 @@ def hood(rig):
 
 # ---------------------------------------------------------------- 網と道具
 def net(rig, G):
-    """編みかけの網。両手のあいだで生まれ、膝に積もり、床へ流れて畳まれている。"""
+    """編みかけの網。左手 (目板) に掛かり、膝に積もり、床へ流れて畳まれている。"""
     rows, cols = 24, 13
     v, u = np.meshgrid(lin(0, 1, rows), lin(-1, 1, cols), indexing="ij")
     k = [0, .10, .20, .36, .50, .66, .80, .90, 1]
@@ -238,15 +238,18 @@ def net(rig, G):
 
     def w(V):
         d = ((V[:, None] - P.reshape(1, -1, 3))**2).sum(-1).argmin(1)
-        vv, uu = v.ravel()[d], u.ravel()[d]
+        vv = v.ravel()[d]
         hand, floor = smoothstep(.20, .03, vv), smoothstep(.60, .82, vv)
-        l = np.clip(uu * .8 + .5, 0, 1)
         leg = near(rig, G, {k: r for k, r in LEGS.items() if "Leg" in k}, 5)(V)
         s = sum(leg.values())
-        return {**{n: a / s * (1 - hand) * (1 - floor) for n, a in leg.items()}, "LeftHand": hand * l, "RightHand": hand * (1 - l), "Root": floor * (1 - hand)}
+        return {**{n: a / s * (1 - hand) * (1 - floor) for n, a in leg.items()}, "LeftHand": hand, "Root": floor * (1 - hand)}
     out = [unpose(rig, G, lattice(P, .0030, "eda_net"), w)]
     lead = tube(P[0], .0042, "eda_cord", 4, caps=False, up=UP, name="headrope")
     out.append(unpose(rig, G, lead, w))
+    a, b = at_bone(rig, G, "WeaponR", rig["WeaponR"].head + rig["WeaponR"].dir * .070), P[0, 3]          # 針の先から網の目へ渡る糸。両端だけを手に付けるので、手が離れてもまっすぐ伸びる
+    yarn = tube([a, b], .0026, "eda_net", 3, up=FRONT, caps=False, name="yarn")
+    ab = (b - a) / ((b - a) @ (b - a))
+    out.append(unpose(rig, G, yarn, lambda V: (lambda k: {"WeaponR": 1 - k, "LeftHand": k})(np.clip((V - a) @ ab, 0, 1))))
     foot = tube(P[-1] + UP * .003, .0052, "eda_cord", 4, up=UP, name="headrope")
     out.append(unpose(rig, G, foot, "Root"))
     for j in (1, 5, 9, 12):                                                  # 流木を削った浮き

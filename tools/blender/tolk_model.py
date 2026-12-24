@@ -186,7 +186,7 @@ def limbs(rig):
         return W
     keys = [(0, .112, .112, .124), (.16, .114, .114, .126), (.40, .104, .106, .108), (.54, .098, .100, .098), (.66, .094, .088, .104), (.74, .090, .084, .100), (.80, .062, .058, .066), (.86, .050, .050, .054)]
     P = B.limb_grid([hp + UP * .05, rig["LeftLowerLeg"].head, rig["LeftFoot"].head], keys, [0, .08, .17, .26, .34, .42, .49, .55, .61, .67, .72, .76, .80, .85], 12, disp=B.wrinkles(.014, [(.52, .10), (.70, .06), (.12, .1)], 5, 11))
-    leg = [sheet(P, "tolk_trousers", True, flip=B._grid_flip(P), name="trousers").weight(lw).tint(wet=.4), B.boot(rig, "tolk_boot", "tolk_boot", top=.235, width=1.34, nu=10, rows=10)]
+    leg = [sheet(P, "tolk_trousers", True, flip=B._grid_flip(P), name="trousers").weight(lw).tint(wet=.4), B.boot(rig, "tolk_boot", "tolk_trousers", top=.235, width=1.34, nu=10, rows=10, cap=True)]
     left, right = [arm, slv, hand] + leg, [mirror(p) for p in [arm, slv, hand] + leg]
     # 左の前腕: 火傷よけの巻き布。右の手首: 革の当て
     wr = [(0, la.length * .30, .071, .068, .065), (.5, la.length * .62, .061, .057, .054), (1, la.length * .93, .044, .040, .039)]

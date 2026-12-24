@@ -225,8 +225,9 @@ def trousers(rig, mat, r=0.086, seed=3, rows=20, sides=12):
     return sheet(P, mat, True, flip=_grid_flip(P), name="trousers").weight(w)
 
 
-def boot(rig, mat, sole_mat, plate_mat=None, top=0.34, width=1.0, nu=12, rows=12):
-    """左の靴。plate_mat を渡すと甲に重ね板を付ける。nu・rows は面の細かさ (通常敵は 8 と 9)。"""
+def boot(rig, mat, sole_mat, plate_mat=None, top=0.34, width=1.0, nu=12, rows=12, cap=False):
+    """左の靴。plate_mat を渡すと甲に重ね板を付ける。nu・rows は面の細かさ (通常敵は 8 と 9)。
+    cap=True で靴底の前後をふさぐ (近くで話す相手。ふさがないと、つま先の下に小さな穴が見える)。"""
     an, ball = rig["LeftFoot"].head, rig["LeftToes"].head
     tip = rig["LeftToes"].tail
     heel = np.array([an[0], an[1] + 0.058, 0.0])
@@ -245,6 +246,8 @@ def boot(rig, mat, sole_mat, plate_mat=None, top=0.34, width=1.0, nu=12, rows=12
     parts = [sheet(P, mat, True, flip=_grid_flip(P)).weight(foot_w)]
     # 靴底
     SL = grid_at(Loft([(t, h * s, x * W + .004, .004, .012, .012, 3.2) for t, h, x, f, b, c in ks], heel - ax * .002, ax, UP, LEFT), np.arange(min(10, nu)) * 360 / min(10, nu), lin(0, 8, 8))
+    if cap:
+        SL = np.concatenate([np.repeat(SL[:1].mean(1, keepdims=True), SL.shape[1], 1), SL, np.repeat(SL[-1:].mean(1, keepdims=True), SL.shape[1], 1)])
     parts.append(sheet(SL, sole_mat, True, flip=_grid_flip(SL)).weight(foot_w))
     # 筒
     sh = Loft([(0, .045, .040, .052, .050), (1, .085, .042, .050, .050), (2, .13, .041, .040, .050), (3, .22, .049, .044, .064), (4, top, .058, .050, .070)],

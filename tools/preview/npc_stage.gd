@@ -5,7 +5,8 @@ extends RefCounted
 ##   godot_npc_cast.png     主人公・民・エダ・トルク・巡礼の並び。明るい所の前と後ろ、暗い所、灯鐘のそば
 ##   godot_npc_far.png      遠目 (左 12 m、右 20 m)。上 = 暗い所、下 = 白黒の輪郭
 ##   godot_npc_living.png   生きている 2 人と巡礼を、暗い所と灯鐘のそばで近くから
-## --clips=pack,close,cast,living で選ぶ。
+##   godot_npc_idle_<ID>.png  待機のコマ並び。上 2 段 = 斜め前、下 2 段 = 横
+## 1 回の起動で全部撮る (約 25 秒)。--clips=pack,close,cast,living,idle で選ぶ。
 
 const Preview = preload("res://tools/preview/character_preview.gd")
 const FAR_CROP: Vector2i = Vector2i(720, 220)
@@ -22,6 +23,8 @@ func run(preview: Preview) -> void:
 		await _pack()
 	if _wants("close"):
 		await _close()
+	if _wants("idle"):
+		await _idle()
 	if _wants("cast"):
 		await _cast()
 	if _wants("living"):
@@ -89,6 +92,29 @@ func _close() -> void:
 		shots.append(await _p.shot(Vector2i(560, 560)))
 		body.queue_free()
 	_p.save(shots, 4, "godot_npc_close.png")
+
+
+## 待機のコマ並び。布・髪・網が、動きの途中で破綻しないかを見る。
+func _idle() -> void:
+	for one: Array in [["eda", "home", 2.3, 0.62], ["tolk", "forge", 3.4, 0.85], ["pilgrim", "full", 3.9, 0.95]]:
+		var body: Node3D = _stand(one[0], one[1], Vector3.ZERO)
+		var player := body.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		var length: float = player.get_animation("idle").length
+		var count: int = 0
+		for node: Node in body.find_children("*", "MeshInstance3D", true, false):
+			for i: int in (node as MeshInstance3D).mesh.get_surface_count():
+				count += (node as MeshInstance3D).mesh.surface_get_array_index_len(i) / 3
+		print("REPORT npc ", one[0], " bones=", (body.find_child("Skeleton3D", true, false) as Skeleton3D).get_bone_count(), " tris=", count, " idle=", length)
+		var shots: Array[Image] = []
+		for azimuth: float in [30.0, 90.0]:
+			for i: int in 12:
+				player.play("idle")
+				player.seek(length * i / 12.0, true)
+				player.pause()
+				_p.look(azimuth, 0.3, one[2], Vector3(0, one[3], 0))
+				shots.append(await _p.shot(Vector2i(320, 340)))
+		_p.save(shots, 6, "godot_npc_idle_%s.png" % one[0])
+		body.queue_free()
 
 
 func _row() -> Array[Node3D]:

@@ -125,10 +125,19 @@ class Job:
                 V.append(far + sum(w[:, None] * (G[n][1] + (p.V - far - self.rig[n].head) @ G[n][0].T) for n, w in p.W.items()))
             me.vertices.foreach_set("co", np.concatenate(V).astype(np.float32).ravel())
             me.update()
+            # ゲームは、基準姿勢の法線を骨の行列で回して使う。大きく曲がる布では向きが狂うので、回した後に正しくなる法線を逆算しておく
+            corner = np.empty(len(me.loops) * 3, np.float32)
+            me.corner_normals.foreach_get("vector", corner)
+            M = np.concatenate([sum(w[:, None, None] * G[n][0] for n, w in p.W.items()) for p in self.joined])
+            at = np.empty(len(me.loops), np.int32)
+            me.loops.foreach_get("vertex_index", at)
+            normals = np.linalg.solve(M[at], corner.reshape(-1, 3, 1).astype(float))[..., 0]
+            normals /= np.linalg.norm(normals, axis=1, keepdims=True)
         images = materials.bake(self.obs[0], opt("--bake", self.ch.bake), 12, os.path.join(self.work, "bake"), self.ch.id, getattr(self.ch.model, "COLORS", None), getattr(self.ch.model, "EXTRA", None))
         if posed:
             me.vertices.foreach_set("co", rest.astype(np.float32).ravel())
             me.update()
+            me.normals_split_custom_set(normals.tolist())
         self.extra_mats = images.get("materials", {})
         for name, of in getattr(self.ch.model, "GLOW", {}).items():
             m = me.materials[0].copy()

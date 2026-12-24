@@ -93,6 +93,21 @@ class Rig:
         self.riders[name] = dict(parent=parent, lag=lag, most=most)
         return self.add(name, parent, head, tail, z)
 
+    def scale(self, k, parts=()):
+        """骨格と、できた部品 (Part の並び) をまとめて k 倍にする。形を全部作った後で、身長を決まりの値に合わせるときに使う。
+        クリップの側の Rig(BUILD) にも同じ k を掛ける。"""
+        for b in self.bones.values():
+            b.head, b.tail = b.head * k, b.tail * k
+        for h in self.hand.values():
+            h["C"], h["wrist"], h["k"] = h["C"] * k, h["wrist"] * k, h["k"] * k
+            if "open" in h:
+                h["open"] = [p * k for p in h["open"]]
+        self.build = Build(**{n: v * k for n, v in vars(self.build).items()})
+        self.girth *= k
+        for p in parts:
+            p.V = p.V * k
+        return self
+
     def _humanoid(self):
         b = self.build
         dl_up, dl_lo = norm([0.035, -0.03, -1]), norm([0.012, 0.055, -1])

@@ -20,6 +20,7 @@ BUILD = Build(thigh=.290, shin=.285, ankle=.078, foot=.098, toe=.060, hip_w=.066
               shoulder_w=.128, arm=.205, forearm=.185, hand=.066)
 _R = Rig(BUILD)
 HIP, NECK, HEAD = _R["Hips"].head[2], _R["Neck"].head[2], _R["Head"].head[2]     # 0.66、1.04、1.09
+SCALE = 1.027                                               # できた形を、待機の姿勢で身長 1.40 m になるよう、骨格ごと拡大する倍率。この文書の寸法は拡大する前の値
 STAFF_LOW, STAFF_TOP = -.80, .82                            # 杖の、握りから下の端・上の端まで
 
 
@@ -29,10 +30,10 @@ def weave(dark, light, **kw):
 
 
 EXTRA = {
-    "pil_coat": weave((.068, .073, .069), (.225, .236, .220)),
-    "pil_tuck": weave((.060, .065, .062), (.200, .211, .198), trim=(.40, .40, .36), salt=.7),
+    "pil_coat": weave((.058, .070, .072), (.190, .222, .222)),
+    "pil_tuck": weave((.052, .063, .066), (.172, .200, .202), trim=(.34, .37, .36), salt=.7),
     "pil_lining": weave((.040, .046, .050), (.125, .139, .144), salt=0),
-    "pil_wrap": weave((.120, .128, .122), (.360, .378, .358), wet_dark=.8, salt=.25),
+    "pil_wrap": weave((.108, .124, .126), (.320, .360, .358), wet_dark=.8, salt=.25),
     "pil_band": weave((.050, .058, .064), (.150, .168, .176), salt=0),
     "pil_mark": (plain, dict(color=(.46, .49, .47), rough=.95)),
     "pil_trousers": weave((.026, .030, .032), (.080, .090, .092), salt=.8),
@@ -181,7 +182,7 @@ def limbs(rig):
     P2[0] += (P2[0].mean(0) - P2[0]) * .14
     P2[-1] += (P2[-1].mean(0) - P2[-1]) * .14
     tuck = sheet(P2, "pil_tuck", True, flip=B._grid_flip(P2), name="tuck").weight(w)
-    leg = [B.trousers(rig, "pil_trousers", r=.062, rows=9, sides=8).tint(wet=damp), B.boot(rig, "pil_boot", "pil_boot", top=.215, width=1.06, nu=9, rows=10).tint(wet=.8)]
+    leg = [B.trousers(rig, "pil_trousers", r=.062, rows=9, sides=8).tint(wet=damp), B.boot(rig, "pil_boot", "pil_trousers", top=.215, width=1.06, nu=9, rows=10, cap=True).tint(wet=.8)]
     left = [slv, tuck, cap] + leg
     out = left + [mirror(p) for p in left]
     for p in out[len(left):]:
@@ -266,7 +267,7 @@ BACK = .160                                                 # 背負子の面の
 
 
 def straps():
-    """肩の紐。荷を全部下ろしても、体に残る (Body)。"""
+    """背負子の肩の紐。帆布と一緒に外れる。"""
     out = []
     for s in (1, -1):
         pts = np.array([[.085 * s, .150, .985], [.090 * s, .060, 1.052], [.094 * s, -.040, 1.030], COAT.at(42 * s, .92, .014), COAT.at(66 * s, .82, .018), COAT.at(110 * s, .765, .030)])
@@ -367,5 +368,7 @@ def build_parts():
     rig = Rig(BUILD)
     rig.girth = .72
     rig.add_rider("Pack", "UpperChest", [0, BACK, .80], [0, BACK, 1.10], lag=.10, most=4.0)
-    body = coat(rig) + limbs(rig) + straps()
-    return rig, {"Body": body, "Head": head(rig), "Staff": held(rig, "WeaponR", staff()), "Sail": sail(), "Blanket": blanket(), "Pot": pot(rig)}
+    body = coat(rig) + limbs(rig)
+    parts = {"Body": body, "Head": head(rig), "Staff": held(rig, "WeaponR", staff()), "Sail": straps() + sail(), "Blanket": blanket(), "Pot": pot(rig)}
+    rig.scale(SCALE, [p for ps in parts.values() for p in ps])
+    return rig, parts
