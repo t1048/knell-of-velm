@@ -638,6 +638,27 @@ spawn_id = &"test.spawn.folk_03"
 region_scale_id = &"a_shore"
 start_dormant = true
 
+[node name="Folk4" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 0, -21)
+script = ExtResource("4_spawn")
+enemy_id = &"risen_folk"
+spawn_id = &"test.spawn.folk_04"
+region_scale_id = &"a_shore"
+
+[node name="Soldier1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9.5, 0, -18)
+script = ExtResource("4_spawn")
+enemy_id = &"risen_soldier"
+spawn_id = &"test.spawn.soldier_01"
+region_scale_id = &"a_shore"
+
+[node name="Soldier2" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.5, 0, -20)
+script = ExtResource("4_spawn")
+enemy_id = &"risen_soldier"
+spawn_id = &"test.spawn.soldier_02"
+region_scale_id = &"a_shore"
+
 [node name="LockDummies" type="Node3D" parent="."]
 editor_description = "防げない攻撃（赤橙の光）を確かめるための仮の相手。防げない技を持つ敵（ENM-5）が来たら消す"
 

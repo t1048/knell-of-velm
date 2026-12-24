@@ -6,6 +6,8 @@ extends Node
 const MAX_REPEAT := 2  ## 同じ技を続けてよい回数
 const REACH_SHARE := 0.92  ## 技の range の上限の、この割合まで近づいてから始める
 const LEVEL := 1.2  ## 技を出すのは、相手との高さの差がこれ以内のとき m
+const GUARDED_TIME := 0.5  ## 相手がこれだけ続けて盾を構えていたら、崩す技を選びやすくする 秒
+const SEIZE_MARGIN := 0.8  ## 攻めどきを突くのは、間合いの外側からこれだけ離れた所まで m
 const CALL_DELAY := Vector2(0.25, 0.7)  ## 仲間の知らせを聞いてから気づくまでの秒
 
 var _enemy: EnemyBase
@@ -19,6 +21,8 @@ var _last: StringName
 var _repeats: int = 0
 var _call_wait: float = -1.0  ## 仲間の知らせを聞いてから気づくまでの残り。負なら聞いていない
 var _caller_target: ActorBase
+var _guarded: float = 0.0  ## 相手が続けて盾を構えている秒
+var _was_open: bool = false  ## 前の刻みに、相手に隙があったか
 var _reason: StringName  ## 何で気づいたか（確認用）
 
 @onready var _tuning := DataDB.get_enemy_tuning()
@@ -35,6 +39,8 @@ func reset() -> void:
 	_cooldowns.clear()
 	_last = &""
 	_repeats = 0
+	_guarded = 0.0
+	_was_open = false
 	_call_wait = -1.0
 	_caller_target = null
 	_reason = &""
@@ -51,6 +57,7 @@ func think(delta: float) -> void:
 		return
 	if _enemy.is_aggro():
 		_follow(delta)
+		_read_target(delta)
 	else:
 		_watch(delta)
 
@@ -221,6 +228,22 @@ func choose_move(distance: float, angle_deg: float) -> StringName:
 	return move.id if move != null else &""
 
 
+## 盾で防いだ直後に、盾の陰から出せる技で打ち返す。始まれば true。
+func counter() -> bool:
+	var ready: Array[MoveData] = []
+	for id: StringName in _enemy.get_enemy_data().moves:
+		var move := DataDB.get_move(_enemy.actor_id, id)
+		if move != null and not move.guard.is_empty() and _cooldowns.get(id, 0.0) <= 0.0 \
+				and _is_in_reach(move, get_distance()) and not (id == _last and _repeats >= MAX_REPEAT):
+			ready.append(move)
+	var director := _enemy.get_director()
+	if ready.is_empty() or director != null and not (director.may_start() and director.request_attack(_enemy)):
+		return false
+	_plan = _pick(ready)
+	_plan_time = 0.0
+	return _enemy.start_move(_plan.id)
+
+
 ## 技が始まった。
 func note_move(move: MoveData) -> void:
 	_repeats = _repeats + 1 if move.id == _last else 1
@@ -247,9 +270,12 @@ func get_wait() -> float:
 	return _wait
 
 
-## 順番を待つ間合い m。x = 内側、y = 外側。
+## 次を待つ間合い m。x = 内側、y = 外側。間合いを保つ種類は、順番が空いていれば自分の間合いで待つ。
 func get_ring() -> Vector2:
 	var keep := _enemy.get_enemy_data().keep_distance
+	var director := _enemy.get_director()
+	if keep.x > 0.0 and (director == null or director.has_free_turn(_enemy)):
+		return keep
 	return Vector2(maxf(keep.x, _tuning.wait_ring.x), maxf(keep.y, _tuning.wait_ring.y))
 
 
@@ -275,15 +301,47 @@ func _draw(distance: float, angle_deg: float) -> MoveData:
 			ready.append(move)
 	if ready.is_empty() and _repeats >= MAX_REPEAT:
 		ready = spare
+	return _pick(ready)
+
+
+## 重みで抽選する。空なら null。
+func _pick(moves: Array[MoveData]) -> MoveData:
 	var total := 0.0
-	for move: MoveData in ready:
-		total += move.weight_ai
-	var pick := randf() * total
-	for move: MoveData in ready:
-		pick -= move.weight_ai
-		if pick <= 0.0:
+	for move: MoveData in moves:
+		total += _get_weight(move)
+	var left := randf() * total
+	for move: MoveData in moves:
+		left -= _get_weight(move)
+		if left <= 0.0:
 			return move
 	return null
+
+
+func _get_weight(move: MoveData) -> float:
+	return move.weight_guarded if move.weight_guarded >= 0.0 and _guarded >= GUARDED_TIME else move.weight_ai
+
+
+## 相手の構えと隙を読む。間合いを取って待つ間に隙ができたら、seize_chance の確率で、待つのをやめて踏み込む。
+func _read_target(delta: float) -> void:
+	var player := _enemy.get_target() as Player
+	if player == null or player.get_current_state() == null:
+		return
+	_guarded = _guarded + delta if player.get_current_state().is_guarding() else maxf(_guarded - delta, 0.0)
+	var open := _is_open(player)
+	var starts := open and not _was_open
+	_was_open = open
+	if starts and _enemy.get_state() in [EnemyBase.CIRCLE, EnemyBase.RECOVER] \
+			and get_distance() <= _enemy.get_enemy_data().keep_distance.y + SEIZE_MARGIN \
+			and randf() < _enemy.get_enemy_data().seize_chance:
+		_wait = 0.0
+
+
+## 振り終わり・飲んでいる・盾を崩された。
+func _is_open(player: Player) -> bool:
+	if player.get_state() in [Player.USE_ITEM, Player.GUARD_BREAK]:
+		return true
+	var move := player.get_combat().get_move()
+	return move != null and not move.active.is_empty() and player.get_anim().get_time() > move.active[-1].y
 
 
 func _is_on_screen() -> bool:

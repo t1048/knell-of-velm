@@ -429,6 +429,8 @@ func _check_moves(path: String, character: StringName) -> void:
 		}
 		for index: int in move.active.size():
 			spans["active[%d]" % index] = move.active[index]
+		for index: int in move.guard.size():
+			spans["guard[%d]" % index] = move.guard[index]
 		for index: int in move.armor.size():
 			spans["armor[%d]" % index] = Vector2(move.armor[index].x, move.armor[index].y)
 		for index: int in move.events.size():

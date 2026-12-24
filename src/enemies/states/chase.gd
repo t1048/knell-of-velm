@@ -80,3 +80,7 @@ func _spread_goal(target: Vector3, distance: float, stop: float) -> Vector3:
 	var out := (-brain.get_direction()).rotated(Vector3.UP,
 			deg_to_rad(clampf(director.get_spread(enemy), -SPREAD_LIMIT, SPREAD_LIMIT)))
 	return target + out * stop
+
+
+func can_guard() -> bool:
+	return true

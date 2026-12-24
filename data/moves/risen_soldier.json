@@ -34,15 +34,17 @@
       "track_until": 0.43, "lunge": [0.45, 1.24, 0.6],
       "damage": 75.0, "poise": 26.0, "guard_stamina": 24.0,
       "guardable": true, "parryable": true, "weight": "light", "hit_stop": 0.06,
+      "guard": [[0.0, 0.55]],
       "range": [0.0, 2.1], "angle": 35.0, "weight_ai": 0.8, "cooldown": 3.0,
       "events": [[0.0, "sfx", "soldier_windup"], [0.52, "sfx", "swing_sword"], [0.6, "foot", "L"], [1.07, "sfx", "swing_sword"], [1.15, "foot", "L"]]
     },
     "atk_bash": {
       "clip": "atk_bash", "active": [[0.45, 0.57]], "hitbox": "shield",
       "track_until": 0.33, "lunge": [0.35, 0.57, 0.4],
-      "damage": 40.0, "poise": 45.0, "guard_stamina": 45.0,
+      "damage": 40.0, "poise": 45.0, "guard_stamina": 90.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.08,
-      "range": [0.0, 1.5], "angle": 40.0, "weight_ai": 0.7, "cooldown": 4.0,
+      "guard": [[0.0, 0.6]],
+      "range": [0.0, 1.5], "angle": 40.0, "weight_ai": 0.5, "weight_guarded": 3.0, "cooldown": 4.0,
       "events": [[0.0, "sfx", "soldier_windup"], [0.42, "sfx", "swing_shield"], [0.5, "foot", "L"]]
     }
   },

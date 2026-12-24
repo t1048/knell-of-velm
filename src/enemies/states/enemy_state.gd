@@ -47,6 +47,16 @@ func resists_hurt() -> bool:
 	return false
 
 
+## 盾を持つ敵が、正面の軽攻撃を防げるか。技の間は MoveData.guard の区間で決まる。
+func can_guard() -> bool:
+	return false
+
+
+## 上半身に盾の構えを重ねるか。
+func shows_guard() -> bool:
+	return can_guard()
+
+
 ## 主人公が遠いとき、処理を止めてよいか。
 func can_rest() -> bool:
 	return false

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="2_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_sword"]
+radius = 0.07
+height = 0.84
+
+[sub_resource type="BoxShape3D" id="Box_shield"]
+size = Vector3(0.34, 0.95, 0.34)
+
+[node name="RisenSoldier" instance=ExtResource("1_enemy")]
+actor_id = &"risen_soldier"
+lock_height = 1.2
+
+[node name="sword" type="Node3D" parent="Hitboxes" index="0" node_paths=PackedStringArray("actor")]
+script = ExtResource("2_hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+shape = SubResource("Capsule_sword")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+
+[node name="shield" type="Node3D" parent="Hitboxes" index="1" node_paths=PackedStringArray("actor")]
+script = ExtResource("2_hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponL"
+shape = SubResource("Box_shield")
+local_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, 0)
+
+[node name="Looks" parent="." index="8"]
+outfits = PackedStringArray("0:Salt", "1:Guard")
+mixed = false

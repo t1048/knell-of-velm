@@ -2,6 +2,7 @@ extends EnemyState
 ## ひるみ。当て直されるたびに始めからやり直す。params: hit … HitData。
 
 const DELAY := Vector2(0.2, 0.5)  ## ひるんだ後、次に攻めるまでの最短 秒
+const GUARD_AT := 0.3  ## 盾を構え直す時刻 秒。軽攻撃の連打で固まり続けないように
 
 var _time: float = 0.0
 
@@ -27,3 +28,7 @@ func physics_update(delta: float) -> void:
 
 func uses_gait() -> bool:
 	return false
+
+
+func can_guard() -> bool:
+	return _time >= GUARD_AT

@@ -55,6 +55,11 @@ func release_attack(enemy: EnemyBase) -> void:
 	_holders.erase(enemy)
 
 
+## 今、順番を取れるか（取らずに聞くだけ）。
+func has_free_turn(enemy: EnemyBase) -> bool:
+	return _holders.has(enemy) or _holders.size() < _tuning.attack_limit
+
+
 ## 順番を持つ敵が、今、技を始めてよいか。2 体の攻撃が同時に届かないように間を空ける。
 func may_start() -> bool:
 	return _clock - _last_start >= _tuning.attack_gap
@@ -82,7 +87,7 @@ func get_spread(enemy: EnemyBase) -> float:
 			# ぴったり同じ向きなら、登録の順で左右に分かれる。
 			var side := signf(gap) if absf(gap) > 0.5 else signf(_enemies.find(enemy) - _enemies.find(other))
 			push += side * (_tuning.spread_angle - absf(gap))
-	return push
+	return push * enemy.get_enemy_data().spread_share
 
 
 ## 近い仲間から離れる向きと強さ（0〜1）。

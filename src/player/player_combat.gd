@@ -49,6 +49,11 @@ func set_weapon(weapon: WeaponData) -> void:
 	blade.local_offset = Transform3D(Basis.IDENTITY, Vector3.UP * weapon.blade_length * 0.5)
 
 
+## 今の技。攻撃していなければ null。敵が、振り始めと隙を読むのに使う。
+func get_move() -> MoveData:
+	return _move
+
+
 ## 瞬間移動・復帰の後。
 func reset() -> void:
 	_next = &""

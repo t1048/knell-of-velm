@@ -43,6 +43,14 @@ func update_armor(time: float) -> void:
 		_enemy.get_poise().set_armor(_move.armor[current].z if current >= 0 else 0.0)
 
 
+## 今の技の、盾が体を隠している区間か。
+func is_shielded() -> bool:
+	if _move == null:
+		return false
+	var time := _enemy.get_anim().get_time()
+	return _move.guard.any(func(span: Vector2) -> bool: return time >= span.x and time < span.y)
+
+
 func make_hit(move: MoveData, index: int) -> HitData:
 	var hit := HitData.new()
 	hit.attacker = _enemy

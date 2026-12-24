@@ -14,7 +14,9 @@ const SIDE_ANGLE := 50.0  ## 進む向きと体の向きの差がこれ以上な
 const BACK_ANGLE := 130.0
 
 ## 着せ方の候補。1 つが 1 通りで、付ける部品のメッシュ名を「,」で並べる。どの候補にも無いメッシュは体とみなし、いつも見せる。
+## 色も組で決めるときは、色の番号を前に付ける（"0:Salt"）。付けなければ、色は抽選。
 @export var outfits: PackedStringArray = []
+@export var mixed: bool = true  ## 着せ方を抽選するか。false なら、置く側が選ばない限り、いつも始めの候補
 
 var _enemy: EnemyBase
 var _anim: AnimDriver
@@ -88,16 +90,26 @@ func _dress(random: RandomNumberGenerator) -> void:
 		return
 	var optional: Dictionary[String, bool] = {}
 	for outfit: String in outfits:
-		for part: String in outfit.split(",", false):
+		for part: String in _parts_of(outfit):
 			optional[part] = true
-	var wear := outfits[random.randi() % outfits.size()].split(",", false)
+	var pick := random.randi() % outfits.size() if mixed else 0
+	if _enemy.outfit >= 0:
+		pick = mini(_enemy.outfit, outfits.size() - 1)
+	var wear := _parts_of(outfits[pick])
 	var swatch := _anim.find_child(SWATCH, true, false) as MeshInstance3D
 	var material: Material = null
 	if swatch != null:
-		material = swatch.mesh.surface_get_material(random.randi() % swatch.mesh.get_surface_count())
+		var color := random.randi()
+		if outfits[pick].contains(":"):
+			color = outfits[pick].get_slice(":", 0).to_int()
+		material = swatch.mesh.surface_get_material(color % swatch.mesh.get_surface_count())
 	for node: Node in _anim.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if mesh == swatch or optional.has(String(mesh.name)) and not wear.has(String(mesh.name)):
 			mesh.queue_free()
 		elif material != null:
 			mesh.set_surface_override_material(0, material)
+
+
+func _parts_of(outfit: String) -> PackedStringArray:
+	return outfit.get_slice(":", outfit.get_slice_count(":") - 1).split(",", false)

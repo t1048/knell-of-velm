@@ -44,6 +44,8 @@ var charged_mult: float = 1.0
 var charged_poise: float = 1.0
 var range: Vector2 = Vector2(0.0, INF)  ## 敵が使う距離。x = 最小、y = 最大
 var weight_ai: float = 1.0  ## 敵の抽選の重み
+var weight_guarded: float = -1.0  ## 相手が盾を構え続けているときの重み。負なら weight_ai のまま
+var guard: Array[Vector2] = []  ## 敵の盾が体を隠している区間。正面の軽攻撃を防ぎ、技は止まらない
 var cooldown: float = 0.0
 var angle: float = 180.0  ## 敵が使う角度。正面からの片側の度
 
@@ -88,7 +90,7 @@ func _apply(key: String, value: Variant) -> void:
 				_bad(key, value)
 		"cancel_attack", "cancel_dodge", "cancel_move", "track_until", "mult", "damage", \
 		"stamina", "poise", "guard_stamina", "hit_stop", "hold_at", "hold_max", \
-		"charged_mult", "charged_poise", "weight_ai", "cooldown", "angle":
+		"charged_mult", "charged_poise", "weight_ai", "weight_guarded", "cooldown", "angle":
 			if value is float or value is int:
 				set(key, float(value))
 			else:
@@ -118,6 +120,9 @@ func _apply(key: String, value: Variant) -> void:
 		"range":
 			for row: PackedFloat64Array in _rows(key, [value], 2):
 				range = Vector2(row[0], row[1])
+		"guard":
+			for row: PackedFloat64Array in _rows(key, value, 2):
+				guard.append(Vector2(row[0], row[1]))
 		"armor":
 			for row: PackedFloat64Array in _rows(key, value, 3):
 				armor.append(Vector3(row[0], row[1], row[2]))

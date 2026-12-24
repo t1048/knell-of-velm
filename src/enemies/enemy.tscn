@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://src/enemies/enemy_motor.gd" id="motor"]
 [ext_resource type="Script" path="res://src/enemies/enemy_combat.gd" id="combat"]
 [ext_resource type="Script" path="res://src/enemies/enemy_look.gd" id="looks"]
+[ext_resource type="Script" path="res://src/enemies/enemy_guard.gd" id="guard"]
 [ext_resource type="Script" path="res://src/enemies/states/dormant.gd" id="s_dormant"]
 [ext_resource type="Script" path="res://src/enemies/states/wake.gd" id="s_wake"]
 [ext_resource type="Script" path="res://src/enemies/states/idle.gd" id="s_idle"]
@@ -20,6 +21,7 @@
 [ext_resource type="Script" path="res://src/enemies/states/circle.gd" id="s_circle"]
 [ext_resource type="Script" path="res://src/enemies/states/attack.gd" id="s_attack"]
 [ext_resource type="Script" path="res://src/enemies/states/recover.gd" id="s_recover"]
+[ext_resource type="Script" path="res://src/enemies/states/guard_hit.gd" id="s_guard_hit"]
 [ext_resource type="Script" path="res://src/enemies/states/hurt.gd" id="s_hurt"]
 [ext_resource type="Script" path="res://src/enemies/states/stagger.gd" id="s_stagger"]
 [ext_resource type="Script" path="res://src/enemies/states/critical.gd" id="s_critical"]
@@ -131,5 +133,11 @@ script = ExtResource("s_return")
 [node name="death" type="Node" parent="StateMachine"]
 script = ExtResource("s_death")
 
+[node name="guard_hit" type="Node" parent="StateMachine"]
+script = ExtResource("s_guard_hit")
+
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("anim")
+
+[node name="Guard" type="Node" parent="."]
+script = ExtResource("guard")

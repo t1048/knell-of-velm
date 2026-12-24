@@ -15,6 +15,7 @@ const CHASE := &"chase"
 const CIRCLE := &"circle"
 const ATTACK := &"attack"
 const RECOVER := &"recover"
+const GUARD_HIT := &"guard_hit"  ## 盾で防いだ反動
 const HURT := &"hurt"
 const STAGGER := &"stagger"  ## 体幹の崩れと、受け流された後
 const CRITICAL := &"critical"  ## 致命を受けている
@@ -33,6 +34,7 @@ const CUE_UNGUARDABLE := &"cue_unguardable"
 @export var patrol_path: NodePath  ## Path3D か、Marker3D を子に並べたノード
 @export var start_dormant: bool = false  ## 伏せて待ち、近づくと起きる
 @export var look_seed: int = 0  ## 色・服・速さの癖を決める。同じ値なら同じ姿
+@export var outfit: int = -1  ## 着せ方の番号（EnemyLook.outfits の順）。-1 なら種類の決まりに任せる
 
 var _data := EnemyData.new()
 var _region := RegionData.new()
@@ -43,6 +45,7 @@ var _layer: int = 0
 var _mask: int = 0
 var _hurt_layer: int = 0
 var _state: EnemyState
+var _shield: ShieldData  ## 今受けている攻撃を防ぐ盾。receive_hit の間だけ
 var _director: EnemyDirector
 var _stage: CriticalStage  ## 最後に調べた、致命で立つ所。_stage_key が同じ間だけ使う
 var _stage_key: Array = []
@@ -52,6 +55,7 @@ var _stage_key: Array = []
 @onready var _motor := $Motor as EnemyMotor
 @onready var _combat := $Combat as EnemyCombat
 @onready var _looks := $Looks as EnemyLook
+@onready var _guard := $Guard as EnemyGuard
 @onready var _hurtbox := $Hurtbox as Hurtbox
 
 
@@ -66,6 +70,7 @@ func _ready() -> void:
 	_motor.setup(self)
 	_senses.setup(self)
 	_combat.setup(self)
+	_guard.setup(self)
 	_brain.setup(self)
 	get_anim().action_event.connect(_on_action_event)
 	hit_received.connect(_on_hit_received)
@@ -91,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		_motor.after_move(delta)
 		if _state.uses_gait():
 			_looks.show_gait()
+		_guard.tick(delta)
 
 
 func _think(delta: float) -> void:
@@ -130,6 +136,7 @@ func reset_to_spawn() -> void:
 	set_target(null)
 	_machine.force(get_rest_state())
 	_looks.reset()
+	_guard.reset()
 	reset_physics_interpolation()
 
 
@@ -278,6 +285,17 @@ func warn(move: MoveData) -> void:
 
 # --- 命中 ---
 
+func receive_hit(hit: HitData) -> HitResult:
+	_shield = _guard.answer(hit)
+	var result := super(hit)
+	_shield = null
+	return result
+
+
+func _get_guard() -> ShieldData:
+	return _shield
+
+
 ## 通常敵は、受け流されると崩れと同じ姿勢で止まる。体幹を 0 にするので、HUD の印も崩れになる。
 func on_parried(by: ActorBase) -> void:
 	super(by)
@@ -365,6 +383,8 @@ func restore_collision() -> void:
 func _on_hit_received(hit: HitData, result: HitResult) -> void:
 	if result.outcome == Defs.Outcome.KILLED:
 		_motor.start_shove(hit.direction, DataDB.get_enemy_tuning().push_heavy)
+	if result.outcome == Defs.Outcome.BLOCKED and get_state() != ATTACK:
+		_machine.force(GUARD_HIT, {"hit": hit})
 	if result.outcome != Defs.Outcome.HIT:
 		return
 	if is_instance_valid(hit.attacker):

@@ -36,6 +36,10 @@ var run_beyond: float = 5.0  ## 相手がこれより遠ければ走って追う
 var weave: float = 0.0  ## 歩いて寄るときの、左右へのよろめき。片側の度
 var voice: StringName  ## 声の音 ID の頭。folk なら folk_alert と folk_idle を鳴らす。空なら鳴らさない
 var guard_chance: float = 0.0  ## 正面の軽攻撃を防ぐ確率。盾を持つ敵だけ
+var guard_angle: float = 60.0  ## 盾で防げる角度。正面からの片側の度
+var counter_chance: float = 0.0  ## 盾で防いだ直後に打ち返す確率
+var seize_chance: float = 0.0  ## 間合いを取って待つ間、相手の隙（振り終わり・飲む・盾を崩された）に踏み込む確率
+var spread_share: float = 1.0  ## 仲間と詰まったとき、ずれる割合。小さいほど正面に残り、仲間が横へ回る
 var flinches: bool = true  ## 軽い攻撃でひるむか
 var critical_range: float = 1.9  ## 正面の致命が届く距離 m
 var critical_gap: Vector2 = Vector2(1.1, 0.9)  ## 致命の間の、2 体の体の中心の間 m。x = 正面、y = 背後

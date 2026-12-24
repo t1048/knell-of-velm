@@ -10,6 +10,7 @@ const RESETTABLE := &"resettable"
 @export var spawn_id: StringName  ## 例 &"a.spawn.folk_01"
 @export var start_dormant: bool = false
 @export var patrol_path: NodePath  ## この目印から見たパス
+@export var outfit: int = -1  ## 着せ方の番号。-1 なら種類の決まりに任せる（兵は 0 = 番兵、1 = 近衛）
 @export var region_scale_id: StringName  ## 空なら、置いた区域（LevelRoot）の倍率
 
 var _enemy: EnemyBase
@@ -32,6 +33,7 @@ func spawn(into: Node3D) -> EnemyBase:
 	_enemy.name = String(spawn_id).get_slice(".", 2) if String(spawn_id).count(".") >= 2 else String(name)
 	_enemy.region_scale_id = region_scale_id if region_scale_id != &"" else _find_region()
 	_enemy.start_dormant = start_dormant
+	_enemy.outfit = outfit
 	_enemy.look_seed = String(spawn_id).hash()
 	if not patrol_path.is_empty():
 		_enemy.patrol_path = get_node(patrol_path).get_path()

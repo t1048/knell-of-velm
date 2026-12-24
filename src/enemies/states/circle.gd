@@ -5,17 +5,20 @@ extends EnemyState
 const WALK_TIME := Vector2(0.9, 1.8)
 const STAND_TIME := Vector2(0.5, 1.2)
 const CROWDED := 15.0  ## 隣と詰まっている角度がこれを超えたら、空いたほうへ動く 度
+const TURN_BACK := 0.35  ## 前と逆へ回り始める確率
 const FAR := 1.2  ## 間合いの外へこれだけ離れたら追う m
 
-var _side: float = 1.0  ## 1 = 上から見て左回り
+var _side: float = 1.0 if randf() < 0.5 else -1.0  ## 1 = 上から見て左回り
 var _walking: bool = false
 var _time: float = 0.0
 
 
 func enter(_from: StringName, _params: Dictionary) -> void:
-	_side = 1.0 if randf() < 0.5 else -1.0
-	_walking = false
-	_time = randf_range(STAND_TIME.x, STAND_TIME.y) * 0.5
+	if randf() < TURN_BACK:
+		_side = -_side
+	# 横歩きのある敵は、すぐ回り始める（待つ時間が短いので、立っているだけになるのを防ぐ）。
+	_walking = looks.has_clip(&"strafe_l")
+	_time = randf_range(WALK_TIME.x, WALK_TIME.y) if _walking else randf_range(STAND_TIME.x, STAND_TIME.y) * 0.5
 
 
 func decide() -> void:
@@ -59,4 +62,8 @@ func physics_update(delta: float) -> void:
 
 
 func can_leave() -> bool:
+	return true
+
+
+func can_guard() -> bool:
 	return true
