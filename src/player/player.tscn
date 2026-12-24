@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://src/player/states/fall.gd" id="13_fall"]
 [ext_resource type="Script" path="res://src/player/states/land.gd" id="14_land"]
 [ext_resource type="Script" path="res://src/player/states/scripted.gd" id="15_scripted"]
+[ext_resource type="Script" path="res://src/player/player_combat.gd" id="16_combat"]
+[ext_resource type="Script" path="res://src/player/states/attack.gd" id="17_attack"]
+[ext_resource type="Script" path="res://src/core/hitbox.gd" id="18_hitbox"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.35
@@ -56,6 +59,11 @@ shape = SubResource("Capsule_hurt")
 
 [node name="Hitboxes" type="Node3D" parent="."]
 
+[node name="weapon" type="Node3D" parent="Hitboxes" node_paths=PackedStringArray("actor")]
+script = ExtResource("18_hitbox")
+actor = NodePath("../..")
+bone_name = &"WeaponR"
+
 [node name="Input" type="Node" parent="."]
 script = ExtResource("8_player_input")
 
@@ -64,6 +72,9 @@ script = ExtResource("9_player_motor")
 
 [node name="Looks" type="Node" parent="."]
 script = ExtResource("10_player_visual")
+
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("16_combat")
 
 [node name="StateMachine" type="Node" parent="."]
 script = ExtResource("6_state_machine")
@@ -74,6 +85,9 @@ script = ExtResource("11_move")
 
 [node name="dodge" type="Node" parent="StateMachine"]
 script = ExtResource("12_dodge")
+
+[node name="attack" type="Node" parent="StateMachine"]
+script = ExtResource("17_attack")
 
 [node name="fall" type="Node" parent="StateMachine"]
 script = ExtResource("13_fall")

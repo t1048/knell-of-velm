@@ -21,7 +21,7 @@ func exit(_to: StringName) -> void:
 
 
 func decide() -> void:
-	if player.try_dodge():
+	if player.try_dodge() or player.try_attack():
 		return
 	if player.get_motor().get_air_time() >= tuning.fall_delay:
 		machine.request(Player.FALL)

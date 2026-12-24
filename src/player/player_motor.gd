@@ -28,6 +28,7 @@ var _air_time: float = 0.0
 var _still_time: float = 0.0
 var _last_position: Vector3
 var _offset: float = 0.0  ## 見た目の高さのずれ
+var _carry: Vector3  ## 攻撃に入ったときの勢い
 
 
 func setup(body: Player) -> void:
@@ -76,6 +77,26 @@ func drive(wanted: Vector3, delta: float) -> void:
 func push(velocity: Vector3, delta: float) -> void:
 	_body.velocity.x = velocity.x
 	_body.velocity.z = velocity.z
+	_finish(delta)
+
+
+## 攻撃の始まり。今の勢いを覚え、lunge が減速しながら使い切る（走りから急に止まらない）。
+func start_lunge() -> void:
+	_carry = Vector3(_body.velocity.x, 0.0, _body.velocity.z)
+
+
+## 技の前進（data の lunge）。toward がいれば、その keep m 手前で止まる。
+func lunge(delta: float, toward: ActorBase, keep: float) -> void:
+	_carry = _carry.move_toward(Vector3.ZERO, _tuning.deceleration * delta)
+	_body.apply_lunge(delta, toward, keep)
+	var speed := _carry.length()
+	if speed > Vector2(_body.velocity.x, _body.velocity.z).length():
+		if toward != null:
+			var gap := toward.global_position - _body.global_position
+			gap.y = 0.0
+			speed = minf(speed, maxf(gap.length() - keep, 0.0) / delta)
+		_body.velocity.x = _carry.normalized().x * speed
+		_body.velocity.z = _carry.normalized().z * speed
 	_finish(delta)
 
 

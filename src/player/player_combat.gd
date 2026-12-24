@@ -1,0 +1,177 @@
+class_name PlayerCombat
+extends Node
+## 主人公の攻撃: 技を選び、スタミナを使い、向きの相手を決め、判定と踏ん張りを出し入れする。Player の子。
+## いつ何へ移れるかは states/attack.gd。時刻と値は data/（moves/player.json・weapons.json・growth.json）。
+
+const LOCKABLE := &"lockable"
+const RUN_MARGIN := 0.5  ## 走りとダッシュの速さの、この割合より速ければダッシュ中とみなす
+const STICK_SHARE := 0.5  ## 移動の入力があるときは、寄せる相手をこの割合まで入力の向きに絞る
+const BLADE_RADIUS := 0.08  ## 刃の判定の太さ m
+const LINK_BLEND := 0.08  ## 続きとして作ったクリップどうし・立ちや回避からのつなぎ 秒
+const SHIFT_BLEND := 0.14  ## 振り抜いた姿勢から、構えで始まる技へ移るとき
+
+var _player: Player
+var _anim: AnimDriver
+var _stamina: Stamina
+var _poise: Poise
+var _hitboxes: Node
+var _weapon := WeaponData.new()
+
+var _move: MoveData  ## 今の技。攻撃していなければ null
+var _charged: bool = false
+var _next: StringName  ## 次に軽攻撃で出る技
+var _rest: float = INF  ## 攻撃を離れてからの秒
+var _armor: int = -1  ## 今効いている踏ん張りの区間の番号
+var _hitbox: Hitbox
+
+@onready var _tuning := DataDB.get_player()
+
+
+func setup(player: Player) -> void:
+	_player = player
+	_anim = player.get_anim()
+	_stamina = player.get_node(^"Stamina")
+	_poise = player.get_node(^"Poise")
+	_hitboxes = player.get_node(^"Hitboxes")
+	_anim.active_started.connect(_on_active_started)
+	_anim.active_ended.connect(_on_active_ended)
+
+
+func set_weapon(weapon: WeaponData) -> void:
+	_weapon = weapon
+	_next = &""
+	var blade := _hitboxes.get_node(^"weapon") as Hitbox
+	# 武器の原点は握り、+Y が刃先（architecture.md 12.1）。握りから刃先までを覆う。
+	var shape := CapsuleShape3D.new()
+	shape.radius = BLADE_RADIUS
+	shape.height = weapon.blade_length
+	blade.shape = shape
+	blade.local_offset = Transform3D(Basis.IDENTITY, Vector3.UP * weapon.blade_length * 0.5)
+
+
+## 瞬間移動・復帰の後。
+func reset() -> void:
+	_next = &""
+	_rest = INF
+
+
+## 物理の刻みごとに 1 回。
+func tick(delta: float) -> void:
+	if _move == null:
+		_rest += delta
+
+
+## 今の状況で intent（軽か強）が出す技。
+func choose(intent: PlayerInput.Intent) -> MoveData:
+	var id := _weapon.heavy
+	if _player.get_state() == Player.DODGE:
+		id = _weapon.dodge
+	elif _player.get_state() == Player.MOVE \
+			and _player.get_move_speed() > lerpf(_tuning.run_speed, _tuning.sprint_speed, RUN_MARGIN):
+		id = _weapon.run
+	elif intent == PlayerInput.Intent.LIGHT:
+		var linked := _next != &"" and _rest < _tuning.combo_reset
+		id = _next if linked else _weapon.light[0]
+	return DataDB.get_move(_player.actor_id, id)
+
+
+func begin(move: MoveData) -> void:
+	var linked := _rest > 0.0 or move.id == _next and move.id != _weapon.light[0]
+	_move = move
+	_next = move.next
+	_rest = 0.0
+	_charged = false
+	_armor = -1
+	_stamina.spend(move.stamina)
+	_anim.play_action(move, LINK_BLEND if linked else SHIFT_BLEND)
+
+
+## 攻撃の状態を抜けるとき。途中で中断されたときも通る。
+func finish() -> void:
+	_player.end_hitboxes()
+	_poise.set_armor(0.0)
+	_move = null
+
+
+## 十分に溜めた。この一振りの威力と体幹が上がる。
+func charge() -> void:
+	_charged = true
+	_player.charge_ready.emit()
+
+
+## 踏ん張りを技の区間に合わせる。入った瞬間に 1 回だけ入れる（受けて減った分を戻さない）。
+func update_armor(time: float) -> void:
+	var current := -1
+	for index: int in _move.armor.size():
+		if time >= _move.armor[index].x and time < _move.armor[index].y:
+			current = index
+	if current != _armor:
+		_armor = current
+		_poise.set_armor(_move.armor[current].z if current >= 0 else 0.0)
+
+
+## 攻撃を向ける相手。ロックオン中はその相手。していなければ、届く距離にいて、振る前に向き直れる角度の、
+## いちばん正面に近い相手。wish は移動の入力の向き（無ければ ZERO）。いなければ null。
+func find_target(wish: Vector3) -> ActorBase:
+	var locked := _player.get_lock_target()
+	if locked != null:
+		return locked
+	var ahead := wish if wish != Vector3.ZERO else _player.get_facing()
+	var best_angle := deg_to_rad(_tuning.attack_turn_speed * _move.track_until)
+	if wish != Vector3.ZERO:
+		best_angle *= STICK_SHARE
+	var reach := _weapon.blade_length + _move.lunge.z + _tuning.lock_stop_distance
+	var best: ActorBase = null
+	for node: Node in get_tree().get_nodes_in_group(LOCKABLE):
+		var other := node as ActorBase
+		if other == null or not other.is_alive():
+			continue
+		var gap := other.global_position - _player.global_position
+		if absf(gap.y) > other.lock_height:
+			continue  # 段の上や下の相手には寄せない
+		gap.y = 0.0
+		if gap.length() <= reach and ahead.angle_to(gap) < best_angle:
+			best = other
+			best_angle = ahead.angle_to(gap)
+	return best
+
+
+## 武器の攻撃力（combat.md 1 章）。
+func get_power() -> float:
+	var growth := DataDB.get_growth()
+	var strength := GameState.get_stat(Defs.Stat.STRENGTH) - growth.stat_start
+	var resonance := GameState.get_stat(Defs.Stat.RESONANCE) - growth.stat_start
+	var level := GameState.get_weapon_level(_weapon.id)
+	return _weapon.power * (1.0 + growth.weapon_level_per * level) * (1.0 + growth.weapon_stat_per
+			* (_weapon.strength_scale * strength + _weapon.resonance_scale * resonance))
+
+
+func _make_hit(index: int) -> HitData:
+	var hit := HitData.new()
+	hit.attacker = _player
+	hit.move_id = _move.id
+	hit.damage = get_power() * _move.mult * (_move.charged_mult if _charged else 1.0)
+	hit.damage_type = _move.damage_type
+	hit.poise_damage = _move.poise * (_move.charged_poise if _charged else 1.0)
+	hit.guard_stamina = _move.guard_stamina
+	hit.weight = _move.weight
+	hit.guardable = _move.is_guardable(index)
+	hit.parryable = _move.is_parryable(index)
+	hit.evadable = _move.evadable
+	hit.hit_stop = _move.hit_stop
+	return hit
+
+
+func _on_active_started(index: int) -> void:
+	if _move == null or _move.hitbox == &"":
+		return
+	_hitbox = _hitboxes.get_node_or_null(NodePath(String(_move.hitbox))) as Hitbox
+	if _hitbox != null:
+		_hitbox.begin(_make_hit(index))
+	else:
+		push_error("PlayerCombat: 判定 %s がない（%s）" % [_move.hitbox, _move.id])
+
+
+func _on_active_ended(_index: int) -> void:
+	if _hitbox != null:
+		_hitbox.end()

@@ -22,6 +22,7 @@ const DODGE := &"dodge"
 var _move: Vector2
 var _intent := Intent.NONE  ## 先行入力。最後の 1 つだけ
 var _intent_age: float = 0.0
+var _denied: bool = false  ## 覚えている行動が出せないことを知らせ終えた
 var _dodge_down: bool = false
 var _dodge_held: float = 0.0
 var _ignored: Dictionary[StringName, bool] = {}  ## 画面を閉じたときに押されていたボタン。離すまで無視する
@@ -77,6 +78,13 @@ func clear_buffer() -> void:
 	_intent_age = 0.0
 
 
+## 覚えている行動が出せない。この押しで初めてなら true。
+func mark_denied() -> bool:
+	var first := not _denied
+	_denied = true
+	return first
+
+
 func is_guard_held() -> bool:
 	return _is_playing() and Input.is_action_pressed(&"guard")
 
@@ -108,6 +116,7 @@ func _sample_dodge(delta: float) -> void:
 func _remember(intent: Intent) -> void:
 	_intent = intent
 	_intent_age = 0.0
+	_denied = false
 
 
 func _is_new_press(action: StringName) -> bool:

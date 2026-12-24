@@ -8,9 +8,12 @@ extends ActorBase
 
 signal state_changed(state: StringName)
 signal resonance_changed(current: float, maximum: float)
+signal action_denied(reason: StringName)  ## 押した行動が今は出せない。1 回の押しに 1 回。&"stamina" … スタミナが無い
+signal charge_ready  ## 強攻撃が十分に溜まった瞬間
 
 const MOVE := &"move"
 const DODGE := &"dodge"
+const ATTACK := &"attack"
 const FALL := &"fall"
 const LAND := &"land"
 const SCRIPTED := &"scripted"
@@ -24,12 +27,14 @@ var _roll_rest: float = INF  ## 最後の転がりが終わってからの秒
 @onready var _input := $Input as PlayerInput
 @onready var _motor := $Motor as PlayerMotor
 @onready var _looks := $Looks as PlayerVisual
+@onready var _combat := $Combat as PlayerCombat
 
 
 func _ready() -> void:
 	super()
 	_looks.setup(get_anim(), actor_id)
 	_motor.setup(self)
+	_combat.setup(self)
 	_motor.landed.connect(_on_landed)
 	_machine.transitioned.connect(_on_transitioned)
 	died.connect(_on_died)
@@ -48,6 +53,7 @@ func _physics_process(delta: float) -> void:
 
 func _think(delta: float) -> void:
 	_roll_rest += delta
+	_combat.tick(delta)
 	if _state != null:
 		_state.decide()
 
@@ -65,6 +71,7 @@ func spawn_at(at: Transform3D) -> void:
 	global_transform = at
 	_motor.reset()
 	_looks.reset()
+	_combat.reset()
 	_input.clear_buffer()
 	_health.setup(_health.get_maximum())
 	refresh_from_state()
@@ -91,6 +98,7 @@ func refresh_from_state() -> void:
 			growth.poise_regen_delay, growth.poise_regen)
 	var weapon := GameState.get_current_weapon()
 	_weapon = DataDB.get_weapon(weapon)
+	_combat.set_weapon(_weapon)
 	_looks.show_weapon(weapon)
 
 
@@ -164,6 +172,10 @@ func get_looks() -> PlayerVisual:
 	return _looks
 
 
+func get_combat() -> PlayerCombat:
+	return _combat
+
+
 func get_stamina() -> Stamina:
 	return _stamina
 
@@ -185,14 +197,23 @@ func get_lock_target() -> ActorBase:
 	return target if is_instance_valid(target) and target.is_alive() else null
 
 
-## 先行入力に回避があり、スタミナが 1 以上あれば回避へ移る。
+## 先行入力に回避があり、今の状態が許し、スタミナが 1 以上あれば回避へ移る。
 func try_dodge() -> bool:
-	if _input.peek_intent() != PlayerInput.Intent.DODGE or not _stamina.can_start():
-		return false
-	if not _machine.request(DODGE, {"direction": get_wish().normalized()}):
+	if _input.peek_intent() != PlayerInput.Intent.DODGE or not _can_begin(DODGE):
 		return false
 	_input.consume_intent()
-	return true
+	return _machine.request(DODGE, {"direction": get_wish().normalized()})
+
+
+## 先行入力に軽・強攻撃があれば、同じ条件で攻撃へ移る。どの技になるかは PlayerCombat が決める。
+func try_attack() -> bool:
+	var intent := _input.peek_intent()
+	if intent != PlayerInput.Intent.LIGHT and intent != PlayerInput.Intent.HEAVY or not _can_begin(ATTACK):
+		return false
+	_input.consume_intent()
+	var move := _combat.choose(intent)
+	var hold := intent == PlayerInput.Intent.HEAVY and _input.is_heavy_held()
+	return move != null and _machine.request(ATTACK, {"move": move, "hold": hold})
 
 
 ## 続けて転がったか（無敵が縮む）。
@@ -205,6 +226,17 @@ func note_roll_end() -> void:
 
 
 # --- 中身 ---
+
+## スタミナを使う行動へ移れるか。スタミナだけが足りないときは知らせ、先行入力は残す（戻ればすぐ出る）。
+func _can_begin(to: StringName) -> bool:
+	if not _state.allows(to):
+		return false
+	if _stamina.can_start():
+		return true
+	if _input.mark_denied():
+		action_denied.emit(&"stamina")
+	return false
+
 
 ## 能力が stat_start を超えた分の増え方。stat_soft からは緩やかになる（combat.md 1 章）。
 func _grow(stat: int, per: float, per_soft: float) -> float:

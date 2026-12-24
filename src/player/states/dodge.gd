@@ -45,7 +45,7 @@ func exit(_to: StringName) -> void:
 
 
 func decide() -> void:
-	if player.try_dodge():
+	if player.try_dodge() or player.try_attack():
 		return
 	if _reached(_length) or player.get_wish() != Vector3.ZERO:
 		machine.request(Player.MOVE)
