@@ -2,7 +2,7 @@
 import numpy as np
 
 from kit import Mesh, Plane, back, bell, front, offset_line, rot, side, top, unit
-from parts_stone import MOUTH_2, MOUTH_4, mouth_half, wall_shade
+from parts_stone import COURSE, MOUTH_2, MOUTH_4, mouth_half, wall_shade
 
 
 # --- 柱 -------------------------------------------------------------------
@@ -112,7 +112,7 @@ def stairs(v, half):
         y0, y1, z1 = .3 * k, .3 * (k + 1), 3 - .6 * k
         z0 = z1 - .6
         if half > 1:
-            js = [r.uniform(-.85, -.45), r.uniform(.45, .85)] if k % 2 else [r.uniform(-.35, .35)]
+            js = [r.uniform(-.85, -.45), r.uniform(.45, .85)] if k % 4 == 1 else [r.uniform(-.60, .60) if k % 2 else r.uniform(-.3, .3)]
         else:
             js = [r.uniform(-.25, .25)] if k % 2 else []
         xs = [-w] + js + [w]
@@ -139,9 +139,15 @@ def stairs(v, half):
             m.face([(xo - s * c, ya, a - .012), (xi + s * c, ya, a - .012), (xi + s * c, yb, b + .012), (xo - s * c, yb, b + .012)], n, mode=2, salt=.6, **lay)
             for x, x2, sg in ((xo, xo - s * c, s), (xi, xi + s * c, -s)):
                 m.face([(x2, ya, a - .012), (x2, yb, b + .012), (x, yb - .04, b), (x, ya - .04, a)], n + np.array([sg * 2, 0, 0]), mode=2, wear=[1, 1, 0, 0], **lay)
-                low = 0 if x == xo else None
-                pts = [(x, ya - .04, a), (x, yb - .04, b), (x, -.06 if low == 0 else yb - .36, b), (x, -.06 if low == 0 else ya - .36, a)]
+                low = .36 if x == xo else .62             # 内側は、段の奥の角まで下ろす
+                pts = [(x, ya - .04, a), (x, yb - .04, b), (x, yb - low, b), (x, ya - low, a)]
                 m.face(pts, (sg, 0, 0), mode=1, occ=[1, 1, .6, .6], **{**lay, "seed": (0, 1 + i * .5, sd[2])})
+        pl = side(xo - s * .012, s)                    # 外の側面: 縁石の下に、壁と同じ高さの段で石を積む
+        zf = lambda y: float(np.clip(3 - 2 * (y - .16), -2.95, 3.0))
+        for k in range(5):
+            ya, yb = COURSE[k] if k else -.06, COURSE[k + 1]
+            m.stone(pl, [(-3.0, ya), (zf(max(ya, 0)), ya), (zf(yb), yb), (-3.0, yb)], 0, -.035, .030, skip=[0] if k == 0 else [], tilt=.004)
+        m.face([(xo - s * .055, -.06, -3), (xo - s * .055, -.06, 3), (xo - s * .055, .30, 3), (xo - s * .055, 3.05, -2.5), (xo - s * .055, 3.05, -3)], (s, 0, 0), "ashlar", 1, occ=.25)
         m.face([(xo, -.06, 3), (xi, -.06, 3), (xi, ht(3) - .04, 3), (xo, ht(3) - .04, 3)], (0, 0, 1), "ashlar", 3, occ=[.6, .6, 1, 1])
         m.face([(xo, ht(3) - .04, 3), (xi, ht(3) - .04, 3), (xi + s * .03, ht(3), 2.988), (xo - s * .03, ht(3), 2.988)], (0, .7, .7), "ashlar", 3, wear=.8)
         m.face([(xo, 2.9, -3), (xi, 2.9, -3), (xi, ht(-3) - .04, -3), (xo, ht(-3) - .04, -3)], (0, 0, -1), "ashlar", 3)
@@ -336,7 +342,7 @@ def door_4(sign):
     for s in (1, -1):
         strip(m, half_bell * (sign, 1), .15, s * .092, s, .020)
         strip(m, np.array([(.03 * sign, .50), (1.86 * sign, .50)]), .17, s * .092, s, .020)
-        for x in (.25, .62, 1.0, 1.4, 1.75):
+        for x in (.30, .80, 1.25, 1.75):
             stud(m, x * sign, .50, s * .110, s, .034, .024)
         for p in half_bell[1:4]:
             stud(m, p[0] * sign, p[1], s * .110, s, .034, .024)
@@ -348,20 +354,22 @@ def door_4(sign):
 
 # --- 碑文 -------------------------------------------------------------------
 def read_slab(v):
-    """床から 6 cm 浮く、角の丸い石板。読めない彫り跡は印 (read_slab_marks) を重ねる。"""
-    m = Mesh(540 + v, lambda p: (1.0, .6, .35))
+    """床から 6 cm 浮く、角の丸い石板。床より暗い石で、縁は塩で白い (遠くからでも床と見分けがつく)。
+    読めない彫り跡は印 (read_slab_marks) を重ねる。"""
+    m = Mesh(540 + v, lambda p: (.62, .5, .10))
+    rim = dict(layer="ashlar", groove_salt=1.0, dark=1.5)
     hx, hz, c = .60, .40, .11
     out = [(-hx + c, -hz), (hx - c, -hz), (hx, -hz + c), (hx, hz - c), (hx - c, hz), (-hx + c, hz), (-hx, hz - c), (-hx, -hz + c)]
     P = top()
     if v == 0:
-        m.stone(P, out, .034, -.035, .020, layer="slab", tilt=0, vary=.3)
-        m.stone(P, [(x * .93, z * .90) for x, z in out], .060, .033, .018, layer="slab", tilt=.0, vary=.3, dark=.6)
+        m.stone(P, out, .034, -.035, .020, tilt=0, vary=.3, **rim)
+        m.stone(P, [(x * .93, z * .90) for x, z in out], .060, .033, .018, tilt=.0, vary=.3, **rim)
         return m
     cut = [(.10, -hz), (-.02, -.05), (.07, hz)]          # 割れた版: 右が少し沈む
     left = [out[0], cut[0], cut[1], cut[2], out[5], out[6], out[7]]
     right = [cut[0], out[1], out[2], out[3], out[4], cut[2], cut[1]]
-    m.stone(P, left, .060, -.035, .022, layer="slab", tilt=.0, vary=.5, chip={1: .06})
-    m.stone(P, right, .046, -.035, .022, layer="slab", tilt=.002, vary=.5, chip={2: .07})
+    m.stone(P, left, .060, -.035, .030, tilt=.0, vary=.5, chip={1: .06}, **rim)
+    m.stone(P, right, .046, -.035, .030, tilt=.002, vary=.5, chip={2: .07}, **rim)
     return m
 
 
@@ -379,7 +387,7 @@ def read_slab_marks(v):
     else:
         q(6, -.52, -.04, -.27, .27, .0625)
         q(15, .12, .52, -.24, .26, .0495)
-    m.C = [np.array([.30, .32, .32, .85]) for _ in m.C]
+    m.C = [np.array([.66, .72, .70, .95]) for _ in m.C]           # 彫り跡に塩が詰まって白い
     return m
 
 

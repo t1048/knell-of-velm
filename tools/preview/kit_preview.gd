@@ -213,9 +213,9 @@ static func pick(at: Vector3, salt: float) -> float:
 
 
 ## 部品を 1 つ置く。variant が負なら位置から決める。床は 90 度ずつの向きも位置から決める。
-func put(part: String, at: Vector3, yaw: float = 0.0, variant: int = -1) -> void:
+func put(part: String, at: Vector3, yaw: float = 0.0, variant: int = -1, tall: float = 1.0) -> void:
 	var names: Array = table[part]["meshes"]
-	var kinds: Array = names.filter(func(n: String) -> bool: return not (n.ends_with("_marks") or n.contains("shard")))
+	var kinds: Array = names.filter(func(n: String) -> bool: return not (n.ends_with("_marks") or n.contains("shard") or variant < 0 and (table[part].get("open_top_only", []) as Array).has(n)))
 	if variant < 0:
 		variant = int(pick(at, 1.0) * kinds.size())
 		if part == "floor_4":
@@ -223,17 +223,17 @@ func put(part: String, at: Vector3, yaw: float = 0.0, variant: int = -1) -> void
 		elif part == "floor_2" or part == "parapet_2":
 			variant = 0
 	var chosen: String = kinds[variant]
-	put_mesh(chosen, at, yaw)
+	put_mesh(chosen, at, yaw, tall)
 	if names.has(chosen + "_marks"):
 		put_mesh(chosen + "_marks", at, yaw)
 
 
-func put_mesh(mesh: String, at: Vector3, yaw: float = 0.0) -> void:
+func put_mesh(mesh: String, at: Vector3, yaw: float = 0.0, tall: float = 1.0) -> void:
 	# 塩・濡れ・明るさ・ずらし
 	var data := Color(0.30 + 0.45 * pick(at, 3.0), 0.30 + 0.45 * pick(at, 4.0), 0.42 + 0.16 * pick(at, 5.0), 0.0)
 	if not _batches.has(mesh):
 		_batches[mesh] = []
-	_batches[mesh].append([Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)), at), data])
+	_batches[mesh].append([Transform3D(Basis(Vector3.UP, deg_to_rad(yaw)) * Basis.from_scale(Vector3(1, tall, 1)), at), data])
 
 
 ## 溜めた部品を MultiMesh にする。

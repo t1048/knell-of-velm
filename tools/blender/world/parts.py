@@ -39,8 +39,8 @@ def arch(half, height, depth, mouth, top):
 PARTS = {
     "floor_4": (S.floor_4, 3, 96, [box([4, .3, 4], [0, -.15, 0])], 3, {}),
     "floor_2": (S.floor_2, 2, 48, [box([2, .3, 2], [0, -.15, 0])], 3, {}),
-    "wall_4": (S.wall_4, 3, 220, [box([4, 3, .5], [0, 1.5, 0])], 3, {}),
-    "wall_4h": (S.wall_4h, 2, 360, [box([4, 6, .6], [0, 3, 0])], 3, {}),
+    "wall_4": (S.wall_4, 4, 220, [box([4, 3, .5], [0, 1.5, 0])], 3, {}),
+    "wall_4h": (S.wall_4h, 3, 360, [box([4, 6, .6], [0, 3, 0])], 3, {}),
     "wall_2": (S.wall_2, 2, 140, [box([2, 3, .5], [0, 1.5, 0])], 3, {}),
     "wall_broken_4": (S.wall_broken_4, 3, 420, [box([2, 3, .6], [-1, 1.5, 0]), box([2, 1.5, .6], [1, .75, 0])], 3, {}),
     "wall_crack_2": (S.wall_crack_2, 1, 700, [box([2, 2.6, .5], [0, 1.3, 0], layers=[1, 6])], 1, {"mark": B.crack_marks, "shards": 10}),
@@ -68,7 +68,7 @@ def meshes(name):
         return [("door_4_door_l", B.door_4(-1), "kit", (-B.HINGE_4, 0, 0), None), ("door_4_door_r", B.door_4(1), "kit", (B.HINGE_4, 0, 0), None)]
     out = []
     for v in range(n):
-        node = f"{name}_{'abc'[v]}"
+        node = f"{name}_{'abcd'[v]}"
         out.append((node, fn(v), "kit", (0, 0, 0), None))
         if "mark_v" in more:
             out.append((node + "_marks", more["mark_v"](v), "kit_marks", (0, 0, 0), node))
@@ -88,4 +88,6 @@ def notes(name):
         return {"doors": [{"node": "door_4_door_l", "axis": [-B.HINGE_4, 0, 0], "open_degrees": 95}, {"node": "door_4_door_r", "axis": [B.HINGE_4, 0, 0], "open_degrees": -95}], "fits": "arch_4"}
     if name == "wall_crack_2":
         return {"fits": "arch_2", "shards": [{"node": f"wall_crack_2_shard_{i}", "at": [round(float(x), 4) for x in S.crack_shard(i)[1]]} for i in range(10)]}
+    if name in ("wall_4", "wall_4h"):
+        return {"open_top_only": [name + ("_d" if name == "wall_4" else "_c")]}
     return {}

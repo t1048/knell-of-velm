@@ -70,14 +70,14 @@ def crack(seed, origin):
         def go(x, y, a, length, w):
             while length > 0 and w > .0025:
                 q = min(length, r.uniform(.025, .06))
-                a2 = a + r.normal(0, .38)
+                a2 = a + r.normal(0, .30)
                 nx, ny = x + np.cos(a2) * q, y - np.sin(a2) * q
                 d.line([(x * s, y * s), (nx * s, ny * s)], fill=255, width=max(2, int(w * s)))
-                if r.random() < .30:
-                    go(nx, ny, a2 + r.choice([-1, 1]) * r.uniform(.5, 1.0), length * .45, w * .6)
+                if r.random() < .16:
+                    go(nx, ny, a2 + r.choice([-1, 1]) * r.uniform(.5, 1.0), length * .35, w * .55)
                 x, y, length, w = nx, ny, length - q, w * .90
         for a in np.linspace(.12, .88, 6) * np.pi + r.normal(0, .08, 6):
-            go(*origin, a, r.uniform(.55, .95), .030)
+            go(*origin, a, r.uniform(.70, 1.05), .015)
     return fn
 
 

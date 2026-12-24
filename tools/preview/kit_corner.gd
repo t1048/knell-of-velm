@@ -11,8 +11,14 @@ const VIEWS: Dictionary = {
 	"hall_back": [Vector3(-3.4, 2.3, -16.4), Vector3(0.8, 2.4, -6.0), Vector3(-1.2, 0, -12.4), 200.0, Vector3(1.4, 0, -8.4), 20.0],
 	"stairs": [Vector3(3.2, 2.7, 9.0), Vector3(9.6, 1.7, -1.6), Vector3(7.6, 0, 3.8), -30.0, Vector3(10.0, 3.0, -4.0), 180.0],
 	"west": [Vector3(-2.2, 2.5, 5.2), Vector3(-10.0, 1.2, 0.4), Vector3(-5.6, 0, 2.6), 70.0, Vector3(-8.6, 0, 0.2), 250.0],
+	"slab": [Vector3(0.5, 1.75, 2.1), Vector3(-0.1, 0.35, 0.1), Vector3(-1.5, 0, -0.2), 250.0, Vector3(20, 0, 20), 0.0],
+	"slab_b": [Vector3(-2.2, 1.6, 7.7), Vector3(-3.0, 0.0, 5.9), Vector3(20, 0, 20), 0.0, Vector3(20, 0, 20), 0.0],
+	"crack": [Vector3(1.1, 2.0, -13.6), Vector3(0.0, 1.35, -18.0), Vector3(1.2, 0, -15.6), 0.0, Vector3(20, 0, 20), 0.0],
 	"near_wall": [Vector3(-4.6, 1.7, -2.6), Vector3(-6.2, 1.5, -6.0), Vector3(-7.4, 0, -4.6), 20.0, Vector3(20, 0, 20), 0.0],
 }
+
+## HeroLight の置き方の比べ [体から見た位置, 強さ]。0 番が art.md の始めの値。
+const HERO_LIGHTS: Array = [[Vector3(0, 2.4, 1.2), 0.5], [Vector3(0, 2.7, 0.35), 0.5]]
 
 var p: Node3D          # kit_preview.gd
 
@@ -31,7 +37,7 @@ func build() -> void:
 	p.put("arch_4", Vector3(0, 0, -6), 0.0, 0)
 	for x: int in [-5, 5]:
 		p.put("wall_4h", Vector3(x, 0, -6), 0.0, 0 if x < 0 else 1)
-	p.put("wall_4h", Vector3(-9, 0, -6), 0.0, 1)
+	p.put("wall_4h", Vector3(-9, 0, -6), 0.0, 2)
 	for x: int in [-3, 3]:
 		p.put("pillar_6", Vector3(x, 0, -5.62), 0.0, 0 if x < 0 else 1)
 	# 部屋: 12 x 12 m、天井 6 m
@@ -45,12 +51,12 @@ func build() -> void:
 		p.put("wall_4h", Vector3(x, 0, -18))
 	for x: int in [-2, 2]:
 		for z: int in [-10, -14]:
-			p.put("pillar_6", Vector3(x, -0.72, z))
+			p.put("pillar_6", Vector3(x, 0, z), 0.0, -1, 0.835)     # 丸天井の付け根 (y 5.0) に合わせて縮める
 	p.put("arch_2", Vector3(0, 0, -18), 0.0, 1)
 	p.put("wall_4", Vector3(0, 3, -18))
 	p.put("wall_crack_2", Vector3(0, 0, -18))
 	# 西の壁: 小さい口と扉、崩れた壁
-	p.put("wall_4", Vector3(-11, 0, -4), 90.0, 0)
+	p.put("wall_4", Vector3(-11, 0, -4), 90.0, 3)
 	p.put("arch_2", Vector3(-11, 0, 0), 90.0, 0)
 	p.put_mesh("door_2_door", Vector3(-11, 0, 0) + Vector3(0, 0, 0.93), 90.0 - 38.0)
 	p.put("wall_2", Vector3(-11, 0, 3), 90.0, 0)
@@ -99,26 +105,42 @@ func measure() -> void:
 	# 名前: [主人公の位置, 主人公の向き, 民の位置, 民の向き]
 	var spots: Dictionary = {
 		"日なた": [Vector3(0, 0, 3.0), 0.0, Vector3(4.6, 0, -4.4), 180.0],
-		"日陰": [Vector3(-8.6, 0, 7.0), 0.0, Vector3(-9.0, 0, 3.0), 180.0],
+		"日陰": [Vector3(0, 0, 3.0), 0.0, Vector3(4.6, 0, -4.4), 180.0],       # 同じ場所で月だけを消す (影の中と同じ明るさ)
 		"屋内": [Vector3(0, 0, -10.0), 0.0, Vector3(1.4, 0, -16.6), 180.0],
 	}
 	for spot: String in spots:
 		var s: Array = spots[spot]
+		p.suns[0].visible = spot != "日陰"
 		p.stand(p.hero, s[0], s[1])
 		p.stand(p.folk, s[2], s[3])
 		var facing := Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(s[1]))
 		p.look(s[0] + facing * 4.2 + Vector3(0, 2.45, 0), s[0] + Vector3(0, 1.35, 0) - facing * 1.0)
-		var img: Image = await p.shot()
-		p.save(img, "measure_" + ["sun", "shade", "hall"][spots.keys().find(spot)])
-		var cloak: Vector3 = _lab(img, s[0] + facing * 0.25 + Vector3(0, 1.0, 0), 0.14)
-		var helm: Color = _mean(img, s[0] + Vector3(0, 1.66, 0), 0.09)
-		var right := facing.cross(Vector3.UP)
-		var floor_l: Vector3 = _lab(img, s[0] + right * 0.95 + facing * 0.2, 0.16)
-		var floor_r: Vector3 = _lab(img, s[0] - right * 0.95 + facing * 0.2, 0.16)
-		print("MEASURE ", spot, " 外套 L*=", snappedf(cloak.x, 0.1), " 床 L*=", snappedf(floor_l.x, 0.1), "/", snappedf(floor_r.x, 0.1),
-				" ΔE=", snappedf(cloak.distance_to(floor_l), 0.1), "/", snappedf(cloak.distance_to(floor_r), 0.1), " 兜の色相=", snappedf(helm.h * 360.0, 1.0), " S=", snappedf(helm.s, 0.01))
-		# 民の胴と、その横の壁
+		var lamp: OmniLight3D = p.hero.find_children("*", "OmniLight3D", true, false)[0]
+		for trial: Array in HERO_LIGHTS:
+			lamp.position = trial[0]
+			lamp.light_energy = trial[1]
+			var img: Image = await p.shot()
+			p.save(img, "measure_%s_%d" % [["sun", "shade", "hall"][spots.keys().find(spot)], HERO_LIGHTS.find(trial)])
+			_report_hero("%s HeroLight %s %.2f" % [spot, trial[0], trial[1]], img, s[0], facing)
 		await _measure_folk(spot, s)
+	p.suns[0].visible = true
+
+
+func _report_hero(title: String, img: Image, at: Vector3, facing: Vector3) -> void:
+	var cloak: Vector3 = _lab(img, at + facing * 0.25 + Vector3(0, 1.0, 0), 0.14)
+	var helm: Color = _mean(img, at + Vector3(0, 1.66, 0), 0.09)
+	var right := facing.cross(Vector3.UP)
+	var around := Vector3.ZERO          # 体のまわりの床 6 か所の平均
+	var lit := Vector3.ZERO             # そのうち、主人公の影に入らない 5 か所 (影は北東へ伸びる)
+	var each: PackedStringArray = []
+	for q: Vector2 in [Vector2(-0.8, 0.2), Vector2(0.8, 0.2), Vector2(-0.8, -0.7), Vector2(0.8, -0.7), Vector2(-0.45, 1.0), Vector2(0.45, 1.0)]:
+		var one: Vector3 = _lab(img, at + right * q.x + facing * q.y, 0.16)
+		around += one / 6.0
+		if not (q.x < 0.0 and q.y < 0.0):
+			lit += one / 5.0
+		each.append(str(snappedf(cloak.distance_to(one), 0.1)))
+	print("MEASURE ", title, " 外套 L*=", snappedf(cloak.x, 0.1), " 床 L*=", snappedf(around.x, 0.1), " ΔE=", snappedf(cloak.distance_to(around), 0.1),
+			" 影の外 L*=", snappedf(lit.x, 0.1), " ΔE=", snappedf(cloak.distance_to(lit), 0.1), " (", "/".join(each), ") 兜の色相=", snappedf(helm.h * 360.0, 1.0), " S=", snappedf(helm.s, 0.01))
 
 
 func _measure_folk(spot: String, s: Array) -> void:

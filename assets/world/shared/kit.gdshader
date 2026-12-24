@@ -31,6 +31,7 @@ varying flat vec4 v_inst;
 varying flat float v_stone;
 varying vec3 v_world;
 varying vec2 v_plane;
+varying flat vec2 v_grain;       // 塩と苔の模様の細かさ。壁では縦に長く垂れる
 
 float hash(vec3 p) {
 	p = fract(p * vec3(0.1031, 0.1130, 0.0973));
@@ -47,6 +48,7 @@ void vertex() {
 	if (dot(v_inst, v_inst) < 0.0001) {
 		v_inst = vec4(0.5, 0.5, 0.5, 0.0);
 	}
+	v_grain = mode == 2 ? vec2(0.32) : vec2(0.46, 0.15);
 	vec3 origin = floor(MODEL_MATRIX[3].xyz * 4.0 + 0.5);
 	if (mode == 0) {
 		v_stone = hash(origin + vec3(floor(UV * 4.0), 7.0));
@@ -74,7 +76,17 @@ void vertex() {
 		}
 		v_plane = vec2(dot(v_world, u), dot(v_world, v));
 		v_stone = hash(seed);
-		UV = v_plane * 0.25 + vec2(hash(seed.yzx + 11.0), hash(seed.zxy + 23.0));
+		// 石ごとに模様の場所を変え、床は 90 度ずつ回し、壁は左右を裏返す (同じひびが並んで見えない)
+		float turn = hash(seed.zyx + 37.0);
+		if (mode == 2 && turn > 0.5) {
+			vec3 swap = u;
+			u = v;
+			v = -swap;
+		}
+		if (fract(turn * 2.0) > 0.5) {
+			u = -u;
+		}
+		UV = vec2(dot(v_world, u), dot(v_world, v)) * 0.25 + vec2(hash(seed.yzx + 11.0), hash(seed.zxy + 23.0));
 		mat3 back = inverse(basis);
 		TANGENT = normalize(back * u);
 		BINORMAL = normalize(back * -v);
@@ -86,11 +98,12 @@ void fragment() {
 	vec3 color = texture(kit_color, uvw).rgb;
 	vec3 surf = texture(kit_surf, uvw).rgb;
 	vec4 wide = texture(kit_overlay, v_plane / 24.0);     // 24 m 周期の大きなむら
-	vec4 near = texture(kit_overlay, v_plane / 3.1);      // 塩と苔の細かい縁
+	vec4 near = texture(kit_overlay, v_plane * v_grain);      // 塩と苔の細かい縁
 
 	bool is_stone = v_layer < 1.5 || v_layer > 1.5 && v_layer < 2.5 || v_layer > 3.5 && v_layer < 5.5;
-	float vary = is_stone ? stone_vary : stone_vary * 0.35;
-	color *= (1.0 + (v_stone - 0.5) * 2.0 * vary) * (0.82 + 0.36 * wide.r) * (0.70 + 0.60 * v_inst.z);
+	bool is_floor = v_layer > 0.5 && v_layer < 1.5;                          // 床は主人公の後ろに来るので、明暗の幅を狭める
+	float vary = is_floor ? stone_vary * 0.65 : (is_stone ? stone_vary : stone_vary * 0.35);
+	color *= (1.0 + (v_stone - 0.5) * 2.0 * vary) * (is_floor ? 0.92 + 0.22 * wide.r : 0.82 + 0.36 * wide.r) * (0.70 + 0.60 * v_inst.z);
 	if (is_stone) {
 		color *= mix(vec3(0.985, 1.0, 1.015), vec3(1.02, 1.0, 0.965), fract(v_stone * 7.31)) * stone_tint;
 	}
@@ -116,11 +129,12 @@ void fragment() {
 	// 塩: 付きやすい所と潮の線に、粉を吹いた白い縁
 	float line = smoothstep(0.17, 0.0, abs(v_world.y + (wide.g - 0.5) * 0.25 - tide_top - 0.05));
 	float crust = COLOR.b * (0.35 + 1.3 * v_inst.x) * (0.35 + 1.1 * salt) + line * 0.75;
-	float white = smoothstep(0.0, 0.22, near.g * 0.62 + wide.a * 0.20 + wide.g * 0.18 - 1.0 + crust) * (1.0 - below * 0.8);
+	crust += smoothstep(0.93, 1.0, COLOR.b) * 0.7;                 // ひびの目地は、いつも塩で埋まる
+	float white = smoothstep(0.0, 0.50, near.g * 0.55 + near.a * 0.12 + wide.g * 0.33 - 1.0 + crust) * (1.0 - below * 0.8);
 	if (v_layer > 8.5 && v_layer < 9.5) {
 		white *= 0.3;
 	}
-	color = mix(color, salt_color * (0.60 + 0.42 * near.a) * mix(0.55, 1.0, occ), white * 0.86);
+	color = mix(color, salt_color * (0.60 + 0.42 * near.a) * mix(0.55, 1.0, occ), white * 0.80);
 	rough = mix(rough, 0.66, white);
 
 	ALBEDO = color;

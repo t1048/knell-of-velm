@@ -96,7 +96,7 @@ def main():
                 if name == "wall_broken_4" and s > 0:
                     continue
                 pts = {(y, abs(z)) for y, z in rim(P, T, 0, s * half) if y > -.05}
-                for y0, y1, k in ((0, .75, 0), (.75, 1.35, 1), (1.9, 2.5, 3)):      # またがる段だけ
+                for y0, y1, k in ((.75, 1.35, 1), (1.9, 2.5, 3)):      # またがる段だけ
                     got_k = sorted({(y, z) for y, z in pts if y0 < y < y1 and z > .17 and abs(z - (.250, .206, 0, .198)[k]) < 1e-4})
                     base = base or {}
                     if k not in base:

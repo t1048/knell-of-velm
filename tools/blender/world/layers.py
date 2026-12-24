@@ -52,7 +52,7 @@ def ashlar():
     lip = np.clip(blur(s1 + s2, 5) - (s1 + s2), 0, 1)           # 剥がれた縁の外側は擦れて明るい
     v = (.86 + .055 * mid + .10 * big + .035 * fine) * (1 - .16 * s1 - .10 * s2) * (1 - .45 * hole) * (1 - .62 * crack) * (1 - .3 * hair) + .16 * lip
     v *= nz.cavity(h, 7, 36)
-    c = tone("#646b6d", v, spectrum(20, 2.0, 1, 9), .035)
+    c = tone("#747b7d", v, spectrum(20, 2.0, 1, 9), .035)
     streak = step(spectrum(21, 1.5, 2, 200, (1, .10)), .5, 2.2)  # 上から垂れた黒ずみ
     c = c * (1 - .26 * streak[..., None])
     return c, np.clip(.84 + .05 * fine - .06 * lip, .6, 1), h
@@ -68,7 +68,7 @@ def slab():
     h = (.0009 * fine + .0022 * mid) * (1 - .6 * worn) - .006 * s1 - .003 * hole - .011 * crack - .0028 * hair + .0025 * spectrum(35, 2.6, 1, 6)
     v = (.90 + .05 * mid + .085 * big + .03 * fine + .07 * worn) * (1 - .15 * s1) * (1 - .4 * hole) * (1 - .6 * crack) * (1 - .28 * hair) + .05 * scratch
     v *= nz.cavity(h, 7, 34)
-    c = tone("#74797a", v, spectrum(50, 2.0, 1, 9), .035)
+    c = tone("#949896", v, spectrum(50, 2.0, 1, 9), .035)
     return c, np.clip(.74 - .17 * worn + .05 * fine + .1 * s1, .42, .95), h
 
 

@@ -146,6 +146,11 @@ class Mesh:
             en = unit(out * .85 + plane.n * .55)
             pts = [I[a], I[b], O[j], O[i]]
             k2 = dict(kw)
+            if plane.mode:                               # 急な面取りは、その面の向きへ投影する (模様が引き伸ばされない)
+                g = np.abs(np.cross(I[b] - I[a], O[i] - I[a]))
+                k = int(np.argmax(g))
+                if g[k] > 1.35 * g[plane.mode - 1]:
+                    k2["mode"] = k + 1
             if groove_salt is not None:
                 k2["salt"] = [groove_salt * .6, groove_salt * .6, groove_salt, groove_salt]
             self.face(pts, [fn, fn, en, en], occ=[occ, occ, occ * dark, occ * dark], wear=[1, 1, 0, 0], uv=fuv(pts), **k2)
@@ -153,7 +158,7 @@ class Mesh:
             if ends[i][0] != ends[i][1]:
                 pts = [I[ends[i][0]], I[ends[i][1]], O[i]]
                 out = unit(-(plane.u * (inward[i] + inward[i - 1])[0] + plane.v * (inward[i] + inward[i - 1])[1]) * .7 + plane.n * .7)
-                self.face(pts, [out, out, out], occ=[occ, occ, occ * dark], wear=[1, 1, .3], uv=fuv(pts), **kw)
+                self.face(pts, [out, out, out], occ=[occ, occ, occ * dark], wear=[.35, .35, 0], uv=fuv(pts), **kw)
         return I
 
     def quad(self, plane, a0, a1, b0, b1, d, layer="ashlar", occ=1.0, seed=None, **kw):
@@ -267,18 +272,19 @@ def rot(x=0, y=0, z=0):
     return Ry @ Rx @ Rz
 
 
-def bell(half, spring, height, legs=3, dome=6, flare=.10):
+def bell(half, spring, height, legs=3, dome=7, flare=.10):
     """鐘の輪郭 (この国の口の形)。左下から右下までの点。half = 床の高さの半分の幅、spring = 肩が始まる高さ。
-    裾が flare だけ開き、肩が丸い。石 1 個 = 1 区間。"""
+    裾が flare だけ開き、肩が丸い。石 1 個 = 1 区間。dome は奇数 (頂に要の石が 1 個来て、尖って見えない)。"""
     waist = half - flare
     left = []
     for k in range(legs):
         t = k / legs
         left.append((-(waist + flare * (1 - t) ** 2.2), spring * t))
-    for k in range(dome // 2):
+    up = 1 / np.sin(np.pi / 2 * (dome // 2) / (dome / 2))        # 要の石の下の面が height に来る
+    for k in range(dome // 2 + 1):
         a = np.pi / 2 * k / (dome / 2)
-        left.append((-waist * np.cos(a), spring + (height - spring) * np.sin(a)))
-    return np.array(left + [(0.0, height)] + [(-x, y) for x, y in left[::-1]])
+        left.append((-waist * np.cos(a), spring + (height - spring) * np.sin(a) * up))
+    return np.array(left + [(-x, y) for x, y in left[::-1]])
 
 
 def offset_line(line, d):
