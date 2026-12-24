@@ -340,17 +340,17 @@
 | GAM-1 | 進行の流れ（開始・続き・死亡・復帰・休息・移動・ポーズ） | A | src/autoload/game.gd | SAV-2、WLD-3 | G | 済 |
 | CHR-6 | 主人公の道具と演出のクリップ 9 | B | tools/blender/、assets/characters/player/ | CHR-3 | B | 済 |
 | PLY-5 | 回復・調べる・拾う・押す・休む・武器の切替 | A | src/player/ | PLY-4、SAV-1、CHR-6 | G | 済 |
-| PLY-6 | 鐘技 2 種と共鳴ゲージ、広がる輪 `RingWave` | A | src/player/、src/bosses/ring_wave* | PLY-5 | G | 進行中 |
+| PLY-6 | 鐘技 2 種と共鳴ゲージ、広がる輪 `RingWave` | A | src/player/、src/fx/ | PLY-5 | G | 済 |
 | UI-2 | 画面の土台とテーマ・タイトル・セーブ枠 | A | src/ui/ | DOC-3、INP-1、SAV-2 | G | 済 |
-| UI-3 | 会話・碑文・確認・お知らせ・区域名（ボタンの絵の差し込み） | A | src/ui/message/ | UI-2、DOC-2 | G | 未 |
+| UI-3 | 会話・碑文・確認・お知らせ・区域名（ボタンの絵の差し込み） | A | src/ui/message/ | UI-2、DOC-2 | G | 進行中 |
 | UI-4 | 灯鐘のメニュー・レベルアップ・移動 | A | src/ui/rest/ | UI-2、GAM-1 | G | 未 |
 | UI-5 | ポーズ・所持品・能力・記録 | A | src/ui/pause/ | UI-2、SAV-3 | G | 未 |
 | UI-6 | 設定と割り当ての画面・切断の画面 | A | src/ui/settings/ | UI-2、INP-2 | G | 未 |
-| CHR-7 | 潮起きの兵のモデル | B | tools/blender/、assets/characters/risen_soldier/ | CHR-5 | B | 未 |
-| CHR-8 | 兵のクリップ 16 | B | tools/blender/、assets/characters/risen_soldier/ | CHR-7 | B | 未 |
+| CHR-7 | 潮起きの兵のモデル | B | tools/blender/、assets/characters/risen_soldier/ | CHR-5 | B | 済 |
+| CHR-8 | 兵のクリップ 16 | B | tools/blender/、assets/characters/risen_soldier/ | CHR-7 | B | 進行中 |
 | ENM-2 | 兵（盾・横への回り込み・崩し） | A | src/enemies/risen_soldier/、data/ | ENM-1、CHR-8 | G | 未 |
 | CHR-9 | 渡し守ガルムのモデルと大櫂 | B | tools/blender/、assets/characters/garum/ | CHR-5 | B | 済 |
-| CHR-10 | ガルムのクリップ 16 | B | tools/blender/、assets/characters/garum/ | CHR-9 | B | 進行中 |
+| CHR-10 | ガルムのクリップ 16 | B | tools/blender/、assets/characters/garum/ | CHR-9 | B | 済 |
 | BOS-1 | ボスの基礎・闘技場・霧・体力の棒 | A | src/bosses/、src/ui/hud/boss_bar* | ENM-1、GAM-1、UI-1 | G | 進行中 |
 | BOS-2 | ガルムの技 7 つ | A | src/bosses/garum/、data/ | BOS-1、CHR-10 | G | 未 |
 | CHR-11 | NPC 3 人のモデル | B | tools/blender/、assets/characters/（eda・tolk・pilgrim） | CHR-5 | B | 未 |
