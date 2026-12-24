@@ -305,6 +305,23 @@ def plain(g, color, rough=0.9):
     g.finish(g.mix(tuple(x * 0.7 for x in color), color, n), n * 0.1 + rough - 0.05, n * 0.0, n * 0.0002)
 
 
+def dusty(g, fn, dust=.6, tone=(.36, .385, .375), up=.8, rim=0.0, cut=(.18, .80), **kw):
+    """どの素材にも、石の粉と乾いた塩を上からかぶせる。上を向いた所と、まだらな所が白い。rim は、角の近くに足す量。
+    cut は白くなり始める所と白くなり切る所。始まりを上げると、白い所が狭くなり、境がはっきりする。"""
+    done = g.finish
+
+    def finish(c, r, m, h, *a):
+        sep = g.node("ShaderNodeSeparateXYZ")
+        g.t.links.new(g.node("ShaderNodeNewGeometry").outputs["Normal"], sep.inputs[0])
+        z = type(c)(g, sep.outputs[2])
+        n1, n2 = g.noise(7, 5), g.noise(55, 3)
+        k = z * up * .5 + (n1 - .5) * 1.5 + (n2 - .5) * .9 + g.ao * .25 - g.wet * .5
+        k = ((k + g.convex * rim) if rim else k).step(*cut) * dust
+        done(g.mix(c, tone, k), (r + k * .25).clamp(), m * (1.0 - k), h + k * n2 * .0008, *a)
+    g.finish = finish
+    fn(g, **kw)
+
+
 def salt(g, deep=(0.20, 0.29, 0.31), white=(0.66, 0.72, 0.72), rough=0.42):
     """塩の結晶と貝。奥は青く沈み、角と先が白い。"""
     n1, n2 = g.noise(14, 4), g.noise(90, 3)

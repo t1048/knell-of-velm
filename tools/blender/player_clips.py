@@ -7,7 +7,7 @@ import player_rites
 import player_royal
 import player_spear
 from kov.anim import Clip
-from kov.clips import ground_dir, idle, keyed, locomotion, roll, roll_back, times, travelled, tuning
+from kov.clips import ground_dir, idle, keyed, locomotion, roll, roll_back, step_out, times, travelled, tuning
 
 # 左足を前に、盾を前に、剣は右の低い所で前へ向ける
 STANCE = dict(
@@ -126,7 +126,7 @@ def land(length):
     return Clip("land", length, ch, wind=(0, 0, 0))
 
 
-def backstep(length, distance, travel):
+def backstep(length, distance, travel, stride=None, land=(.27, .325), settle=(.345, .45)):
     """構えたまま後ろへ低く跳ぶ。前の足で蹴り、後ろの足から着いて沈み、構えに戻る。"""
     s, k = STANCE, length / .55
     go = ground_dir(180)
@@ -147,6 +147,8 @@ def backstep(length, distance, travel):
         handL=[(0, None), (.05 * k, (.17, -.34, -.17)), (.14 * k, (.16, -.40, -.11)), (.28 * k, (.16, -.38, -.13)), (.38 * k, (.175, -.31, -.22)), (length, None)],
         shield=[(0, None), (.12 * k, (.25, -1, .08)), (.30 * k, (.28, -1, .08)), (length, None)],
     ))
+    if stride:
+        step_out(ch, s, end, stride, land[0], land[1], settle)
     return Clip("backstep", length, ch, heading=180.0, drag=.2, events={"distance": distance, "travel": travel})
 
 
@@ -155,23 +157,27 @@ def build(only=None):
     tm, pt = times("player"), tuning("player")
     c = tm["clips"]
     dodge = lambda n: (STANCE, c[n]["length"], pt["dodge_distance"], pt["dodge_travel"], n)
+    go = moves(c)
+    run = {k.name: k for k in go}
     out = [
         idle(STANCE, c["idle"]["length"]),
-        *moves(c),
+        *go,
         fall(c["fall"]["length"]),
         land(c["land"]["length"]),
-        roll(*dodge("dodge_f")),
-        roll_back(*dodge("dodge_b")),
-        roll(*dodge("dodge_l"), heading=90.0),
-        roll(*dodge("dodge_r"), heading=-90.0),
-        backstep(c["backstep"]["length"], pt["backstep_distance"], pt["backstep_travel"]),
+        roll(*dodge("dodge_f"), stride=run["run_f"]),
+        roll_back(*dodge("dodge_b"), stride=run["run_b"]),
+        roll(*dodge("dodge_l"), heading=90.0, stride=run["run_l"]),
+        roll(*dodge("dodge_r"), heading=-90.0, stride=run["run_r"]),
+        backstep(c["backstep"]["length"], pt["backstep_distance"], pt["backstep_travel"], stride=run["run_b"]),
         sword_light_1(tm),
     ]
+    # 回避後の攻撃 3 つは、この転がりの 0.5 秒の姿勢から始まる。回避を作り直しても攻撃が変わらないよう、作ったときの転がり (3.8 m、0.45 秒で止まる) を渡す
+    made = lambda: {**{k.name: k for k in out}, "dodge_f": roll(STANCE, .70, 3.8, [[0, 0], [.2, .6], [.45, 1]])}
     want = lambda part: not only or set(only) & set(part.NAMES)       # 要らない組は作らない (手を留める計算が重い)
-    out += player_attacks.build(tm, pt, STANCE, RUN, {k.name: k for k in out}) if want(player_attacks) else []
-    out += player_cleaver.build(tm, pt, STANCE, RUN, {k.name: k for k in out}, only) if want(player_cleaver) else []
+    out += player_attacks.build(tm, pt, STANCE, RUN, made()) if want(player_attacks) else []
+    out += player_cleaver.build(tm, pt, STANCE, RUN, made(), only) if want(player_cleaver) else []
     for part in (player_spear, player_royal):
-        out += part.build(tm, pt, STANCE, RUN, {k.name: k for k in out}, only) if want(part) else []
+        out += part.build(tm, pt, STANCE, RUN, made(), only) if want(part) else []
     out += player_reactions.build(tm, pt, STANCE) if want(player_reactions) else []
     out += player_rites.build(tm, STANCE, only) if want(player_rites) else []
     return [k for k in out if k.name in only] if only else out

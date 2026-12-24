@@ -297,6 +297,7 @@ def flanks(m, plane, x1, line, ys, face, opened, extra, pit, under, base=0, lap=
 
 MOUTH_2 = bell(1.0, 1.75, 2.6)
 MOUTH_4 = bell(2.0, 2.95, 4.5, flare=.18)
+BRASS_CLEAN = (.466, .478)                          # 層 brass の画像で、緑青が上から下まで通らない列 (u)
 
 
 def boss(m, plane, a, b, r, d, g, layer="ashlar", n=6):
@@ -344,17 +345,20 @@ def arch_4(v):
             m.quad(pl, 1.98 if s > 0 else -3, 3 if s > 0 else -1.98, SKIRT, 4.3, PIT - .008 + e, occ=.22)
     boss(m, front(), 0, 4.86, .20, .30 + e, .20 + e)
     reveal(m, line, .273 + e)
-    # 内側の真鍮の帯: 口の内側を細く 1 周する
-    band = offset_line(line, -.030)
+    # 内側の真鍮の帯: 口の内側を細く 1 周する。幅 5 cm、石から 2 cm 浮く。
+    # 模様は、緑青の筋が通らない列 BRASS_CLEAN を、口に沿って途切れずに貼る (区間ごとに貼ると、緑のまだらが汚れに見える)。明るさは石の日陰にそろえる
+    band, run = offset_line(line, -.020), 0.0
     for i in range(len(band) - 1):
         a, b = band[i], band[i + 1]
         t = unit(b - a)
         nn = np.array([t[1], -t[0]])
-        z = .060
-        m.face([(*a, z), (*b, z), (*b, -z), (*a, -z)], (*nn, 0), "brass", 0, uv=[(i * .2, .0), (i * .2 + .2, .0), (i * .2 + .2, .03), (i * .2, .03)], occ=.95)
+        z, u0, u1 = .025, *BRASS_CLEAN
+        v0, v1 = run / 4, (run + np.linalg.norm(b - a)) / 4
+        run += np.linalg.norm(b - a)
+        m.face([(*a, z), (*b, z), (*b, -z), (*a, -z)], (*nn, 0), "brass", 0, uv=[(u0, v0), (u0, v1), (u1, v1), (u1, v0)], occ=.42)
         for s in (1, -1):
-            m.face([(*a, s * z), (*b, s * z), (*line[i + 1], s * (z + .02)), (*line[i], s * (z + .02))], (nn[0] * .3, nn[1] * .3, s), "brass", 0,
-                   uv=[(i * .2, .0), (i * .2 + .2, .0), (i * .2 + .2, .01), (i * .2, .01)], occ=.75)
+            m.face([(*a, s * z), (*b, s * z), (*line[i + 1], s * (z + .006)), (*line[i], s * (z + .006))], (nn[0] * .3, nn[1] * .3, s), "brass", 0,
+                   uv=[(u0, v0), (u0, v1), (u1, v1), (u1, v0)], occ=.15)
     ends(m, -3, 3, 6.0, e)
     cap(m, [-3, 3], lambda x: 6.0, PIT + e)
     return m

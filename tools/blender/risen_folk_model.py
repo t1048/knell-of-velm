@@ -8,7 +8,7 @@ import numpy as np
 from kov.mathx import norm, ortho, smoothstep, bump, noise2, fbm, UP, FRONT, LEFT
 from kov.mesh import Loft, join, sheet, thick, tube, revolve, dome, mirror, grid_at, lin, by_joints
 from kov import body as B
-from kov.materials import cloth, leather
+from kov.materials import cloth, dusty, leather
 from kov.rig import Build, Rig
 
 thick = partial(thick, strip=.3)
@@ -20,18 +20,19 @@ BUILD = Build(thigh=.41, shin=.40, ankle=.09, foot=.12, toe=.07, hip_w=.088, pel
 # ---------------------------------------------------------------- 素材
 def wear(shirt, vest, trousers, hood, shawl, skirt):
     """服の色ひと組。(暗い色, 明るい色) の 6 組。"""
-    c = lambda pair, **kw: (cloth, dict(dark=pair[0], light=pair[1], **{**dict(wet_dark=.55, salt=.55, rough=1.0), **kw}))
-    return {"folk_shirt": c(shirt), "folk_vest": (leather, dict(dark=vest[0], light=vest[1], rough=.42, stitch=False)), "folk_trousers": c(trousers, salt=.7),
-            "folk_hood": c(hood, salt=.35), "folk_shawl": c(shawl, salt=.45, weave=.014), "folk_skirt": c(skirt, salt=.8)}
+    pale = dict(tone=(.560, .610, .595), rim=.6, up=1.0, cut=(.36, .70))       # 肩・頭・縁に乾いた塩。暗い所は暗いまま残す (bell_breaker_model.py の PALE と同じ考え)
+    c = lambda pair, dust=.80, **kw: (dusty, dict(fn=cloth, dust=dust, **pale, dark=pair[0], light=pair[1], **{**dict(wet_dark=.55, salt=.55, rough=1.0), **kw}))
+    return {"folk_shirt": c(shirt), "folk_vest": (dusty, dict(fn=leather, dust=.75, **pale, dark=vest[0], light=vest[1], rough=.42, stitch=False)), "folk_trousers": c(trousers, .65, salt=.7),
+            "folk_hood": c(hood, .85, salt=.35), "folk_shawl": c(shawl, .80, salt=.45, weave=.014), "folk_skirt": c(skirt, .65, salt=.8)}
 
 
 EXTRA = {
     **wear(((.027, .049, .063), (.084, .138, .165)), ((.016, .028, .031), (.048, .078, .078)), ((.014, .021, .033), (.040, .057, .078)),
            ((.020, .037, .051), (.062, .106, .134)), ((.024, .037, .055), (.076, .110, .152)), ((.014, .026, .040), (.044, .072, .100))),
-    "folk_shroud": (cloth, dict(dark=(.095, .118, .112), light=(.335, .372, .345), wet_dark=.30, salt=.4, rough=1.0)),
-    "folk_wrap": (cloth, dict(dark=(.060, .072, .068), light=(.180, .200, .185), wet_dark=.45, salt=.5)),
+    "folk_shroud": (cloth, dict(dark=(.095, .118, .112), light=(.560, .615, .580), wet_dark=.30, salt=.4, rough=1.0)),
+    "folk_wrap": (cloth, dict(dark=(.060, .072, .068), light=(.330, .365, .340), wet_dark=.45, salt=.5)),
     "folk_boot": (leather, dict(dark=(.020, .022, .022), light=(.066, .070, .066), rough=.42, stitch=False)),
-    "folk_rope": (leather, dict(dark=(.060, .068, .056), light=(.205, .222, .185), stitch=False, wrap=.012, rough=.6)),
+    "folk_rope": (leather, dict(dark=(.060, .068, .056), light=(.340, .365, .310), stitch=False, wrap=.012, rough=.6)),
 }
 COLORS = {
     "b": wear(((.030, .046, .036), (.098, .140, .106)), ((.015, .027, .041), (.044, .071, .098)), ((.024, .031, .028), (.064, .080, .070)),

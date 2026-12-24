@@ -9,7 +9,7 @@ import numpy as np
 from kov.mathx import norm, ortho, pchip, smoothstep, bump, noise2, fbm, UP, FRONT, LEFT
 from kov.mesh import Loft, sheet, thick, tube, revolve, dome, mirror, grid_at, lin, lames, by_joints
 from kov import body as B
-from kov.materials import cloth, leather, metal, salt, wood
+from kov.materials import cloth, dusty, leather, metal, salt, wood
 from kov.rig import Build, Rig
 from garum_model import strip
 from risen_folk_model import crystal, wrap
@@ -25,39 +25,26 @@ HELD = [("WeaponR", "槌の頭", [(x, MAUL_C + y, z) for x in (-.13, .13) for y 
 
 
 # ---------------------------------------------------------------- 素材
-def dusty(g, fn, dust=.6, tone=(.36, .385, .375), up=.8, **kw):
-    """どの素材にも、石の粉と乾いた塩を上からかぶせる。上を向いた所と、まだらな所が白い。"""
-    done = g.finish
-
-    def finish(c, r, m, h, *a):
-        sep = g.node("ShaderNodeSeparateXYZ")
-        g.t.links.new(g.node("ShaderNodeNewGeometry").outputs["Normal"], sep.inputs[0])
-        z = type(c)(g, sep.outputs[2])
-        n1, n2 = g.noise(7, 5), g.noise(55, 3)
-        k = (z * up * .5 + (n1 - .5) * 1.5 + (n2 - .5) * .9 + g.ao * .25 - g.wet * .5).step(.18, .80) * dust
-        done(g.mix(c, tone, k), (r + k * .25).clamp(), m * (1.0 - k), h + k * n2 * .0008, *a)
-    g.finish = finish
-    fn(g, **kw)
-
-
 BRONZE = dict(base=(.080, .125, .108), bright=(.30, .36, .30), dark=(.026, .040, .038), verdigris=(.090, .190, .160), rough=.55, metalness=.62, groove=False, verd=1.0)
+# 暗い所は暗いまま、上を向いた面と縁の粉だけを白くする。体は墓所の壁より暗いので、全体を明るくすると、かえって壁に溶ける (art-notes.md 11.6)
+PALE = dict(tone=(.560, .610, .595), rim=.5)
 EXTRA = {
-    "bb_skin": (dusty, dict(fn=leather, dust=.40, tone=(.20, .235, .24), up=.6, dark=(.014, .026, .033), light=(.040, .068, .082), rough=.62, stitch=False)),
-    "bb_jerkin": (dusty, dict(fn=cloth, dust=.32, dark=(.012, .017, .021), light=(.044, .056, .063), wet_dark=.5, quilt=.075, rough=1.0)),
-    "bb_skirt": (dusty, dict(fn=cloth, dust=.15, dark=(.012, .017, .021), light=(.044, .056, .063), wet_dark=.5, salt=.8, rough=1.0)),
-    "bb_apron": (dusty, dict(fn=leather, dust=.34, dark=(.020, .022, .022), light=(.074, .076, .071), rough=.62)),
-    "bb_pad": (dusty, dict(fn=cloth, dust=.70, dark=(.036, .043, .044), light=(.130, .142, .138), wet_dark=.5, weave=.016, rough=1.0)),
-    "bb_mask": (dusty, dict(fn=cloth, dust=.35, dark=(.075, .088, .088), light=(.230, .255, .250), wet_dark=.4, salt=.3, rough=1.0)),
-    "bb_hide": (dusty, dict(fn=leather, dust=.35, dark=(.018, .021, .022), light=(.060, .068, .068), rough=.55, stitch=False)),
+    "bb_skin": (dusty, dict(fn=leather, dust=.55, tone=(.33, .385, .39), up=.6, rim=.5, dark=(.014, .026, .033), light=(.040, .068, .082), rough=.62, stitch=False)),
+    "bb_jerkin": (dusty, dict(fn=cloth, dust=.55, **PALE, dark=(.012, .017, .021), light=(.044, .056, .063), wet_dark=.5, quilt=.075, rough=1.0)),
+    "bb_skirt": (dusty, dict(fn=cloth, dust=.34, **PALE, dark=(.012, .017, .021), light=(.044, .056, .063), wet_dark=.5, salt=.8, rough=1.0)),
+    "bb_apron": (dusty, dict(fn=leather, dust=.58, **PALE, dark=(.020, .022, .022), light=(.074, .076, .071), rough=.62)),
+    "bb_pad": (dusty, dict(fn=cloth, dust=.80, **PALE, dark=(.036, .043, .044), light=(.230, .252, .245), wet_dark=.5, weave=.016, rough=1.0)),
+    "bb_mask": (dusty, dict(fn=cloth, dust=.55, **PALE, dark=(.075, .088, .088), light=(.400, .440, .430), wet_dark=.4, salt=.3, rough=1.0)),
+    "bb_hide": (dusty, dict(fn=leather, dust=.60, **PALE, dark=(.018, .021, .022), light=(.060, .068, .068), rough=.55, stitch=False)),
     "bb_trousers": (cloth, dict(dark=(.016, .020, .023), light=(.050, .060, .065), wet_dark=.5, salt=.7, rough=1.0)),
-    "bb_boot": (dusty, dict(fn=leather, dust=.22, dark=(.014, .016, .017), light=(.046, .052, .054), rough=.70, stitch=False)),
-    "bb_rope": (dusty, dict(fn=leather, dust=.30, dark=(.066, .072, .066), light=(.215, .228, .206), stitch=False, wrap=.022, rough=.70)),
+    "bb_boot": (dusty, dict(fn=leather, dust=.38, **PALE, dark=(.014, .016, .017), light=(.046, .052, .054), rough=.70, stitch=False)),
+    "bb_rope": (dusty, dict(fn=leather, dust=.45, **PALE, dark=(.066, .072, .066), light=(.350, .370, .335), stitch=False, wrap=.022, rough=.70)),
     "bb_cord": (leather, dict(dark=(.056, .062, .058), light=(.180, .196, .176), stitch=False, wrap=.013, rough=.66)),
     "bb_iron": (metal, dict(base=(.044, .051, .058), bright=(.30, .32, .33), dark=(.014, .017, .020), verdigris=(.090, .112, .112), rough=.50, metalness=.82, groove=False, verd=.7)),
-    "bb_maul": (dusty, dict(fn=metal, dust=.35, up=.4, base=(.060, .068, .073), bright=(.36, .38, .38), dark=(.018, .022, .025), verdigris=(.080, .165, .140), rough=.52, metalness=.78, groove=False, verd=.95)),
+    "bb_maul": (dusty, dict(fn=metal, dust=.50, **PALE, up=.4, base=(.060, .068, .073), bright=(.36, .38, .38), dark=(.018, .022, .025), verdigris=(.080, .165, .140), rough=.52, metalness=.78, groove=False, verd=.95)),
     "bb_face": (metal, dict(base=(.085, .140, .122), bright=(.42, .46, .42), dark=(.030, .046, .044), verdigris=(.095, .215, .180), rough=.48, metalness=.6, groove=False, verd=1.25)),
     "bb_shaft": (wood, dict(dark=(.034, .036, .035), light=(.150, .152, .140), fine=.8, crack=.8)),
-    "bb_bell": (metal, BRONZE),
+    "bb_bell": (dusty, dict(fn=metal, dust=.42, **PALE, **BRONZE)),
     "bb_bell_in": (metal, dict(BRONZE, base=(.030, .046, .044), bright=(.10, .13, .12), dark=(.008, .012, .013), verdigris=(.036, .075, .066), rough=.7)),
     "bb_core": (leather, dict(dark=(.004, .006, .007), light=(.016, .022, .023), rough=.85, stitch=False)),
 }

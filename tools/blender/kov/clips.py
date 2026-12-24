@@ -197,16 +197,52 @@ def locomotion(stance, length, speed, name="run_f", heading=0.0, hip_yaw=0.0, ch
     return Clip(name, length, ch, loop=True, speed=speed, heading=heading, wind=-go * speed * wind, note=f"接地 {stance_ratio:.2f}、歩幅 {speed * T / 2:.2f} m")
 
 
+def cubic_travel(travel, t):
+    """travel [(時刻, 進んだ割合), ...] を、体を進めるコード (src/player/states/dodge.gd) と同じ 3 次の補間で読む。"""
+    T, V = np.array(travel, float).T
+    ta, va = np.concatenate([[2 * T[0] - T[1]], T, [2 * T[-1] - T[-2]]]), np.concatenate([[2 * V[0] - V[1]], V, [V[-1]]])
+    t = np.asarray(t, float)
+    i = np.clip(np.searchsorted(T, t, side="right") - 1, 0, len(T) - 2)
+    pre, a, b, post = (va[i + k] for k in range(4))
+    tp, t0, t1, t2 = (ta[i + k] for k in range(4))
+    # Godot の cubic_interpolate_in_time (Barry-Goldman)
+    x, to, before, after = np.clip(t - t0, 0, t1 - t0), t1 - t0, tp - t0, t2 - t0
+    mix = lambda p, q, w: p + (q - p) * w
+    a1, a2, a3 = mix(pre, a, (x - before) / -before), mix(a, b, x / to), mix(b, post, (x - to) / (after - to))
+    b1, b2 = mix(a1, a2, (x - before) / (to - before)), mix(a2, a3, x / after)
+    return np.where(t >= T[-1], V[-1], mix(b1, b2, x / to))
+
+
 def travelled(distance, travel, heading):
-    """回避の root: コードが体を進める量と同じ。travel: [(時刻, 進んだ割合), ...]。"""
+    """回避の root: コードが体を進める量と同じ。travel: [(時刻, 進んだ割合), ...]。点が 3 つまでなら折れ線。"""
     go = ground_dir(heading)
-    a, b = zip(*travel)
-    return lambda t: np.outer(distance * np.interp(t, a, b), go)
+    return lambda t: np.outer(distance * (cubic_travel(travel, t) if len(travel) > 3 else np.interp(t, *zip(*travel))), go)
 
 
-def roll(stance, length, distance, travel, name="dodge_f", heading=0.0, tuck=None):
+def step_out(ch, stance, end, stride, at, second, settle, foot_yaw=0.0):
+    """回避の終わりの足を差し替える。左足は、つなぐ走り stride の 1 歩目と同じ所へ at 秒に着き、右足は構えの所へ second 秒に着く。
+    左足は、右足に乗ってから settle = (上げる秒, 下ろす秒) で構えの所へ踏み直す。どちらの足も、床にある間は世界に止まる。
+    倒したままなら at 秒から走りへ混ざるので、同じ足が同じ所に着いて滑らない。離せば、残りの勢いを 2 歩で受け止めて止まる。"""
+    L, R = np.asarray(stance["footL"], float) + end, np.asarray(stance["footR"], float) + end
+    step = stride.sample([0.0])
+    yaw = float(step["footL_rot"][0, 1])
+    here = ch["root"](np.array([at]))[0]
+    P = here + step["footL"][0] * [1, 1, 0]
+    a, b = settle
+    up = lambda p, z: p + UP * z
+    before = lambda ks, t: [k for k in ks if k[0] < t - 1e-6]
+    last = ch["footL"][-1][0]
+    ch["footL"] = before(ch["footL"], at - .09) + [(at - .07, up(P, .13)), (at - .03, up(P, .045)), (at, P), (a, P), (a + (b - a) * .45, up(P * .5 + L * .5, .055)), (b, L), (last, L)]
+    ch["footR"] = before(ch["footR"], at - .09) + [(second - .11, up(R, .17)), (second - .045, up(R, .065)), (second, R), (last, R)]
+    ch["footL_rot"] = before(ch["footL_rot"], at - .10) + [(at - .04, (2, yaw, 0)), (at + .03, (0, yaw, 0)), (a - .01, (6, yaw * .8, 0)), (a + (b - a) * .4, (20, yaw * .4 + 3, 0)), (b, stance["footL_rot"]), (last, stance["footL_rot"])]
+    ch["footR_rot"] = before(ch["footR_rot"], at - .10) + [(second - .05, (28, -20 + foot_yaw, 0)), (second, (24, -24 + foot_yaw * .5, 0)), (a + .03, (6, -34, 0)), (b, stance["footR_rot"]), (last, stance["footR_rot"])]
+    if "foot_local" in ch:
+        ch["foot_local"] = before(ch["foot_local"], at - .13) + [(at - .10, 1), (at - .015, 0), (last, 0)]
+
+
+def roll(stance, length, distance, travel, name="dodge_f", heading=0.0, tuck=None, stride=None, land=(.38, .44), settle=(.465, .575)):
     """heading の向きへ体を回し、そのまま前転する (0 = 前、90 = 左、-90 = 右)。起き上がりながら構えの向きへ戻る。
-    体を丸め、いちばん低い所を床に合わせながら 1 回転する。"""
+    体を丸め、いちばん低い所を床に合わせながら 1 回転する。stride (つなぐ走りのクリップ) を渡すと、終わりの足を step_out で置く。land は左足・右足が着く秒。"""
     k = length / .70
     st, go = stance, ground_dir(heading)
     fl, fr = np.asarray(st["footL"], float), np.asarray(st["footR"], float)
@@ -249,11 +285,13 @@ def roll(stance, length, distance, travel, name="dodge_f", heading=0.0, tuck=Non
         shield=[(0, None), (.12 * k, tk["shield"]), (.36 * k, tk["shield"]), (length, None)],
         elbowR=[(0, None), (.14 * k, tk["elbowR"]), (.38 * k, tk["elbowR"]), (length, None)],
     ))
+    if stride:
+        step_out(ch, st, end, stride, land[0], land[1], settle, heading * .15)
     return Clip(name, length, ch, heading=heading, rate=60, events={"distance": distance, "travel": travel}, note=f"移動 {distance} m (コードが進める)")
 
 
-def roll_back(stance, length, distance, travel, name="dodge_b", tuck=None):
-    """前を向いたまま後ろへ転がる。しゃがんで尻 -> 背中 -> 肩の順に着き、足が頭を越えて着地する。"""
+def roll_back(stance, length, distance, travel, name="dodge_b", tuck=None, stride=None, land=(.38, .44), settle=(.465, .575)):
+    """前を向いたまま後ろへ転がる。しゃがんで尻 -> 背中 -> 肩の順に着き、足が頭を越えて着地する。stride・land・settle は roll と同じ。"""
     k = length / .70
     st, go = stance, ground_dir(180)
     fl, fr = np.asarray(st["footL"], float), np.asarray(st["footR"], float)
@@ -291,4 +329,6 @@ def roll_back(stance, length, distance, travel, name="dodge_b", tuck=None):
         shield=[(0, None), (.12 * k, tk["shield"]), (.34 * k, tk["shield"]), (length, None)],
         elbowR=[(0, None), (.14 * k, tk["elbowR"]), (.36 * k, tk["elbowR"]), (length, None)],
     ))
+    if stride:
+        step_out(ch, st, end, stride, land[0], land[1], settle)
     return Clip(name, length, ch, heading=180.0, drag=.4, rate=60, events={"distance": distance, "travel": travel}, note=f"移動 {distance} m (コードが進める)")
