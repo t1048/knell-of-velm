@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/shared/water_normal.png" id="1"]
+
+[resource]
+resource_name = "a_shore_shallow"
+transparency = 1
+albedo_color = Color(0.169, 0.282, 0.302, 0.62)
+roughness = 0.12
+normal_enabled = true
+normal_scale = 0.4
+normal_texture = ExtResource("1")

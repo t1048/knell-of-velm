@@ -1,0 +1,607 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/levels/a_shore/part_look.gd" id="1_part_look"]
+[ext_resource type="PackedScene" path="res://src/world/levels/a_shore/a_shore_geometry.scn" id="2_a_shore_geometry"]
+[ext_resource type="PackedScene" path="res://assets/world/common/rest_bell.glb" id="3_rest_bell"]
+[ext_resource type="PackedScene" path="res://assets/world/common/toll_bell.glb" id="4_toll_bell"]
+[ext_resource type="PackedScene" path="res://assets/world/common/fog_gate.glb" id="5_fog_gate"]
+[ext_resource type="PackedScene" path="res://assets/world/a_shore/hut_8.glb" id="6_hut_8"]
+[ext_resource type="Script" path="res://src/world/levels/a_shore/stub_crack.gd" id="7_stub_crack"]
+[ext_resource type="PackedScene" path="res://assets/world/common/wall_crack_2.glb" id="8_wall_crack_2"]
+[ext_resource type="NavigationMesh" path="res://src/world/levels/a_shore/a_shore_nav.res" id="9_a_shore_nav"]
+[ext_resource type="Script" path="res://src/world/levels/a_shore/stub_door.gd" id="10_stub_door"]
+[ext_resource type="PackedScene" path="res://assets/world/common/door_2.glb" id="11_door_2"]
+[ext_resource type="PackedScene" path="res://src/world/levels/gates/g1.tscn" id="12_g1"]
+[ext_resource type="PackedScene" path="res://src/world/levels/gates/g2.tscn" id="13_g2"]
+[ext_resource type="PackedScene" path="res://src/world/levels/gates/g4.tscn" id="14_g4"]
+[ext_resource type="PackedScene" path="res://src/world/levels/gates/g5.tscn" id="15_g5"]
+[ext_resource type="Script" path="res://src/audio/ambience_zone.gd" id="16_ambience_zone"]
+[ext_resource type="Script" path="res://src/enemies/enemy_director.gd" id="17_enemy_director"]
+[ext_resource type="Script" path="res://src/world/levels/a_shore/a_shore.gd" id="18_a_shore"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.0471, 0.0902, 0.1255, 1)
+sky_horizon_color = Color(0.2510, 0.3373, 0.3686, 1)
+ground_bottom_color = Color(0.0549, 0.1255, 0.1490, 1)
+ground_horizon_color = Color(0.2510, 0.3373, 0.3686, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5490, 0.6353, 0.6706, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.1804, 0.2627, 0.2980, 1)
+fog_density = 0.92
+fog_sky_affect = 0.3
+fog_depth_begin = 25
+fog_depth_end = 110
+fog_depth_curve = 1.3
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(2, 0.38, 2)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(0.32, 2, 0.46)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_3"]
+points = PackedVector3Array(-0.55, 0, 1.115, 0.55, 0, 1.115, 0.55, 0, 1.825, -0.55, 0, 1.825, -0.5115, 0.043, 1.1395, 0.5115, 0.043, 1.1395, 0.5115, 0.043, 1.7998, -0.5115, 0.043, 1.7998)
+
+[sub_resource type="CylinderShape3D" id="Shape_4"]
+height = 0.3
+radius = 1.5
+
+[sub_resource type="CylinderShape3D" id="Shape_5"]
+height = 0.6
+radius = 1.16
+
+[sub_resource type="CylinderShape3D" id="Shape_6"]
+height = 1.9
+radius = 0.86
+
+[sub_resource type="BoxShape3D" id="Shape_7"]
+size = Vector3(0.4, 2, 0.4)
+
+[sub_resource type="BoxShape3D" id="Shape_8"]
+size = Vector3(1.24, 1.98, 0.1)
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(2, 2.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape_10"]
+size = Vector3(100, 19, 94)
+
+[sub_resource type="BoxShape3D" id="Shape_11"]
+size = Vector3(7.5, 3, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_12"]
+size = Vector3(15, 6, 15)
+
+[sub_resource type="BoxShape3D" id="Shape_13"]
+size = Vector3(39.5, 5.5, 76)
+
+[sub_resource type="BoxShape3D" id="Shape_14"]
+size = Vector3(120, 2, 140)
+
+[node name="AShore" type="Node3D"]
+script = ExtResource("18_a_shore")
+region_id = &"a_shore"
+far = Array[StringName]([&"tower", &"chain_tower", &"town"])
+
+[node name="Geometry" parent="." instance=ExtResource("2_a_shore_geometry")]
+
+
+[node name="Props" type="Node3D" parent="."]
+
+
+[node name="a" type="Node3D" parent="Props"]
+
+
+[node name="e" type="Node3D" parent="Props"]
+
+
+[node name="g" type="Node3D" parent="Props"]
+
+
+[node name="o" type="Node3D" parent="Props"]
+
+
+[node name="p" type="Node3D" parent="Props"]
+
+
+[node name="k" type="Node3D" parent="Props"]
+
+
+[node name="RestBell" type="Node3D" parent="Props/e"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, 28)
+script = ExtResource("1_part_look")
+part = ExtResource("3_rest_bell")
+hidden = PackedStringArray("rest_bell_crust")
+
+[node name="Body" type="StaticBody3D" parent="Props/e/RestBell"]
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Shape1" type="CollisionShape3D" parent="Props/e/RestBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+shape = SubResource("Shape_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props/e/RestBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.3, 0)
+shape = SubResource("Shape_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props/e/RestBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.3, 0)
+shape = SubResource("Shape_2")
+
+[node name="Shape4" type="CollisionShape3D" parent="Props/e/RestBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("Shape_3")
+
+[node name="Light" type="OmniLight3D" parent="Props/e/RestBell"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+light_color = Color(1.0000, 0.7176, 0.3961, 1)
+light_energy = 2.2
+omni_range = 14.0
+shadow_enabled = true
+
+[node name="TollBell" type="Node3D" parent="Props/p"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42, 0, 73)
+script = ExtResource("1_part_look")
+part = ExtResource("4_toll_bell")
+hidden = PackedStringArray("toll_bell_mark_b", "toll_bell_mark_c")
+
+[node name="Body" type="StaticBody3D" parent="Props/p/TollBell"]
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Shape1" type="CollisionShape3D" parent="Props/p/TollBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+shape = SubResource("Shape_4")
+
+[node name="Shape2" type="CollisionShape3D" parent="Props/p/TollBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("Shape_5")
+
+[node name="Shape3" type="CollisionShape3D" parent="Props/p/TollBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+shape = SubResource("Shape_6")
+
+[node name="Shape4" type="CollisionShape3D" parent="Props/p/TollBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.07, 1.3, 0.67)
+shape = SubResource("Shape_7")
+
+[node name="Shape5" type="CollisionShape3D" parent="Props/p/TollBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -1.26)
+shape = SubResource("Shape_7")
+
+[node name="Shape6" type="CollisionShape3D" parent="Props/p/TollBell/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.07, 1.3, 0.67)
+shape = SubResource("Shape_7")
+
+[node name="FogIn" type="Node3D" parent="Props/o"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.6, 56)
+script = ExtResource("1_part_look")
+part = ExtResource("5_fog_gate")
+hidden = PackedStringArray("fog_gate_b")
+
+[node name="FogOut" type="Node3D" parent="Props/p"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36, 0, 69)
+script = ExtResource("1_part_look")
+part = ExtResource("5_fog_gate")
+hidden = PackedStringArray("fog_gate_b")
+
+[node name="EdaHutDoor" type="Node3D" parent="Props/e"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 3, 20)
+script = ExtResource("1_part_look")
+part = ExtResource("6_hut_8")
+hidden = PackedStringArray("hut_8_a", "hut_8_b")
+turned = Dictionary[String, float]({
+"hut_8_door": 70
+})
+
+[node name="TolkHutDoor" type="Node3D" parent="Props/e"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, 18)
+script = ExtResource("1_part_look")
+part = ExtResource("6_hut_8")
+hidden = PackedStringArray("hut_8_a", "hut_8_b")
+turned = Dictionary[String, float]({
+"hut_8_door": 3
+})
+
+[node name="Body" type="StaticBody3D" parent="Props/e/EdaHutDoor"]
+collision_mask = 0
+metadata/surface = &"wood"
+
+[node name="Shape1" type="CollisionShape3D" parent="Props/e/EdaHutDoor/Body"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, 0.392052, 1, 1.88739)
+shape = SubResource("Shape_8")
+
+[node name="Body" type="StaticBody3D" parent="Props/e/TolkHutDoor"]
+collision_mask = 0
+metadata/surface = &"wood"
+
+[node name="Shape1" type="CollisionShape3D" parent="Props/e/TolkHutDoor/Body"]
+transform = Transform3D(0.99863, 0, 0.052336, 0, 1, 0, -0.052336, 0, 0.99863, 0.79915, 1, 2.43755)
+shape = SubResource("Shape_8")
+
+[node name="SaltWall" type="Node3D" parent="Props/g"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 6, 0)
+script = ExtResource("7_stub_crack")
+flag_id = &"a.secret.salt_ossuary"
+
+[node name="Look" type="Node3D" parent="Props/g/SaltWall"]
+script = ExtResource("1_part_look")
+part = ExtResource("8_wall_crack_2")
+hidden = PackedStringArray("wall_crack_2_shard_0", "wall_crack_2_shard_1", "wall_crack_2_shard_2", "wall_crack_2_shard_3", "wall_crack_2_shard_4", "wall_crack_2_shard_5", "wall_crack_2_shard_6", "wall_crack_2_shard_7", "wall_crack_2_shard_8", "wall_crack_2_shard_9")
+
+[node name="Body" type="StaticBody3D" parent="Props/g/SaltWall"]
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="Shape1" type="CollisionShape3D" parent="Props/g/SaltWall/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("Shape_9")
+
+[node name="Lights" type="Node3D" parent="."]
+
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Lights"]
+environment = SubResource("Environment")
+
+[node name="Moon" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(0.766044, 0.430109, -0.477684, 0, 0.743145, 0.669131, 0.642788, -0.512584, 0.569282, 0, 0, 0)
+light_color = Color(0.8667, 0.8980, 0.9098, 1)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="Fill" type="DirectionalLight3D" parent="Lights"]
+transform = Transform3D(-0.766044, -0.271654, 0.582563, 0, 0.906308, 0.422618, -0.642788, 0.323744, -0.694272, 0, 0, 0)
+light_color = Color(0.6157, 0.7059, 0.7451, 1)
+light_energy = 0.35
+
+[node name="a" type="Node3D" parent="Lights"]
+
+
+[node name="Mouth" type="OmniLight3D" parent="Lights/a"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.25, 1.9, 68)
+light_color = Color(0.7882, 0.8471, 0.8706, 1)
+light_energy = 1.4
+omni_range = 7.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="f" type="Node3D" parent="Lights"]
+
+
+[node name="Slab" type="OmniLight3D" parent="Lights/f"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 3.9, 34)
+light_color = Color(0.6627, 0.8941, 0.9412, 1)
+light_energy = 0.8
+omni_range = 4.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="g" type="Node3D" parent="Lights"]
+
+
+[node name="Vessel" type="OmniLight3D" parent="Lights/g"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 8.1, -6.5)
+light_color = Color(0.6627, 0.8941, 0.9412, 1)
+light_energy = 0.6
+omni_range = 5.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="h" type="Node3D" parent="Lights"]
+
+
+[node name="Salt" type="OmniLight3D" parent="Lights/h"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.5, 7.6, 0)
+light_color = Color(0.6627, 0.8941, 0.9412, 1)
+light_energy = 0.6
+omni_range = 6.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="k" type="Node3D" parent="Lights"]
+
+
+[node name="WindowE" type="OmniLight3D" parent="Lights/k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.5, 10.4, -2)
+light_color = Color(0.7882, 0.8471, 0.8706, 1)
+light_energy = 1.0
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="WindowN" type="OmniLight3D" parent="Lights/k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 10.4, -6.5)
+light_color = Color(0.7882, 0.8471, 0.8706, 1)
+light_energy = 1.0
+omni_range = 9.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="k_up" type="Node3D" parent="Lights"]
+
+
+[node name="Mouth" type="OmniLight3D" parent="Lights/k_up"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 11, -2)
+light_color = Color(0.7882, 0.8471, 0.8706, 1)
+light_energy = 0.7
+omni_range = 6.0
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("9_a_shore_nav")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+
+[node name="Interactables" type="Node3D" parent="."]
+
+
+[node name="TombDoor" type="Node3D" parent="Interactables"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -52, 0, 68)
+script = ExtResource("10_stub_door")
+flag_id = &"a.door.tomb"
+part = ExtResource("11_door_2")
+sound = &"door_wood"
+
+[node name="PierGate" type="Node3D" parent="Interactables"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16, 3, 36)
+script = ExtResource("10_stub_door")
+flag_id = &"a.shortcut.pier_gate"
+one_side = true
+part = ExtResource("11_door_2")
+sound = &"door_wood"
+
+[node name="Zones" type="Node3D" parent="."]
+
+
+[node name="G1" parent="Zones" instance=ExtResource("12_g1")]
+
+
+[node name="G2" parent="Zones" instance=ExtResource("13_g2")]
+
+
+[node name="G4" parent="Zones" instance=ExtResource("14_g4")]
+
+
+[node name="G5" parent="Zones" instance=ExtResource("15_g5")]
+
+
+[node name="Shore" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 39)
+script = ExtResource("16_ambience_zone")
+room = &"shore"
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Shore"]
+shape = SubResource("Shape_10")
+
+[node name="Tomb" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.25, 1.5, 68)
+script = ExtResource("16_ambience_zone")
+indoor = true
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Tomb"]
+shape = SubResource("Shape_11")
+
+[node name="Ossuary" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.25, 7.5, 0)
+script = ExtResource("16_ambience_zone")
+indoor = true
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/Ossuary"]
+shape = SubResource("Shape_11")
+
+[node name="NetHut" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 9, 0)
+script = ExtResource("16_ambience_zone")
+indoor = true
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/NetHut"]
+shape = SubResource("Shape_12")
+
+[node name="KillSea" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.25, -2.25, 8)
+collision_layer = 128
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/KillSea"]
+shape = SubResource("Shape_13")
+
+[node name="KillUnder" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -8, 30)
+collision_layer = 128
+collision_mask = 4
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/KillUnder"]
+shape = SubResource("Shape_14")
+
+[node name="Markers" type="Node3D" parent="."]
+
+
+[node name="start" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -57.5, 0, 68)
+
+[node name="bell_a1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, 30.2)
+
+[node name="bell_toll_a" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 42, 0, 69.925)
+
+[node name="fog_in" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, -0.6, 56)
+
+[node name="fog_out" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36, 0, 69)
+
+[node name="arena_center" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -0.6, 69)
+
+[node name="garum_player_start" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22, -0.6, 59)
+
+[node name="garum" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -0.6, 74)
+
+[node name="pier_gate" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 16, 3, 36)
+
+[node name="salt_ossuary" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 6, 0)
+
+[node name="shard_slab" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -48.5, 3, 34)
+
+[node name="tomb_gate" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, 0, 68)
+
+[node name="gate_g1" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 48, 0, 68)
+
+[node name="gate_g2" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 3, 12)
+
+[node name="gate_g4" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -60, 0, 68)
+
+[node name="gate_g5" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+
+[node name="npc_eda" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 3, 23)
+
+[node name="npc_tolk" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 3, 21)
+
+[node name="npc_pilgrim_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, 4)
+
+[node name="read_move" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -58, 0, 68)
+
+[node name="read_interact" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -54, 0, 68)
+
+[node name="read_attack" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -48, 0, 66)
+
+[node name="read_dash" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 0, 74)
+
+[node name="read_lock" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -40, 0, 78)
+
+[node name="read_dodge" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, 0, 72)
+
+[node name="read_guard" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 57)
+
+[node name="read_heal" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 3, 46)
+
+[node name="read_rest" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3, 32)
+
+[node name="read_heavy" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -22, 3, 26)
+
+[node name="read_art" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46, 3, 33)
+
+[node name="read_lock_switch" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -35, 3, 31)
+
+[node name="read_backstab" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 6, 8)
+
+[node name="read_parry" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31, 3, 30)
+
+[node name="spawn_folk_01" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40, 0, 66)
+
+[node name="spawn_folk_02" type="Marker3D" parent="Markers"]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -31, 0, 76)
+
+[node name="spawn_folk_03" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 0, 70)
+
+[node name="spawn_folk_04" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13, 3, 48)
+
+[node name="spawn_soldier_01" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 3, 22)
+
+[node name="spawn_folk_05" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -44, 3, 30)
+
+[node name="spawn_folk_06" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -47, 3, 26)
+
+[node name="spawn_folk_07" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 6, 16)
+
+[node name="spawn_soldier_02" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 6, -4)
+
+[node name="spawn_folk_08" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -40, 6, 1)
+
+[node name="spawn_folk_09" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 9, -2)
+
+[node name="spawn_folk_10" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27, 6, 3)
+
+[node name="spawn_folk_11" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26, 6, -4)
+
+[node name="spawn_folk_12" type="Marker3D" parent="Markers"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 32, 6, -5)
+
+[node name="spawn_soldier_03" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28, 3, 38)
+
+[node name="pickup_echo_01" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -34, 0, 81)
+
+[node name="pickup_note_01" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10, 0, 78)
+
+[node name="pickup_shard_01" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 3, 34)
+
+[node name="pickup_vessel_01" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 7.2, -7)
+
+[node name="pickup_shard_02" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 6, 0)
+
+[node name="pickup_note_02" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50, 6, 2)
+
+[node name="pickup_echo_02" type="Marker3D" parent="Markers"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 34, 6, -6)
+
+[node name="EnemyDirector" type="Node" parent="."]
+script = ExtResource("17_enemy_director")

@@ -4,6 +4,13 @@
 [ext_resource type="Script" path="res://src/world/region_gate_door.gd" id="door"]
 [ext_resource type="PackedScene" path="res://src/world/levels/gates/g5_geometry.scn" id="geometry"]
 [ext_resource type="PackedScene" path="res://assets/world/common/door_4.glb" id="door_4"]
+[ext_resource type="PackedScene" path="res://assets/world/a_shore/great_gate_6.glb" id="great_gate"]
+
+[sub_resource type="BoxShape3D" id="Jamb"]
+size = Vector3(1, 6, 1)
+
+[sub_resource type="BoxShape3D" id="Lintel"]
+size = Vector3(6, 1, 1)
 
 [node name="G5" type="Node3D"]
 script = ExtResource("gate")
@@ -14,9 +21,25 @@ flags_a = Array[StringName]([&"a.bell.rung", &"b.bell.rung", &"c.bell.rung"])
 [node name="Geometry" parent="." instance=ExtResource("geometry")]
 
 [node name="DoorA" type="Node3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 script = ExtResource("door")
-part = ExtResource("door_4")
+part = ExtResource("great_gate")
+
+[node name="Frame" type="StaticBody3D" parent="DoorA"]
+collision_mask = 0
+metadata/surface = &"stone"
+
+[node name="JambL" type="CollisionShape3D" parent="DoorA/Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3, 0)
+shape = SubResource("Jamb")
+
+[node name="JambR" type="CollisionShape3D" parent="DoorA/Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, 0)
+shape = SubResource("Jamb")
+
+[node name="Lintel" type="CollisionShape3D" parent="DoorA/Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+shape = SubResource("Lintel")
 
 [node name="DoorB" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -18)

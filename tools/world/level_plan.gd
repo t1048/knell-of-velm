@@ -5,12 +5,15 @@ extends RefCounted
 const PARTS_FILE := "res://assets/world/parts.json"
 const COURSE := 3.0  ## 壁の 1 段の高さ
 const FLOOR_THICK := 0.3
+const Strew := preload("res://tools/world/level_strew.gd")
 const OPENINGS: Dictionary[String, Vector2] = {"arch_2": Vector2(4, 3), "arch_4": Vector2(6, 6)}  ## 口のある壁の幅と高さ
 ## 辺の名前: [壁の表が部屋の内を向く角度]
 const SIDES: Dictionary[String, float] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}
 const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "walls",
-	"openings", "parts", "sees", "nav", "side", "salt", "wet", "squash"]
-const OPTION_KEYS: Array[String] = ["variant", "tall", "scale", "salt", "wet", "light", "repeat", "tilt"]
+	"openings", "parts", "lines", "scatter", "blocks", "sees", "nav", "side", "salt", "wet", "squash"]
+const OPTION_KEYS: Array[String] = ["variant", "tall", "wide", "scale", "salt", "wet", "light", "repeat", "tilt", "solid", "ground"]
+const SEGMENT_KEYS: Array[String] = ["height", "up", "down"]
+const FLOORS: Dictionary[String, Array] = {"stone": ["floor_4", "floor_2"], "pier": ["pier_4", "pier_4"]}  ## 床の 4 m と 2 m の部品
 
 
 class Room:
@@ -35,6 +38,8 @@ var parts: Dictionary = {}
 var kit: String = ""
 var draw: Vector2 = Vector2(110, 45)  ## 描く限度 m。x = 建物、y = 小物
 var count: int = 0
+var ground: GDScript  ## 地面の高さの式（表の ground.script）。無ければ null
+var ground_row: Dictionary = {}
 
 var _where: String = ""
 var _covered: Array[AABB] = []  ## 天井のある部屋の箱
@@ -50,6 +55,9 @@ func read(path: String) -> bool:
 	kit = table.get("kit", "")
 	if table.has("draw"):
 		draw = Vector2(table["draw"][0], table["draw"][1])
+	if table.has("ground"):
+		ground_row = table["ground"]
+		ground = load(ground_row["script"]) as GDScript
 	for id: String in table["rooms"]:
 		var row: Dictionary = table["rooms"][id]
 		if row.get("ceiling", "none") != "none" and row.has("x") and row.has("z"):
@@ -90,12 +98,18 @@ func _read_room(id: String, row: Dictionary) -> void:
 	var look := {"salt": row.get("salt", null), "wet": row.get("wet", null)}
 	var surface: String = row.get("surface", "stone")
 	if row.get("floor", "stone") != "none":
-		_lay_floor(room, y, row.get("holes", []), surface, look)
+		_lay_floor(room, y, row.get("holes", []), surface, look, row.get("floor", "stone"))
 	_lay_ceiling(room, y, height, row, look)
 	_build_walls(room, y, height, row, look)
 	_squash(room, y, row.get("squash", 1.0))
 	for part: Array in row.get("parts", []):
 		_put_row(room, y, part, look)
+	for line: Array in row.get("lines", []):
+		Strew.put_line(self, room, y, line, look)
+	for patch: Array in row.get("scatter", []):
+		Strew.put_scatter(self, room, y, patch, look)
+	for block: Array in row.get("blocks", []):
+		_put_block(room, y, block)
 
 
 ## 壁と天井だけを縦に縮める。上を別の床（水道橋など）が通る所で、壁の頭がその床に出ないように。
@@ -121,7 +135,7 @@ func _squash(room: Room, y: float, share: float) -> void:
 		if solid.has("size"):
 			solid["size"] *= Vector3(1, share, 1)
 		elif solid["shape"] is BoxShape3D:
-			solid["shape"] = _box((solid["shape"] as BoxShape3D).size * Vector3(1, share, 1))
+			solid["shape"] = get_box((solid["shape"] as BoxShape3D).size * Vector3(1, share, 1))
 	room.roof = flat * room.roof
 	for index: int in room.soffits.size():
 		room.soffits[index].position = flat * room.soffits[index].position
@@ -129,7 +143,10 @@ func _squash(room: Room, y: float, share: float) -> void:
 
 # --- 床と天井 ---
 
-func _lay_floor(room: Room, y: float, holes: Array, surface: String, look: Dictionary) -> void:
+func _lay_floor(room: Room, y: float, holes: Array, surface: String, look: Dictionary, kind: String) -> void:
+	if not FLOORS.has(kind):
+		_fail("floor は stone・pier・none: " + kind)
+		return
 	var cells := _get_cells(room, holes)
 	for rect: Rect2i in _merge(cells):
 		_add_box(room, Vector3(rect.size.x * 2.0, FLOOR_THICK, rect.size.y * 2.0),
@@ -142,10 +159,19 @@ func _lay_floor(room: Room, y: float, holes: Array, surface: String, look: Dicti
 		if block.all(func(other: Vector2i) -> bool: return left.has(other)):
 			for other: Vector2i in block:
 				left.erase(other)
-			put(room, "floor_4", Vector3(cell.x * 2 + 2, y, cell.y * 2 + 2), 0.0, look)
+			put(room, FLOORS[kind][0], Vector3(cell.x * 2 + 2, y, cell.y * 2 + 2), 0.0, look)
+		elif kind == "pier" and left.has(cell + Vector2i(0, 1)):  # 板の床の、はみ出した幅 2 m の列
+			left.erase(cell)
+			left.erase(cell + Vector2i(0, 1))
+			put(room, "pier_4", Vector3(cell.x * 2 + 1, y, cell.y * 2 + 2), 0.0, look.merged({"wide": 0.5}))
+		elif kind == "pier" and left.has(cell + Vector2i(1, 0)):
+			left.erase(cell)
+			left.erase(cell + Vector2i(1, 0))
+			put(room, "pier_4", Vector3(cell.x * 2 + 2, y, cell.y * 2 + 1), 90.0, look.merged({"wide": 0.5}))
 		else:
 			left.erase(cell)
-			put(room, "floor_2", Vector3(cell.x * 2 + 1, y, cell.y * 2 + 1), 0.0, look)
+			put(room, FLOORS[kind][1], Vector3(cell.x * 2 + 1, y, cell.y * 2 + 1), 0.0,
+					look.merged({"scale": 0.5} if kind == "pier" else {}))
 
 
 ## 天井: 書かなければ空。"vault_4" は丸天井（4 m の倍数の部屋だけ）、"flat" は平らな石。
@@ -227,6 +253,9 @@ func _build_walls(room: Room, y: float, height: float, row: Dictionary, look: Di
 			_fail("openings は [辺, 中心, 部品, {…}]: %s" % [opening])
 			return
 	for side: String in SIDES:
+		if walls.get(side) is Array:
+			_build_segments(room, side, y, height, walls[side], row.get("openings", []), look)
+			continue
 		var kind: String = walls.get(side, "wall")
 		var along_x := side == "n" or side == "s"
 		var from := room.box.position.x if along_x else room.box.position.z
@@ -241,24 +270,65 @@ func _build_walls(room: Room, y: float, height: float, row: Dictionary, look: Di
 			if not cuts.is_empty():
 				_fail("壁の無い辺 %s に口がある" % side)
 			continue
-		cuts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["from"] < b["from"])
-		var at := from
-		for cut: Dictionary in cuts:
-			if cut["from"] < at:
-				_fail("辺 %s の口が重なる" % side)
-				return
-			_fill(room, side, kind, at, cut["from"], y, y + height, look)
-			_fill(room, side, kind, cut["from"], cut["to"], y, y + cut["up"], look)
-			if cut["part"] != "gap":
-				put_solid(room, cut["part"], _on_side(room, side, (cut["from"] + cut["to"]) / 2, y + cut["up"]), SIDES[side], look)
-			_fill(room, side, kind, cut["from"], cut["to"], y + cut["up"] + cut["height"], y + height, look)
-			if cut["part"] == "gap" and y + cut["up"] + cut["height"] < y + height - 0.01:
-				var from_at := _on_side(room, side, cut["from"], y + cut["up"] + cut["height"])
-				var to_at := _on_side(room, side, cut["to"], y + cut["up"] + cut["height"])
-				var out := Vector3(0, 0, 0.3) if along_x else Vector3(0.3, 0, 0)
-				room.soffits.append(AABB(from_at - out, to_at - from_at + out * 2.0))
-			at = cut["to"]
-		_fill(room, side, kind, at, to, y, y + height, look)
+		_build_side(room, side, kind, from, to, y, height, cuts, look)
+
+
+## 1 つの辺を、区間ごとに違う壁で作る。[種類, から, まで, {"height": 壁の高さ, "up": 床から壁の下まで, "down": 床の下の石垣の深さ}]
+## 種類 "edge" は床の上に何も立てない（down の石垣だけ）。どの区間にも入らない所は空く。
+func _build_segments(room: Room, side: String, y: float, height: float, segments: Array, openings: Array, look: Dictionary) -> void:
+	var along_x := side == "n" or side == "s"
+	var low := room.box.position.x if along_x else room.box.position.z
+	var high := room.box.end.x if along_x else room.box.end.z
+	var used: Array = []
+	room.bare.append(side)
+	for segment: Array in segments:
+		var options: Dictionary = segment[3] if segment.size() > 3 else {}
+		var from: float = segment[1]
+		var to: float = segment[2]
+		if from < low or to > high or to <= from or not _is_step(from - low, 2.0) or not _is_step(to - low, 2.0):
+			_fail("辺 %s の区間 %s が、壁 %s〜%s の 2 m の格子に無い" % [side, segment, low, high])
+			return
+		for key: String in options:
+			if not SEGMENT_KEYS.has(key):
+				_fail("辺 %s の区間の知らないキー %s" % [side, key])
+		if options.has("down"):
+			_fill(room, side, "wall", from, to, y - float(options["down"]), y, look)
+		if segment[0] == "edge":
+			continue
+		var tall: float = options.get("height", height)
+		var up: float = options.get("up", 0.0)
+		var cuts: Array[Dictionary] = []
+		for opening: Array in openings:
+			if opening[0] == side and opening[1] > from and opening[1] < to and not used.has(opening) and segment[0] != "parapet":
+				used.append(opening)
+				cuts.append(_read_opening(opening, from, to, tall))
+		_build_side(room, side, segment[0], from, to, y + up, tall, cuts, look)
+	for opening: Array in openings:
+		if opening[0] == side and not used.has(opening):
+			_fail("口 %s のある区間が、辺 %s に無い" % [opening, side])
+
+
+func _build_side(room: Room, side: String, kind: String, from: float, to: float, y: float, height: float, cuts: Array[Dictionary],
+		look: Dictionary) -> void:
+	var along_x := side == "n" or side == "s"
+	cuts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["from"] < b["from"])
+	var at := from
+	for cut: Dictionary in cuts:
+		if cut["from"] < at:
+			_fail("辺 %s の口が重なる" % side)
+			return
+		_fill(room, side, kind, at, cut["from"], y, y + height, look)
+		_fill(room, side, kind, cut["from"], cut["to"], y, y + cut["up"], look)
+		if cut["part"] != "gap":
+			put_solid(room, cut["part"], _on_side(room, side, (cut["from"] + cut["to"]) / 2, y + cut["up"]), SIDES[side], look)
+		_fill(room, side, kind, cut["from"], cut["to"], y + cut["up"] + cut["height"], y + height, look)
+		if cut["part"] == "gap" and y + cut["up"] + cut["height"] < y + height - 0.01:
+			var from_at := _on_side(room, side, cut["from"], y + cut["up"] + cut["height"])
+			var to_at := _on_side(room, side, cut["to"], y + cut["up"] + cut["height"])
+			var out := Vector3(0, 0, 0.3) if along_x else Vector3(0.3, 0, 0)
+			room.soffits.append(AABB(from_at - out, to_at - from_at + out * 2.0))
+		at = cut["to"]
+	_fill(room, side, kind, at, to, y, y + height, look)
 
 
 func _read_opening(row: Array, from: float, to: float, height: float) -> Dictionary:
@@ -339,7 +409,7 @@ func _add_wall_box(room: Room, side: String, from: float, to: float, low: float,
 	var center := _on_side(room, side, (from + to) / 2, (low + high) / 2)
 	var at := Transform3D(Basis(Vector3.UP, deg_to_rad(SIDES[side])), center)
 	var size := Vector3(to - from, high - low, thick)
-	room.solids.append({"shape": _box(size), "at": at, "layer": layer, "surface": "stone"})
+	room.solids.append({"shape": get_box(size), "at": at, "layer": layer, "surface": "stone"})
 	if layer == 1:
 		room.walls.append({"size": size, "at": at})
 
@@ -358,13 +428,33 @@ func _put_row(room: Room, y: float, row: Array, look: Dictionary) -> void:
 	var repeat: Array = options.get("repeat", [0, 0, 1])
 	for index: int in int(repeat[2]):
 		var at := Vector3(row[1] + index * repeat[0], y + row[2], row[3] + index * repeat[1])
+		if options.get("ground", false):
+			at.y = float(row[2]) + get_ground(at.x, at.z)
 		put_solid(room, row[0], at, row[4] if row.size() > 4 else 0.0, look.merged(options, true))
+
+
+## 見えない当たりの箱。[x0, x1, 床からの高さ 0, 1, z0, z1, レイヤーのビット（1 = world、2 = world_low。書かなければ 2）]
+func _put_block(room: Room, y: float, row: Array) -> void:
+	if row.size() < 6 or row[1] <= row[0] or row[3] <= row[2] or row[5] <= row[4]:
+		_fail("blocks は [x0, x1, y0, y1, z0, z1, レイヤー]: %s" % [row])
+		return
+	var size := Vector3(row[1] - row[0], row[3] - row[2], row[5] - row[4])
+	room.solids.append({"shape": get_box(size), "at": Transform3D(Basis.IDENTITY, Vector3(row[0], y + row[2], row[4]) + size / 2.0),
+		"layer": int(row[6]) if row.size() > 6 else 2, "surface": "stone"})
+
+
+## 地面のメッシュの高さ（ワールド）。
+func get_ground(x: float, z: float) -> float:
+	if ground == null:
+		_fail("地面の高さを使うには、表に ground が要る")
+		return 0.0
+	return ground.call(&"get_height", x, z, Vector2(x, z))
 
 
 ## 見た目と、parts.json の当たり。
 func put_solid(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary = {}) -> void:
 	var place := put(room, part, at, yaw, options)
-	if place.is_empty():
+	if place.is_empty() or not options.get("solid", true):
 		return
 	var mesh: String = place["mesh"]
 	for row: Dictionary in parts[part]["collision"]:
@@ -412,7 +502,7 @@ func put(room: Room, part: String, at: Vector3, yaw: float, options: Dictionary 
 	var chosen := kinds[variant]
 	var turn := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, deg_to_rad(options.get("tilt", 0.0)))
 	var size: float = options.get("scale", 1.0)
-	var place := Transform3D(turn * Basis.from_scale(Vector3(size, size * float(options.get("tall", 1.0)), size)), at)
+	var place := Transform3D(turn * Basis.from_scale(Vector3(size * float(options.get("wide", 1.0)), size * float(options.get("tall", 1.0)), size)), at)
 	var data := Color(_choose(options, "salt", 0.30 + 0.45 * pick(at, 3.0)), _choose(options, "wet", 0.30 + 0.45 * pick(at, 4.0)),
 			_choose(options, "light", 0.42 + 0.16 * pick(at, 5.0)), 0.0)
 	_add_place(room, part, chosen, place, data)
@@ -449,11 +539,12 @@ func _add_box(room: Room, size: Vector3, center: Vector3, y: float, layer: int, 
 	var at := Vector3(center.x, y, center.z)
 	if rect.has_area():  # ます目 → m
 		at = Vector3(rect.position.x * 2.0 + rect.size.x, y, rect.position.y * 2.0 + rect.size.y)
-	room.solids.append({"shape": _box(size), "at": Transform3D(Basis.IDENTITY, at), "layer": layer, "surface": surface})
+	room.solids.append({"shape": get_box(size), "at": Transform3D(Basis.IDENTITY, at), "layer": layer, "surface": surface})
 	room.walls.append({"size": size, "at": Transform3D(Basis.IDENTITY, at)})
 
 
-func _box(size: Vector3) -> BoxShape3D:
+## 同じ大きさなら同じ形を使い回す。
+func get_box(size: Vector3) -> BoxShape3D:
 	var key := "box %s" % size.snappedf(0.001)
 	if not _shapes.has(key):
 		var box := BoxShape3D.new()
@@ -465,7 +556,7 @@ func _box(size: Vector3) -> BoxShape3D:
 func _read_shape(row: Dictionary, scale: Vector3) -> Shape3D:
 	if row["shape"] == "box":
 		var s: Array = row["size"]
-		return _box(Vector3(s[0], s[1], s[2]) * scale)
+		return get_box(Vector3(s[0], s[1], s[2]) * scale)
 	var key := "%s %s" % [row, scale.snappedf(0.001)]
 	if _shapes.has(key):
 		return _shapes[key]

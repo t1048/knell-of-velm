@@ -7,6 +7,7 @@ extends SceneTree
 
 const Plan := preload("res://tools/world/level_plan.gd")
 const Nav := preload("res://tools/world/bake_nav.gd")
+const Ground := preload("res://tools/world/level_ground.gd")
 const KIT := "res://assets/world/shared/kit.tres"
 const SMALL: Array[String] = ["parapet_2", "rubble_2", "read_slab", "chain_4"]  ## 高さが低く、遠くでは描かない部品
 const SMALL_HEIGHT := 1.5  ## これより低い部品も小物とみなす m（床は除く）
@@ -48,6 +49,15 @@ func _build(path: String) -> bool:
 	var triangles := 0
 	var batches := 0
 	var solids := 0
+	if plan.ground != null:  # 地面は部屋と一緒に消さない。遠くの崖まで続いて見えるため
+		var ground := Ground.new(plan.ground, plan.ground_row)
+		var land := ground.build(load(plan.kit if plan.kit != "" else KIT) as Material)
+		_add(geometry, geometry, land)
+		for tile: Node in land.get_children():
+			tile.owner = geometry
+		triangles += ground.triangles
+		for room: Plan.Room in plan.rooms:
+			room.solids.append_array(ground.get_solids(room.id))
 	for room: Plan.Room in plan.rooms:
 		geometry.rooms[room.id] = room.box
 		geometry.sees[room.id] = room.sees
@@ -80,7 +90,7 @@ func _build(path: String) -> bool:
 	var packed := PackedScene.new()
 	var error := packed.pack(geometry)
 	if error == OK:
-		error = ResourceSaver.save(packed, base + "_geometry.scn")
+		error = ResourceSaver.save(packed, base + "_geometry.scn", ResourceSaver.FLAG_COMPRESS)
 	var is_gate := not geometry.sides.is_empty()
 	geometry.free()
 	print("build_level %s: 部屋 %d、部品 %d、束 %d、三角形 %d、当たり %d、保存 %s" % [
