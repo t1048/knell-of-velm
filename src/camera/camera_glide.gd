@@ -8,7 +8,12 @@ extends RefCounted
 const RADIUS := 0.2  ## 腕の球（probe_radius）より細くする。行きたい所は必ず空いている
 const SKIN := 0.02
 const SLIDES := 3
-const DETOURS: Array[Vector2] = [Vector2(0, 1.5), Vector2(1.5, 0.5), Vector2(-1.5, 0.5), Vector2(0, 3), Vector2(3, 1), Vector2(-3, 1), Vector2(3, 3), Vector2(-3, 3), Vector2(0, 5)]  ## 回り道の候補。行き先へ向いて（右・上）m
+const DETOURS: Array[Vector2] = [
+	Vector2(0, 1.5), Vector2(1.5, 0), Vector2(-1.5, 0), Vector2(1.5, 0.5), Vector2(-1.5, 0.5),
+	Vector2(0, 3), Vector2(3, 0), Vector2(-3, 0), Vector2(3, 1), Vector2(-3, 1),
+	Vector2(3, 3), Vector2(-3, 3), Vector2(0, 5), Vector2(4.5, 0), Vector2(-4.5, 0),
+	Vector2(4.5, 1.5), Vector2(-4.5, 1.5), Vector2(0, -1.0),
+]  ## 回り道の候補。行き先へ向いて（右・上）m
 const CRUMB := 0.3  ## 体の通った道を覚える間隔 m
 const CRUMBS := 16
 const STALL := 0.2  ## 1 コマに進める長さの、この割合も近づけなければ、引っかかったとみなす
@@ -56,7 +61,7 @@ func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, head: Vector3, carr
 		return _at
 	var left := rest.length()
 	_on_trail = false
-	_at = _slide(space, _at, carry + (_get_target(space, goal - carry, step, careful) - _at).limit_length(step))
+	_at = _slide(space, _at, carry + (_get_target(space, goal - carry, step) - _at).limit_length(step))
 	_trailing = _trailing + delta if _on_trail else 0.0
 	var gained := left - _at.distance_to(goal)
 	if _turning or _on_trail or _at.distance_to(goal) <= step or gained >= step * STALL or not _is_free(space, goal):
@@ -81,7 +86,7 @@ func _note(head: Vector3) -> void:
 
 
 ## まっすぐ行けるなら goal。間に岩があれば、上か横へ回る所。それも無ければ、体の通った所のうち、見えているいちばん新しい所。
-func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float, careful: bool) -> Vector3:
+func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float) -> Vector3:
 	if _at.distance_to(goal) <= step or _is_clear(space, _at, goal):
 		_turning = false
 		return goal
@@ -92,18 +97,27 @@ func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float, c
 		return goal  # 行き先が岩の中を通っている間は、表面を滑って付いていく
 	var ahead := goal - _at
 	var right := ahead.cross(Vector3.UP).normalized()
-	for share: float in [0.5, 0.15, 0.85]:
+	if right.length_squared() < 0.001:
+		right = Vector3.RIGHT
+	for share: float in [0.5, 0.15, 0.85, 0.0]:
 		for detour: Vector2 in DETOURS:
 			var way := _at + ahead * share + right * detour.x + Vector3.UP * detour.y
 			if _is_clear(space, _at, way) and _is_clear(space, way, goal):
 				_turning = true
 				_way = way
 				return way
-	if not careful:
-		for crumb: Vector3 in _trail:
-			if _is_clear(space, _at, crumb):
-				_on_trail = true
-				return crumb
+	for detour: Vector2 in DETOURS:
+		var shift := right * detour.x + Vector3.UP * detour.y
+		var way_a := _at + shift
+		var way_b := goal + shift
+		if _is_clear(space, _at, way_a) and _is_clear(space, way_a, way_b) and _is_clear(space, way_b, goal):
+			_turning = true
+			_way = way_a
+			return way_a
+	for crumb: Vector3 in _trail:
+		if _is_clear(space, _at, crumb):
+			_on_trail = true
+			return crumb
 	return goal
 
 
