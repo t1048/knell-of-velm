@@ -461,10 +461,10 @@
 | REL-1b | exe のアイコン（自作）・版の番号・Godot の許諾の文 | A | assets/ui/icon/、export_presets.cfg、project.godot の icon、tools/release/ | REL-1 | B | 済 |
 | REL-2a | 納品候補の exe の書き出しと、単体での確認（感想を待つ間に先に行う） | A | build/ | POL-2a、REL-1 | G | 済 |
 | FIX-5 | BUG-010（初回の暗転の明けに炎が写る）と、REV-5 の所見 | A | 所見の場所 | REL-2a、REV-5 | G | 済 |
-| REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
+| REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 進行中 |
 | REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | POL-2a | 文 | 済 |
 | DOC-6a | 遊び方と README の下書き | C | docs/play-guide.md、README.md | REL-1 | 文 | 済 |
-| DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 進行中 |
+| DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 済 |
 | PLAY-5 | **ディレクターの最終の通し**: exe で最初から最後まで | 遊 | — | DOC-6 | 人 | 未 |
 
 ## 6. 設計書の目次

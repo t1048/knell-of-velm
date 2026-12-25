@@ -21,7 +21,7 @@
 
 | 行 | dispatch | 次にすること |
 |---|---|---|
-| DOC-6（納品の文書。Helium。19:31 開始。10/25/50 分） | ctx_eea95b837cd8 | 差分と件数を見て受け入れ → REL-2（書き出し直し・`check_exe.py` 1 回・配る zip） |
+| REL-2（書き出し・`check_exe.py`・配る zip。依頼書 `_tmp_specs/rel2.md`。Helium。20/35/70 分。DOC-6 は受け入れ済み） | 起動の記録は dispatch 台帳 | 版・画像・zip の中身を見て受け入れ → 納品（PLAY-5 はディレクター） |
 
 CHR-18b（鐘割りのクリップ）は受け入れ済み。申し送り: combat.md の `atk_stomp`・`atk_toll` の判定の秒は、実装では一瞬（0.70、1.20）にした。表は直していない（ENM-5 で合わせる）。輪の速さは ENM-5 で決める。c197def の combat.md に ENM-3 の途中の行が一緒に入った（内容はそのまま。ENM-3 の担当には未連絡）。
 
