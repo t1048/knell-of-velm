@@ -586,6 +586,7 @@ func show_toast(text: String, icon: Texture2D = null) -> void
 func show_banner(kind: StringName, text: String) -> void   # &"region" &"boss_down" &"bell"。死亡は画面 death
 func show_reading(text: String, source: Node3D) -> void    # 碑文と短い文。操作は止まらず、source から離れると閉じる
 func is_reading() -> bool
+func is_away() -> bool                                     # 窓から離れている。離れた後に開く画面が聞く（結末）
 
 class_name UiScreen extends Control                    # すべての画面の親
 @export var pauses_game: bool = true
