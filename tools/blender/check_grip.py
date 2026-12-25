@@ -42,11 +42,12 @@ def main():
     mod = import_module(ID + "_clips")
     rig, _ = import_module(ID + "_model").build_parts()
     sv, bad = pose.Solver(rig), 0
+    sway = anim.Sway(rig) if ID != "player" else None              # 布の後の仕上げが、布の骨を使う相手がいる
     make = mod.build
     for clip in make(names) if make.__code__.co_argcount else make():
         if names and clip.name not in names:
             continue
-        Gs = anim.build(rig, clip, sv, None)[0]
+        Gs = anim.build(rig, clip, sv, sway)[0]
         a = np.array([regrip.measure(rig, g) for g in Gs])
         over = judge(clip.name, clip.fps, a)
         bad += bool(over)
