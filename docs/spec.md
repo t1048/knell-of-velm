@@ -432,8 +432,8 @@
 | WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15a | G | 済 |
 | AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
 | AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 済 |
-| END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 進行中 |
-| END-1b | 結末「沈黙」と、結末を選ぶ物 | A | src/ui/ending/、src/world/objects/final_choice* | END-1a、WLD-15b | G | 未 |
+| END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 済 |
+| END-1b | 結末「沈黙」と、結末を選ぶ物 | A | src/ui/ending/、src/world/objects/final_choice* | END-1a、WLD-15b | G | 進行中 |
 | REV-4 | M4 の審査 | 審 | （所見だけ） | END-1b、WLD-16 | 文 | 未 |
 | GATE-3a | 区切り 3 の確認だけ 前半: 大鐘楼・沈王・墓所の難しさ・引っかかり | 審 | docs/test-report.md | WLD-15b、WLD-16、OPT-1a | G | 進行中 |
 | GATE-3b | 同 後半: 結末 2 種・始めから終わりまでの通し・保存 | 審 | docs/test-report.md | END-1b | G | 未 |
@@ -444,11 +444,12 @@
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
-| KIT-6 | 遠景の塔・街・岸に石の表情を付ける（ディレクターの指摘 2026-12-25） | B | tools/blender/world/、assets/world/common/、assets/world/shared/ | WLD-16 | B | 進行中 |
+| KIT-6 | 遠景の塔・街・岸に石の表情を付ける（ディレクターの指摘 2026-12-25） | B | tools/blender/world/、assets/world/common/、assets/world/shared/ | WLD-16 | B | 済 |
 | OPT-1a | 灯した灯鐘の重さ・岸の組み直し・区域の境の引っかかり | A | src/world/、src/world/levels/a_shore/、src/fx/ | WLD-16、GATE-2b | G | 済 |
 | OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 未 |
-| POL-1 | 仮の素材・`STUB`・未使用の ID・文言の抜けの一掃 | A | （見つけた部品） | PLAY-4 | G | 未 |
-| POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1 | G | 未 |
+| POL-1a | 仮の素材・`STUB`・未使用の ID・文言の抜けの片付け | A | （見つけた部品） | KIT-6 | G | 進行中 |
+| POL-1b | 残りの磨き: ガルム撃破のカメラの跳び、倒れた時の武器の沈み、足りない環境音（寝所の海・外壁の風） | A | （見つけた部品） | FIX-4 | G | 未 |
+| POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1b | G | 未 |
 | REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
 | REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | REL-2 | 文 | 未 |
 | DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 未 |
