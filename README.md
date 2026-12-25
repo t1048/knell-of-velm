@@ -1,42 +1,84 @@
 # 沈鐘のヴェルム ― KNELL OF VELM
 
-死者を眠らせる鐘が沈黙した水没の王国で、顔のない「鳴らし手」が三つの鐘を打ち直す、三人称視点のソウルライク・アクション RPG。Godot 4.8 製、Windows 向け、コントローラー対応。初見 60〜90 分。モデル・動き・音・物語はすべて自作。
+死者を眠らせる鐘が沈黙した水没の王国で、顔のない「鳴らし手」が三つの鐘を打ち直す、三人称視点のソウルライク・アクション RPG。版 **1.0.0** ／ 企画・監督: **t1048**。Godot 4.8 製、Windows 向け、コントローラー対応。モデル・動き・音・物語はすべて自作。
 
-## 現在の状態（2026-12-24）
+遊ぶ人向けの説明は [docs/play-guide.md](docs/play-guide.md) をご覧ください。
 
-**設計の段階。まだ遊べない。** 仕様書・全体設計・戦闘設計がそろい、キャラクター制作の工程（A0）を検証中。公開 URL はない。テストの結果はまだない（[docs/test-report.md](docs/test-report.md)）。
+## 現在の状態（2026-12-25）
 
-## 動かし方
+ゲーム本編の実装と Windows 版 exe の書き出し（`build/KnellOfVelm/`）まで完了し、最終調整・最終確認の段階です。
 
-ゲームの起動シーンは CORE-1 で作る。できた後は次で起動する。
+- **確認済み**: 取り込み・全 `.gd` 読み込み・タイトル起動、exe の書き出し（自作アイコン・版 1.0.0.0・`THIRD_PARTY_LICENSES.txt` 同梱）、外部フォルダでの起動と場面確認（REL-1 / REL-1b）。
+- **確かめていないこと**: Windows 10 での動作、ほかの PC での動作、ダウンロード時の Windows の警告、実機のコントローラーだけでの通しプレイ、人の目と耳での最終通し確認。
+
+## 動かし方（開発）
+
+環境は [AGENTS.md](AGENTS.md) 2 章を参照。Godot を使う前はスキル `godot-game-dev` の `SKILL.md` を読み、コマンドは `godot.ps1`（排他ロック付き）を通します。
 
 ```powershell
-& 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64.exe' --path D:/Document/repo/knell-of-velm
+$env:GODOT_BIN = 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe'
+$skill = 'C:/Users/kento/.claude/skills/godot-game-dev'
+$proj  = 'D:/Document/repo/knell-of-velm'
+
+# 取り込み（初回・素材の追加変更・class_name 追加のたび）
+& "$skill/scripts/godot.ps1" --path $proj --import *> "$proj/_tmp_import.log"; $LASTEXITCODE
+python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_import.log"; $LASTEXITCODE
+
+# 起動の確認（自動終了）
+& "$skill/scripts/godot.ps1" --path $proj --quit-after 600 *> "$proj/_tmp_boot.log"; $LASTEXITCODE
+python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
+
+# 遊ぶ（窓が出る）
+& 'D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64.exe' --path $proj
 ```
 
-操作は [docs/design/vision.md](docs/design/vision.md) 5 章の表。取り込み・起動の確認・Blender のコマンドは [AGENTS.md](AGENTS.md) 3 章。書き出し（exe）の手順は REL-1 で足す。
+## 書き出しと exe 確認
 
-## 構成
+```powershell
+# exe の書き出し（build/KnellOfVelm/）
+python tools/release/export.py; $LASTEXITCODE
+
+# 外部フォルダ（日本語・空白を含む）での起動確認
+python tools/release/check_exe.py plain; $LASTEXITCODE   # タイトルまで。約 25 秒
+python tools/release/check_exe.py; $LASTEXITCODE         # 各区域・店・設定・続きから。約 2 分
+```
+
+Blender（同時 1 本）:
+
+```powershell
+& 'D:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --python <script.py>
+```
+
+## フォルダ構成
 
 | 場所 | 内容 |
 |---|---|
-| `src/` | ゲームのコードとシーン（部品ごとのフォルダ） |
-| `data/` | 数値と文言（JSON） |
-| `assets/` | 自作のモデル・音・図形 |
-| `tools/` | 制作の道具（Blender・音の合成・確認用） |
-| `docs/` | 文書 |
-
-`src/`・`data/` はこれから作る。詳しい割り当ては [全体設計](docs/design/architecture.md) 2 章。
+| `src/` | ゲームのコードとシーン（`audio/`・`autoload/`・`bosses/`・`camera/`・`core/`・`enemies/`・`fx/`・`main/`・`npc/`・`player/`・`save/`・`ui/`・`world/`） |
+| `data/` | 数値と文言（JSON。`moves/`・`text/` ほか） |
+| `assets/` | 自作のモデル・音・UI 画像（`audio/`・`characters/`・`fx/`・`ui/`・`world/`） |
+| `tools/` | 制作・検証・書き出しの道具（`audio/`・`blender/`・`preview/`・`release/`・`ui/`・`world/`） |
+| `build/KnellOfVelm/` | 書き出し先（`KnellOfVelm.exe`・`KnellOfVelm.pck`・`THIRD_PARTY_LICENSES.txt`） |
+| `docs/` | 遊び方・仕様書・設計書・テスト報告・進行管理 |
 
 ## 文書
 
 | 文書 | 内容 |
 |---|---|
-| [docs/spec.md](docs/spec.md) | 仕様書の入口。受け入れ基準、計画、作業ボード |
-| [docs/design/vision.md](docs/design/vision.md) | ディレクターの方針（正本） |
-| [docs/design/architecture.md](docs/design/architecture.md) | 全体設計。部品どうしの約束、データ、セーブ、骨とクリップ |
-| [docs/design/combat.md](docs/design/combat.md) | 戦闘の規則と数値、敵とボス、収支 |
-| [docs/test-report.md](docs/test-report.md) | テスト観点と結果、欠陥、教訓 |
-| [docs/pm/README.md](docs/pm/README.md) | 体制と、判断を上げる基準 |
+| [docs/play-guide.md](docs/play-guide.md) | 遊び方（操作・保存・設定・困ったとき） |
+| [docs/spec.md](docs/spec.md) | 仕様書の入口。受け入れ基準・計画・作業ボード |
+| [docs/test-report.md](docs/test-report.md) | 確認結果・欠陥・引き継ぎ事項 |
+| [AGENTS.md](AGENTS.md) | 作業者向けの手引き（環境・排他・Git・落とし穴） |
+| [docs/pm/README.md](docs/pm/README.md) | 体制・判断を上げる基準 |
 | [docs/pm/decisions.md](docs/pm/decisions.md) | 決定ログ |
-| [AGENTS.md](AGENTS.md) | 作業者向けの手引き |
+| [docs/pm/handoff.md](docs/pm/handoff.md) | 引き継ぎ書 |
+| [docs/design/vision.md](docs/design/vision.md) | 方針（マスター） |
+| [docs/design/architecture.md](docs/design/architecture.md) | 全体設計・部品の署名・データ・セーブ・書き出し手順 |
+| [docs/design/combat.md](docs/design/combat.md) | 戦闘の規則・数値・敵とボス |
+| [docs/design/world.md](docs/design/world.md) | 区域とつながり |
+| [docs/design/characters.md](docs/design/characters.md) | 形・骨格・取り込み・敵を足す手順 |
+| [docs/design/animation.md](docs/design/animation.md) | 動きの作り方 |
+| [docs/design/art.md](docs/design/art.md) | 美術・色・材質・光 |
+| [docs/design/audio.md](docs/design/audio.md) | 音楽・効果音・環境音 |
+| [docs/design/ui.md](docs/design/ui.md) | 全画面の配置・操作・HUD・ボタン絵 |
+| [docs/design/save.md](docs/design/save.md) | セーブと進行の仕組み |
+| [docs/design/story.md](docs/design/story.md) | 物語と文言 |
