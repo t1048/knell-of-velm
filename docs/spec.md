@@ -433,8 +433,8 @@
 | AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
 | AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 済 |
 | END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 済 |
-| END-1b | 結末「沈黙」と、結末を選ぶ物 | A | src/ui/ending/、src/world/objects/final_choice* | END-1a、WLD-15b | G | 進行中 |
-| REV-4 | M4 の審査 | 審 | （所見だけ） | END-1b、WLD-16 | 文 | 未 |
+| END-1b | 結末「沈黙」と、結末を選ぶ物 | A | src/ui/ending/、src/world/objects/final_choice* | END-1a、WLD-15b | G | 済 |
+| REV-4 | M4 の審査 | 審 | （所見だけ） | END-1b、WLD-16 | 文 | 進行中 |
 | GATE-3a | 区切り 3 の確認だけ 前半: 大鐘楼・沈王・墓所の難しさ・引っかかり | 審 | docs/test-report.md | WLD-15b、WLD-16、OPT-1a | G | 進行中 |
 | GATE-3b | 同 後半: 結末 2 種・始めから終わりまでの通し・保存 | 審 | docs/test-report.md | END-1b | G | 未 |
 | FIX-4 | GATE-3a・3b と REV-4 の所見をまとめて直す | A | 所見の場所 | GATE-3a、GATE-3b、REV-4 | G | 未 |
