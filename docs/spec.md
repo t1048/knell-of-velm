@@ -466,7 +466,18 @@
 | REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | POL-2a | 文 | 済 |
 | DOC-6a | 遊び方と README の下書き | C | docs/play-guide.md、README.md | REL-1 | 文 | 済 |
 | DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 済 |
-| PLAY-5 | **ディレクターの最終の通し**: exe で最初から最後まで | 遊 | — | DOC-6 | 人 | 進行中 |
+| PLAY-5 | **ディレクターの最終の通し**: exe で最初から最後まで | 遊 | — | DOC-6 | 人 | 済 |
+
+#### M6 プレイの感想での直し（1.0.1）
+
+| ID | 作業 | 区分 | 持ち分 | 前の作業 | 使う道具 | 状態 |
+|---|---|---|---|---|---|---|
+| CHR-25 | 大鉈の攻撃 5 つの動きを直す | A | tools/blender/player_cleaver.py、assets/characters/player/ | PLAY-5 | B・G | 進行中 |
+| CHR-26 | 鐘割りの、輪を出す 2 技の動きを直す | A | tools/blender/bell_breaker_*、assets/characters/bell_breaker/ | PLAY-5 | B・G | 進行中 |
+| ENM-6 | 雑魚の連打対策と、致命の整理（D-050・D-051） | A | src/enemies/、src/player/、data/ | PLAY-5 | G | 進行中 |
+| REV-6 | ENM-6 の審査（1 回） | 審 | （所見だけ） | ENM-6 | 文 | 未 |
+| CLR-2 | 最強の操作役で 2 区間をもう 1 度突破（D-049。敵の規則が変わるため） | 審 | docs/screenshots/clr2/ | ENM-6、CHR-26 | G | 未 |
+| REL-3 | 1.0.1 の書き出しと zip | A | export_presets.cfg、build/ | REV-6、CLR-2、CHR-25 | G | 未 |
 
 ## 6. 設計書の目次
 
