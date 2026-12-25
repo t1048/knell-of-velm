@@ -326,7 +326,7 @@
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
-| REL-1 | 書き出しの早い確認（テンプレートの導入は承認後。今のゲームを exe にして開く） | B | export_presets.cfg | CORE-6 | G | 進行中 |
+| REL-1 | 書き出しの早い確認（テンプレートの導入は承認後。今のゲームを exe にして開く） | B | export_presets.cfg | CORE-6 | G | 済 |
 | INP-1 | 触った機器の判別・ボタンの絵・切断で自動ポーズ・振動 | A | src/autoload/input_device.gd、assets/ui/glyphs/ | CORE-6 | G | 済 |
 | INP-2 | 設定の保存と適用・割り当ての変更 | A | src/autoload/settings.gd | INP-1 | G | 済 |
 | SAV-1 | 進行の正本 `GameState`（能力・残響・所持品・フラグ・響き溜まり） | A | src/autoload/game_state.gd | CORE-7 | G | 済 |
@@ -452,6 +452,7 @@
 | POL-1a | 仮の素材・`STUB`・未使用の ID・文言の抜けの片付け | A | （見つけた部品） | KIT-6 | G | 済 |
 | POL-1b | 残りの磨き: ガルム撃破のカメラの跳び、倒れた時の武器の沈み、足りない環境音（寝所の海・外壁の風） | A | （見つけた部品） | FIX-4 | G | 未 |
 | POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1b | G | 未 |
+| REL-1b | exe のアイコン（自作）・版の番号・Godot の許諾の文 | A | assets/ui/icon/、export_presets.cfg、project.godot の icon、tools/release/ | REL-1 | B | 進行中 |
 | REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
 | REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | REL-2 | 文 | 未 |
 | DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 未 |
