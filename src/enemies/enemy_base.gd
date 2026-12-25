@@ -51,6 +51,9 @@ var _shield: ShieldData  ## 今受けている攻撃を防ぐ盾。receive_hit �
 var _director: EnemyDirector
 var _stage: CriticalStage  ## 最後に調べた、致命で立つ所。_stage_key が同じ間だけ使う
 var _stage_key: Array = []
+var _flinch_count: int = 0  ## 軽い攻撃で続けてひるんだ回数
+var _flinch_idle: float = 0.0  ## 最後に当たってからの秒
+var _counter_wait: float = -1.0  ## ひるみ上限後の打ち返しを始めるまでの残り 秒。負なら予定なし
 
 @onready var _brain := $Brain as EnemyBrain
 @onready var _senses := $Senses as EnemySenses
@@ -99,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		if _state.uses_gait():
 			_looks.show_gait()
 		_guard.tick(delta)
+		_tick_flinch(delta)
 
 
 func _think(delta: float) -> void:
@@ -140,6 +144,9 @@ func reset_to_spawn() -> void:
 	_machine.force(get_rest_state())
 	_looks.reset()
 	_guard.reset()
+	_flinch_count = 0
+	_flinch_idle = 0.0
+	_counter_wait = -1.0
 	reset_physics_interpolation()
 
 
@@ -191,6 +198,16 @@ func get_state() -> StringName:
 ## 正面の致命を受ける姿勢か（体幹が崩れたか、受け流された）。
 func is_staggered() -> bool:
 	return get_state() == STAGGER
+
+
+## 体幹の崩れで正面の致命を受ける種類か（鐘割り・ボスは true、雑魚は false）。
+func breaks_for_critical() -> bool:
+	return _data.break_time < 0.0
+
+
+## ロックオンの輪を割って開くか（正面の致命を入れられる間だけ）。
+func shows_break_ring() -> bool:
+	return _state != null and _state.accepts_front_critical()
 
 
 func is_dormant() -> bool:
@@ -339,9 +356,9 @@ func get_critical_kind(attacker: ActorBase) -> Defs.CriticalKind:
 	gap.y = 0.0
 	var angle := rad_to_deg(get_facing().angle_to(gap)) if gap.length_squared() > 0.0001 else 0.0
 	var kind := Defs.CriticalKind.NONE
-	if is_staggered() and gap.length() <= _data.critical_range and angle <= tuning.critical_angle:
+	if _state != null and _state.accepts_front_critical() and gap.length() <= _data.critical_range and angle <= tuning.critical_angle:
 		kind = Defs.CriticalKind.FRONT
-	elif _data.can_backstab and gap.length() <= tuning.backstab_range and 180.0 - angle <= tuning.backstab_angle \
+	elif _data.can_backstab and not is_aggro() and gap.length() <= tuning.backstab_range and 180.0 - angle <= tuning.backstab_angle \
 			and not NO_BACKSTAB.has(get_state()):
 		kind = Defs.CriticalKind.BACK
 	if kind != Defs.CriticalKind.NONE and find_critical_stage(attacker, kind) == null:
@@ -394,12 +411,22 @@ func _on_hit_received(hit: HitData, result: HitResult) -> void:
 		return
 	if is_instance_valid(hit.attacker):
 		_brain.notice(hit.attacker, &"hit")
+	_flinch_idle = 0.0
 	if result.just_broken:
+		_flinch_count = 0
+		_counter_wait = -1.0
 		_machine.force(STAGGER, {"hit": hit})
 	elif _state.resists_hurt() or hit.poise_damage <= 0.0 or _poise.get_armor() > 0.0:
 		return
-	elif _data.flinches or hit.weight != Defs.HitWeight.LIGHT:
+	elif hit.weight != Defs.HitWeight.LIGHT:
+		_counter_wait = -1.0
 		_machine.force(HURT, {"hit": hit})
+	elif _data.flinches:
+		if _data.flinch_limit < 0 or _flinch_count < _data.flinch_limit:
+			_flinch_count += 1
+			_machine.force(HURT, {"hit": hit})
+		elif get_state() != ATTACK and _counter_wait < 0.0:
+			queue_flinch_counter()
 
 
 func _on_died(_actor: ActorBase) -> void:
@@ -413,8 +440,50 @@ func _on_died(_actor: ActorBase) -> void:
 	Events.enemy_died.emit(self, get_echo_reward())
 
 
-func _on_transitioned(_from: StringName, to: StringName) -> void:
+func _on_transitioned(from: StringName, to: StringName) -> void:
 	_state = _machine.get_node(NodePath(String(to))) as EnemyState
+	if from == ATTACK and to != ATTACK or to in [STAGGER, CRITICAL, DEATH]:
+		_flinch_count = 0
+		_counter_wait = -1.0
+
+
+func _tick_flinch(delta: float) -> void:
+	if not is_alive():
+		return
+	if _flinch_count > 0:
+		_flinch_idle += delta
+		if _flinch_idle >= DataDB.get_enemy_tuning().flinch_reset:
+			_flinch_count = 0
+			_flinch_idle = 0.0
+	if _counter_wait >= 0.0:
+		_counter_wait -= delta
+		if _counter_wait < 0.0:
+			_start_flinch_counter()
+
+
+## 軽い攻撃で続けてひるめる上限に達しているか。
+func is_flinch_capped() -> bool:
+	return _data.flinch_limit >= 0 and _flinch_count >= _data.flinch_limit
+
+
+## ひるみ上限後の打ち返しを予約（または即開始）する。
+func queue_flinch_counter() -> void:
+	if get_state() == ATTACK or _counter_wait >= 0.0:
+		return
+	var delay := DataDB.get_enemy_tuning().flinch_counter_delay
+	if delay <= 0.0:
+		_start_flinch_counter()
+	else:
+		_counter_wait = delay
+
+
+## ひるみ上限に達した後の打ち返し。今ある効果と音（spark と alert の声）で知らせる。
+func _start_flinch_counter() -> void:
+	if not is_alive() or get_state() == ATTACK:
+		return
+	if _brain.flinch_counter():
+		Fx.spawn_sized(&"spark", get_lock_point(), get_facing() + Vector3.UP * 0.4, 0.9)
+		speak("alert")
 
 
 func _on_action_event(event_name: StringName, value: String) -> void:

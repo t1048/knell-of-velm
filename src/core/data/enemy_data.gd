@@ -13,6 +13,7 @@ var poise: float = 1.0
 var poise_regen_delay: float = 6.0  ## 最後に当たってから体幹が戻り始めるまでの秒
 var poise_regen: float = 20.0  ## 体幹の戻り。毎秒
 var stagger_time: float = 2.6  ## 体幹が崩れて致命を受ける秒
+var break_time: float = -1.0  ## 体幹が 0 になった時の大よろけの秒。0 以上なら崩れで正面の致命を受けない。負なら stagger_time で受ける
 var cut_physical: float = 0.0  ## 軽減。0.1 = 10% 減らす。負なら弱点
 var cut_resonance: float = 0.0
 var cut_fire: float = 0.0
@@ -42,6 +43,7 @@ var counter_chance: float = 0.0  ## 盾で防いだ直後に打ち返す確率
 var seize_chance: float = 0.0  ## 間合いを取って待つ間、相手の隙（振り終わり・飲む・盾を崩された）に踏み込む確率
 var spread_share: float = 1.0  ## 仲間と詰まったとき、ずれる割合。小さいほど正面に残り、仲間が横へ回る
 var flinches: bool = true  ## 軽い攻撃でひるむか
+var flinch_limit: int = -1  ## 軽い攻撃で続けてひるむ回数の上限。負なら無制限、0 なら軽い攻撃ではひるまず即打ち返す
 var critical_range: float = 1.9  ## 正面の致命が届く距離 m
 var critical_gap: Vector2 = Vector2(1.1, 0.9)  ## 致命の間の、2 体の体の中心の間 m。x = 正面、y = 背後
 var can_backstab: bool = true  ## 背後攻撃を受けるか

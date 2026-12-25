@@ -107,6 +107,10 @@ func _suits(id: StringName) -> bool:
 	return true
 
 
+func _suits_counter(id: StringName) -> bool:
+	return _suits(id)
+
+
 func _is_in_reach(move: MoveData, distance: float) -> bool:
 	if move.id == THROW:
 		return distance >= move.range.x and distance <= move.range.y * REACH_SHARE and get_angle() <= move.angle \

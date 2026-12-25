@@ -261,6 +261,40 @@ func counter() -> bool:
 	return _enemy.start_move(_plan.id)
 
 
+## ひるみ上限に達した直後の打ち返し。間合いに合う自分の技で即座に返す（予備動作は省かない）。
+func flinch_counter() -> bool:
+	var move := _draw_counter(get_distance())
+	if move == null:
+		return false
+	var director := _enemy.get_director()
+	if director != null and not director.request_attack(_enemy):
+		return false
+	_plan = move
+	_plan_time = 0.0
+	return _enemy.start_move(_plan.id)
+
+
+func _draw_counter(distance: float) -> MoveData:
+	var ready: Array[MoveData] = []
+	var spare: Array[MoveData] = []
+	for id: StringName in _enemy.get_enemy_data().moves:
+		var move := DataDB.get_move(_enemy.actor_id, id)
+		if move == null or distance < move.range.x or distance > move.range.y:
+			continue
+		if not _suits_counter(id):
+			continue
+		spare.append(move)
+		if _cooldowns.get(id, 0.0) <= 0.0 and not (id == _last and _repeats >= MAX_REPEAT and _enemy.get_enemy_data().moves.size() > 1):
+			ready.append(move)
+	if ready.is_empty():
+		ready = spare
+	return _pick(ready)
+
+
+func _suits_counter(_id: StringName) -> bool:
+	return true
+
+
 ## 技が始まった。
 func note_move(move: MoveData) -> void:
 	_repeats = _repeats + 1 if move.id == _last else 1

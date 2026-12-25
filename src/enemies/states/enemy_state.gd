@@ -47,6 +47,11 @@ func resists_hurt() -> bool:
 	return false
 
 
+## 正面の致命を受ける状態か（受け流された後、または鐘割り・ボスの体幹崩れ）。
+func accepts_front_critical() -> bool:
+	return false
+
+
 ## 盾を持つ敵が、正面の軽攻撃を防げるか。技の間は MoveData.guard の区間で決まる。
 func can_guard() -> bool:
 	return false

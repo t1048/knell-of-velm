@@ -117,7 +117,8 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 			_play(&"kill", at, _spray(hit, attacker), felt)
 		Defs.Outcome.HIT:
 			if result.just_broken:
-				_play(&"poise_broken", at, _spray(hit, attacker), felt)
+				var breaks_crit := not result.target is EnemyBase or (result.target as EnemyBase).breaks_for_critical()
+				_play(&"poise_broken" if breaks_crit else &"hit_heavy", at, _spray(hit, attacker), felt)
 			else:
 				var kind := &"hit_light" if hit.weight == Defs.HitWeight.LIGHT else &"hit_heavy"
 				_play(&"hit_shaft" if hit.glancing else kind, at, _spray(hit, attacker), felt)

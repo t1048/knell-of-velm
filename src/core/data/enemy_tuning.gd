@@ -7,6 +7,7 @@ const REQUIRED: Array[String] = [
 	"alert_time", "notice_sight", "notice_hear", "notice_close", "see_interval", "memory_time", "search_time",
 	"return_notice", "ledge_distance", "charge_distance", "separation", "acceleration", "deceleration",
 	"push_light", "push_heavy", "critical_down", "pace_spread", "voice_interval", "rest_range",
+	"flinch_reset", "flinch_counter_delay",
 ]
 
 # 同時に攻める数（EnemyDirector）
@@ -36,6 +37,8 @@ var acceleration: float = 9.0  ## m/s²
 var deceleration: float = 14.0  ## m/s²
 var push_light: Vector2 = Vector2(0.25, 0.14)  ## ひるみで押される [距離 m, 秒]
 var push_heavy: Vector2 = Vector2(0.6, 0.25)  ## 重い攻撃・崩れ・死亡
+var flinch_reset: float = 2.0  ## 当てられない時間がこれだけ続くと、連続ひるみの回数を数え直す 秒
+var flinch_counter_delay: float = 0.0  ## ひるみ上限に達してから打ち返しを始めるまでの間 秒
 var critical_down: float = 1.0  ## 致命に耐えた敵が、倒れてから起き始めるまでの秒
 var pace_spread: float = 0.1  ## 個体ごとの速さの違い。0.1 = ±10%
 

@@ -83,7 +83,10 @@ func _read(delta: float) -> void:
 	_poise = 1.0
 	if poise != null and poise.get_maximum() > 0.0:
 		_poise = poise.get_current() / poise.get_maximum()
-	_open = move_toward(_open, 1.0 if _poise <= 0.0 else 0.0, delta / OPEN_TIME)
+	var broken := _poise <= 0.0
+	if _target is EnemyBase:
+		broken = (_target as EnemyBase).shows_break_ring()
+	_open = move_toward(_open, 1.0 if broken else 0.0, delta / OPEN_TIME)
 	var player := Game.get_player()
 	var ready := player != null and player.can_critical(_target)
 	_prompt = move_toward(_prompt, 1.0 if ready else 0.0, delta / FADE)

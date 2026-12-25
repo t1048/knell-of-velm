@@ -210,6 +210,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `critical_align_time` | 数 | 位置と向きを合わせ終わる時刻。刃が入る 0.48 秒より前にする |
 | `critical_hit_time` | 数 | crit_front と crit_back で刺さる時刻 |
 | `critical_pull_time` | 数 | 同じく、刃先が体から抜ける時刻。抜く音は `audio_mix.json` の `pull_delay`（刺さってからの秒。停止の秒を含む） |
+| `critical_mob_cancel` | 数 | 雑魚への致命で、刃を抜いた後に移動・回避・攻撃へ移れる時刻（初期値 1.3 秒） |
 | `backstab_angle` | 数 | 相手の真後ろからの片側の度 |
 | `backstab_range` | 数 | 背後攻撃が届く距離 m |
 | `hurt_cancel_dodge` | 数 | 軽いよろけから回避できる時刻 |
@@ -431,6 +432,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `poise_regen_delay` | 数 | 既定 6.0 | 最後に当たってから体幹が戻り始めるまでの秒 |
 | `poise_regen` | 数 | 既定 20.0 | 体幹の戻り。毎秒 |
 | `stagger_time` | 数 | 既定 2.6 | 体幹が崩れて致命を受ける秒 |
+| `break_time` | 数 | 既定 -1.0 | 体幹が 0 になった時の大よろけの秒。0 以上なら崩れで正面の致命を受けず、この秒だけよろけて体幹が全快する。負なら `stagger_time` で致命を受ける（鐘割り・ボス） |
 | `cut_physical` | 数 | 既定 0.0 | 軽減。0.1 = 10% 減らす。負なら弱点 |
 | `cut_resonance` | 数 | 既定 0.0 | 共鳴の軽減 |
 | `cut_fire` | 数 | 既定 0.0 | 火の軽減 |
@@ -460,6 +462,7 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `seize_chance` | 数 | 既定 0.0 | 待つ間、相手の隙（振り終わり・回復・盾を崩された）に踏み込む確率。0 より大きい敵は、構え続ける相手への間も半分にする |
 | `spread_share` | 数 | 既定 1.0 | 仲間と詰まったとき、ずれる割合。1 より小さい敵は正面に残り、仲間が横へ回る |
 | `flinches` | 真偽 | 既定 true | 軽い攻撃でひるむか |
+| `flinch_limit` | 整数 | 既定 -1 | 軽い攻撃で続けてひるむ回数の上限。負なら無制限、0 なら軽い攻撃ではひるまず間合いに合う技で即打ち返す |
 | `critical_range` | 数 | 既定 1.9 | 正面の致命が届く距離 m |
 | `critical_gap` | [a, b] | 既定 [1.1, 0.9] | 致命の間の、2 体の体の中心の間 m。a = 正面、b = 背後 |
 | `can_backstab` | 真偽 | 既定 true | 背後攻撃を受けるか |
@@ -495,6 +498,8 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `deceleration` | 数 | m/s² |
 | `push_light` | [a, b] | ひるみで押される [距離 m, 秒] |
 | `push_heavy` | [a, b] | 重い攻撃・崩れ・死亡 |
+| `flinch_reset` | 数 | 当てられない時間がこれだけ続くと、連続ひるみの回数を数え直す 秒（初期値 2.0） |
+| `flinch_counter_delay` | 数 | ひるみ上限に達してから打ち返しを始めるまでの間 秒（初期値 0.0） |
 | `critical_down` | 数 | 致命に耐えた敵が、倒れてから起き始めるまでの秒 |
 | `pace_spread` | 数 | 個体ごとの速さの違い。0.1 = ±10% |
 | `voice_interval` | [a, b] | 気づいていない敵の気配の音の間隔 秒 |

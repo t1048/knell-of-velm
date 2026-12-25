@@ -68,6 +68,7 @@ var critical_height: float = 0.3  ## 2 体の足元の高さの差がこれを�
 var critical_align_time: float = 0.3  ## 位置と向きを合わせ終わる時刻
 var critical_hit_time: float = 0.55  ## crit_front と crit_back で刺さる時刻
 var critical_pull_time: float = 1.24  ## 同じく、刃先が体から抜ける時刻
+var critical_mob_cancel: float = 1.3  ## 雑魚への致命で、刃を抜いた後に移動・回避・攻撃へ移れる時刻
 var backstab_angle: float = 50.0  ## 相手の真後ろからの片側の度
 var backstab_range: float = 1.4
 

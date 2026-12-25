@@ -17,6 +17,10 @@ func enter(_from: StringName, params: Dictionary) -> void:
 
 func decide() -> void:
 	if _time >= looks.get_length(&"hit_light") - TIME_EPSILON:
+		if enemy.is_flinch_capped():
+			enemy.queue_flinch_counter()
+			if enemy.get_state() == EnemyBase.ATTACK:
+				return
 		brain.delay_attack(randf_range(DELAY.x, DELAY.y))
 		resume()
 

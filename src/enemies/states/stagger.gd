@@ -1,10 +1,13 @@
 extends EnemyState
-## 体幹が崩れた、または受け流された。stagger_time の間だけ正面の致命を受ける。終わると体幹が全快する。
+## 体幹が崩れた、または受け流された。受け流しと鐘割り・ボスの崩れは stagger_time の間だけ正面の致命を受ける。
+## 雑魚（break_time >= 0）の体幹崩れは、短い大よろけだけで致命を受けない。終わると体幹が全快する。
 ## params: hit … HitData（崩れ）、by … 受け流した相手。どちらか 1 つ。
 
 const REACH_MARGIN := 0.1  ## 押された後も、致命の届く距離より、これだけ内側に残る m
 
 var _time: float = 0.0
+var _duration: float = 0.0
+var _allows_critical: bool = true
 
 
 func enter(_from: StringName, params: Dictionary) -> void:
@@ -12,8 +15,15 @@ func enter(_from: StringName, params: Dictionary) -> void:
 	enemy.get_anim().play_clip(&"stagger", 0.08)
 	if params.has("hit"):
 		var hit: HitData = params["hit"]
-		_push(hit.direction, tuning.push_heavy, hit.attacker if is_instance_valid(hit.attacker) else null)
+		_allows_critical = data.break_time < 0.0
+		_duration = data.stagger_time if _allows_critical else data.break_time
+		if _allows_critical:
+			_push(hit.direction, tuning.push_heavy, hit.attacker if is_instance_valid(hit.attacker) else null)
+		else:
+			motor.start_shove(hit.direction, tuning.push_heavy)
 	else:
+		_allows_critical = true
+		_duration = data.stagger_time
 		_push(-enemy.get_facing(), tuning.push_light, params.get("by"))
 
 
@@ -29,7 +39,7 @@ func exit(_to: StringName) -> void:
 
 
 func decide() -> void:
-	if _time >= data.stagger_time - TIME_EPSILON:
+	if _time >= _duration - TIME_EPSILON:
 		resume()
 
 
@@ -44,3 +54,7 @@ func uses_gait() -> bool:
 
 func resists_hurt() -> bool:
 	return true
+
+
+func accepts_front_critical() -> bool:
+	return _allows_critical
