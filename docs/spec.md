@@ -457,6 +457,7 @@
 | REL-1b | exe のアイコン（自作）・版の番号・Godot の許諾の文 | A | assets/ui/icon/、export_presets.cfg、project.godot の icon、tools/release/ | REL-1 | B | 済 |
 | REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
 | REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | REL-2 | 文 | 未 |
+| DOC-6a | 遊び方と README の下書き | C | docs/play-guide.md、README.md | REL-1 | 文 | 進行中 |
 | DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 未 |
 | PLAY-5 | **ディレクターの最終の通し**: exe で最初から最後まで | 遊 | — | DOC-6 | 人 | 未 |
 
