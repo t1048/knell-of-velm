@@ -57,7 +57,7 @@ Blender（同時 1 本）:
 | `data/` | 数値と文言（JSON。`moves/`・`text/` ほか） |
 | `assets/` | 自作のモデル・音・UI 画像（`audio/`・`characters/`・`fx/`・`ui/`・`world/`） |
 | `tools/` | 制作・検証・書き出しの道具（`audio/`・`blender/`・`preview/`・`release/`・`ui/`・`world/`） |
-| `build/KnellOfVelm/` | 書き出し先（`KnellOfVelm.exe`・`KnellOfVelm.pck`・`THIRD_PARTY_LICENSES.txt`） |
+| `build/KnellOfVelm/` | 書き出し先（`KnellOfVelm.exe`・`KnellOfVelm.pck`・`THIRD_PARTY_LICENSES.txt`・`遊び方.html`） |
 | `docs/` | 遊び方・仕様書・設計書・テスト報告・進行管理 |
 
 ## 文書

@@ -2,7 +2,7 @@
 
     python tools/release/export.py
 
-取り込み → 書き出し → 許諾の文（THIRD_PARTY_LICENSES.txt） → 中身の点検（list_pck.py）。
+遊び方（遊び方.html） → 取り込み → 書き出し → 許諾の文（THIRD_PARTY_LICENSES.txt） → 中身の点検（list_pck.py と、フォルダにそろっているか）。
 できる物は build/KnellOfVelm/（Git に入らない）。
 終了コード 0 = 全部通った。ログは build/logs/、どの版かの記録は build/KnellOfVelm_build.txt。
 シェーダーを先に作る（shader baker）には描画が要るので、書き出しの間だけエディターの窓が出る。
@@ -24,6 +24,9 @@ from common import GODOT, NAME, OUT, ROOT, lock, run, scan
 
 IMPORT_LIMIT = 400
 EXPORT_LIMIT = 900
+GUIDE = "遊び方.html"
+LICENSES = "THIRD_PARTY_LICENSES.txt"
+NEEDED = [f"{NAME}.exe", f"{NAME}.pck", LICENSES, GUIDE]  # 配るフォルダに、そろっていなければいけない物
 # シェーダーを先に作るとき、粒子の場面を調べるエンジンが、使っていない 2〜4 枚目の形を読もうとして出す。書き出した物には影響しない。
 KNOWN = re.compile(r"ERROR: Index p_pass = [123] is out of bounds \(draw_passes\.size\(\) = 1\)")
 
@@ -44,6 +47,15 @@ def git(*words):
     return subprocess.run(["git", *words], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
+def make_guide(target):
+    """変換の部品は .venv にあるので、そちらの Python で動かす。"""
+    python = ROOT / ".venv/Scripts/python.exe"
+    done = subprocess.run([python if python.exists() else sys.executable, ROOT / "tools/release/guide.py", target],
+                          capture_output=True, text=True, encoding="utf-8")
+    print(done.stdout.strip() or done.stderr.strip()[-600:])
+    return done.returncode == 0
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--preset", default="Windows")
@@ -60,7 +72,9 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     exe = out / f"{NAME}.exe"
-    licenses = out / "THIRD_PARTY_LICENSES.txt"
+    licenses = out / LICENSES
+    if not make_guide(out / GUIDE):  # すぐ終わるので、長い書き出しより先に作る
+        sys.exit("遊び方を作れなかった")
     ok = True
     with lock("release export"):
         if not args.skip_import:
@@ -79,6 +93,9 @@ def main():
     for file in sorted(out.rglob("*")):
         if file.is_file():
             print(f"  {file.stat().st_size / 1e6:8.1f} MB  {file.relative_to(out)}")
+    absent = [name for name in NEEDED if not (out / name).exists() or not (out / name).stat().st_size]
+    print(f"フォルダに無いか、空の物: {len(absent)}", *absent)
+    ok = ok and not absent
     made = [path.name for path in ROOT.iterdir() if path.suffix in (".sln", ".csproj")]
     if made:
         print("C# のファイルができている（要らない）:", made)

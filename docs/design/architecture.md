@@ -1319,7 +1319,7 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 
 ## 14. 書き出し（exe）
 
-`python tools/release/export.py` が `build/KnellOfVelm/` に `KnellOfVelm.exe`（105 MB）、`KnellOfVelm.pck`（211 MB）、`THIRD_PARTY_LICENSES.txt`（Godot と組み込み部品の著作権表示・許諾の文）を作る。フォルダごと移せばどこでも動く。設定は `export_presets.cfg`、どの版かの記録は `build/KnellOfVelm_build.txt`。
+`python tools/release/export.py` が `build/KnellOfVelm/` に `KnellOfVelm.exe`（105 MB）、`KnellOfVelm.pck`（211 MB）、`THIRD_PARTY_LICENSES.txt`（Godot と組み込み部品の著作権表示・許諾の文）、`遊び方.html`（`docs/play-guide.md` を 1 枚に直した物）を作る。フォルダごと移せばどこでも動く。設定は `export_presets.cfg`、どの版かの記録は `build/KnellOfVelm_build.txt`。
 
 | 決めたこと | 理由 |
 |---|---|
@@ -1333,6 +1333,7 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 - **exe を外から動かす**: exe の隣に `override.cfg` を置くと設定を足せる。`tools/release/check_exe.py` はこれで操作役（`pilot.gd`）を入れる。exe の中身は変えない。`--script`・`--main-pack` は、公式のテンプレートでは使えない。
 - **アイコンと版の番号**: `.venv/Scripts/python tools/ui/make_icon.py` が、16・24・32・48・64・128・256 px を大きさごとに描いた `assets/ui/icon/icon.ico`（exe への埋め込み用、`export_presets.cfg` の `application/icon`）と 256×256 の `assets/ui/icon/icon.png`（ウィンドウとタスクバー用、`project.godot` の `config/icon`）を作る。確認用の一覧画像を添えるときは第 1 引数に保存先のパスを渡す。版の番号は `export_presets.cfg` の `file_version`・`product_version`（`1.0.0.0`）、製品名は `沈鐘のヴェルム`。
 - **許諾の文**: `export.py` が書き出しのたびに `tools/release/write_licenses.gd` を走らせ、`Engine.get_license_text()`・`get_copyright_info()`・`get_license_info()` から `build/KnellOfVelm/THIRD_PARTY_LICENSES.txt`（UTF-8）を作る。単体で出し直すときは Godot に `--headless --quit-after 30 --script tools/release/write_licenses.gd -- --out=<保存先>` を渡す。
-- **点検**（`tools/release/list_pck.py`。`export.py` が呼ぶ）: 入ってはいけない物・名前が書かれているのに入っていない物・落ちた値が、どれも 0 で合格。
+- **点検**（`tools/release/list_pck.py`。`export.py` が呼ぶ）: 入ってはいけない物・名前が書かれているのに入っていない物・落ちた値が、どれも 0 で合格。`export.py` は、配るフォルダに上の 4 つがそろっているかも見る。
+- **遊び方**: `tools/release/guide.py` が `docs/play-guide.md` を、外の物を読まない HTML に直す。見出し・表・行・箇条書きの数が元と違えば失敗する。変換の部品は `.venv` の `markdown`（`uv pip install --python .venv/Scripts/python.exe markdown`）。
 - **初回の待ち**（Radeon 760M。使ったことのない名前の exe、保存と控えは空。2026-12-25、各 2 回）: 最初の旅は、押してから操作できるまで約 7 秒（1 コマが最長 2.3 秒止まる。画面は暗いまま）。2 回目の起動からは 2.1 秒。残りの待ちはグラフィックのドライバの準備で、書き出しの設定では減らない。
 - Vulkan の無い PC では D3D12 に替わる（Godot の既定）。`--rendering-driver d3d12` で題・岸・街まで動くことを確かめた。
