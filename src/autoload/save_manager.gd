@@ -39,7 +39,7 @@ func _exit_tree() -> void:
 
 
 ## "state" は "empty"・"ok"・"broken"・"newer"（新しい版のゲームの記録。読まない）。ok のときだけ、ほかの値が入る。
-## level・echoes・tolls（打ち直した鐘 0〜3）・region（ID）・place（灯鐘か区域の名前）・play_seconds・
+## level・echoes・tolls（打ち直した鐘 0〜3）・region（ID）・place（続きから立つ所の名前。灯鐘も結末もまだなら区域の名前）・play_seconds・
 ## saved_at（"2026-12-24T09:00:00"、この PC の時刻）・recovered（壊れていて 1 つ前の記録へ戻った）。
 func get_slot_info(slot: int) -> Dictionary:
 	var info := {
@@ -59,6 +59,9 @@ func get_slot_info(slot: int) -> Dictionary:
 		info["tolls"] = data.count_tolls()
 		info["region"] = data.get_region()
 		info["place"] = region.bells.get(data.last_bell, region.name)
+		if data.flags.has(Game.ENDING_FLAG):  # 結末の後。Game が、最後の灯鐘でなく大鐘の間の前から始める
+			info["region"] = Game.ENDING_REGION
+			info["place"] = DataDB.get_text(&"slot_ending")
 		info["play_seconds"] = data.play_seconds
 		info["saved_at"] = found["saved_at"]
 		info["recovered"] = found["recovered"]

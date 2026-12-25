@@ -766,6 +766,7 @@
 | `slot_echoes` | 残響 {n} | 枠 |
 | `slot_time` | {h} 時間 {m} 分 | 枠 |
 | `slot_no_bell` | 目覚めの墓 | まだ灯鐘を打っていない枠の場所 |
+| `slot_ending` | 大階段 | 結末を見た後の枠の場所。灯鐘で休むか、別の区域に入るまで |
 | `pause_items` | 所持品 | 札 |
 | `pause_stats` | 能力 | 札 |
 | `pause_notes` | 記録 | 札 |

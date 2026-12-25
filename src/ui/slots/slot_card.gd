@@ -26,11 +26,10 @@ func get_state() -> String:
 	return info["state"]
 
 
-## 場所の名前。まだ灯鐘を打っていなければ、目覚めた墓。
+## 続きから立つ場所の名前。区域の名前しか無ければ、まだ灯鐘を打っていないので、目覚めた墓。
 static func get_place(slot_info: Dictionary) -> String:
-	var bells := DataDB.get_region(slot_info["region"]).bells
-	return slot_info["place"] if bells.values().has(slot_info["place"]) and slot_info["place"] != "" \
-			else DataDB.get_text(&"slot_no_bell")
+	var place: String = slot_info["place"]
+	return DataDB.get_text(&"slot_no_bell") if place in ["", DataDB.get_region(slot_info["region"]).name] else place
 
 
 func _draw_face() -> void:

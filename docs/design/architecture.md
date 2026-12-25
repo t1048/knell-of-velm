@@ -124,7 +124,7 @@ func rest_at(bell_id: StringName) -> void    # RestBell が、鳴った瞬間に
 func finish_rest() -> void                  # 立たせて操作を戻す。画面 rest は閉じるだけでよく、呼ばなくてよい
 func travel_to(bell_id: StringName) -> void # 打ったことのある灯鐘だけ。開いている画面は、暗くなってから Game が閉じる。着いた灯鐘が RestBell.greet で迎える
 func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめると同じ道。澄み水は満ち、着いたら保存する。await できる
-func prepare_ending(ending_id: StringName) -> void # 場面を裏で読み始める。確認の板を開く時に呼ぶ
+func prepare_ending(ending_id: StringName) -> void # 場面を裏で読み始める。確認の板を開く時に呼ぶ。やめても持っていて、別の区域に入ると手放す
 func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）。PLAYING か SCRIPTED の間だけ。暗転 → 区域を片付ける → 結末 → 保存 → 題
 func quit_game() -> void
 ```
@@ -761,7 +761,7 @@ func get_play_seconds() -> float
 # SaveManager
 signal saved(slot: int)
 signal save_failed(slot: int, reason: String)
-func get_slot_info(slot: int) -> Dictionary            # {"state": "empty"|"ok"|"broken"|"newer", "level", "echoes", "tolls", "region", "place", "play_seconds", "saved_at", "recovered"}
+func get_slot_info(slot: int) -> Dictionary            # {"state": "empty"|"ok"|"broken"|"newer", "level", "echoes", "tolls", "region", "place", "play_seconds", "saved_at", "recovered"}。place は、続きから立つ所の名前
 func get_latest_slot() -> int                          # 「続きから」の枠。無ければ 0
 func start_slot(slot: int) -> bool                     # 新しい旅。消して、初めに戻して、最初の記録を書く
 func save_slot(slot: int) -> bool                      # その場で書き終える
@@ -1011,7 +1011,7 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 
 `<区域の頭文字>.<種類>.<名前>`。種類は `pickup`・`door`・`shortcut`・`boss`・`bell`・`npc`・`secret`・`read`・`ending`。例 `b.shortcut.lift_to_shore`。
 
-進行の要: `a.bell.rung`、`b.bell.rung`、`c.bell.rung`（三つの鐘を打ち直した印）。3 つそろうと `d_tower` の扉が開く。結末: `d.ending.knell`・`d.ending.silence`（始めた印）、`d.ending.resume`（次は大鐘の間の前から。save.md 2 章）。
+進行の要: `a.bell.rung`、`b.bell.rung`、`c.bell.rung`（三つの鐘を打ち直した印）。3 つそろうと `d_tower` の扉が開く。結末: `d.ending.knell`・`d.ending.silence`（始めた印）、`d.ending.resume`（次は大鐘の間の前から。灯鐘で休むか渡るか、別の区域に入ると下りる。save.md 2 章）。
 
 ## 7. 入力アクション
 

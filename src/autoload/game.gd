@@ -23,7 +23,7 @@ const ENDING_FADE := 1.0  ## 結末の始め。全部の音が消える秒と同
 const ENDING_REGION := &"d_tower"
 const ENDING_SPOT := &"ending_resume"  ## 結末の後の「続きから」で立つ印。大鐘の間の前
 const ENDING_SPOT_OLD := &"read_stairs"  ## その印がまだ無い間の代わり（大階段の上）
-const ENDING_FLAG := &"d.ending.resume"  ## 立っている間は、最後の灯鐘でなく ENDING_SPOT から始まる。灯鐘を打つか渡ると下りる
+const ENDING_FLAG := &"d.ending.resume"  ## 立っている間は、最後の灯鐘でなく ENDING_SPOT から始まる。灯鐘を打つか渡るか、別の区域に入ると下りる
 
 var _mode := Mode.TITLE
 var _main: Node
@@ -47,6 +47,7 @@ func _ready() -> void:
 	Events.flag_changed.connect(SaveManager.request_autosave.unbind(2))
 	Events.boss_ended.connect(SaveManager.request_autosave.unbind(2))
 	Events.region_entered.connect(SaveManager.request_autosave.unbind(1))
+	Events.region_entered.connect(_on_region_entered)
 
 
 ## main.gd が起動時に 1 回呼ぶ。ここからタイトルか、--level の区域へ進む。
@@ -184,7 +185,7 @@ func travel_to(bell_id: StringName) -> void:
 
 
 ## 結末の場面を裏で読み始める。選ぶ物が、確認の板を開く時に呼ぶ（初めての起動では読むのに数秒掛かり、その間は暗いままになる）。
-## やめても、区域を離れるまで持っている。呼ばなくても play_ending は動く。
+## やめても、大鐘楼を離れるまで持っている。呼ばなくても play_ending は動く。
 func prepare_ending(ending_id: StringName) -> void:
 	var data := DataDB.get_ending(ending_id)
 	if data == null or _mode not in [Mode.PLAYING, Mode.SCRIPTED]:
@@ -260,6 +261,13 @@ func _on_player_died(_position: Vector3) -> void:
 func _on_enemy_died(enemy: EnemyBase, echoes: int) -> void:
 	if not enemy is BossBase:
 		GameState.add_echoes(echoes)
+
+
+## 大鐘楼を離れた。次からは最後の灯鐘へ戻り、読んでおいた結末も持たない。
+func _on_region_entered(region_id: StringName) -> void:
+	if region_id != ENDING_REGION:
+		GameState.set_flag(ENDING_FLAG, false)
+		_drop_ending()
 
 
 func _on_screen_changed(top: StringName) -> void:
@@ -352,14 +360,20 @@ func _wait(seconds: float, run: int) -> bool:
 func _clear_world() -> void:
 	get_loader().unload()
 	if is_instance_valid(_ending):
-		_ending.free()
+		_drop_ending()
 		get_loader().get_sky().show()
 		get_camera().get_camera().make_current()
-	_ending = null
 	_debug_start = []
 	if _player != null:
 		_player.free()  # 後回しにすると、同じフレームでカメラが木に無い体を追う
 		_player = null
+
+
+## 結末の場面を手放す。読みかけの物は、場面が自分で受け取ってから消える。
+func _drop_ending() -> void:
+	if is_instance_valid(_ending):
+		_ending.release()
+	_ending = null
 
 
 ## 区域を開き、床と敵がそろってから立たせる。その間、体は止めておく（床の無い所で落ちない）。
