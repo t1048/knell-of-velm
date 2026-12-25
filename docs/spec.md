@@ -473,7 +473,7 @@
 | ID | 作業 | 区分 | 持ち分 | 前の作業 | 使う道具 | 状態 |
 |---|---|---|---|---|---|---|
 | CHR-25 | 大鉈の攻撃 5 つの動きを直す | A | tools/blender/player_cleaver.py、assets/characters/player/ | PLAY-5 | B・G | 済 |
-| CHR-26 | 鐘割りの、輪を出す 2 技の動きを直す | A | tools/blender/bell_breaker_*、assets/characters/bell_breaker/ | PLAY-5 | B・G | 進行中 |
+| CHR-26 | 鐘割りの、輪を出す 2 技の動きを直す | A | tools/blender/bell_breaker_*、assets/characters/bell_breaker/ | PLAY-5 | B・G | 済 |
 | CHR-27 | 主人公の武器の握りと、手首の折れ・裏返りを直す（鐘割りの右手は CHR-26b に足す） | A | tools/blender/player_*、assets/characters/player/、data/weapons.json の grip | CHR-25 | B・G | 進行中 |
 | ENM-6 | 雑魚の連打対策と、致命の整理（D-050・D-051） | A | src/enemies/、src/player/、data/ | PLAY-5 | G | 済 |
 | REV-6 | ENM-6 の審査（1 回） | 審 | （所見だけ） | ENM-6 | 文 | 済 |
