@@ -452,7 +452,7 @@
 | OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 進行中 |
 | POL-1a | 仮の素材・`STUB`・未使用の ID・文言の抜けの片付け | A | （見つけた部品） | KIT-6 | G | 済 |
 | POL-1b | 残りの磨き: ガルム撃破のカメラの跳び、倒れた時の武器の沈み、足りない環境音（寝所の海・外壁の風） | A | （見つけた部品） | FIX-4 | G | 済 |
-| POL-1c | 主人公が倒れた時の武器の沈みと、カメラの変更（POL-1b）がふだんの移動を悪くしていないかの確認 | A | assets/characters/player/、src/camera/camera_glide.gd | POL-1b | G | 進行中 |
+| POL-1c | 主人公が倒れた時の武器の沈みと、カメラの変更（POL-1b）がふだんの移動を悪くしていないかの確認 | A | assets/characters/player/、src/camera/camera_glide.gd | POL-1b | G | 済 |
 | POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1b | G | 未 |
 | REL-1b | exe のアイコン（自作）・版の番号・Godot の許諾の文 | A | assets/ui/icon/、export_presets.cfg、project.godot の icon、tools/release/ | REL-1 | B | 済 |
 | REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
