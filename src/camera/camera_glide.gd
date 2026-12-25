@@ -8,6 +8,7 @@ extends RefCounted
 
 const RADIUS := 0.2  ## 腕の球（probe_radius）より細くする。行きたい所は必ず空いている
 const SKIN := 0.02
+const WARM_REACH := 4.0  ## 暗転の間の試しで、頭から下へ調べる長さ m
 const SLIDES := 3
 const DETOURS: Array[Vector2] = [
 	Vector2(0, 1.5), Vector2(1.5, 0.5), Vector2(-1.5, 0.5), Vector2(0, 3), Vector2(3, 1), Vector2(-3, 1),
@@ -28,6 +29,7 @@ const TRAIL_TIME := 0.6  ## 体の通った道をたどっても、この秒で�
 
 var _at: Vector3
 var _fresh: bool = true
+var _cold: bool = true  ## この起動で、当たりの調べ方を全部は使っていない
 var _stalled: float = 0.0
 var _turning: bool = false  ## 回り道の途中
 var _way: Vector3  ## 回り道で通る所
@@ -68,6 +70,8 @@ func cut() -> void:
 ## careful なら、近くても途中の壁を調べる（goal が壁の中を通ることがある、演出の間のつなぎ）。
 func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, head: Vector3, carry: Vector3, step: float, careful: bool, delta: float) -> Vector3:
 	_note(head)
+	if _cold:
+		_warm_up(space, head)
 	var rest := goal - _at - carry
 	if _fresh or rest.length() <= step and not careful:
 		_fresh = false
@@ -92,6 +96,14 @@ func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, head: Vector3, carr
 		_trailing = 0.0
 		_at = goal
 	return _at
+
+
+## 初めて使う調べ方は、その 1 回だけ 10〜45 ms 掛かることがある（沈王を倒した瞬間の引っかかりが、演出で初めて使う接触点の計算だった）。
+## 主人公が初めて立つ暗転の間に、床へ向けて全部を 1 度使っておく。床に当たるまで、毎コマ試す。
+func _warm_up(space: PhysicsDirectSpaceState3D, head: Vector3) -> void:
+	var down := Vector3.DOWN * WARM_REACH
+	_is_free(space, head)
+	_cold = _slide(space, head, down).is_equal_approx(head + down)
 
 
 ## 体の通った所を、間を空けて覚える。先頭は、いつも今の所。
