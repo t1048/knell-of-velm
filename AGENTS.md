@@ -240,6 +240,12 @@ python tools/release/check_exe.py; $LASTEXITCODE               # 4 区域・店�
 
 - 月の影は、`directional_shadow_max_distance` より遠くには落ちない。広い屋内では、奥の壁に月の光がそのまま当たって明るく見える。部屋の奥行きより短くしない（`LevelQuality` の `moon_reach`）。
 
+- カメラが体を囲む箱の中に入ると、エンジンは距離を 0 とみなし、いちばん細かい形を選ぶ。`lod_bias` は効かない。主人公の影が灯 2 つで 12 万三角形になっていた。粗い形を固定したメッシュを使う（手本 `src/fx/coarse_shadow.gd`）。
+- コードで写した材質の `emission_enabled`・`disable_fog` などの新しい組み合わせは、置いた瞬間に 45〜65 ms 止まる。`PIPELINE_COMPILATIONS_*` には出ない。`src/fx/look_warm.gd` に足す。
+- `_ready` で作る板の頂点の形（UV2 の有無など）が、同じシェーダーのほかの物と違うと、描き方を 1 つ余分に作り 30〜130 ms 止まる。UV2 は使わなくても入れる（手本 `clock_face.gd`）。
+- ふだん使わない当たりの調べ方（`get_rest_info`・`intersect_shape`）は、起動して初めての 1 回だけ 10〜45 ms 掛かることがある。暗転の間に 1 度使う（手本 `camera_glide.gd` の `_warm_up`）。
+- 1 コマの測定では、CPU の使用率と空きメモリも一緒に記録する。3 案件が同時に動くと、同じ版でも 20 → 100 ms になる（手本 `docs/screenshots/opt1b/scripts/run.py`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

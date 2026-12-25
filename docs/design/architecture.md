@@ -501,7 +501,7 @@ func reset() -> void
 種類の違いは `data/enemies.json` と `data/moves/<ID>.json` で表す。専用のコードが要るのは灯持ち（火の玉・火だまり）・鐘割り（輪の攻撃）・槍兵（間合いと突進）。シーンは `src/enemies/<ID>/<ID>.tscn`（`src/enemies/enemy.tscn` を継ぐ。足し方は [data/README.md](../../data/README.md)）。
 
 - 子の部品: `Brain`（判断）、`Senses`（感知）、`Motor`（道の探索・段・縁・落下）、`Combat`（技の判定）、`Guard`（盾。`guard_chance` が 0 なら何もしない）、`Looks`（色と部品・足の運び）。状態は `src/enemies/states/`。
-- 離れた敵の描き方（`EnemyLook.set_distance`。カメラからの距離）: 18 m を超えると影を落とさず、10.5 m を超えると粗い形へ早く替える。ボスには使わない。近くの形は変わらない。
+- 離れた敵の描き方（`EnemyLook.set_distance`。カメラからの距離）: 18 m を超えると影を落とさず、10.5 m を超えると粗い形へ早く替える。ボスには使わない。近くの形は変わらない。18 m より近い敵の影は、同じ骨で動く粗い写しが落とす（`src/fx/coarse_shadow.gd`。11 章の「人の影」）。
 - `EnemyDirector` は `LevelRoot` の直下に置く。敵は親をたどって見つける。無ければ、順番なしで攻める。
 - 判定の開始と終わりが同じ技は、`EnemyCombat.fired(move, index, hit)` で知らせる。火の玉と輪はこれを聞いて出す。
 - `EnemySpawn` はグループ `resettable`。`reset()` で、倒した敵も同じ姿で戻る（作り直さない）。
@@ -968,7 +968,7 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 - 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2、砕けた石の粉 `rubble` 2、壁を突いた塩 `salt_spray` 2、崩れ落ちる塩 `salt_fall` 4、`heal` 2、`refill` 2、`bell_glow` 3、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
 - **残響の粒 `EchoMotes`** は 1 枚の MultiMesh で、同時に 200 粒まで。倒した敵の骨の位置から胸の小鐘へ流れ込み（民 20 で 17 粒、鐘割り 160 で 38 粒、ガルム 800 で 72 粒）、倒れたときは胸から響き溜まりへ落ちる。1 回は 1.5 秒以内。敵とボスは `Events.enemy_died` を出すだけでよい。
 - 胸の小鐘の光 `bell_glow` の輪は、ごく薄くしておく。はっきりした輪は `parry_ring`（致命を入れられる印）だけ。
-- 描き方の用意: 初めて区域に立つ暗転の間に、`Fx` が全部の効果・残響の粒・`RingWave` を見えない大きさで 1 度描く。`IDS` に足した効果は、自動でここに入る。出るたびに作る灯持ちの火の玉と火だまりは、見本（`FireShell.make_look`・`FirePool.make_sample`）を置く。区域とボスのシェーダー 21 種と透けた扉は `src/world/level_warm.gd` が置く。**区域で使う新しいシェーダーを作ったら、この表に足す。** ドライバが見たことのないシェーダーは、初めて描く瞬間に 0.1〜1.7 秒止まる（遊ぶ人の PC での 1 回目に、必ず起きる）。用意から漏れた物は、出た瞬間に 1 コマ 20〜50 ms 止まる。見分け方は `Performance.PIPELINE_COMPILATIONS_SURFACE` の増え方。
+- 描き方の用意: 初めて区域に立つ暗転の間に、`Fx` が全部の効果・残響の粒・`RingWave` を見えない大きさで 1 度描く。`IDS` に足した効果は、自動でここに入る。出るたびに作る灯持ちの火の玉と火だまりは、見本（`FireShell.make_look`・`FirePool.make_sample`）を置く。区域とボスのシェーダー 21 種と透けた扉は `src/world/level_warm.gd` が置く。**区域で使う新しいシェーダーを作ったら、この表に足す。** ドライバが見たことのないシェーダーは、初めて描く瞬間に 0.1〜1.7 秒止まる（遊ぶ人の PC での 1 回目に、必ず起きる）。体の材質をコードで写して光らせる物（槍兵の目地・ボスの武器・イゼルの固まり）は `src/fx/look_warm.gd` が、主人公の体に着せて置く。人と敵の材質は画像の使い方と裏表が全部同じなので、これで足りる。**写した材質の `emission_enabled`・`disable_fog`・`transparency` などの新しい組み合わせを作ったら、ここに足す。** 用意から漏れた物は、出た瞬間に 1 コマ 20〜80 ms 止まる（写した材質の分は `PIPELINE_COMPILATIONS_*` に出ない。1 コマの内訳で、`_process` と描画の間が長くなる）。見分け方は `Performance.PIPELINE_COMPILATIONS_SURFACE` の増え方。
 - 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。床と屋根（`SHELL_LAYER`）は、灯の影に描かない。`OmniLight3D` を直に置かない。鐘割りの割れ目の赤橙も、色を変えた `FireLight`。
 - 命中・着地・死亡の手応えは `FeelDirector`（`Fx` の子）が `Events` と主人公のシグナルを聞き、`data/feel.json` の 1 行を選んで、効果・揺れ・振動をまとめて 1 回出す。ほかの部品は、命中のために `shake` や `vibrate` を呼ばない。
 
@@ -1248,6 +1248,8 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 - **予算**（区域 1 つ）: 見えている三角形 60 万以下、描画回数 1,200 以下、テクスチャは 1 枚 1024 px 以下で VRAM 圧縮とミップマップあり、区域の合計 300 MB 以下。ゲーム全体のメモリ 2.5 GB 以下。
 - **光**: 影つきの平行光 1 + 影つきの点光源 2 まで。ほかは影なし、`distance_fade` あり。間接光は環境光と焼いた光（`LightmapGI`）か頂点色で作る。SDFGI・VoxelGI・SSR は使わない。体積霧は使わず、深さと高さの霧で作る。
 - **灯鐘の影**: 灯した後に測る。6 面の影だけで、岸の拠点は三角形が 27 万増え、70 万になった。A1・B1・D1 は半球 2 枚（`omni_shadow_mode = 0`）で描く。影の形は残り、並べた静止画では見分けられない。B2・C1 は 6 面のままで 60 万以下。
+- **人の影**: 影は、月で 1 回、近くの灯 1 つごとに 2〜6 回描き直す。体の細かい形のまま描くと、提灯 2 つのそばで主人公 1 人の影が 12 万三角形になった。体（骨で動くメッシュ）は影を落とさず、隣に置いた粗い写しが影だけを落とす（`CoarseShadow`）。敵の写しは `lod_bias` で早く粗くする。主人公は、**カメラが体を囲む箱の中に入り、エンジンが距離を 0 とみなしていちばん細かい形を選ぶ**ので、粗い形だけのメッシュを暗転の間に 1 度作る。同じ瞬間で入れ替えた静止画では見分けられない。ボスと NPC には使っていない。
+- **束のます目**: `PartBatch` は、丸ごと描くか描かないかの 2 択。広い部屋では、カメラの後ろと灯の届かない所の分まで数える。部屋の表の `cells` で、束をます目ごとに分ける（墓所の納骨堂が 10 m）。描く回数が 1〜4 割増えるので、上限を超える部屋だけに使う。
 - **間引き**: 小物は `MultiMeshInstance3D`、`visibility_range_end`、`OccluderInstance3D`。画面外で 30 m より遠い敵は思考とアニメーションを止める。
 - 描画は Forward+（FSR の拡大がこの方式だけのため）。`Viewport.scaling_3d_mode` は FSR、倍率は設定の `video/render_scale`。
 
