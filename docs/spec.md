@@ -440,7 +440,7 @@
 | FIX-4a | 墓所の鐘室で倒れると復帰でゲームごと落ちる（BUG-009）のを先に直す | A | src/world/level_load*.gd と原因の場所 | GATE-3a | G | 済 |
 | FIX-4b | 大鐘楼の詰所・控えの間と、墓所の棺の谷の敵の配置をやさしくする（GATE-3a の所見） | A | src/world/levels/d_tower・c_crypt の .tscn、docs/design/world.md 9 章 | GATE-3a | G | 済 |
 | FIX-4c | 小さな不具合 6 件: 幅 8 m の霧、巡礼の小鐘、鐘割りの被弾の音、時計の針、初回の暗転の表示、制作の表示 | A | 依頼書のとおり | REV-4、POL-1a、REL-1 | G | 済 |
-| FIX-4 | 残り: 結末の後の復帰先（REV-4 の 2）と申し送り 4 件、GATE-3b の所見 | A | 所見の場所 | GATE-3a、GATE-3b、REV-4 | G | 進行中 |
+| FIX-4 | 残り: 結末の後の復帰先（REV-4 の 2）と申し送り 4 件、GATE-3b の所見 | A | 所見の場所 | GATE-3a、GATE-3b、REV-4 | G | 済 |
 | PLAY-4 | **ディレクターのプレイ 4**: 大鐘楼から結末 2 種 | 遊 | — | REV-4 | 人 | 未 |
 
 #### M5 仕上げと納品（7 行）
