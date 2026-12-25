@@ -437,7 +437,8 @@
 | REV-4 | M4 の審査 | 審 | （所見だけ） | END-1b、WLD-16 | 文 | 済 |
 | GATE-3a | 区切り 3 の確認だけ 前半: 大鐘楼・沈王・墓所の難しさ・引っかかり | 審 | docs/test-report.md | WLD-15b、WLD-16、OPT-1a | G | 済 |
 | GATE-3b | 同 後半: 結末 2 種・始めから終わりまでの通し・保存 | 審 | docs/test-report.md | END-1b | G | 進行中 |
-| FIX-4a | 墓所の鐘室で倒れると復帰でゲームごと落ちる（BUG-009）のを先に直す | A | src/world/level_load*.gd と原因の場所 | GATE-3a | G | 進行中 |
+| FIX-4a | 墓所の鐘室で倒れると復帰でゲームごと落ちる（BUG-009）のを先に直す | A | src/world/level_load*.gd と原因の場所 | GATE-3a | G | 済 |
+| FIX-4b | 大鐘楼の詰所・控えの間と、墓所の棺の谷の敵の配置をやさしくする（GATE-3a の所見） | A | data/enemies.json、docs/design/world.md 9 章 | GATE-3a | G | 進行中 |
 | FIX-4 | GATE-3a・3b と REV-4 の所見をまとめて直す | A | 所見の場所 | GATE-3a、GATE-3b、REV-4 | G | 未 |
 | PLAY-4 | **ディレクターのプレイ 4**: 大鐘楼から結末 2 種 | 遊 | — | REV-4 | 人 | 未 |
 
