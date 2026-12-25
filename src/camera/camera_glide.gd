@@ -3,17 +3,23 @@ extends RefCounted
 ## カメラの最後のひと押し。行きたい所が急に離れても、1 コマに決まった長さまでしか動かさず、壁や岩には入れずに表面を滑らせる。
 ## 腕（CameraBoom）の先読みで間に合わない動き（転がる・殴られる・ボスが横へ走る）と、演出から戻る途中で使う。
 ## 間に岩があれば、上か横の空いた所を回る。それも塞がっていれば（部屋の口を抜けた直後）、体の通った道をたどって口をくぐる。
+## 回り道を探すのは数コマに分け、1 コマの計算を長くしない。
 ## ふだんは行きたい所がすぐ近くなので、何も探らずそのまま置く。
 
 const RADIUS := 0.2  ## 腕の球（probe_radius）より細くする。行きたい所は必ず空いている
 const SKIN := 0.02
 const SLIDES := 3
 const DETOURS: Array[Vector2] = [
-	Vector2(0, 1.5), Vector2(1.5, 0), Vector2(-1.5, 0), Vector2(1.5, 0.5), Vector2(-1.5, 0.5),
-	Vector2(0, 3), Vector2(3, 0), Vector2(-3, 0), Vector2(3, 1), Vector2(-3, 1),
-	Vector2(3, 3), Vector2(-3, 3), Vector2(0, 5), Vector2(4.5, 0), Vector2(-4.5, 0),
-	Vector2(4.5, 1.5), Vector2(-4.5, 1.5), Vector2(0, -1.0),
+	Vector2(0, 1.5), Vector2(1.5, 0.5), Vector2(-1.5, 0.5), Vector2(0, 3), Vector2(3, 1), Vector2(-3, 1),
+	Vector2(3, 3), Vector2(-3, 3), Vector2(0, 5),
+	Vector2(1.5, 0), Vector2(-1.5, 0), Vector2(3, 0), Vector2(-3, 0), Vector2(4.5, 0), Vector2(-4.5, 0),
+	Vector2(4.5, 1.5), Vector2(-4.5, 1.5), Vector2(0, -1),
 ]  ## 回り道の候補。行き先へ向いて（右・上）m
+const NEAR_DETOURS := 9  ## DETOURS のうち、先に調べる数。残りは、これで見つからないときに使う
+const SHARES: Array[float] = [0.5, 0.15, 0.85, 0.0]  ## 回り道を置く所。行き先までの割合
+const NEAR_SHARES := 3  ## SHARES のうち、先に調べる数
+const CASTS := 32  ## 回り道と体の通った所を探すのに、1 コマで球を動かす回数の目安。残りは次のコマに続ける（全部を 1 度に調べると 1 ms を超える）
+const SEARCH_USEC := 500  ## 回数が残っていても、回り道を探すのをこの時間 µs で切る。昇降機の口のように、1 回が重い所のため
 const CRUMB := 0.3  ## 体の通った道を覚える間隔 m
 const CRUMBS := 16
 const STALL := 0.2  ## 1 コマに進める長さの、この割合も近づけなければ、引っかかったとみなす
@@ -28,6 +34,9 @@ var _way: Vector3  ## 回り道で通る所
 var _trail: Array[Vector3] = []  ## 体の中の空いている点が通った所。新しい順
 var _trailing: float = 0.0  ## 体の通った道をたどっている秒
 var _on_trail: bool = false
+var _tried: int = 0  ## 今の壁で、調べた回り道の数。コマをまたいで続ける
+var _casts: int = 0  ## このコマで球を動かした回数
+var _ways: Array[Vector2i] = []  ## 調べる順の回り道。x = DETOURS の番号、y = SHARES の番号（-1 なら、壁に沿う 2 段）
 var _query := PhysicsShapeQueryParameters3D.new()
 
 
@@ -36,6 +45,13 @@ func _init() -> void:
 	ball.radius = RADIUS
 	_query.shape = ball
 	_query.collision_mask = CameraBoom.WALL_MASK
+	for near: bool in [true, false]:
+		for share: int in SHARES.size():
+			for detour: int in DETOURS.size():
+				if (detour < NEAR_DETOURS and share < NEAR_SHARES) == near:
+					_ways.append(Vector2i(detour, share))
+	for detour: int in DETOURS.size():
+		_ways.append(Vector2i(detour, -1))
 
 
 ## 次の follow で、行きたい所へそのまま置く（場面の切り替え・復帰）。
@@ -43,6 +59,7 @@ func cut() -> void:
 	_fresh = true
 	_stalled = 0.0
 	_turning = false
+	_tried = 0
 	_trailing = 0.0
 	_trail.clear()
 
@@ -56,6 +73,7 @@ func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, head: Vector3, carr
 		_fresh = false
 		_stalled = 0.0
 		_turning = false
+		_tried = 0
 		_trailing = 0.0
 		_at = goal
 		return _at
@@ -66,10 +84,11 @@ func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, head: Vector3, carr
 	var gained := left - _at.distance_to(goal)
 	if _turning or _on_trail or _at.distance_to(goal) <= step or gained >= step * STALL or not _is_free(space, goal):
 		_stalled = 0.0
-	else:
+	elif _tried == 0 or _tried >= _ways.size():  # 回り道を探している途中（ひととおり調べ終えるまで）は、引っかかったと数えない
 		_stalled += delta
 	if _stalled > STALL_TIME or _trailing > TRAIL_TIME:
 		_stalled = 0.0
+		_tried = 0
 		_trailing = 0.0
 		_at = goal
 	return _at
@@ -86,42 +105,58 @@ func _note(head: Vector3) -> void:
 
 
 ## まっすぐ行けるなら goal。間に岩があれば、上か横へ回る所。それも無ければ、体の通った所のうち、見えているいちばん新しい所。
+## 回り道は数コマに分けて探し、体の通った所は、全部を調べても無いときに使う。
 func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float) -> Vector3:
 	if _at.distance_to(goal) <= step or _is_clear(space, _at, goal):
 		_turning = false
+		_tried = 0
 		return goal
 	if _turning and _at.distance_to(_way) > step and _is_clear(space, _at, _way):
 		return _way
 	_turning = false
 	if not _is_free(space, goal):
 		return goal  # 行き先が岩の中を通っている間は、表面を滑って付いていく
-	var ahead := goal - _at
-	var right := ahead.cross(Vector3.UP).normalized()
-	if right.length_squared() < 0.001:
-		right = Vector3.RIGHT
-	for share: float in [0.5, 0.15, 0.85, 0.0]:
-		for detour: Vector2 in DETOURS:
-			var way := _at + ahead * share + right * detour.x + Vector3.UP * detour.y
-			if _is_clear(space, _at, way) and _is_clear(space, way, goal):
-				_turning = true
-				_way = way
-				return way
-	for detour: Vector2 in DETOURS:
-		var shift := right * detour.x + Vector3.UP * detour.y
-		var way_a := _at + shift
-		var way_b := goal + shift
-		if _is_clear(space, _at, way_a) and _is_clear(space, way_a, way_b) and _is_clear(space, way_b, goal):
-			_turning = true
-			_way = way_a
-			return way_a
-	for crumb: Vector3 in _trail:
-		if _is_clear(space, _at, crumb):
-			_on_trail = true
-			return crumb
+	var trailed := _tried >= _ways.size()
+	if _find_detour(space, goal, 0.5 if trailed else 1.0):
+		_turning = true
+		_tried = 0
+		return _way
+	if trailed:
+		for crumb: Vector3 in _trail:
+			if _is_clear(space, _at, crumb):
+				_on_trail = true
+				return crumb
 	return goal
 
 
+## 見つかれば _way に入れる。前のコマの続きから調べ、上限（CASTS と SEARCH_USEC の share 倍）に届いたら次のコマへ回す。
+func _find_detour(space: PhysicsDirectSpaceState3D, goal: Vector3, share: float) -> bool:
+	var ahead := goal - _at
+	var right := ahead.cross(Vector3.UP).normalized()
+	if right == Vector3.ZERO:
+		right = Vector3.RIGHT
+	var began := Time.get_ticks_usec()
+	_casts = 0
+	for turn: int in _ways.size():
+		if _casts >= CASTS * share or Time.get_ticks_usec() - began >= SEARCH_USEC * share:
+			break
+		var pick := _ways[_tried % _ways.size()]
+		_tried += 1
+		var shift := right * DETOURS[pick.x].x + Vector3.UP * DETOURS[pick.x].y
+		if pick.y >= 0:
+			_way = _at + ahead * SHARES[pick.y] + shift
+			if _is_clear(space, _at, _way) and _is_clear(space, _way, goal):
+				return true
+		else:
+			_way = _at + shift
+			var far := goal + shift
+			if _is_clear(space, _at, _way) and _is_clear(space, _way, far) and _is_clear(space, far, goal):
+				return true
+	return false
+
+
 func _is_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> bool:
+	_casts += 1
 	_query.transform = Transform3D(Basis.IDENTITY, from)
 	_query.motion = to - from
 	return space.cast_motion(_query)[0] >= 1.0
