@@ -439,7 +439,7 @@
 | GATE-3b | 同 後半: 結末 2 種・始めから終わりまでの通し・保存 | 審 | docs/test-report.md | END-1b | G | 済 |
 | FIX-4a | 墓所の鐘室で倒れると復帰でゲームごと落ちる（BUG-009）のを先に直す | A | src/world/level_load*.gd と原因の場所 | GATE-3a | G | 済 |
 | FIX-4b | 大鐘楼の詰所・控えの間と、墓所の棺の谷の敵の配置をやさしくする（GATE-3a の所見） | A | src/world/levels/d_tower・c_crypt の .tscn、docs/design/world.md 9 章 | GATE-3a | G | 済 |
-| FIX-4c | 小さな不具合 6 件: 幅 8 m の霧、巡礼の小鐘、鐘割りの被弾の音、時計の針、初回の暗転の表示、制作の表示 | A | 依頼書のとおり | REV-4、POL-1a、REL-1 | G | 進行中 |
+| FIX-4c | 小さな不具合 6 件: 幅 8 m の霧、巡礼の小鐘、鐘割りの被弾の音、時計の針、初回の暗転の表示、制作の表示 | A | 依頼書のとおり | REV-4、POL-1a、REL-1 | G | 済 |
 | FIX-4 | 残り: 結末の後の復帰先（REV-4 の 2）と申し送り 4 件、GATE-3b の所見 | A | 所見の場所 | GATE-3a、GATE-3b、REV-4 | G | 進行中 |
 | PLAY-4 | **ディレクターのプレイ 4**: 大鐘楼から結末 2 種 | 遊 | — | REV-4 | 人 | 未 |
 
@@ -449,11 +449,11 @@
 |---|---|---|---|---|---|---|
 | KIT-6 | 遠景の塔・街・岸に石の表情を付ける（ディレクターの指摘 2026-12-25） | B | tools/blender/world/、assets/world/common/、assets/world/shared/ | WLD-16 | B | 済 |
 | OPT-1a | 灯した灯鐘の重さ・岸の組み直し・区域の境の引っかかり | A | src/world/、src/world/levels/a_shore/、src/fx/ | WLD-16、GATE-2b | G | 済 |
-| OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 未 |
+| OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 進行中 |
 | POL-1a | 仮の素材・`STUB`・未使用の ID・文言の抜けの片付け | A | （見つけた部品） | KIT-6 | G | 済 |
-| POL-1b | 残りの磨き: ガルム撃破のカメラの跳び、倒れた時の武器の沈み、足りない環境音（寝所の海・外壁の風） | A | （見つけた部品） | FIX-4 | G | 未 |
+| POL-1b | 残りの磨き: ガルム撃破のカメラの跳び、倒れた時の武器の沈み、足りない環境音（寝所の海・外壁の風） | A | （見つけた部品） | FIX-4 | G | 進行中 |
 | POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1b | G | 未 |
-| REL-1b | exe のアイコン（自作）・版の番号・Godot の許諾の文 | A | assets/ui/icon/、export_presets.cfg、project.godot の icon、tools/release/ | REL-1 | B | 進行中 |
+| REL-1b | exe のアイコン（自作）・版の番号・Godot の許諾の文 | A | assets/ui/icon/、export_presets.cfg、project.godot の icon、tools/release/ | REL-1 | B | 済 |
 | REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
 | REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | REL-2 | 文 | 未 |
 | DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 未 |
