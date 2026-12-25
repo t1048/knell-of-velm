@@ -3,14 +3,16 @@ extends RefCounted
 ## 区域 1 つを裏で用意する仕事（LevelLoader が使う）。
 ## 場面のファイルを読む → 別のスレッドで組む → 出てくる人・敵のモデルと遠景を読む → 別のスレッドで動きを用意する。
 ## 木に足すのは LevelLoader。ここで読み残した物は、木に足した瞬間に本体のスレッドで読まれ、画面が止まる。
+## 同時に進めてよいのは 1 つだけ（LevelLoader が順番に start する）。動きや形は区域どうしで共有なので、
+## 2 つのスレッドで組むと、同じクリップへ同時にトラックを足して記憶が壊れ、ゲームごと落ちる（BUG-009）。
 
-enum Step { SCENE, BUILD, ACTORS, MODELS, READY, FAILED }
+enum Step { WAITING, SCENE, BUILD, ACTORS, MODELS, READY, FAILED, DROPPED }
 
 var region_id: StringName
-var wanted: bool = true  ## false なら、できあがった所で捨てる
+var wanted: bool = true  ## false なら、今の段が終わった所でやめる。LevelLoader が捨てる
 
 var _path: String
-var _step := Step.SCENE
+var _step := Step.WAITING
 var _packed: PackedScene
 var _level: LevelRoot
 var _task: int = -1
@@ -21,8 +23,22 @@ var _characters: Array[StringName] = []  ## 裏で動きを用意する体。今
 func _init(id: StringName, path: String) -> void:
 	region_id = id
 	_path = path
-	if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
+
+
+## 読み始める。前の 1 つが終わって、要らない分を捨てた後に呼ぶ。
+func start() -> void:
+	_step = Step.SCENE
+	if ResourceLoader.load_threaded_request(_path, "PackedScene") != OK:
 		_fail()
+
+
+func is_waiting() -> bool:
+	return _step == Step.WAITING
+
+
+## 別のスレッドで、場面か動きを組んでいる途中。
+func is_building() -> bool:
+	return _step == Step.BUILD or _step == Step.MODELS
 
 
 func is_ready() -> bool:
@@ -43,7 +59,7 @@ func poll() -> void:
 		Step.SCENE:
 			var status := ResourceLoader.load_threaded_get_status(_path)
 			if status == ResourceLoader.THREAD_LOAD_LOADED:
-				_start_build(ResourceLoader.load_threaded_get(_path) as PackedScene)
+				_finish_scene()
 			elif status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 				_fail()
 		Step.BUILD:
@@ -59,16 +75,22 @@ func poll() -> void:
 				_finish_models()
 
 
-## 残りを、その場で待って終わらせる。
-func finish() -> void:
-	if _step == Step.SCENE:
-		_start_build(ResourceLoader.load_threaded_get(_path) as PackedScene)
+## 要らなくなった。別のスレッドで組んでいる途中なら、その場で待って終わらせる。戻った後は、もう何も組まない。
+func stop_building() -> void:
+	wanted = false
 	if _step == Step.BUILD:
 		_finish_build()
-	if _step == Step.ACTORS:
-		_finish_actors()
-	if _step == Step.MODELS:
+	elif _step == Step.MODELS:
 		_finish_models()
+
+
+## 要らなくなった。今の段を、その場で待って終わらせる（読みかけの物も受け取る）。
+func finish() -> void:
+	stop_building()
+	if _step == Step.SCENE:
+		_finish_scene()
+	elif _step == Step.ACTORS:
+		_finish_actors()
 
 
 ## できあがった区域を受け取る。1 回だけ。
@@ -84,9 +106,11 @@ func discard() -> void:
 		_level = null
 
 
-func _start_build(packed: PackedScene) -> void:
-	_packed = packed
-	if packed == null:
+func _finish_scene() -> void:
+	_packed = ResourceLoader.load_threaded_get(_path) as PackedScene
+	if _drop_unwanted():
+		return
+	if _packed == null:
 		_fail()
 		return
 	_step = Step.BUILD
@@ -106,6 +130,8 @@ func _build() -> void:
 func _finish_build() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_packed = null
+	if _drop_unwanted():
+		return
 	if _level == null:
 		_fail()
 		return
@@ -121,6 +147,8 @@ func _finish_build() -> void:
 func _finish_actors() -> void:
 	for path: String in _actors:
 		_level.hold(ResourceLoader.load_threaded_get(path))
+	if _drop_unwanted():
+		return
 	_step = Step.MODELS
 	_task = WorkerThreadPool.add_task(_fill_models, false, "LevelLoad models " + region_id)
 
@@ -137,6 +165,14 @@ func _fill_models() -> void:
 func _finish_models() -> void:
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_step = Step.READY
+
+
+## 要らなくなっていれば、次の段へ進まない。
+func _drop_unwanted() -> bool:
+	if not wanted:
+		_packed = null
+		_step = Step.DROPPED
+	return not wanted
 
 
 func _fail() -> void:

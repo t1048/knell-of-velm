@@ -127,7 +127,10 @@ func _physics_process(_delta: float) -> void:
 
 
 ## 向こうの区域は、入る前から読み始め、使わずに離れたら捨てる。
+## 暗転の移動の途中は頼まない。体はまだ前の場所にあり、読み始めても、立つ所が決まった瞬間に要らなくなる。
 func _update_load(loader: LevelLoader, distance: float) -> void:
+	if not loader.is_settled():
+		return
 	var near := _place != Place.OUTSIDE and not _arrived or _place == Place.OUTSIDE and distance < load_range and is_open()
 	if near:
 		_asked = true

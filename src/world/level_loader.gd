@@ -2,6 +2,7 @@ class_name LevelLoader
 extends Node
 ## 区域の読み込みと入れ替え（architecture.md 5.9・11 章）。World の下に置く。
 ## 読み込みと組み立ては裏で進め（LevelLoad）、木への出し入れは少しずつ行う。区域は 1 つ。境の通路の中でだけ、数フレーム 2 つになる。
+## 裏の仕事は、いつも 1 つずつ。次を始めるのは、前の 1 つが終わり、要らない分を捨てた後（BUG-009）。
 
 signal region_ready(region_id: StringName)  ## 裏の用意が終わった
 signal region_changed(level: LevelRoot)  ## 今の区域が替わった。敵はまだ置いている途中
@@ -32,19 +33,19 @@ func _ready() -> void:
 	add_child(_sky)
 
 
-## 進めるのは、読んでいる間だけ。
 func _process(delta: float) -> void:
 	_free_wait -= delta
 	for id: StringName in _loads.keys():
 		var load_job := _loads[id]
-		if load_job.is_over():
-			if not load_job.wanted:
-				_loads.erase(id)
-				load_job.discard()
+		if load_job.is_waiting() or load_job.is_over():
 			continue
 		load_job.poll()
 		if load_job.is_ready() and load_job.wanted:
 			region_ready.emit(id)
+	if _is_building():  # 別のスレッドが組んでいる間は、同じ材質や動きを持つ物を捨てない
+		return
+	_drop_unwanted()
+	_start_next()
 	_free_some()
 
 
@@ -57,7 +58,7 @@ func _exit_tree() -> void:
 
 # --- 区域 ---
 
-## 裏で読む。何度呼んでもよい。
+## 裏で読む。ほかの区域を読んでいる途中なら、その後に始まる。何度呼んでもよい。
 func preload_region(region_id: StringName) -> void:
 	if _current != null and _current.region_id == region_id:
 		return
@@ -98,7 +99,7 @@ func enter_region(region_id: StringName) -> void:
 	else:
 		preload_region(region_id)
 		_remove_now()
-		while not _loads[region_id].is_over():
+		while not _loads[region_id].is_over() or _is_building():
 			await get_tree().process_frame
 		if not _loads[region_id].is_ready():
 			_loads.erase(region_id)
@@ -174,10 +175,11 @@ func is_settled() -> bool:
 	return not _busy
 
 
-## タイトルへ戻るとき。
+## タイトルへ戻るときと、結末の前。戻った後は、裏で何も組んでいない（結末は、同じ人のモデルを本体で組む）。
 func unload() -> void:
 	for load_job: LevelLoad in _loads.values():
-		load_job.wanted = false
+		load_job.stop_building()
+	_drop_unwanted()
 	_fallen.clear()
 	if _crossing:  # 通路での入れ替えの途中。残りはやめる
 		_turn += 1
@@ -221,6 +223,30 @@ func forget_fallen() -> void:
 
 
 # --- 中身 ---
+
+func _is_building() -> bool:
+	return _loads.values().any(func(load_job: LevelLoad) -> bool: return load_job.is_building())
+
+
+## 要らなくなった分のうち、まだ始めていないか、終わった物を捨てる。読みかけの物は、読み終わりを待つ。
+func _drop_unwanted() -> void:
+	for id: StringName in _loads.keys():
+		var load_job := _loads[id]
+		if not load_job.wanted and (load_job.is_waiting() or load_job.is_over()):
+			_loads.erase(id)
+			load_job.discard()
+
+
+## 読みかけが無ければ、待っている分を頼まれた順に 1 つ始める。
+func _start_next() -> void:
+	for load_job: LevelLoad in _loads.values():
+		if not load_job.is_waiting() and not load_job.is_over():
+			return
+	for load_job: LevelLoad in _loads.values():
+		if load_job.is_waiting():
+			load_job.start()
+			return
+
 
 func _attach(region_id: StringName, blend: float) -> void:
 	_current = _loads[region_id].take()
