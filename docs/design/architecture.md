@@ -17,6 +17,7 @@
 11. レベルの読み込みとメモリ
 12. 骨格とアニメーションの約束
 13. 約束を変えるとき
+14. 書き出し（exe）
 
 ## 1. 全体の決まり
 
@@ -1088,7 +1089,7 @@ signal ending_started(ending_id: StringName)
 
 ## 9. データの形式（`data/`）
 
-形式は JSON に統一する。Blender の Python と Godot が**同じファイルを読める**ので、動きの時刻と判定の時刻がずれない。読み込みは `DataDB` だけが行い、`FileAccess.get_file_as_string` と `JSON.parse` を使う（読めなかった行の番号を知らせるため）。書き出しの設定に `include_filter="*.json"` を入れる。
+形式は JSON に統一する。Blender の Python と Godot が**同じファイルを読める**ので、動きの時刻と判定の時刻がずれない。読み込みは `DataDB` だけが行い、`FileAccess.get_file_as_string` と `JSON.parse` を使う（読めなかった行の番号を知らせるため）。JSON は Godot の素材ではないので、書き出しの設定の `include_filter` に入れる（14 章）。
 
 ### 9.1 ファイルと担当
 
@@ -1312,3 +1313,19 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 1. 署名・レイヤー・ID・クリップ名を変えたくなったら、作業を止めずに、まず自分の部品の中で吸収できないか考える。
 2. できなければ `orca orchestration ask` で PL に「変えたい約束・理由・影響する部品」を送る。
 3. 決まったらこの文書を先に直してから、コードを直す。変更は `docs/pm/decisions.md` に 1 行残す。
+
+## 14. 書き出し（exe）
+
+`python tools/release/export.py` が `build/KnellOfVelm/` に `KnellOfVelm.exe`（105 MB）と `KnellOfVelm.pck`（211 MB）を作る。2 つを同じフォルダに置けば、どこへ移しても動く。設定は `export_presets.cfg`、どの版かの記録は `build/KnellOfVelm_build.txt`。
+
+| 決めたこと | 理由 |
+|---|---|
+| 入れる JSON は `data/*.json` と `assets/characters/player/player_clips.json` だけ | ゲームが読むのはこの 2 つ（`DataDB`・`SoundLibrary` と `PropTrack`）。区域の `_rooms.json`・`parts.json`・ほかの `_clips.json` は制作の道具だけが読む |
+| `docs/`・`tools/`・`_tmp*`・`src/main/samples/`・`test_room`・`_sample/`・`sample_boss/`・`compile_check.gd` は入れない | 本番の区域からの参照は無い。`data/regions.json` に見本の行が残っているが、名前を引くだけで場面は開かない |
+| 場面を文字（`.tscn`）のまま入れる（`project.godot` の `export/convert_text_resources_to_binary=false`） | バイナリに直すと、スクリプトの `Packed…Array` の値が消える（Godot 4.8 で確認。AGENTS.md 7 章） |
+| シェーダーを先に作る（`shader_baker/enabled`） | 初めて遊ぶ PC での待ちが減る。描画が要るので、書き出しの間だけエディターの窓が出る。`--headless` では黙って飛ばされる |
+| exe と pck は分ける。コンソールの窓は出さない | 決定（REL-1 の依頼） |
+
+- **リリース版で効かない物**: `--level`・`--at`（`OS.is_debug_build()` のときだけ）、`print` の記録、`Fx` などの警告。`push_error` は `%APPDATA%/KnellOfVelm/logs/godot.log` に残る。
+- **exe を外から動かす**: exe の隣に `override.cfg` を置くと設定を足せる。`tools/release/check_exe.py` はこれで操作役（`pilot.gd`）を入れる。exe の中身は変えない。`--script`・`--main-pack` は、公式のテンプレートでは使えない。
+- **点検**（`tools/release/list_pck.py`。`export.py` が呼ぶ）: 入ってはいけない物・名前が書かれているのに入っていない物・落ちた値が、どれも 0 で合格。

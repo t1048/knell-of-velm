@@ -21,7 +21,7 @@ Godot を使う前にスキル `godot-game-dev` の `SKILL.md` を読む。
 | Godot | 4.8 stable（.NET 版。C# は使わない）`D:\Tool\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe` |
 | Blender | 5.3 `D:\Program Files\Blender Foundation\Blender 5.3\blender.exe` |
 | Python の部品 | リポジトリ直下の `.venv`（`uv venv` と `uv pip install`）。PC 全体へは入れない |
-| 書き出しテンプレート | **まだ入っていない**（spec.md のリスク R-08） |
+| 書き出しテンプレート | `%APPDATA%/Godot/export_templates/4.8.stable.mono`（公式。Windows x86_64 の分だけ。2026-12-25） |
 
 ## 3. コマンド（PowerShell）
 
@@ -38,6 +38,12 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_import.log"; $LASTEXITCODE
 # 区域は裏で読むので、コマ数が少ないと LOADING のまま終わる。ログに「Game: PLAYING」があることも見る
 & "$skill/scripts/godot.ps1" --path $proj --quit-after 600 *> "$proj/_tmp_boot.log"; $LASTEXITCODE
 python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
+
+# exe の書き出し（取り込み → 書き出し → 中身の点検。空いていれば 1〜2 分。エディターの窓が 40 秒ほど出る）
+python tools/release/export.py; $LASTEXITCODE                 # build/KnellOfVelm/
+# exe の確認（リポジトリの外の、日本語と空白のフォルダへ写す。保存は空のフォルダに分ける。窓が出る）
+python tools/release/check_exe.py plain; $LASTEXITCODE         # ふつうに起動して題まで。約 25 秒
+python tools/release/check_exe.py; $LASTEXITCODE               # 4 区域・店・設定・続きから・結末の始まり。約 2 分
 
 # Blender（同時に 1 本）
 & 'D:\Program Files\Blender Foundation\Blender 5.3\blender.exe' --background --python <script.py>
@@ -223,6 +229,11 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 
 - 同じモデルの動き（`Animation`）は全部の体で共有で、値を書くと、木にいる体へ知らせが飛ぶ。裏のスレッドで組む体からも書くので、同じ値なら書かない（`AnimDriver.setup`。書いていた間は `The caller thread can't call … emit_signalp()` が出た）。
 - 結末の画を途中から撮るときは、前の画で始まる合図（振り向きなど）が出ない。その合図より前の秒から流す（`docs/screenshots/end1b/scripts/shots.gd.txt` の `秒>秒`）。
+
+- **書き出しでだけ、場面に書いた値が消える。** Godot 4.8 は、`.tscn` をバイナリに直すとき、スクリプトの `@export var …: Packed…Array` の値を、エラーも出さずに捨てる（炉が橙 1 色・敵の着せ方・結末の部屋。45 か所）。`project.godot` の `export/convert_text_resources_to_binary=false` で避けている。戻さない。`export.py` の点検（「落ちた物」）が 0 であることを見る。
+- 書き出しは、変換済みの場面を `.godot/exported` から使い回す。設定を変えたら、消してから書き出す（`export.py` は毎回消す）。
+- AMD のドライバの控えは exe の名前ごとにあり、`LOCALAPPDATA` を変えても空にならない。exe の初回を測るときは、使ったことのない名前に変える（`check_exe.py timing`）。
+- コードで `res://` の JSON を直に読む物を足したら、`export_presets.cfg` の `include_filter` に入っているかを見る。エディターでは読めて、exe でだけ読めない。
 
 - 裏のスレッドで区域やモデルを組む仕事は、同時に 1 つだけにする（`LevelLoader` が順番に始める）。動きや材質は共有なので、2 つのスレッドで同じモデルを `AnimDriver.setup` すると、エラーも出さずに 0xC0000005 で落ちる（BUG-009）。裏で組む物を足すときは、別の `WorkerThreadPool` の仕事を作らず、`LevelLoad` の段に入れる。
 - 復帰や灯鐘の移動の暗転の間も、区域の `_physics_process` は動き、主人公の体は前の場所にある。体の位置を見て何かを始める部品は、`LevelLoader.is_settled()` を先に見る（手本 `region_gate.gd` の `_update_load`）。

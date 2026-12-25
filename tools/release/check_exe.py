@@ -3,6 +3,7 @@
     python tools/release/check_exe.py            … 題まで → 4 区域・店・設定 → 起動し直して続きから・結末
     python tools/release/check_exe.py plain      … 操作役なし。ふつうに起動して、窓の絵を撮るだけ
     python tools/release/check_exe.py timing     … 描画の控えが空のときと、2 回目の、題まで・最初の旅の秒
+    python tools/release/check_exe.py forge      … トルクの仕事場まで（場面の値が落ちると、炉が橙 1 色になる）。--driver d3d12 も試せる
 
 遊ぶ人の保存（%APPDATA%/KnellOfVelm）には触れない。APPDATA と LOCALAPPDATA を空のフォルダに向け、前後で日時と大きさを比べる。
 窓が出る。場所は %TEMP%/knell_rel1/。画像とログは docs/screenshots/rel1/<名前>/。
@@ -97,6 +98,7 @@ def main():
     parser.add_argument("mode", nargs="?", default="scenes", choices=["scenes", "plain", "timing", "forge"])
     parser.add_argument("--build", default=str(OUT))
     parser.add_argument("--name", default="")
+    parser.add_argument("--driver", default="", choices=["", "vulkan", "d3d12"], help="forge だけ。描画の方式を決めて起動する")
     args = parser.parse_args()
     before = snapshot()
     name = args.name or args.mode
@@ -107,7 +109,7 @@ def main():
     if args.mode == "plain":
         ok = launch(name, place, "", True)
     elif args.mode == "forge":
-        ok = launch(name, place, "forge", True)
+        ok = launch(name, place, "forge", True, ["--rendering-driver", args.driver] if args.driver else [])
     elif args.mode == "timing":
         # 初めて遊ぶ PC と同じにする: 使ったことのない名前の exe にして、ドライバの控えも空から始める
         exe = f"KnellCold{time.time():.0f}"
