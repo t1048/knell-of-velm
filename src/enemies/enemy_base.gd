@@ -147,6 +147,7 @@ func reset_to_spawn() -> void:
 	_flinch_count = 0
 	_flinch_idle = 0.0
 	_counter_wait = -1.0
+	get_anim().clear_hit_twitch()
 	reset_physics_interpolation()
 
 
@@ -417,6 +418,8 @@ func _on_hit_received(hit: HitData, result: HitResult) -> void:
 		_counter_wait = -1.0
 		_machine.force(STAGGER, {"hit": hit})
 	elif _state.resists_hurt() or hit.poise_damage <= 0.0 or _poise.get_armor() > 0.0:
+		if hit.poise_damage > 0.0 and not _data.flinches and get_state() == ATTACK:
+			_play_hit_twitch(hit.direction, 0.5)
 		return
 	elif hit.weight != Defs.HitWeight.LIGHT:
 		_counter_wait = -1.0
@@ -425,8 +428,12 @@ func _on_hit_received(hit: HitData, result: HitResult) -> void:
 		if _data.flinch_limit < 0 or _flinch_count < _data.flinch_limit:
 			_flinch_count += 1
 			_machine.force(HURT, {"hit": hit})
-		elif get_state() != ATTACK and _counter_wait < 0.0:
-			queue_flinch_counter()
+		else:
+			_play_hit_twitch(hit.direction, 1.0)
+			if get_state() != ATTACK and _counter_wait < 0.0:
+				queue_flinch_counter()
+	else:
+		_play_hit_twitch(hit.direction, 0.5)
 
 
 func _on_died(_actor: ActorBase) -> void:
@@ -445,6 +452,13 @@ func _on_transitioned(from: StringName, to: StringName) -> void:
 	if from == ATTACK and to != ATTACK or to in [STAGGER, CRITICAL, DEATH]:
 		_flinch_count = 0
 		_counter_wait = -1.0
+	if to in [STAGGER, CRITICAL, DEATH]:
+		get_anim().clear_hit_twitch()
+
+
+func _play_hit_twitch(direction: Vector3, scale: float) -> void:
+	var tuning := DataDB.get_enemy_tuning()
+	get_anim().play_hit_twitch(direction, tuning.hit_twitch_angle * scale, tuning.hit_twitch_times)
 
 
 func _tick_flinch(delta: float) -> void:

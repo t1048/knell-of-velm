@@ -24,6 +24,7 @@ var _clips: Dictionary = {}  ## DataDB.get_clips
 var _player: AnimationPlayer
 var _skeleton: Skeleton3D
 var _upper: AnimUpperLayer
+var _hit: AnimHitLayer
 var _sway: AnimSwayLayer
 var _weapons: Dictionary[StringName, BoneAttachment3D] = {}
 var _reported: Dictionary[StringName, bool] = {}
@@ -80,6 +81,7 @@ func setup(character_id: StringName) -> void:
 	_fill_tracks()
 	_sway = AnimSwayLayer.new(_skeleton, DataDB.get_sway(character_id))
 	_upper = AnimUpperLayer.new(_skeleton, _player, _sway.get_bones())
+	_hit = AnimHitLayer.new(_skeleton)
 
 
 ## 同じクリップなら速さだけを変える。移動どうしの切り替えでは、足の運びの位置をそろえる。
@@ -154,6 +156,17 @@ func hold(active: bool) -> void:
 
 func set_frozen(frozen: bool) -> void:
 	_frozen = frozen
+
+
+## ひるまない被弾での上体の短い揺れ。クリップと状態は止めない。
+func play_hit_twitch(world_direction: Vector3, angle_deg: float, times: Vector2) -> void:
+	if _hit != null:
+		_hit.trigger(world_direction, angle_deg, times)
+
+
+func clear_hit_twitch() -> void:
+	if _hit != null:
+		_hit.reset()
 
 
 ## 今の技（1 回再生）の経過秒。ループでは 1 周の中の秒。
@@ -302,8 +315,19 @@ func _apply_pose(delta: float) -> void:
 	_player.seek(fposmod(before, _shown.length) if _shown.loop_mode != Animation.LOOP_NONE else maxf(before, 0.0))
 	_player.advance(delta)
 	_upper.apply(delta)
+	if _hit != null:
+		_hit.apply(delta, _is_move_active())
 	# 1 回再生の踏み込みや転がりは、布の動きもクリップに焼いてある。走り出しと止まりだけを足す。
 	_sway.apply(delta, 1.0 if _loop else 0.0)
+
+
+func _is_move_active() -> bool:
+	if _move == null:
+		return false
+	for span: Vector2 in _move.active:
+		if _time >= span.x - TIME_EPSILON and _time <= span.y + TIME_EPSILON:
+			return true
+	return false
 
 
 func _report(wrapped: bool) -> void:
