@@ -435,8 +435,9 @@
 | END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 進行中 |
 | END-1b | 結末「沈黙」と、結末を選ぶ物 | A | src/ui/ending/、src/world/objects/final_choice* | END-1a、WLD-15b | G | 未 |
 | REV-4 | M4 の審査 | 審 | （所見だけ） | END-1b、WLD-16 | 文 | 未 |
-| GATE-3 | 区切り 3（区域 D・結末）の確認だけ | 審 | docs/test-report.md | END-1b | G | 未 |
-| FIX-4 | GATE-3 と REV-4 の所見をまとめて直す | A | 所見の場所 | GATE-3、REV-4 | G | 未 |
+| GATE-3a | 区切り 3 の確認だけ 前半: 大鐘楼・沈王・墓所の難しさ・引っかかり | 審 | docs/test-report.md | WLD-15b、WLD-16、OPT-1a | G | 進行中 |
+| GATE-3b | 同 後半: 結末 2 種・始めから終わりまでの通し・保存 | 審 | docs/test-report.md | END-1b | G | 未 |
+| FIX-4 | GATE-3a・3b と REV-4 の所見をまとめて直す | A | 所見の場所 | GATE-3a、GATE-3b、REV-4 | G | 未 |
 | PLAY-4 | **ディレクターのプレイ 4**: 大鐘楼から結末 2 種 | 遊 | — | REV-4 | 人 | 未 |
 
 #### M5 仕上げと納品（7 行）
@@ -444,7 +445,7 @@
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
 | KIT-6 | 遠景の塔・街・岸に石の表情を付ける（ディレクターの指摘 2026-12-25） | B | tools/blender/world/、assets/world/common/、assets/world/shared/ | WLD-16 | B | 進行中 |
-| OPT-1a | 灯した灯鐘の重さ・岸の組み直し・区域の境の引っかかり | A | src/world/、src/world/levels/a_shore/、src/fx/ | WLD-16、GATE-2b | G | 進行中 |
+| OPT-1a | 灯した灯鐘の重さ・岸の組み直し・区域の境の引っかかり | A | src/world/、src/world/levels/a_shore/、src/fx/ | WLD-16、GATE-2b | G | 済 |
 | OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 未 |
 | POL-1 | 仮の素材・`STUB`・未使用の ID・文言の抜けの一掃 | A | （見つけた部品） | PLAY-4 | G | 未 |
 | POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1 | G | 未 |
