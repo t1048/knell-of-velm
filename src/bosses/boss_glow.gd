@@ -29,16 +29,21 @@ func setup(anim: AnimDriver) -> void:
 			var base := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 			if base == null or not materials.has(StringName(base.resource_name)):
 				continue
-			var own := base.duplicate() as BaseMaterial3D
-			own.emission_enabled = true
-			own.emission = HOT
-			own.emission_energy_multiplier = 0.0
+			var own := make_look(base)
 			mesh.set_surface_override_material(surface, own)
-			Fx.keep_look("glow " + own.resource_name, own)
 			_owned.append(own)
 			_plain.append(base.albedo_color)
 	if _owned.is_empty():
 		push_error("BossGlow: 光らせる素材が無い: %s" % [materials])
+
+
+## 光る面の材質。描き方は、初めて区域に立つ暗転の間に用意してある（look_warm.gd）。
+static func make_look(base: BaseMaterial3D) -> BaseMaterial3D:
+	var own := base.duplicate() as BaseMaterial3D
+	own.emission_enabled = true
+	own.emission = HOT
+	own.emission_energy_multiplier = 0.0
+	return own
 
 
 func set_lit(lit: bool) -> void:

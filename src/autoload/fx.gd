@@ -13,6 +13,7 @@ const IDS: Array[StringName] = [
 ]
 const WARN := &"warn"
 const LEVEL_WARM := preload("res://src/world/level_warm.gd")
+const LOOK_WARM := preload("res://src/fx/look_warm.gd")
 const WARM_FRAMES := 4  ## 暗転の間に、全部の描き方を 1 度使っておくフレームの数。初めて出る瞬間に、描き方の用意で止まらない
 const WARM_AHEAD := 1.0  ## そのとき置く所。カメラの前 m
 const WARM_SIZE := 0.01
@@ -175,6 +176,8 @@ func _warm_samples(at: Vector3) -> void:
 	_samples.add_child(FireShell.make_look())
 	_samples.add_child(FirePool.make_sample())
 	_samples.add_child(LEVEL_WARM.make_samples(_shaders))
+	if Game.get_player() != null:
+		_samples.add_child(LOOK_WARM.make_samples(Game.get_player()))
 
 
 func _warm_wave(at: Vector3) -> void:

@@ -191,13 +191,19 @@ func _harden(delta: float) -> void:
 	if _hard_goal <= 0.0:
 		return
 	if _hard == null:
-		_hard = StandardMaterial3D.new()
-		_hard.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_hard.albedo_color = Color(HARD, 0.0)
-		_hard.roughness = 0.6
+		_hard = make_hard_look()
 		for mesh: Node in get_anim().find_children("*", "MeshInstance3D", true, false):
 			(mesh as MeshInstance3D).material_overlay = _hard
 	_hard.albedo_color.a = move_toward(_hard.albedo_color.a, _hard_goal * HARD_COVER, _hard_rate * HARD_COVER * delta)
+
+
+## 体に重ねる白い面。描き方は、初めて区域に立つ暗転の間に用意してある（look_warm.gd）。
+static func make_hard_look() -> StandardMaterial3D:
+	var look := StandardMaterial3D.new()
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look.albedo_color = Color(HARD, 0.0)
+	look.roughness = 0.6
+	return look
 
 
 func _soften() -> void:

@@ -29,18 +29,24 @@ func setup(anim: AnimDriver) -> void:
 			var base := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 			if base == null or base.resource_name != MATERIAL:
 				continue
-			var own := base.duplicate() as BaseMaterial3D
-			own.emission_enabled = true
-			own.emission_texture = base.albedo_texture
-			own.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-			own.emission = COLOR
-			own.albedo_color = TINT
+			var own := make_look(base, true)
 			mesh.set_surface_override_material(surface, own)
-			Fx.keep_look("seam", own)
 			_parts.append(own)
 	if _parts.is_empty():
 		push_error("LancerSeam: 素材 %s が無い" % MATERIAL)
 	_show()
+
+
+## 光る面の材質。lit は、点いている間（霧に沈まない）の描き方。どちらも、初めて区域に立つ暗転の間に用意してある（look_warm.gd）。
+static func make_look(base: BaseMaterial3D, lit: bool) -> BaseMaterial3D:
+	var own := base.duplicate() as BaseMaterial3D
+	own.emission_enabled = true
+	own.emission_texture = base.albedo_texture
+	own.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	own.emission = COLOR
+	own.albedo_color = TINT
+	own.disable_fog = lit
+	return own
 
 
 ## events の seam の値。"強さ,かける秒"
