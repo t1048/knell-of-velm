@@ -211,6 +211,11 @@ func shows_break_ring() -> bool:
 	return _state != null and _state.accepts_front_critical()
 
 
+## 雑魚が体幹の崩れで大よろけしている間か（受け流し・鐘割り・ボスの崩れは false）。
+func is_mob_broken() -> bool:
+	return get_state() == STAGGER and _state != null and not _state.accepts_front_critical()
+
+
 func is_dormant() -> bool:
 	return get_state() == DORMANT
 
@@ -335,7 +340,10 @@ func _mitigate(hit: HitData) -> float:
 	elif hit.damage_type == Defs.DamageType.FIRE:
 		cut = _data.cut_fire
 	var from_back := not is_in_critical() and rad_to_deg(get_facing().angle_to(hit.direction)) <= BACK_ANGLE
-	return hit.damage * (1.0 - cut) * (_data.back_mult if from_back else 1.0)
+	var bonus := _data.back_mult if from_back else 1.0
+	if is_mob_broken():
+		bonus = maxf(bonus, DataDB.get_enemy_tuning().break_mult)
+	return hit.damage * (1.0 - cut) * bonus
 
 
 # --- 致命と背後攻撃（combat.md 7 章） ---
