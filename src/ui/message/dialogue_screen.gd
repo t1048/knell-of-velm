@@ -40,6 +40,12 @@ var _letters: float = 0.0
 var _age: float = 0.0  ## 今の文が出始めてからの秒
 var _full: float = -1.0  ## 今の文を出し切ってからの秒。まだなら負
 var _done: bool = false
+var _cue_sfx: StringName = &""
+var _cue_times: Array[float] = []
+var _cue_wait: float = 0.0
+var _cue_at: Vector3 = Vector3.ZERO
+var _cue_age: float = 0.0
+var _cue_next: int = 0
 var _board := Control.new()
 var _label := GlyphLabel.new(UiStyle.SIZE_ITEM, LINE)
 var _glyph := GlyphIcon.new()
@@ -59,6 +65,13 @@ func open(params: Dictionary) -> void:
 	_name = params.get("name", "")
 	_lines.assign(params.get("lines", []))
 	_choices = params.get("choices", [])
+	var cue: Dictionary = params.get("cue", {})
+	if not cue.is_empty():
+		_cue_sfx = StringName(str(cue.get("sfx", "")))
+		for t: Variant in cue.get("times", []):
+			_cue_times.append(float(t))
+		_cue_wait = float(cue.get("wait", 0.0))
+		_cue_at = params.get("cue_at", Vector3.ZERO)
 	_board.draw.connect(_draw_board)
 	put(_board, _get_rect())
 	_label.position = TEXT_AT
@@ -72,12 +85,15 @@ func open(params: Dictionary) -> void:
 	_board.add_child(_glyph)
 	if _lines.is_empty():
 		_show_choices.call_deferred()
+	elif _is_cueing():
+		_label.visible_characters = 0
 	else:
 		_show_line()
 
 
 ## 答えないまま外から閉じられた（倒れた・区域が替わった）。
 func close() -> void:
+	_stop_cue()
 	super()
 	if not _done:
 		_done = true
@@ -86,6 +102,10 @@ func close() -> void:
 
 func accept() -> void:
 	if _done:
+		return
+	if _is_cueing():
+		_stop_cue()
+		_show_line()
 		return
 	if _is_choosing():
 		super()
@@ -123,6 +143,17 @@ func _process(delta: float) -> void:
 	_board.position.y = _get_rect().position.y + maxf(size.y - UiStyle.DESIGN.y, 0.0) * 0.5
 	if _done or _is_choosing():
 		return
+	if _is_cueing():
+		_cue_age += delta
+		while _cue_next < _cue_times.size() and _cue_age >= _cue_times[_cue_next]:
+			_cue_next += 1
+			if _cue_sfx != &"":
+				AudioManager.play_sfx_at(_cue_sfx, _cue_at)
+		if _cue_age >= _cue_wait:
+			_stop_cue()
+			_show_line()
+		_board.queue_redraw()
+		return
 	_age += delta
 	var total := _label.get_total_character_count()
 	if _full < 0.0:
@@ -149,6 +180,15 @@ func _show_line() -> void:
 
 func _is_choosing() -> bool:
 	return _turn >= _lines.size()
+
+
+func _is_cueing() -> bool:
+	return _cue_wait > 0.0
+
+
+func _stop_cue() -> void:
+	_cue_wait = 0.0
+	_cue_next = _cue_times.size()
 
 
 func _show_choices() -> void:
@@ -185,6 +225,7 @@ func _on_hit_landed(_hit: HitData, result: HitResult) -> void:
 func _finish(result: StringName) -> void:
 	if _done:
 		return
+	_stop_cue()
 	_done = true
 	ui.close_top()
 	finished.emit(result)

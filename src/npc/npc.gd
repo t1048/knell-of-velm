@@ -107,9 +107,14 @@ func _talk(player: Player) -> void:
 	var choices := []
 	for screen: StringName in _data.menu:
 		choices.append([screen, _data.menu[screen]])
-	var result: StringName = await (ui.open_screen(&"dialogue", {
+	var params := {
 		"name": DataDB.get_text(_data.name), "lines": _picker.get_lines(id), "choices": choices,
-	}) as DialogueScreen).finished
+	}
+	var cue := _picker.get_cue(id)
+	if not cue.is_empty():
+		params["cue"] = cue
+		params["cue_at"] = player.get_lock_point()
+	var result: StringName = await (ui.open_screen(&"dialogue", params) as DialogueScreen).finished
 	_anim.play_loop(_data.loop, 1.0, BLEND)
 	if result == DialogueScreen.INTERRUPTED:
 		_struck = true

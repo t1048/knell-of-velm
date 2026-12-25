@@ -5,6 +5,11 @@ extends RefCounted
 ## 段階は、前の番号を聞き逃していてもさかのぼらない。並びは data/text/dialogue.json の順。
 ## 前置き（lead）は、条件を満たす間、選んだ会話の前に続けて出る。
 
+## 1 行目の前に鳴らす合図（sfx・times・wait）。
+const CUES: Dictionary[StringName, Dictionary] = {
+	&"pilgrim_name": { "sfx": &"chest_bell", "times": [0.12, 0.44, 0.76], "wait": 1.1 },
+}
+
 var _rows: Dictionary[StringName, Dictionary] = {}  ## この人がこの場所で話せる物。繰り返しは除く
 var _turns: Dictionary[StringName, int] = {}  ## 繰り返しを出した回数。会話ごとに _r1 から始める
 
@@ -46,6 +51,11 @@ func get_lines(id: StringName) -> Array[String]:
 			lines.append_array(_rows[lead]["lines"])
 	lines.append_array(DataDB.get_dialogue(id).get("lines", []))
 	return lines
+
+
+## 1 行目の前に鳴らす合図（sfx・times・wait）。無ければ空。
+func get_cue(id: StringName) -> Dictionary:
+	return CUES.get(id, {})
 
 
 ## 聞き終えた。印を立てる。繰り返しは、次の文へ進めるだけ。
