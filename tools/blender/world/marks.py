@@ -111,8 +111,6 @@ def clock(d, s):
     for i in range(12):
         a, r0 = i * np.pi / 6, .22 if i % 3 == 0 else .29
         d.line([((.5 + r0 * np.sin(a) * 1.0) * s, (.5 - r0 * np.cos(a)) * s), ((.5 + .33 * np.sin(a)) * s, (.5 - .33 * np.cos(a)) * s)], fill=255, width=int(.02 * s))
-    for a, l in ((2.6, .20), (5.1, .28)):
-        d.line([(.5 * s, .5 * s), ((.5 + l * np.sin(a)) * s, (.5 - l * np.cos(a)) * s)], fill=255, width=int(.022 * s))
 
 
 def window(seed):
