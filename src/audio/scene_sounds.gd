@@ -18,6 +18,7 @@ var _pending: StringName  ## 待ってから入れる曲
 var _pending_left: float = 0.0
 var _pending_fade: float = 0.0
 var _phase_left: float = INF
+var _mode := Game.Mode.TITLE  ## 前の流れ
 var _boss: bool = false
 var _screen_hold: StringName
 
@@ -78,7 +79,12 @@ func _queue_music(id: StringName, wait: float, fade: float) -> void:
 func _on_mode_changed(mode: Game.Mode) -> void:
 	_mixer.set_paused(mode == Game.Mode.PAUSED)
 	AudioManager.set_world_paused(mode == Game.Mode.PAUSED)
+	var before := _mode
+	_mode = mode
 	match mode:
+		Game.Mode.PLAYING:
+			if before == Game.Mode.SCRIPTED and _phase_left < INF:  # 変わり目の演出を飛ばした。大鐘の時刻を待たずに、次の層を入れる
+				_phase_left = 0.0
 		Game.Mode.TITLE:
 			_forget()
 			AudioManager.stop_world(0.5)
