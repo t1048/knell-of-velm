@@ -45,7 +45,7 @@
       "damage": 60.0, "damage_type": "resonance", "poise": 90.0, "guard_stamina": 0.0,
       "guardable": false, "parryable": false, "weight": "heavy", "hit_stop": 0.05,
       "range": [0.0, 5.4], "angle": 180.0, "weight_ai": 0.5, "cooldown": 9.0,
-      "events": [[0.0, "sfx", "breaker_windup"], [0.05, "glow", "on"], [1.2, "strike", "bell"], [1.2, "sfx", "breaker_toll"], [1.4, "glow", "off"]]
+      "events": [[0.0, "sfx", "breaker_windup"], [0.05, "glow", "on"], [1.2, "strike", "bell"], [1.2, "sfx", "breaker_toll"], [1.4, "glow", "off"], [1.46, "foot", "L"], [1.64, "brace", "maul"], [2.16, "foot", "L"], [2.34, "brace", "maul"]]
     }
   },
   "sway": [
