@@ -211,9 +211,9 @@ func shows_break_ring() -> bool:
 	return _state != null and _state.accepts_front_critical()
 
 
-## 雑魚が体幹の崩れで大よろけしている間か（受け流し・鐘割り・ボスの崩れは false）。
+## 雑魚が軽い攻撃以外で体幹を崩され大よろけしている間か（break_mult の対象）。
 func is_mob_broken() -> bool:
-	return get_state() == STAGGER and _state != null and not _state.accepts_front_critical()
+	return _state != null and _state.has_break_bonus()
 
 
 func is_dormant() -> bool:

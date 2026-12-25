@@ -8,6 +8,7 @@ const REACH_MARGIN := 0.1  ## 押された後も、致命の届く距離より�
 var _time: float = 0.0
 var _duration: float = 0.0
 var _allows_critical: bool = true
+var _break_bonus: bool = false
 
 
 func enter(_from: StringName, params: Dictionary) -> void:
@@ -16,6 +17,7 @@ func enter(_from: StringName, params: Dictionary) -> void:
 	if params.has("hit"):
 		var hit: HitData = params["hit"]
 		_allows_critical = data.break_time < 0.0
+		_break_bonus = not _allows_critical and hit.weight != Defs.HitWeight.LIGHT
 		_duration = data.stagger_time if _allows_critical else data.break_time
 		if _allows_critical:
 			_push(hit.direction, tuning.push_heavy, hit.attacker if is_instance_valid(hit.attacker) else null)
@@ -23,6 +25,7 @@ func enter(_from: StringName, params: Dictionary) -> void:
 			motor.start_shove(hit.direction, tuning.push_heavy)
 	else:
 		_allows_critical = true
+		_break_bonus = false
 		_duration = data.stagger_time
 		_push(-enemy.get_facing(), tuning.push_light, params.get("by"))
 
@@ -58,3 +61,7 @@ func resists_hurt() -> bool:
 
 func accepts_front_critical() -> bool:
 	return _allows_critical
+
+
+func has_break_bonus() -> bool:
+	return _break_bonus

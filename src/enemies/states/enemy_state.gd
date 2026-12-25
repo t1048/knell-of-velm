@@ -52,6 +52,11 @@ func accepts_front_critical() -> bool:
 	return false
 
 
+## 雑魚が軽い攻撃以外（強・溜め・響撃など）で崩れた大よろけ中か（break_mult の対象）。
+func has_break_bonus() -> bool:
+	return false
+
+
 ## ひるみ上限後の打ち返しを禁じる状態か（槍兵の突進後の硬直など）。
 func blocks_flinch_counter() -> bool:
 	return false
