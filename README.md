@@ -6,10 +6,10 @@
 
 ## 現在の状態（2026-12-25）
 
-ゲーム本編の実装と Windows 版 exe の書き出し（`build/KnellOfVelm/`）まで完了し、最終調整・最終確認の段階です。
+ゲーム本編の実装と Windows 版 exe の書き出し（`build/KnellOfVelm/`、配布版 **1.0.0**／コード版 **6fcac89**・FIX-5）まで完了し、最終確認の段階です。難しさは設計の想定値のまま維持します（D-047）。検証用の区域（`test_room`・`sample_*`）は残っていますが、通常のプレイでは出ません（D-048）。
 
-- **確認済み**: 取り込み・全 `.gd` 読み込み・タイトル起動、exe の書き出し（自作アイコン・版 1.0.0.0・`THIRD_PARTY_LICENSES.txt` 同梱）、外部フォルダでの起動と場面確認（REL-1 / REL-1b）。
-- **確かめていないこと**: Windows 10 での動作、ほかの PC での動作、ダウンロード時の Windows の警告、実機のコントローラーだけでの通しプレイ、人の目と耳での最終通し確認。
+- **確認済み**: 取り込み・全 `.gd`（370 本）読み込み・タイトルと全 4 区域起動、exe の書き出し（自作アイコン・版 1.0.0.0・`THIRD_PARTY_LICENSES.txt`・`遊び方.html` 同梱）、外部フォルダ（日本語・空白あり）での起動・4 区域・店・設定・続きから・結末の始まり・初回暗転（7.57 秒、見本写り込み 0）、終了 0・ERROR 0（REL-2a／FIX-5）。`docs/play-guide.md` の 71 項目と実装の食い違い 0 件（REV-5）。
+- **確かめていないこと**: Windows 10 での動作、ほかの PC での動作、ダウンロード時の Windows の警告、実機のコントローラーでの通し、人の目と耳での最後までの確認、敵を弱めない休みなしの通し、exe での結末の終わりまで。
 
 ## 動かし方（開発）
 
@@ -67,6 +67,7 @@ Blender（同時 1 本）:
 | [docs/play-guide.md](docs/play-guide.md) | 遊び方（操作・保存・設定・困ったとき） |
 | [docs/spec.md](docs/spec.md) | 仕様書の入口。受け入れ基準・計画・作業ボード |
 | [docs/test-report.md](docs/test-report.md) | 確認結果・欠陥・引き継ぎ事項 |
+| [docs/test-history/](docs/test-history/) | 過去の区切りの記録・直し終えた欠陥と申し送り |
 | [AGENTS.md](AGENTS.md) | 作業者向けの手引き（環境・排他・Git・落とし穴） |
 | [docs/pm/README.md](docs/pm/README.md) | 体制・判断を上げる基準 |
 | [docs/pm/decisions.md](docs/pm/decisions.md) | 決定ログ |
