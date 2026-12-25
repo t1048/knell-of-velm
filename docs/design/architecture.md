@@ -925,7 +925,7 @@ func attach_sized(id: StringName, to: Node3D, lift: Vector3, size: float) -> voi
 var feel: FeelDirector                                      # play_on_player(種類, 倍率)・play_refill・play_level_up・play_forged
 var echoes: EchoMotes                                       # 残響の粒。gather(点の並び, 主人公, 残響の数, 着いた時の手応え)・rise（足もとから）
 func detach(to: Node3D) -> void                             # to についている効果を消す。敵の技の終わりには EnemyCombat.finish が呼ぶ
-func keep_look(id: String, look: BaseMaterial3D) -> void    # 遊びの途中で替わる描き方を、捨てられないように持っておく
+func keep_look(id: String, look: BaseMaterial3D) -> void    # コードで作った材質の描き方を、捨てられないように持っておく
 func add_trails(actor: ActorBase) -> void                   # Hitboxes の刃（カプセル）に軌跡を付ける。敵は ENM が呼ぶ
 
 class_name RingWave extends Node3D                          # 広がる輪の攻撃（響撃・鐘割り・ボスで共用）。src/fx/ring_wave.gd
@@ -963,7 +963,7 @@ ring.start(hit, 20.0, 9.0, 1.2, 0.8)     # 半径・速さ・高さ・幅
 - 今の上限: `spark` 3、`splash` 4、`salt_burst` 4、`dust` 3、火の粉 `ember` 3、消えた火の湯気 `douse` 2、砕けた石の粉 `rubble` 2、壁を突いた塩 `salt_spray` 2、崩れ落ちる塩 `salt_fall` 4、`heal` 2、`refill` 2、`bell_glow` 3、`parry_ring` 2、`shield_mark` 3、赤橙の光 3。
 - **残響の粒 `EchoMotes`** は 1 枚の MultiMesh で、同時に 200 粒まで。倒した敵の骨の位置から胸の小鐘へ流れ込み（民 20 で 17 粒、鐘割り 160 で 38 粒、ガルム 800 で 72 粒）、倒れたときは胸から響き溜まりへ落ちる。1 回は 1.5 秒以内。敵とボスは `Events.enemy_died` を出すだけでよい。
 - 胸の小鐘の光 `bell_glow` の輪は、ごく薄くしておく。はっきりした輪は `parry_ring`（致命を入れられる印）だけ。
-- 描き方の用意: 初めて区域に立つ暗転の間に、`Fx` が全部の効果・残響の粒・`RingWave` を見えない大きさで 1 度描く。`IDS` に足した効果は、自動でここに入る。出るたびに作る灯持ちの火の玉と火だまりは、見本（`FireShell.make_look`・`FirePool.make_sample`）を置く。用意から漏れた物は、出た瞬間に 1 コマ 20〜50 ms 止まる。見分け方は `Performance.PIPELINE_COMPILATIONS_SURFACE` の増え方。
+- 描き方の用意: 初めて区域に立つ暗転の間に、`Fx` が全部の効果・残響の粒・`RingWave` を見えない大きさで 1 度描く。`IDS` に足した効果は、自動でここに入る。出るたびに作る灯持ちの火の玉と火だまりは、見本（`FireShell.make_look`・`FirePool.make_sample`）を置く。区域とボスのシェーダー 21 種と透けた扉は `src/world/level_warm.gd` が置く。**区域で使う新しいシェーダーを作ったら、この表に足す。** ドライバが見たことのないシェーダーは、初めて描く瞬間に 0.1〜1.7 秒止まる（遊ぶ人の PC での 1 回目に、必ず起きる）。用意から漏れた物は、出た瞬間に 1 コマ 20〜50 ms 止まる。見分け方は `Performance.PIPELINE_COMPILATIONS_SURFACE` の増え方。
 - 火の光は `FireLight`（`strength` に明るさを書く）を使う。`Fx.fire_lights` が、カメラに近い 5 つだけを灯し、影は提灯 1 つに絞る。床と屋根（`SHELL_LAYER`）は、灯の影に描かない。`OmniLight3D` を直に置かない。鐘割りの割れ目の赤橙も、色を変えた `FireLight`。
 - 命中・着地・死亡の手応えは `FeelDirector`（`Fx` の子）が `Events` と主人公のシグナルを聞き、`data/feel.json` の 1 行を選んで、効果・揺れ・振動をまとめて 1 回出す。ほかの部品は、命中のために `shake` や `vibrate` を呼ばない。
 
@@ -1224,9 +1224,9 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 - **境（`RegionGate`）の形**: 長さ 14 m 以上の、曲がりか扉で先が見えない通路。
   1. 扉に 12 m まで近づく → `preload_region`。別のスレッドで読んで組み、出てくる敵の場面・**人と敵とボスのモデル**・遠景も読んで、クリップの足りないトラックを足しておく。使わずに 26 m 離れたら捨てる。
   2. 扉は、**今の区域の側だけ**が開く。中央を越えると後ろの扉を閉じ切り、向こうの用意ができていれば `cross_region`。まだなら密室で待つ。引き返せば後ろの扉がまた開く。
-  3. 新しい区域を、見えないまま木に足す。まず物と印、次に地形を部屋ごとに 1 フレーム 2 ms ずつ。全部入ったら、同じフレームで見せる側を替える。前の区域の当たりは 2 刻み後まで残す（足元の床が途切れない）。敵を 2 フレームに 1 体ずつ置き、そろったら前の扉が開く。前の区域は 1 フレーム 1.5 ms ずつ片付ける。
+  3. 新しい区域を、見えないまま木に足す。まず物と印、次に地形の部屋と人を 1 フレーム 2 ms ずつ。全部入ったら、同じフレームで見せる側を替える。前の区域の当たりは 2 刻み後まで残す（足元の床が途切れない）。敵を 2 フレームに 1 体ずつ置き、そろったら前の扉が開く。前の区域は、1 秒待ってから 1 フレーム 1.5 ms ずつ片付ける（すぐ捨てると、裏で用意中の描き方と錠を取り合って 50 ms 止まる）。
   4. 主人公のいる側は、`Area3D` でなく通路の部屋の箱で調べる（入れ替えの瞬間に途切れない）。通路を出たときに `region_entered` を出す（同じ区域へ戻ったときも出る。区域名の表示は、前と違うときだけにする）。
-- **区域が使うファイルは、全部裏で読む**（`LevelRoot.get_later_files`）。木に足してから `load` する物が残ると、その瞬間に本体のスレッドがディスクを待つ。ふだんは 10〜40 ms でも、ディスクが混んでいると 1 秒を超えた（近道 5 と G1 で 1 回ずつ出た 700 ms の正体）。`_ready` で名前からモデルなどを読む部品を区域に足したら、ここにも足す。見つけ方は、`--verbose` で起動し、入れ替えの間の `Loading resource` の行を見る。
+- **区域が使うファイルは、全部裏で読む**（`LevelRoot.get_later_files`）。木に足してから `load` する物が残ると、その瞬間に本体のスレッドがディスクを待つ。ふだんは 10〜40 ms でも、ディスクが混んでいると 1 秒を超えた（近道 5 と G1 で 1 回ずつ出た 700 ms の原因の 1 つ。もう 1 つは、初めて描く海のシェーダー。5.11）。`_ready` で名前からモデルなどを読む部品を区域に足したら、ここにも足す。見つけ方は、`--verbose` で起動し、入れ替えの間の `Loading resource` の行を見る。
 - **1 組だけの物**: 空・霧・環境光・月は `LevelSky`、遠景は `FarScenery` が持ち、区域が替わっても作り直さない。値は 2 秒で移る。
 - **倒した敵**: 歩いて行き来する間は倒れたまま。休息・死亡・灯鐘の移動で全区域が戻る。`LevelLoader` が覚え、保存はしない。
 - **灯鐘の移動・死亡の復帰**は暗転の中で入れ替える。先に古い区域を外してから新しい区域を足し、メモリの山を作らない。

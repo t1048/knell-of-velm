@@ -12,6 +12,7 @@ const IDS: Array[StringName] = [
 	&"heal", &"refill", &"bell_glow",
 ]
 const WARN := &"warn"
+const LEVEL_WARM := preload("res://src/world/level_warm.gd")
 const WARM_FRAMES := 4  ## 暗転の間に、全部の描き方を 1 度使っておくフレームの数。初めて出る瞬間に、描き方の用意で止まらない
 const WARM_AHEAD := 1.0  ## そのとき置く所。カメラの前 m
 const WARM_SIZE := 0.01
@@ -29,6 +30,7 @@ var _pools: Dictionary[StringName, Array] = {}  ## ID → FxEffect の並び
 var _warned: Dictionary[StringName, bool] = {}
 var _warm_left: int = WARM_FRAMES
 var _samples: Node3D  ## 暗転の間だけ置く見本
+var _shaders: Array[Shader] = []  ## 区域とボスのシェーダー。持ち続ける
 var _kept: Dictionary[String, BaseMaterial3D] = {}  ## keep_look で持っている描き方
 
 
@@ -147,7 +149,7 @@ func _process(_delta: float) -> void:
 	var at := camera.global_position - camera.global_basis.z * WARM_AHEAD
 	if _warm_left == WARM_FRAMES:
 		_warm_wave(at)
-		_warm_fire(at)
+		_warm_samples(at)
 	for id: StringName in _pools:
 		if not _pools[id].is_empty():
 			var effect := _pools[id][0] as FxEffect
@@ -164,14 +166,15 @@ func _process(_delta: float) -> void:
 		set_process(false)
 
 
-## 灯持ちの火の玉と火だまり。プールを持たず、出るたびに作る物。
-func _warm_fire(at: Vector3) -> void:
+## 灯持ちの火の玉と火だまり（プールを持たず、出るたびに作る物）と、区域とボスのシェーダー。
+func _warm_samples(at: Vector3) -> void:
 	_samples = Node3D.new()
 	add_child(_samples)
 	_samples.global_position = at
 	_samples.scale = Vector3.ONE * WARM_SIZE
 	_samples.add_child(FireShell.make_look())
 	_samples.add_child(FirePool.make_sample())
+	_samples.add_child(LEVEL_WARM.make_samples(_shaders))
 
 
 func _warm_wave(at: Vector3) -> void:

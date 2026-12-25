@@ -11,13 +11,15 @@ const DEBUG_SCENES: Dictionary[StringName, String] = {
 	&"test_room": "res://src/main/test_room.tscn",
 }
 const SKY_BLEND := 2.0  ## 通路の中で、空と霧が移る秒
-const ATTACH_BUDGET := 2000  ## 新しい区域の地形を木に足すのに、1 フレームで使う時間 マイクロ秒
+const ATTACH_BUDGET := 2000  ## 新しい区域の地形と人を木に足すのに、1 フレームで使う時間 マイクロ秒
+const FREE_WAIT := 1.0  ## 入れ替えてから、前の区域を片付け始めるまで 秒。新しい区域の描き方を裏で用意している間に捨てると、終わるまで待たされる
 const FREE_BUDGET := 1500  ## 前の区域を片付けるのに、1 フレームで使う時間 マイクロ秒
 
 var _current: LevelRoot
 var _loads: Dictionary[StringName, LevelLoad] = {}
 var _leaving: Array[LevelRoot] = []
 var _beside: LevelRoot  ## 入れ替えの間だけ、今の区域と一緒に木にある、もう 1 つの区域（来る方か、去る方）
+var _free_wait: float = 0.0
 var _busy: bool = false  ## 敵を置いている途中か、直接の移動の途中
 var _crossing: bool = false  ## 境の通路での入れ替えの途中
 var _turn: int = 0  ## 入れ替えをやめさせた回数。await の後で違っていれば、続きをしない
@@ -31,7 +33,8 @@ func _ready() -> void:
 
 
 ## 進めるのは、読んでいる間だけ。
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_free_wait -= delta
 	for id: StringName in _loads.keys():
 		var load_job := _loads[id]
 		if load_job.is_over():
@@ -111,7 +114,7 @@ func enter_region(region_id: StringName) -> void:
 
 
 ## 境の通路での入れ替え。用意ができていて、両端の扉が閉じているときに RegionGate が呼ぶ。人もカメラも動かさない。
-## 1 コマを止めないよう、数コマに分ける: 見えないまま、物 → 地形を部屋ごとに、の順で木へ足す → 同じフレームで見せる側を替える
+## 1 コマを止めないよう、数コマに分ける: 見えないまま、物 → 地形の部屋と人を少しずつ、の順で木へ足す → 同じフレームで見せる側を替える
 ## → 当たりは 2 刻み後まで残す（足元の床が途切れない）→ 敵を置く。密室の中なので、途中の姿は見えない。
 func cross_region(region_id: StringName) -> void:
 	if _busy or not is_ready(region_id):
@@ -151,6 +154,7 @@ func cross_region(region_id: StringName) -> void:
 	before.process_mode = Node.PROCESS_MODE_DISABLED
 	_beside = null
 	_leaving.append(before)
+	_free_wait = FREE_WAIT
 	await get_tree().process_frame  # 前の区域を止めるコマと、1 体目を置くコマを分ける
 	if turn != _turn:
 		return
@@ -251,7 +255,7 @@ func _release_lock(level: LevelRoot) -> void:
 
 ## 前の区域を、末端のほうから少しずつ片付ける。
 func _free_some() -> void:
-	if _leaving.is_empty():
+	if _leaving.is_empty() or _free_wait > 0.0:
 		return
 	var limit := Time.get_ticks_usec() + FREE_BUDGET
 	while not _leaving.is_empty() and Time.get_ticks_usec() < limit:

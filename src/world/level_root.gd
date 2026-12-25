@@ -20,7 +20,7 @@ const RINGS: Array[float] = [1.5, 2.5, 4.0]  ## 空いた所を探す、印か�
 var _held: Array[Resource] = []  ## 敵の場面。区域がある間、読んだままにする
 var _geometry: LevelGeometry
 var _users: Array[Node] = []  ## 木に入ってから、ほかのファイルを読む物（敵の置き場所・人・ボスの場・大鐘）。prepare が集める
-var _apart: Array[Node] = []  ## take_apart で外した地形。まだ木に戻していない分
+var _apart: Array[Array] = []  ## take_apart で外した [物, 元の親]。まだ木に戻していない分
 var _seen_from: Array[StringName] = []
 var _echo_pool: EchoPool
 
@@ -39,8 +39,8 @@ func _process(_delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for part: Node in _apart:
-			part.free()
+		for row: Array in _apart:
+			(row[0] as Node).free()
 
 
 # --- 読み込み（LevelLoader・LevelLoad が呼ぶ） ---
@@ -95,20 +95,23 @@ func get_characters() -> Array[StringName]:
 	return found
 
 
-## 地形を部屋ごとに外して持つ。木に入れる前に呼ぶ。当たりが数百あり、一度に入れると 1 コマが止まる。
+## 地形の部屋と人を外して持つ。木に入れる前に呼ぶ。当たりが数百、人は 1 人 4 ms ほどあり、一度に入れると 1 コマが止まる。
 func take_apart() -> void:
 	var geometry := get_node_or_null(^"Geometry")
-	for part: Node in geometry.get_children() if geometry != null else []:
-		part.owner = null  # 残すと、戻す時に警告が部屋ごとに出て、その書き出しでも止まる
-		geometry.remove_child(part)
-		_apart.append(part)
+	var parts: Array[Node] = geometry.get_children() if geometry != null else []
+	parts.append_array(_users.filter(func(node: Node) -> bool: return node is Npc))
+	for part: Node in parts:
+		_apart.append([part, part.get_parent()])
+		part.owner = null  # 残すと、戻す時に警告が 1 つずつ出て、その書き出しでも止まる
+		part.get_parent().remove_child(part)
 
 
-## 外した地形を、budget マイクロ秒を超えるまで戻す。全部戻ったら true。
+## 外した物を、budget マイクロ秒を超えるまで元の親へ戻す。全部戻ったら true。
 func attach_some(budget: int) -> bool:
 	var limit := Time.get_ticks_usec() + budget
 	while not _apart.is_empty() and Time.get_ticks_usec() < limit:
-		_geometry.add_child(_apart.pop_front())
+		var row: Array = _apart.pop_front()
+		(row[1] as Node).add_child(row[0] as Node)
 	return _apart.is_empty()
 
 
