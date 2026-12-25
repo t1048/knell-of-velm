@@ -1011,7 +1011,7 @@ spawn_id = &"d.spawn.soldier_01"
 outfit = 1
 
 [node name="Soldier02" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22, 3, -29)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.5, 3, -23.5)
 script = ExtResource("30_spawn")
 enemy_id = &"risen_soldier"
 spawn_id = &"d.spawn.soldier_02"
@@ -1025,7 +1025,7 @@ spawn_id = &"d.spawn.soldier_03"
 outfit = 1
 
 [node name="Lancer01" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 25.5, 3, -35.5)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 26, 3, -35.5)
 script = ExtResource("30_spawn")
 enemy_id = &"salt_lancer"
 spawn_id = &"d.spawn.lancer_01"
@@ -1038,14 +1038,14 @@ enemy_id = &"bell_breaker"
 spawn_id = &"d.spawn.breaker_01"
 
 [node name="Soldier04" type="Marker3D" parent="Spawns"]
-transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 14.5, 3, -41.5)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 13.5, 3, -43)
 script = ExtResource("30_spawn")
 enemy_id = &"risen_soldier"
 spawn_id = &"d.spawn.soldier_04"
 outfit = 1
 
 [node name="Lantern01" type="Marker3D" parent="Spawns"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26, 3, -46)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 26, 3, -46)
 script = ExtResource("30_spawn")
 enemy_id = &"lantern_bearer"
 spawn_id = &"d.spawn.lantern_01"
@@ -1112,7 +1112,7 @@ spawn_id = &"d.spawn.lantern_03"
 outfit = 1
 
 [node name="Breaker02" type="Marker3D" parent="Spawns"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25, 9, -65.5)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -26, 9, -66)
 script = ExtResource("30_spawn")
 enemy_id = &"bell_breaker"
 spawn_id = &"d.spawn.breaker_02"
@@ -1452,25 +1452,25 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49, 14, -61)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18, 3, -26)
 
 [node name="spawn_soldier_02" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22, 3, -29)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.5, 3, -23.5)
 
 [node name="spawn_soldier_03" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18, 3, -33)
 
 [node name="spawn_lancer_01" type="Marker3D" parent="Markers"]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 25.5, 3, -35.5)
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 26, 3, -35.5)
 
 [node name="spawn_breaker_01" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 39, 3, -30)
 
 [node name="spawn_soldier_04" type="Marker3D" parent="Markers"]
-transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 14.5, 3, -41.5)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, 13.5, 3, -43)
 
 [node name="spawn_soldier_05" type="Marker3D" parent="Markers"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.5, 6, -56)
 
 [node name="spawn_lantern_01" type="Marker3D" parent="Markers"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 26, 3, -46)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 26, 3, -46)
 
 [node name="spawn_lantern_02" type="Marker3D" parent="Markers"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 6, -56.5)
@@ -1488,7 +1488,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -6, 9, -65)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 9, -66)
 
 [node name="spawn_breaker_02" type="Marker3D" parent="Markers"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25, 9, -65.5)
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -26, 9, -66)
 
 [node name="spawn_soldier_06" type="Marker3D" parent="Markers"]
 transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -30, 9, -61)
