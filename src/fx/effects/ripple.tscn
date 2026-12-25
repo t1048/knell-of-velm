@@ -6,6 +6,7 @@
 [sub_resource type="ShaderMaterial" id="m_ring"]
 render_priority = 1
 shader = ExtResource("ring")
+metadata/flat_ok = "計算だけで描く水の輪"
 
 [sub_resource type="PlaneMesh" id="q_ring"]
 material = SubResource("m_ring")

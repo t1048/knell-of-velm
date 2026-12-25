@@ -60,6 +60,7 @@ func _ready() -> void:
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dark.albedo_color = SEAL_COLOR
 	dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+	dark.set_meta(&"flat_ok", "扉の隙間から入れ替え中の区域を見せないための黒い板")
 	_seal.material_override = dark
 	_seal.position = box.get_center() * Vector3(1, 1, 0)
 	add_child(_seal)

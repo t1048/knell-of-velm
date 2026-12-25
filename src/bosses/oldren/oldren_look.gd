@@ -36,7 +36,12 @@ func setup(anim: AnimDriver) -> void:
 		var mesh := node as MeshInstance3D
 		for surface: int in mesh.mesh.get_surface_count():
 			var base := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
-			if base == null or base.resource_name != TONGUE:
+			if base == null:
+				continue
+			if base.resource_name == "oldren_void":
+				base.set_meta(&"flat_ok", "顔を見せないための兜の中の暗がり（vision 6 章）")
+				continue
+			if base.resource_name != TONGUE:
 				continue
 			var own := base.duplicate() as BaseMaterial3D  # 始めから光れる形にしておく（光った瞬間に、描き方の用意で止まらない）
 			own.emission_enabled = true

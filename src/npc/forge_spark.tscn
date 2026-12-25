@@ -35,6 +35,7 @@ shader = ExtResource("glint")
 shader_parameter/tint = Color(1.0, 0.7, 0.36, 1)
 shader_parameter/energy = 1.5
 shader_parameter/ends = 0.3
+metadata/flat_ok = "計算だけで描く金床の火花と光"
 
 [sub_resource type="QuadMesh" id="q_glint"]
 material = SubResource("m_glint")

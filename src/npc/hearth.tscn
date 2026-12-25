@@ -7,6 +7,7 @@
 
 [sub_resource type="ShaderMaterial" id="Flame"]
 shader = ExtResource("2_flame")
+metadata/flat_ok = "計算だけで描く炉の火"
 
 [node name="Hearth" type="Node3D"]
 script = ExtResource("1_hearth")

@@ -233,6 +233,7 @@ func _build_sea() -> void:
 			[Vector3(10, 2.2, -30), Vector2(90, 5), 0.28, 0.014, 0.0]]:
 		var mist := ShaderMaterial.new()
 		mist.shader = MIST
+		mist.set_meta(&"flat_ok", "計算だけで描く題の霧の板")
 		mist.set_shader_parameter(&"strength", row[2])
 		mist.set_shader_parameter(&"speed", row[3])
 		mist.set_shader_parameter(&"seed", float(row[0].z))

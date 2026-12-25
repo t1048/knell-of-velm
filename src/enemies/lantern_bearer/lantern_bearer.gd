@@ -22,6 +22,18 @@ func _ready() -> void:
 	_measure_grip()
 	_shell.hide()
 	_warm_trail()
+	_mark_void_flat()
+
+
+func _mark_void_flat() -> void:
+	for node: Node in get_anim().find_children("*", "MeshInstance3D", true, false):
+		var mesh := (node as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		for surface: int in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(surface)
+			if mat != null and mat.resource_name == "hood_void":
+				mat.set_meta(&"flat_ok", "顔を見せないための頭巾の中の暗がり（vision 6 章）")
 
 
 func reset_to_spawn() -> void:

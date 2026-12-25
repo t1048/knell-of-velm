@@ -602,7 +602,6 @@ DataDB: まだ無いファイル 16: data/items.json、…
 
 ## この表で決めたこと（combat.md に値がないもの）
 
-- `wake_range` 4.0（伏せた敵が起きる距離）と `keep_distance` の既定は仮の値。combat.md 13 章に書いた。ENM-1 がプレイで直す。
 - `special` は、灯持ちの火の玉や、ガルムの `oar_combo` → `oar_slam`、沈王の輪の本数のように、その敵のコードだけが読む数値を入れる。使う名前は、足した担当がこの節に書く。今ある名前:
 
 | 敵・ボス | 名前と意味 |
@@ -613,5 +612,3 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | どのボスにも | `charge_keep` 突進が相手の手前で止まる距離 m（体の中心どうし）、`aim_turn` 技の途中の向き直り 度/秒。書かなければ、敵と同じ動き |
 | `izel` | `spike_rows` 塩柱の列、`spike_angle` 隣の列との角度 度、`spike_speed` 先頭の速さ m/s、`spike_width` 列の幅 m、`shard_count` 塩片の数、`shard_interval` 塩片の間隔 秒、`shard_speed` 塩片の速さ m/s、`pillar_reel` 柱にぶつかってよろける秒、`pillar_poise` その時に減る体幹（最大に対する割合）、`hidden_rush`・`hidden_salt` 相手が柱の陰にいる間、突進の重みと、塩柱・塩片の重みに掛ける |
 | `oldren` | `toll_speed` 輪の速さ m/s、`toll_thickness` 輪の厚み m、`toll_beat` 鐘の拍 秒、`toll_double_below` 2 段階目の体力の割合がこれ以下で輪 2 本、`toll_double_interval` 2 本の間隔 秒、`slam_ring_radius` `toll_slam` の輪の半径 m、`slam_ring_delay` 輪が出るまでの遅れ 秒、`walk_in` 今の間合いで届かない技のために寄ってもよい距離 m、`flee_speed` 相手がこれより速く離れていれば、下がっているとみなす m/s、`leap_from` 下がっていない相手へ跳び込む、いちばん近い距離 m、`side_overhead` まわりを回る相手への振り下ろしの重みに掛ける、`slam_ring_share` 剣に対する、その輪の威力と体幹の割合、`near_toll`・`flee_toll` 大鐘の重みに掛ける倍率（2 m 以内の相手・逃げる相手） |
-
-- 武器・盾・鐘技の `description` と、`regions.json` の `bells` の名前・`ambience`・`start_marker` は仮。DOC-1・DOC-2・DOC-4 で決まったら直す。

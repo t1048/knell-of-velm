@@ -7,3 +7,4 @@ resource_name = "b_town_ember"
 shader = ExtResource("1")
 shader_parameter/color = Color(1, 0.541, 0.227, 1)
 shader_parameter/energy = 0.8
+metadata/flat_ok = "炉の火の色替え。光そのもので、面の模様は無い"

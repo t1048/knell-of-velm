@@ -1,8 +1,7 @@
 class_name SamplePart
 extends Interactable
-## 検証用の部屋の、使える物の見本の土台。部品の .glb を置き、当たりの箱を付ける。
+## 検証用の部屋の、使える物の見本の土台（test_room の WeaponRack 用。REL まで保持）。
 ## 本物を作るときの手本: 動くメッシュは物理補間を切る（主人公の手は補間されないので、切らないと物だけ遅れる）。
-# STUB: WLD-14 … 本物の綱ができたら、src/main/samples/ と test_room.tscn の Interactables の子を消す。
 
 
 ## part の .glb を置き、show にあるメッシュだけを見せる。空なら全部。

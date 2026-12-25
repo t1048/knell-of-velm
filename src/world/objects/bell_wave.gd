@@ -22,6 +22,7 @@ func _ready() -> void:
 	mesh = ball
 	_look = ShaderMaterial.new()
 	_look.shader = load(SHADER)
+	_look.set_meta(&"flat_ok", "計算だけで描く鐘の音の輪")
 	material_override = _look
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

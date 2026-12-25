@@ -16,6 +16,16 @@ func prepare() -> void:
 		(node as PartBatch).build()
 
 
+func _ready() -> void:
+	for room: StringName in rooms:
+		var looks := get_node_or_null(NodePath("%s/%s" % [room, LOOKS]))
+		if looks == null:
+			continue
+		for child: Node in looks.get_children():
+			if child is MeshInstance3D and (child as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+				child.add_to_group(&"flat_ok")
+
+
 ## その点のある部屋。重なるなら小さいほう。どこにも無ければ &""。
 func find_room(point: Vector3, margin: float = 0.0) -> StringName:
 	var best := &""

@@ -13,7 +13,6 @@ const WHEEL_LINES := 2.0  ## ホイール 1 目盛りで送る行
 const STICK_LINES := 16.0  ## 右スティックを倒し切ったとき、1 秒に送る行
 const STICK_REST := 0.2
 ## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
-## ファイルが無い画面は、見出しと「戻る」だけの仮の画面になる。
 const SCREENS: Dictionary[StringName, String] = {
 	&"title": "res://src/ui/title/title_screen.gd",
 	&"slots": "res://src/ui/slots/slots_screen.gd",
@@ -280,14 +279,9 @@ func _is_listening() -> bool:
 # --- 中身 ---
 
 func _make_screen(id: StringName) -> UiScreen:
-	if not _has_file(id):
-		return PlainScreen.new()
+	assert(SCREENS.has(id) and ResourceLoader.exists(SCREENS[id]), "UiRoot: missing screen %s" % id)
 	var file := load(SCREENS[id])
 	return (file as PackedScene).instantiate() as UiScreen if file is PackedScene else (file as GDScript).new() as UiScreen
-
-
-func _has_file(id: StringName) -> bool:
-	return SCREENS.has(id) and ResourceLoader.exists(SCREENS[id])
 
 
 ## 使っていたコントローラーが外れた。遊んでいる間なら止める。会話・休息・死亡・題の画面では、知らせだけを重ねる。
