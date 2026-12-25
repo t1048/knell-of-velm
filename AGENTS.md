@@ -224,6 +224,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 同じモデルの動き（`Animation`）は全部の体で共有で、値を書くと、木にいる体へ知らせが飛ぶ。裏のスレッドで組む体からも書くので、同じ値なら書かない（`AnimDriver.setup`。書いていた間は `The caller thread can't call … emit_signalp()` が出た）。
 - 結末の画を途中から撮るときは、前の画で始まる合図（振り向きなど）が出ない。その合図より前の秒から流す（`docs/screenshots/end1b/scripts/shots.gd.txt` の `秒>秒`）。
 
+- 裏のスレッドで区域やモデルを組む仕事は、同時に 1 つだけにする（`LevelLoader` が順番に始める）。動きや材質は共有なので、2 つのスレッドで同じモデルを `AnimDriver.setup` すると、エラーも出さずに 0xC0000005 で落ちる（BUG-009）。裏で組む物を足すときは、別の `WorkerThreadPool` の仕事を作らず、`LevelLoad` の段に入れる。
+- 復帰や灯鐘の移動の暗転の間も、区域の `_physics_process` は動き、主人公の体は前の場所にある。体の位置を見て何かを始める部品は、`LevelLoader.is_settled()` を先に見る（手本 `region_gate.gd` の `_update_load`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

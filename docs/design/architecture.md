@@ -792,11 +792,11 @@ func get_director() -> EnemyDirector
 class_name LevelLoader extends Node
 signal region_ready(region_id: StringName)             # 裏の用意が終わった
 signal region_changed(level: LevelRoot)
-func preload_region(region_id: StringName) -> void     # 裏で読んで組む。何度呼んでもよい
+func preload_region(region_id: StringName) -> void     # 裏で読んで組む。いつも 1 つずつ。ほかを読んでいれば、その後に始まる。何度呼んでもよい
 func drop_preload(region_id: StringName) -> void
 func enter_region(region_id: StringName) -> void       # 直接の移動。前の区域を外してから足す。await の後、床も敵もそろっている。人は Game.go_to が置く
 func cross_region(region_id: StringName) -> void       # 境の通路での入れ替え。RegionGate だけが呼ぶ
-func unload() -> void                                  # タイトルへ戻るとき
+func unload() -> void                                  # タイトルへ戻るときと結末の前。戻った後は、裏で何も組んでいない
 func get_current() -> LevelRoot
 func is_ready(region_id: StringName) -> bool
 func is_settled() -> bool                              # 移動の途中でなく、敵がそろった
@@ -1230,6 +1230,7 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
   3. 新しい区域を、見えないまま木に足す。まず物と印、次に地形の部屋と人を 1 フレーム 2 ms ずつ。全部入ったら、同じフレームで見せる側を替える。前の区域の当たりは 2 刻み後まで残す（足元の床が途切れない）。敵を 2 フレームに 1 体ずつ置き、そろったら前の扉が開く。前の区域は、1 秒待ってから 1 フレーム 1.5 ms ずつ片付ける（すぐ捨てると、裏で用意中の描き方と錠を取り合って 50 ms 止まる）。
   4. 主人公のいる側は、`Area3D` でなく通路の部屋の箱で調べる（入れ替えの瞬間に途切れない）。通路を出たときに `region_entered` を出す（同じ区域へ戻ったときも出る。区域名の表示は、前と違うときだけにする）。
 - **区域が使うファイルは、全部裏で読む**（`LevelRoot.get_later_files`）。木に足してから `load` する物が残ると、その瞬間に本体のスレッドがディスクを待つ。ふだんは 10〜40 ms でも、ディスクが混んでいると 1 秒を超えた（近道 5 と G1 で 1 回ずつ出た 700 ms の原因の 1 つ。もう 1 つは、初めて描く海のシェーダー。5.11）。`_ready` で名前からモデルなどを読む部品を区域に足したら、ここにも足す。見つけ方は、`--verbose` で起動し、入れ替えの間の `Loading resource` の行を見る。
+- **裏で組む区域は、いつも 1 つ**（BUG-009）。動き（`Animation`）・材質・形は区域どうしで共有で、`AnimDriver.setup` は初めて使うモデルのクリップへトラックを足す。2 つの区域を別々のスレッドで同時に組むと、同じクリップへ同時に書いて記憶が壊れ、エラーも出さずにゲームごと落ちる。`LevelLoader` が順番に始め（`LevelLoad.start`）、次へ進むのは、前の 1 つが終わって要らない分を捨てた後。要らなくなった分は、今の段が終わった所でやめる。組んでいる間、本体は区域を捨てない。`RegionGate` は、暗転の移動の途中（`is_settled` が偽）は頼まない。ほかの所で、裏のスレッドからモデルや場面を組まない。
 - **1 組だけの物**: 空・霧・環境光・月は `LevelSky`、遠景は `FarScenery` が持ち、区域が替わっても作り直さない。値は 2 秒で移る。
 - **倒した敵**: 歩いて行き来する間は倒れたまま。休息・死亡・灯鐘の移動で全区域が戻る。`LevelLoader` が覚え、保存はしない。
 - **灯鐘の移動・死亡の復帰**は暗転の中で入れ替える。先に古い区域を外してから新しい区域を足し、メモリの山を作らない。
