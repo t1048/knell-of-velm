@@ -238,6 +238,8 @@ python tools/release/check_exe.py; $LASTEXITCODE               # 4 区域・店�
 - 裏のスレッドで区域やモデルを組む仕事は、同時に 1 つだけにする（`LevelLoader` が順番に始める）。動きや材質は共有なので、2 つのスレッドで同じモデルを `AnimDriver.setup` すると、エラーも出さずに 0xC0000005 で落ちる（BUG-009）。裏で組む物を足すときは、別の `WorkerThreadPool` の仕事を作らず、`LevelLoad` の段に入れる。
 - 復帰や灯鐘の移動の暗転の間も、区域の `_physics_process` は動き、主人公の体は前の場所にある。体の位置を見て何かを始める部品は、`LevelLoader.is_settled()` を先に見る（手本 `region_gate.gd` の `_update_load`）。
 
+- 月の影は、`directional_shadow_max_distance` より遠くには落ちない。広い屋内では、奥の壁に月の光がそのまま当たって明るく見える。部屋の奥行きより短くしない（`LevelQuality` の `moon_reach`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

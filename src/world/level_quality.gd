@@ -7,10 +7,10 @@ extends Node
 const KEY := &"video/quality"
 const MEDIUM := "medium"
 const KEEP := &"lamp_shadow"  ## 区域のシーンに書いてあった、灯の影の入り切り
-## moon_map 月の影の地図 px、moon_reach 影を描く距離に掛ける割合、splits 月の影の分け方、filter 影の縁のなめらかさ、
+## moon_map 月の影の地図 px、moon_reach 影を描く距離に掛ける割合（1 より短くすると、大鐘の間の奥の壁に月の光が抜ける）、splits 月の影の分け方、filter 影の縁のなめらかさ、
 ## lamp_map 灯の影の地図 px、lamps 灯の影、lod 形を粗くする強さ（画素。大きいほど早く粗い）、mist 地面の霧の層、ssao くぼみの陰
 const ROWS: Dictionary[String, Dictionary] = {
-	"low": {"moon_map": 1024, "moon_reach": 0.65, "splits": 1, "filter": RenderingServer.SHADOW_QUALITY_HARD,
+	"low": {"moon_map": 1024, "moon_reach": 1.0, "splits": 1, "filter": RenderingServer.SHADOW_QUALITY_HARD,
 		"lamp_map": 1024, "lamps": false, "lod": 4.0, "glow": false, "mist": false, "ssao": false},
 	"medium": {"moon_map": 2048, "moon_reach": 1.0, "splits": 1, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW,
 		"lamp_map": 2048, "lamps": true, "lod": 2.0, "glow": true, "mist": true, "ssao": false},
