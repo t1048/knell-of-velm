@@ -12,6 +12,7 @@ var _asked: PackedStringArray = []  ## 裏で読み始めて、まだ受け取�
 var _camera := Camera3D.new()
 var _index: int = -1
 var _next_cue: int = 0
+var _released: bool = false
 
 
 func _init() -> void:
@@ -23,6 +24,28 @@ func _ready() -> void:
 	_camera.near = 0.05
 	_camera.far = 4000.0  # 水平線まで続く海を、途中で切らない
 	add_child(_camera)
+	set_process(false)
+
+
+## 手放された後だけ動く。読み終わった物から、1 コマに 1 つずつ受け取って捨てる。
+func _process(_delta: float) -> void:
+	for path: String in _asked:
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			ResourceLoader.load_threaded_get(path)
+			_asked.erase(path)
+			return
+	if _asked.is_empty():
+		queue_free()
+
+
+## もう使わない。組んだ場面とカメラはその場で捨てる。読みかけの物があれば、画面を止めずに受け取ってから自分で消える。
+func release() -> void:
+	_released = true
+	_sets.clear()
+	for child: Node in get_children():
+		child.free()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(true)
 
 
 ## 裏で読んだ物は、必ず受け取る（受け取らずに終わると漏れる）。
@@ -49,7 +72,7 @@ func prepare(data: EndingData) -> bool:
 		var path := data.sets[id]
 		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await get_tree().process_frame
-			if not is_inside_tree():
+			if _is_over():
 				return false
 		_asked.erase(path)
 		var packed := ResourceLoader.load_threaded_get(path) as PackedScene
@@ -61,7 +84,7 @@ func prepare(data: EndingData) -> bool:
 		_sets[id] = stage_set
 		add_child(stage_set)
 		await get_tree().process_frame
-		if not is_inside_tree():
+		if _is_over():
 			return false
 	_call_all(&"warm_up")  # 途中で初めて出る物（降る塩など）も、1 度描いておく
 	for index: int in data.shots.size():
@@ -69,7 +92,7 @@ func prepare(data: EndingData) -> bool:
 		_aim(index, data.shots[index].at)
 		for wait: int in WARM_FRAMES:
 			await get_tree().process_frame
-			if not is_inside_tree():
+			if _is_over():
 				return false
 	_call_all(&"cool_down")
 	for id: StringName in _sets:
@@ -124,6 +147,11 @@ func get_set(id: StringName) -> EndingSet:
 
 
 # --- 中身 ---
+
+## 用意の途中で手放されたか、木から外れた。
+func _is_over() -> bool:
+	return _released or not is_inside_tree()
+
 
 ## その関数を持つ物の全部で呼ぶ。
 func _call_all(method: StringName) -> void:
