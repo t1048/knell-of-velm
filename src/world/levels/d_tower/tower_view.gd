@@ -3,7 +3,6 @@ extends Node3D
 ## 影も当たりも無い。灯は、岸の灯鐘を灯した後だけ見える。
 
 const PART := "res://assets/world/common/far_town.glb"
-const LOOK := "res://assets/world/shared/kit_far.tres"
 const LAND := "far_town_b"
 const LIGHT := "far_town_b_light"
 const SHORE_BELL := &"bell_a1"
@@ -13,10 +12,8 @@ const SHORE_BELL := &"bell_a1"
 
 func _ready() -> void:
 	var part := load(PART) as PackedScene
-	var look := (load(LOOK) as ShaderMaterial).duplicate() as ShaderMaterial
-	look.set_shader_parameter(&"haze", haze)
-	look.set_shader_parameter(&"lit", Color(haze.r * 1.12, haze.g * 1.12, haze.b * 1.12))
-	look.set_shader_parameter(&"shade", Color(haze.r * 0.36, haze.g * 0.38, haze.b * 0.42))
+	var look := FarScenery.make_look(&"shore")
+	FarScenery.tint(look, haze)
 	var land := WorldPart.copy_mesh(self, part, LAND)
 	land.material_override = look
 	land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

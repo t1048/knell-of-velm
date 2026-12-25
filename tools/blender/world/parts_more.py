@@ -65,8 +65,8 @@ PARTS = {
     "rock_4": (None, 3, 600, [dict(shape="hull", points=N.rock_hull(v), only_for=[f"rock_4_{ABC[v]}"]) for v in range(3)], 3, {}),
     "fog_gate": (None, 2, 64, [box([4, 4.5, .4], [0, 2.25, 0], layers=[9])], 0, {}),
     "echo_pool": (None, 2, 120, [], 0, {}),
-    "far_tower": (None, 2, 1800, [], 0, {}),
-    "far_town": (None, 2, 1500, [], 0, {}),
+    "far_tower": (None, 2, 4000, [], 0, {}),
+    "far_town": (None, 2, 4000, [], 0, {}),
 }
 SURFACE = {"lift_6": "wood"}
 R3 = lambda v: [round(float(x), 3) for x in v]
