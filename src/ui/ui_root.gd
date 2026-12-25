@@ -12,6 +12,10 @@ const ENDING := &"ending"
 const WHEEL_LINES := 2.0  ## ホイール 1 目盛りで送る行
 const STICK_LINES := 16.0  ## 右スティックを倒し切ったとき、1 秒に送る行
 const STICK_REST := 0.2
+const WAIT_SHOW := 1.05  ## 暗転がこの秒を超えたら「支度をしています」を出す
+const WAIT_MIN := 0.6  ## 1 度出したら、少なくともこの秒は見せてちらつきを防ぐ
+const WAIT_FADE := 0.25  ## 明ける時に消す秒
+const WAIT_MARGIN := Vector2(64.0, 56.0)  ## 右下からの余白
 ## 画面の置き場所。UiScreen を継いだスクリプトか、それを根に付けた .tscn。
 const SCREENS: Dictionary[StringName, String] = {
 	&"title": "res://src/ui/title/title_screen.gd",
@@ -36,6 +40,9 @@ var _notice: DisconnectedScreen  ## 切断の知らせ。積み重ねに入れ�
 var _navigator := UiNavigator.new()
 var _dark: bool = false  ## 暗転に入ってから、明け始めるまで。画面の操作を受けない
 var _fade_serial: int = 0
+var _dark_time: float = 0.0  ## 読み込みの暗転が続いてからの秒
+var _wait_age: float = -1.0  ## 支度中の表示を出してからの秒。出していなければ負
+var _wait_label: Label
 var _left: bool = false  ## 窓から離れている
 var _reading := ReadBoard.new()
 var _notices := Notices.new()
@@ -54,6 +61,23 @@ func _ready() -> void:
 	for part: Control in [_reading, _notices]:
 		add_child(part)
 		move_child(part, _screens.get_index())
+	_wait_label = Label.new()
+	_wait_label.name = "WaitLabel"
+	_wait_label.text = DataDB.get_text(&"loading_wait")
+	_wait_label.theme = UiStyle.get_theme()
+	_wait_label.theme_type_variation = &"UiNote"
+	_wait_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_wait_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_wait_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wait_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_wait_label.offset_left = -420.0
+	_wait_label.offset_top = -WAIT_MARGIN.y - 48.0
+	_wait_label.offset_right = -WAIT_MARGIN.x
+	_wait_label.offset_bottom = -WAIT_MARGIN.y
+	_wait_label.modulate.a = 0.0
+	_wait_label.hide()
+	add_child(_wait_label)
+	move_child(_wait_label, _fader.get_index() + 1)
 	InputDevice.gamepad_lost.connect(_on_gamepad_lost)
 	InputDevice.kind_changed.connect(func(_kind: InputDevice.Kind) -> void: _sync_mouse())
 	InputDevice.bindings_rescued.connect(_on_bindings_rescued)
@@ -131,6 +155,8 @@ func ask(key: StringName, values: Dictionary = {}) -> bool:
 
 ## await できる。呼んだ瞬間から、明け始めるまで、画面の操作を受けない。
 func fade_out(seconds: float) -> void:
+	if not _dark:
+		_dark_time = 0.0
 	_dark = true
 	_navigator.reset()
 	await _fade_to(1.0, seconds)
@@ -179,6 +205,7 @@ func is_reading() -> bool:
 # --- 操作 ---
 
 func _process(delta: float) -> void:
+	_update_wait(delta)
 	if _is_listening():
 		var step := _navigator.tick(delta)
 		if step != Vector2i.ZERO:
@@ -274,6 +301,30 @@ func _do(action: StringName) -> void:
 
 func _is_listening() -> bool:
 	return _notice == null and not _dark and not _stack.is_empty()
+
+
+## 暗転が長い時だけ「支度をしています」を出す。止まって見える動きは付けない（D-044）。
+func _update_wait(delta: float) -> void:
+	if _dark and Game.get_mode() == Game.Mode.LOADING:
+		_dark_time += delta
+		if _wait_age < 0.0 and _dark_time >= WAIT_SHOW and _fader.color.a >= 1.0:
+			_wait_age = 0.0
+			_wait_label.theme = UiStyle.get_theme()
+			_wait_label.modulate.a = 0.85
+			_wait_label.show()
+		elif _wait_age >= 0.0:
+			_wait_age += delta
+		return
+	_dark_time = 0.0
+	if _wait_age < 0.0:
+		return
+	_wait_age += delta
+	if _wait_age < WAIT_MIN:
+		return
+	_wait_label.modulate.a = move_toward(_wait_label.modulate.a, 0.0, delta / WAIT_FADE)
+	if _wait_label.modulate.a <= 0.0:
+		_wait_label.hide()
+		_wait_age = -1.0
 
 
 # --- 中身 ---
