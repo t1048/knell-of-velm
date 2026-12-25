@@ -22,7 +22,7 @@
 | 行 | dispatch | 次にすること |
 |---|---|---|
 | GATE-3a（大鐘楼・沈王・墓所の難しさの確認だけ） | (ID は worker-list) | 所見を FIX-4 へ |
-| POL-1a（仮の素材・使わない物・文言の片付け。Gemini 4 Neon） | (ID は worker-list) | 使っていない素材の一覧を見て、消す物を PL が決める |
+| POL-1a（仮の素材・使わない物・文言の片付け。Gemini 4 Neon） | **まだ起動していない**（PC 全体の同時起動が上限の 4 本。ほかの案件も数える。空いたら `launch.sh pol1a fix … medium antigravity gemini-4-neon-medium`） | 使っていない素材の一覧を見て、消す物を PL が決める |
 | END-1b（結末「沈黙」と選ぶ物） | (ID は worker-list) | 次は GATE-3b・REV-4 → FIX-4 → 試遊 |
 
 CHR-18b（鐘割りのクリップ）は受け入れ済み。申し送り: combat.md の `atk_stomp`・`atk_toll` の判定の秒は、実装では一瞬（0.70、1.20）にした。表は直していない（ENM-5 で合わせる）。輪の速さは ENM-5 で決める。c197def の combat.md に ENM-3 の途中の行が一緒に入った（内容はそのまま。ENM-3 の担当には未連絡）。
