@@ -196,7 +196,7 @@ func get_state() -> StringName:
 	return _machine.get_current()
 
 
-## 正面の致命を受ける姿勢か（体幹が崩れたか、受け流された）。
+## STAGGER 状態か（体幹の崩れ・受け流された後）。正面の致命を受けられるかは shows_break_ring() を見る。
 func is_staggered() -> bool:
 	return get_state() == STAGGER
 
@@ -334,7 +334,7 @@ func _mitigate(hit: HitData) -> float:
 		cut = _data.cut_resonance
 	elif hit.damage_type == Defs.DamageType.FIRE:
 		cut = _data.cut_fire
-	var from_back := rad_to_deg(get_facing().angle_to(hit.direction)) <= BACK_ANGLE
+	var from_back := not is_in_critical() and rad_to_deg(get_facing().angle_to(hit.direction)) <= BACK_ANGLE
 	return hit.damage * (1.0 - cut) * (_data.back_mult if from_back else 1.0)
 
 
@@ -425,7 +425,7 @@ func _on_hit_received(hit: HitData, result: HitResult) -> void:
 		_counter_wait = -1.0
 		_machine.force(HURT, {"hit": hit})
 	elif _data.flinches:
-		if _data.flinch_limit < 0 or _flinch_count < _data.flinch_limit:
+		if get_state() in [DOWN, WAKE] or _data.flinch_limit < 0 or _flinch_count < _data.flinch_limit:
 			_flinch_count += 1
 			_machine.force(HURT, {"hit": hit})
 		else:
@@ -482,7 +482,7 @@ func is_flinch_capped() -> bool:
 
 ## ひるみ上限後の打ち返しを予約（または即開始）する。
 func queue_flinch_counter() -> void:
-	if get_state() == ATTACK or _counter_wait >= 0.0:
+	if get_state() == ATTACK or _counter_wait >= 0.0 or (_state != null and _state.blocks_flinch_counter()):
 		return
 	var delay := DataDB.get_enemy_tuning().flinch_counter_delay
 	if delay <= 0.0:
@@ -493,7 +493,15 @@ func queue_flinch_counter() -> void:
 
 ## ひるみ上限に達した後の打ち返し。今ある効果と音（spark と alert の声）で知らせる。
 func _start_flinch_counter() -> void:
-	if not is_alive() or get_state() == ATTACK:
+	if not is_alive() or get_state() == ATTACK or not _motor.is_grounded():
+		return
+	var target := get_target()
+	if target == null or not target.is_alive():
+		return
+	if _state != null and _state.blocks_flinch_counter():
+		return
+	if _director != null and not _director.may_start():
+		_counter_wait = maxf(_director.get_start_wait(), 0.02)
 		return
 	if _brain.flinch_counter():
 		Fx.spawn_sized(&"spark", get_lock_point(), get_facing() + Vector3.UP * 0.4, 0.9)

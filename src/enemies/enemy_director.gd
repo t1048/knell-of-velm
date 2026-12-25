@@ -68,6 +68,11 @@ func may_start() -> bool:
 	return _clock - _last_start >= _tuning.attack_gap
 
 
+## 次に誰かが技を始められるまでの残り 秒。始められるなら 0。
+func get_start_wait() -> float:
+	return maxf(_tuning.attack_gap - (_clock - _last_start), 0.0)
+
+
 func note_start() -> void:
 	_last_start = _clock
 

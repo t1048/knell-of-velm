@@ -261,33 +261,32 @@ func counter() -> bool:
 	return _enemy.start_move(_plan.id)
 
 
-## ひるみ上限に達した直後の打ち返し。間合いに合う自分の技で即座に返す（予備動作は省かない）。
+## ひるみ上限に達した直後の打ち返し。間合い・角度・待ち時間・連続上限に合う技で返す（予備動作は省かない）。
 func flinch_counter() -> bool:
-	var move := _draw_counter(get_distance())
+	var move := _draw_counter(get_distance(), get_angle())
 	if move == null:
 		return false
 	var director := _enemy.get_director()
-	if director != null and not director.request_attack(_enemy):
+	if director != null and (not director.may_start() or not director.request_attack(_enemy)):
 		return false
 	_plan = move
 	_plan_time = 0.0
 	return _enemy.start_move(_plan.id)
 
 
-func _draw_counter(distance: float) -> MoveData:
+func _draw_counter(distance: float, angle_deg: float) -> MoveData:
 	var ready: Array[MoveData] = []
-	var spare: Array[MoveData] = []
 	for id: StringName in _enemy.get_enemy_data().moves:
 		var move := DataDB.get_move(_enemy.actor_id, id)
-		if move == null or distance < move.range.x or distance > move.range.y:
+		if move == null or distance < move.range.x or distance > move.range.y or angle_deg > move.angle:
 			continue
 		if not _suits_counter(id):
 			continue
-		spare.append(move)
-		if _cooldowns.get(id, 0.0) <= 0.0 and not (id == _last and _repeats >= MAX_REPEAT and _enemy.get_enemy_data().moves.size() > 1):
-			ready.append(move)
-	if ready.is_empty():
-		ready = spare
+		if _cooldowns.get(id, 0.0) > 0.0:
+			continue
+		if id == _last and _repeats >= MAX_REPEAT and _enemy.get_enemy_data().moves.size() > 1:
+			continue
+		ready.append(move)
 	return _pick(ready)
 
 

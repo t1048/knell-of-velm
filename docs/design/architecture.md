@@ -455,7 +455,7 @@ func start_move(move_id: StringName) -> bool           # 技を 1 つ始める
 func get_enemy_data() -> EnemyData
 func get_echo_reward() -> int
 func get_state() -> StringName                         # combat.md 12 章の状態の名前（盾で防いだ反動は guard_hit）
-func is_staggered() -> bool                            # 正面の致命を受ける姿勢（崩れ・受け流された後）
+func is_staggered() -> bool                            # STAGGER 状態か（体幹の崩れ・受け流された後。正面の致命を受けられるかは shows_break_ring()）
 func kill() -> void                                    # 落下など、命中でない死
 func can_rest() -> bool                                # 休ませてよいか（気づいていない、または倒れ切った）
 func set_resting(resting: bool) -> void                # 処理を止める。呼ぶのは EnemyDirector
