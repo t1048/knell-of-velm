@@ -162,3 +162,16 @@ func _on_transitioned(from: StringName, to: StringName) -> void:
 		_set_glow(false)
 	if from in [STAGGER, CRITICAL] and to == CHASE:
 		get_brain().delay_attack(CALM)
+
+
+## 軽攻撃ではひるまず hit_light に入らないため、攻撃中・崩れ・死亡以外の被弾で鳴らす。
+func _on_hit_received(hit: HitData, result: HitResult) -> void:
+	var attacking := get_state() == ATTACK
+	super(hit, result)
+	if result.outcome == Defs.Outcome.HIT and not result.just_broken and not attacking:
+		speak("hurt")
+
+
+func take_critical(attacker: ActorBase, kind: Defs.CriticalKind, damage: float) -> void:
+	super(attacker, kind, damage)
+	speak("hurt")
