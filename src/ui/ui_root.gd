@@ -92,6 +92,11 @@ func _notification(what: int) -> void:
 		_left = false
 
 
+## 窓から離れている。離れた後に開く画面は、知らせを受け取れないので、ここで聞く。
+func is_away() -> bool:
+	return _left
+
+
 # --- 積み重ね ---
 
 func open_screen(id: StringName, params: Dictionary = {}) -> UiScreen:

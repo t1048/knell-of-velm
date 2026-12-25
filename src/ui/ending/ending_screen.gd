@@ -2,7 +2,7 @@ class_name EndingScreen
 extends UiScreen
 ## 結末の画面（docs/design/ui.md 6.13）。時計を進め、場面（EndingStage）へ時刻を渡し、結びの文と制作の表示を出す。
 ## 終わるか、決定の長押しで飛ばすと、暗くして finished を出す。保存して題へ戻すのは Game。
-## 窓を離れた時・コントローラーが外れた時・ポーズを押した時は、曲も場面もその場で止まる。
+## 窓を離れた時・コントローラーが外れた時・ポーズを押した時は、曲も場面も効果音もその場で止まる。用意の間に離れていたら、止まって始まる。
 
 signal finished
 
@@ -67,6 +67,8 @@ func open(params: Dictionary) -> void:
 	add_child(_hint)
 	ui.screen_changed.connect(func(_top: StringName) -> void: _sync_held())
 	_show()
+	_away = ui.is_away()
+	_sync_held()
 
 
 ## 外から閉じられても、待っている Game を残さない。
@@ -151,6 +153,7 @@ func _finish() -> void:
 	if not _done:
 		_done = true
 		AudioManager.set_music_paused(false)
+		AudioManager.set_world_paused(false)
 		finished.emit()
 
 
@@ -167,6 +170,7 @@ func _sync_held() -> void:
 	_hint.process_mode = Node.PROCESS_MODE_DISABLED if wanted or _leaving > 0.0 else Node.PROCESS_MODE_INHERIT
 	_stage.process_mode = Node.PROCESS_MODE_DISABLED if wanted else Node.PROCESS_MODE_INHERIT
 	AudioManager.set_music_paused(wanted)
+	AudioManager.set_world_paused(wanted)
 
 
 # --- 言葉 ---
