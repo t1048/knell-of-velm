@@ -96,7 +96,7 @@ def _path(arm, gs, cands, home, ends):
     best, back = cost[0], []
     for i in range(1, n):
         d = cands[i][:, None] - cands[i - 1][None]
-        k = best[None] + (d[..., 0] / 20)**2 + (d[..., 1] / 22)**2
+        k = best[None] + (d[..., 0] / 10)**2 + (d[..., 1] / 18)**2
         back.append(k.argmin(1))
         best = k.min(1) + cost[i]
     j = [int(best.argmin())]

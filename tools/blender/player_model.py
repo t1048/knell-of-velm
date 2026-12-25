@@ -257,7 +257,7 @@ def limbs(rig):
     return left + right + [mirror(B.pauldron(rig, "brass", 1.04, n=2, flare=.012, lift=.008))]
 
 
-GRIP = 36.0         # 右手の柄の傾き (度)。大きいほど、刃が前腕の延長に近くても手首が折れない (characters.md)
+GRIP = 36.0         # 右手の柄の傾き (度)。大きいほど、刃が前腕の延長に近くても手首が折れない (animation.md 14.1)
 
 
 def home():

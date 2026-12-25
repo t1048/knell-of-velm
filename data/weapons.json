@@ -26,7 +26,7 @@
       "grip": [15, 0],
       "grips": {
         "dodge_f": [15, 0.5], "dodge_l": [15, 0.5], "dodge_r": [15, 0.5], "weapon_swap": [30, 0.7],
-        "crit_front": [0, 0.65], "crit_back": [0, 0.65], "at_ease": [103, 0.55], "knockdown": [4, -0.05]
+        "crit_front": [0, 0.65], "crit_back": [0, 0.65], "at_ease": [103, 0.55], "knockdown": [4, -0.05], "kneel_loop": [26, 0]
       },
       "light": ["spear_light_1", "spear_light_2"],
       "heavy": "spear_heavy", "run": "spear_run", "dodge": "spear_dodge"
