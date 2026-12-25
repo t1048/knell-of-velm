@@ -74,11 +74,15 @@ func _build(path: String) -> bool:
 		looks.name = "Looks"
 		_add(geometry, node, looks)
 		for mesh_name: String in room.places:
-			var batch := _make_batch(plan, room, mesh_name)
-			_add(geometry, looks, batch)
-			batches += 1
-			triangles += int(plan.parts[batch.get_meta(&"id")]["triangles"][mesh_name]) * (batch.places.size() / PartBatch.STRIDE)
-			batch.remove_meta(&"id")
+			var split := _split_places(room, room.places[mesh_name])
+			for index: int in split.size():
+				var batch := _make_batch(plan, room, mesh_name, split[index])
+				if index > 0:
+					batch.name = "%s_part%d" % [mesh_name, index]
+				_add(geometry, looks, batch)
+				batches += 1
+				triangles += int(plan.parts[batch.get_meta(&"id")]["triangles"][mesh_name]) * (batch.places.size() / PartBatch.STRIDE)
+				batch.remove_meta(&"id")
 		_add(geometry, looks, _make_occluder(room))
 		if not room.soffits.is_empty():
 			_add(geometry, looks, _make_soffits(plan, room))
@@ -138,13 +142,31 @@ func _add(owner_node: Node, parent: Node, child: Node) -> void:
 	child.owner = owner_node
 
 
-func _make_batch(plan: Plan, room: Plan.Room, mesh_name: String) -> PartBatch:
+## 部品の並びを、表の cells のます目ごとに分ける。束は丸ごと描くか描かないかなので、広い部屋では、
+## カメラの後ろと、灯の届かない所の分まで数えられる。分けると、描く回数は増え、三角形は減る。
+func _split_places(room: Plan.Room, places: PackedFloat32Array) -> Array[PackedFloat32Array]:
+	if room.cells <= 0.0:
+		return [places]
+	var cells: Dictionary[Vector2i, PackedFloat32Array] = {}
+	for first: int in range(0, places.size(), PartBatch.STRIDE):
+		var spot := Vector2(places[first + 3] - room.box.position.x, places[first + 11] - room.box.position.z)
+		var last := (Vector2(room.box.size.x, room.box.size.z) / room.cells).ceil() - Vector2.ONE
+		var cell := Vector2i((spot / room.cells).floor().clamp(Vector2.ZERO, last))
+		if not cells.has(cell):
+			cells[cell] = PackedFloat32Array()
+		cells[cell].append_array(places.slice(first, first + PartBatch.STRIDE))
+	var split: Array[PackedFloat32Array] = []
+	split.assign(cells.values())
+	return split
+
+
+func _make_batch(plan: Plan, room: Plan.Room, mesh_name: String, places: PackedFloat32Array) -> PartBatch:
 	var part := room.part_of[mesh_name]
 	var batch := PartBatch.new()
 	batch.name = mesh_name
 	batch.part = load(plan.parts[part]["scene"]) as PackedScene
 	batch.mesh_name = mesh_name
-	batch.places = room.places[mesh_name]
+	batch.places = places
 	batch.set_meta(&"id", part)
 	var mesh := PartBatch.find_mesh(batch.part, mesh_name)
 	if plan.kit != "" and mesh.get_surface_count() == 1 and mesh.surface_get_material(0).resource_path == KIT:

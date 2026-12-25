@@ -79,6 +79,7 @@
       "z": [2, 22],
       "y": -9,
       "height": 6,
+      "cells": 10,
       "ceiling": "vault_4",
       "walls": {"w": "none"},
       "openings": [["e", 15, "arch_4"], ["n", -12, "arch_2"]],

@@ -15,6 +15,7 @@ const BACK_ANGLE := 130.0
 ## 離れた敵の描き方。カメラからの距離 m の [x より近いと戻す, y より遠いと変える]。間を空けて、境目で切り替わり続けない。
 const SHADOW_RANGE := Vector2(16.0, 18.0)  ## 影を落とす範囲
 const DETAIL_RANGE := Vector2(9.0, 10.5)  ## 細かい形で描く範囲
+const COARSE_SHADOW := preload("res://src/fx/coarse_shadow.gd")
 const FAR_DETAIL := 0.35  ## 離れたとき、粗い形へ早く替える割合（lod_bias）
 
 ## 着せ方の候補。1 つが 1 通りで、付ける部品のメッシュ名を「,」で並べる。どの候補にも無いメッシュは体とみなし、いつも見せる。
@@ -28,7 +29,8 @@ var _clips: Dictionary = {}
 var _pace: float = 1.0
 var _phase: float = 0.0
 var _running: bool = false
-var _meshes: Array[MeshInstance3D] = []  ## 影を落とす体と部品。初めて離れたときに集める
+var _meshes: Array[MeshInstance3D] = []  ## 影を落とす体と部品。初めて距離を聞いたときに集める
+var _shades: Array[MeshInstance3D] = []  ## その影だけを落とす、粗い写し
 var _casts: bool = true
 var _fine: bool = true
 
@@ -95,19 +97,24 @@ func show_gait() -> void:
 func set_distance(distance: float) -> void:
 	var casts := distance < (SHADOW_RANGE.y if _casts else SHADOW_RANGE.x)
 	var fine := distance < (DETAIL_RANGE.y if _fine else DETAIL_RANGE.x)
-	if casts == _casts and fine == _fine:
-		return
-	if _meshes.is_empty():
+	if _meshes.is_empty():  # 灯や目地の部品が、材質と層を決め終えている
 		for node: Node in _anim.find_children("*", "MeshInstance3D", true, false):
 			if (node as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 				_meshes.append(node as MeshInstance3D)
+		_shades = COARSE_SHADOW.split(_anim)
+	if casts == _casts and fine == _fine:
+		return
 	_casts = casts
 	_fine = fine
 	for mesh: MeshInstance3D in _meshes:
 		if is_instance_valid(mesh):
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts \
-					else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if mesh.skin == null:
+				mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if casts \
+						else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mesh.lod_bias = 1.0 if fine else FAR_DETAIL
+	for shade: MeshInstance3D in _shades:
+		if is_instance_valid(shade):
+			shade.visible = casts
 
 
 ## 使わない部品は、隠すより消すほうが軽い。

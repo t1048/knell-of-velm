@@ -70,6 +70,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | `nav` | `false` で敵が入れない部屋（灯鐘の部屋） | `true` |
 | `salt`・`wet` | 部屋の全部の部品の塩・濡れ（0〜1） | 位置から決まる |
 | `squash` | 壁と天井だけを縦に縮める割合。上を別の床が通る所 | 1 |
+| `cells` | 部品の束を分けるます目 m。束は丸ごと描くか描かないかなので、灯の影が落ちる広い部屋では、届かない所の分まで三角形に数えられる。分けると描く回数が増えるので、三角形が上限を超える部屋だけに書く（手本 `c_crypt` の `c`） | 部屋で 1 つ |
 | `side` | 境の通路だけ。`"a"` か `"b"`。書かない部屋が中央 | — |
 
 `parts` の `{…}`: `variant`（形違い 0〜）、`tall`（縦だけ伸ばす）、`wide`（横だけ伸ばす）、`scale`、`tilt`（X 軸の傾き 度）、`salt`・`wet`・`light`、`repeat` `[dx, dz, 個数]`、`ground`（true で、高さを地面から測る）、`solid`（false で当たりなし、`"far"` で「カメラと体は止めるが、敵の歩く範囲には入れない」）。棺・書見台・塩の柱には、同じ所に重ねる物も書ける: `lid`（棺のふた `closed`・`shifted`・`open`。`open` は立てかけたふたの当たりも付く）・`lid_kind`（ふたの形 0・1。書かなければ身と同じ）・`fill`（中身 `salt`・`wrap`・`left`。形違い 1 の身は `salt` だけ）・`add`（同じ部品のメッシュの名前の並び。`["lectern_book"]`、天井 9 m への継ぎ `["salt_pillar_hang"]`）。`lines`・`scatter` でも使え、`scale`・`y`・`tilt` は `[最小, 最大]`、`turn` は向きのばらつき ±度。向きと大きさは位置から決まり、組み直しても変わらない。
@@ -154,7 +155,7 @@ python "$skill/scripts/godot_lock.py" 600 $env:GODOT_BIN --path $proj --position
 | 月だまり | `MoonPool`（影なしの `SpotLight3D`）。眠る灯鐘へ、月の向きから当てる |
 | 水の足あと | `WaterFeet`（`Fx` の子）が全員に付く。材質が `water` の床か、当たりの meta `water_y` より低い床で、輪としぶきが出る |
 
-**画質**（`LevelQuality`。設定 `video/quality` が変わると、その場で効く）: 区域のシーンには「中」の値を書く。低 = 月の影 1024 px・0.65 倍の距離、灯の影・グロー・寝かせた霧なし。高 = 月の影 4096 px・2 分割・1.6 倍の距離、くぼみの陰（SSAO）あり。描画の細かさ `video/render_scale` は、ここでは変えない。
+**画質**（`LevelQuality`。設定 `video/quality` が変わると、その場で効く）: 区域のシーンには「中」の値を書く。低 = 月の影 1024 px（距離は「中」と同じ。短くすると、広い部屋の奥の壁に月の光が抜ける）、灯の影・グロー・寝かせた霧なし。高 = 月の影 4096 px・2 分割・1.6 倍の距離、くぼみの陰（SSAO）あり。描画の細かさ `video/render_scale` は、ここでは変えない。
 
 **明るさの測り方**: 遊びのカメラで主人公の後ろから撮り、外套・床・敵・壁の枠の平均の色を比べる（`docs/screenshots/wld7/scripts/` の `view.gd` と `tab.py`。合格の値は art.md 2 章）。
 

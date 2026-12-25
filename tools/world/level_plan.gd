@@ -11,7 +11,7 @@ const Extra := preload("res://tools/world/level_extra.gd")
 const OPENINGS: Dictionary[String, Vector2] = {"arch_2": Vector2(4, 3), "arch_4": Vector2(6, 6)}  ## 口のある壁の幅と高さ
 ## 辺の名前: [壁の表が部屋の内を向く角度]
 const SIDES: Dictionary[String, float] = {"n": 0.0, "s": 180.0, "w": 90.0, "e": -90.0}
-const ROOM_KEYS: Array[String] = ["x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "ceiling_light", "walls",
+const ROOM_KEYS: Array[String] = ["cells", "x", "z", "y", "height", "floor", "holes", "surface", "ceiling", "ceiling_at", "ceiling_light", "walls",
 	"openings", "parts", "lines", "scatter", "blocks", "sees", "nav", "side", "salt", "wet", "squash",
 	"houses", "roofs", "slabs", "canals", "water", "rings", "ceiling_holes", "closed", "inlays", "blind"]
 const OPTION_KEYS: Array[String] = ["variant", "tall", "wide", "scale", "salt", "wet", "light", "repeat", "tilt", "solid", "ground"]
@@ -25,6 +25,7 @@ class Room:
 	var sees: PackedStringArray = []
 	var blind: PackedStringArray = []  ## 箱は接しているが、壁や床に隔てられて見えない部屋
 	var side: StringName
+	var cells: float = 0.0  ## 部品の束を分けるます目の大きさ m。0 なら、部屋で 1 つ
 	var nav: bool = true
 	var places: Dictionary[String, PackedFloat32Array] = {}  ## メッシュの名前 → PartBatch.places
 	var part_of: Dictionary[String, String] = {}  ## メッシュの名前 → 部品の ID
@@ -107,6 +108,7 @@ func _read_room(id: String, row: Dictionary) -> void:
 	room.blind = PackedStringArray(row.get("blind", []) as Array)
 	room.side = StringName(str(row.get("side", "")))
 	room.nav = row.get("nav", true)
+	room.cells = row.get("cells", 0.0)
 	rooms.append(room)
 	var look := {"salt": row.get("salt", null), "wet": row.get("wet", null)}
 	var surface: String = row.get("surface", "stone")

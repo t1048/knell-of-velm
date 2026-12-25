@@ -12,6 +12,7 @@ const AURA_TINT := Color(0.373, 0.722, 1.0)  ## 清鐘の光の色。響きの�
 const FLUSH_TIME := 1.1  ## 1 度だけの光が消えるまで 秒
 const WARM_FRAMES := 3  ## 現れてすぐ、暗転の間に薄い描き方を 1 度使っておくフレームの数。初めて薄くなる瞬間に、描き方の用意で止まらない
 const WARM_CLEAR := 0.004  ## その間の透け具合。目には見えない
+const COARSE_SHADOW := preload("res://src/fx/coarse_shadow.gd")
 const LIGHT_LAYER := 0b10  ## 主人公だけを照らす光 HeroLight が当たる、見た目の層 2（art.md 2 章）
 const RATE_MIN := 0.35  ## 走り出しで足が止まって見えないようにする、再生の速さの下限
 const RATE_MAX := 1.3
@@ -277,6 +278,7 @@ func _show_aura() -> void:
 
 ## 見た目の部品を集め直す。付け替えるたびに呼ぶ。ふだんの層に加えて HeroLight の層にも載せ、透け具合をそろえる。
 func _collect_parts() -> void:
+	COARSE_SHADOW.split(_anim, true)
 	_parts.assign(_anim.find_children("*", "GeometryInstance3D", true, false))
 	for part: GeometryInstance3D in _parts:
 		if part is MeshInstance3D:
