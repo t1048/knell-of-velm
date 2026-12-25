@@ -435,8 +435,9 @@
 | END-1a | 結末を流す仕組みと「弔鐘」・制作の表示 | A | src/ui/ending/、src/world/ending/ | UI-3、AUD-8、WLD-14 | G | 済 |
 | END-1b | 結末「沈黙」と、結末を選ぶ物 | A | src/ui/ending/、src/world/objects/final_choice* | END-1a、WLD-15b | G | 済 |
 | REV-4 | M4 の審査 | 審 | （所見だけ） | END-1b、WLD-16 | 文 | 済 |
-| GATE-3a | 区切り 3 の確認だけ 前半: 大鐘楼・沈王・墓所の難しさ・引っかかり | 審 | docs/test-report.md | WLD-15b、WLD-16、OPT-1a | G | 進行中 |
+| GATE-3a | 区切り 3 の確認だけ 前半: 大鐘楼・沈王・墓所の難しさ・引っかかり | 審 | docs/test-report.md | WLD-15b、WLD-16、OPT-1a | G | 済 |
 | GATE-3b | 同 後半: 結末 2 種・始めから終わりまでの通し・保存 | 審 | docs/test-report.md | END-1b | G | 進行中 |
+| FIX-4a | 墓所の鐘室で倒れると復帰でゲームごと落ちる（BUG-009）のを先に直す | A | src/world/level_load*.gd と原因の場所 | GATE-3a | G | 進行中 |
 | FIX-4 | GATE-3a・3b と REV-4 の所見をまとめて直す | A | 所見の場所 | GATE-3a、GATE-3b、REV-4 | G | 未 |
 | PLAY-4 | **ディレクターのプレイ 4**: 大鐘楼から結末 2 種 | 遊 | — | REV-4 | 人 | 未 |
 
