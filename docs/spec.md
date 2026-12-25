@@ -428,7 +428,7 @@
 | KIT-5 | 区域 D の背景部品（大鐘・歯車・玉座・階段） | B | tools/blender/world/、assets/world/d_tower/ | KIT-4 | B | 済 |
 | WLD-14 | 区域 D の地形・衝突・ナビ・近道 | A | src/world/levels/d_tower/ | WLD-11、KIT-5 | G | 済 |
 | WLD-15a | 区域 D の配置: 敵・拾い物・巡礼・音 | A | src/world/levels/d_tower/ | WLD-14、WLD-12 | G | 済 |
-| WLD-15b | 区域 D の沈王の戦いの場（霧・大鐘・印） | A | src/world/levels/d_tower/ | WLD-15a、BOS-5 | G | 進行中 |
+| WLD-15b | 区域 D の沈王の戦いの場（霧・大鐘・印） | A | src/world/levels/d_tower/ | WLD-15a、BOS-5 | G | 済 |
 | WLD-16 | 区域 D の光・霧 | B | src/world/levels/d_tower/ | WLD-15a | G | 済 |
 | AUD-7 | 曲「大鐘楼」「沈王」（2 段階の重なり） | B | tools/audio/、assets/audio/music/ | AUD-6 | 音 | 済 |
 | AUD-8 | 曲「結末」と大鐘の完全な 4 音 | B | tools/audio/、assets/audio/ | AUD-7 | 音 | 済 |
@@ -443,7 +443,7 @@
 
 | ID | 目的 | 区分 | 持ち分 | 依存 | 線 | 状態 |
 |---|---|---|---|---|---|---|
-| KIT-6 | 遠景の塔・街・岸に石の表情を付ける（ディレクターの指摘 2026-12-25） | B | tools/blender/world/、assets/world/common/、assets/world/shared/ | WLD-16 | B | 未 |
+| KIT-6 | 遠景の塔・街・岸に石の表情を付ける（ディレクターの指摘 2026-12-25） | B | tools/blender/world/、assets/world/common/、assets/world/shared/ | WLD-16 | B | 進行中 |
 | OPT-1a | 灯した灯鐘の重さ・岸の組み直し・区域の境の引っかかり | A | src/world/、src/world/levels/a_shore/、src/fx/ | WLD-16、GATE-2b | G | 進行中 |
 | OPT-1b | 画質 3 段階と、11 章の予算（三角形・描画回数・光・画像）の点検と削減 | A | src/world/levels/、assets/ | OPT-1a、PLAY-4 | G | 未 |
 | POL-1 | 仮の素材・`STUB`・未使用の ID・文言の抜けの一掃 | A | （見つけた部品） | PLAY-4 | G | 未 |
