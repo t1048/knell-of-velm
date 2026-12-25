@@ -10,3 +10,4 @@ shader_parameter/energy = 1.15
 shader_parameter/period = 3.1
 shader_parameter/depth = 0.12
 shader_parameter/far_grow = 0.5
+metadata/flat_ok = "響き溜まりと拾い物の青白い光。波紋と筋を計算で描く"

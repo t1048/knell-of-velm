@@ -6,4 +6,4 @@
 [resource]
 resource_name = "kit_glow"
 shader = ExtResource("1")
-
+metadata/flat_ok = "火と灯。光そのもので、面の模様は無い"
