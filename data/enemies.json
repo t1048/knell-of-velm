@@ -9,7 +9,8 @@
     "acceleration": 9.0, "deceleration": 14.0, "push_light": [0.25, 0.14], "push_heavy": [0.6, 0.25], "critical_down": 1.0,
     "pace_spread": 0.1, "voice_interval": [6.0, 12.0], "rest_range": [27.0, 32.0],
     "flinch_reset": 2.0, "flinch_counter_delay": 0.0,
-    "hit_twitch_angle": 12.0, "hit_twitch_times": [0.05, 0.18]
+    "hit_twitch_angle": 12.0, "hit_twitch_times": [0.05, 0.18],
+    "counter_alone": false, "counter_alone_range": 10.0
   },
   "enemies": {
     "risen_folk": {

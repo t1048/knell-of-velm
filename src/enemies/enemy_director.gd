@@ -73,6 +73,18 @@ func get_start_wait() -> float:
 	return maxf(_tuning.attack_gap - (_clock - _last_start), 0.0)
 
 
+## asker のほかに、同じ target を狙って生きている敵（鐘割りを含み、ボスは除く）が target から reach 以内にいるか。
+func has_ally_near(asker: EnemyBase, target: ActorBase, reach: float) -> bool:
+	if target == null:
+		return false
+	for other: EnemyBase in _enemies:
+		if other == asker or other is BossBase or not is_instance_valid(other) or not other.is_aggro():
+			continue
+		if other.get_target() == target and other.global_position.distance_to(target.global_position) <= reach:
+			return true
+	return false
+
+
 func note_start() -> void:
 	_last_start = _clock
 

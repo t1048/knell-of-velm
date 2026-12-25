@@ -502,6 +502,8 @@ DataDB: まだ無いファイル 16: data/items.json、…
 | `flinch_counter_delay` | 数 | ひるみ上限に達してから打ち返しを始めるまでの間 秒（初期値 0.0） |
 | `hit_twitch_angle` | 数 | ひるまない軽い攻撃を受けたとき、上体（胸と頭）が当たった向きへ傾く合計角度 度（初期値 12.0、鐘割りは半分） |
 | `hit_twitch_times` | [a, b] | 上体の揺れの [行き 秒, 戻り 秒]（初期値 [0.05, 0.18]） |
+| `counter_alone` | 真偽 | true の時、同じ相手を狙うほかの敵（ボスを除く）が `counter_alone_range` 以内にいればひるみ上限・打ち返しを切にする（既定 false） |
+| `counter_alone_range` | 数 | `counter_alone` が true の時、ほかの敵を数える距離（相手から m。初期値 10.0） |
 | `critical_down` | 数 | 致命に耐えた敵が、倒れてから起き始めるまでの秒 |
 | `pace_spread` | 数 | 個体ごとの速さの違い。0.1 = ±10% |
 | `voice_interval` | [a, b] | 気づいていない敵の気配の音の間隔 秒 |

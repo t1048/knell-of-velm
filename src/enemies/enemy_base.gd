@@ -425,7 +425,10 @@ func _on_hit_received(hit: HitData, result: HitResult) -> void:
 		_counter_wait = -1.0
 		_machine.force(HURT, {"hit": hit})
 	elif _data.flinches:
-		if get_state() in [DOWN, WAKE] or _data.flinch_limit < 0 or _flinch_count < _data.flinch_limit:
+		if not is_flinch_limited():
+			_counter_wait = -1.0
+			_machine.force(HURT, {"hit": hit})
+		elif get_state() in [DOWN, WAKE] or _flinch_count < _data.flinch_limit:
 			_flinch_count += 1
 			_machine.force(HURT, {"hit": hit})
 		else:
@@ -475,13 +478,26 @@ func _tick_flinch(delta: float) -> void:
 			_start_flinch_counter()
 
 
+## 今、軽い攻撃のひるみ上限と打ち返しが効くか。counter_alone が true かつ複数戦の時は false（上限なし）。
+func is_flinch_limited() -> bool:
+	if _data.flinch_limit < 0:
+		return false
+	var tuning := DataDB.get_enemy_tuning()
+	if tuning.counter_alone and _director != null and _director.has_ally_near(self, get_target(), tuning.counter_alone_range):
+		return false
+	return true
+
+
 ## 軽い攻撃で続けてひるめる上限に達しているか。
 func is_flinch_capped() -> bool:
-	return _data.flinch_limit >= 0 and _flinch_count >= _data.flinch_limit
+	return is_flinch_limited() and _flinch_count >= _data.flinch_limit
 
 
 ## ひるみ上限後の打ち返しを予約（または即開始）する。
 func queue_flinch_counter() -> void:
+	if not is_flinch_limited():
+		_counter_wait = -1.0
+		return
 	if get_state() == ATTACK or _counter_wait >= 0.0 or (_state != null and _state.blocks_flinch_counter()):
 		return
 	var delay := DataDB.get_enemy_tuning().flinch_counter_delay
@@ -493,6 +509,9 @@ func queue_flinch_counter() -> void:
 
 ## ひるみ上限に達した後の打ち返し。今ある効果と音（spark と alert の声）で知らせる。
 func _start_flinch_counter() -> void:
+	if not is_flinch_limited():
+		_counter_wait = -1.0
+		return
 	if not is_alive() or get_state() == ATTACK or not _motor.is_grounded():
 		return
 	var target := get_target()
