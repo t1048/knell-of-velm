@@ -453,11 +453,12 @@
 | POL-1a | 仮の素材・`STUB`・未使用の ID・文言の抜けの片付け | A | （見つけた部品） | KIT-6 | G | 済 |
 | POL-1b | 残りの磨き: ガルム撃破のカメラの跳び、倒れた時の武器の沈み、足りない環境音（寝所の海・外壁の風） | A | （見つけた部品） | FIX-4 | G | 済 |
 | POL-1c | 主人公が倒れた時の武器の沈みと、カメラの変更（POL-1b）がふだんの移動を悪くしていないかの確認 | A | assets/characters/player/、src/camera/camera_glide.gd | POL-1b | G | 済 |
-| POL-2a | 感想を待たずに直せる納品前の小さな残り 6 件と、遊び方の同梱 | A | src/autoload/、src/ui/、src/camera/、src/world/objects/、tools/release/ | OPT-1b、POL-1c | G | 進行中 |
+| POL-2a | 感想を待たずに直せる納品前の小さな残り 6 件と、遊び方の同梱 | A | src/autoload/、src/ui/、src/camera/、src/world/objects/、tools/release/ | OPT-1b、POL-1c | G | 済 |
 | POL-2 | プレイ 1〜4 の感想で残した調整（数値だけ。1 回分） | A | data/、docs/design/combat.md | OPT-1b、POL-1b | G | 未 |
 | REL-1b | exe のアイコン（自作）・版の番号・Godot の許諾の文 | A | assets/ui/icon/、export_presets.cfg、project.godot の icon、tools/release/ | REL-1 | B | 済 |
+| REL-2a | 納品候補の exe の書き出しと、単体での確認（感想を待つ間に先に行う） | A | build/ | POL-2a、REL-1 | G | 進行中 |
 | REL-2 | exe の書き出しと、単体での起動の確認 | A | export_presets.cfg、build/ | POL-2、REL-1 | G | 未 |
-| REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | REL-2 | 文 | 未 |
+| REV-5 | 納品前の統合の審査 | 審 | （所見だけ） | POL-2a | 文 | 進行中 |
 | DOC-6a | 遊び方と README の下書き | C | docs/play-guide.md、README.md | REL-1 | 文 | 済 |
 | DOC-6 | README・spec・test-report・遊び方を最新にする | C | README.md、docs/ | REV-5 | 文 | 未 |
 | PLAY-5 | **ディレクターの最終の通し**: exe で最初から最後まで | 遊 | — | DOC-6 | 人 | 未 |
