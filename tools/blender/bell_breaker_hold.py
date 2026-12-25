@@ -4,15 +4,18 @@
   planted  床に着いた槌の 1 点を動かさずに、柄だけを傾ける。右手の位置と柄の向きのキーを、細かく作って返す
   swing    kov/polearm.py の strike に、待機の手 (床に立てた槌) との行き来と、槌の頭の向き (打つ面) を足したもの
   quake    背の鐘を、体と別に揺らす (歩くたびの遅れ、打たれた後の震え)
+  knock    背の鐘の 1 点を槌の頭で打つときの、右手の位置・槌の向き・打つ面を、その瞬間の体の姿勢から逆算する
 """
 import hashlib
 import os
 
 import numpy as np
 from kov import pose
-from kov.mathx import body_rot, norm, pchip, rot, smoothstep
+from kov.anim import Clip
+from kov.clips import keyed
+from kov.mathx import body_rot, norm, pchip, rot, smoothstep, UP
 from kov.polearm import CACHE, _axis, _choose, angles, ray, side, strike  # noqa: F401
-from bell_breaker_model import MAUL_BUTT, MAUL_C, MAUL_TIP
+from bell_breaker_model import BELL, BELL_AT, BELL_LAG, MAUL_BUTT, MAUL_C, MAUL_FACE, MAUL_TIP
 
 GRIP2 = -.40                                    # 両手で振るとき、左手が握る所 (右手の握りから。負 = 石突きの側)
 FOOT = np.array([-.55, -.82, .035])             # 槌の頭の底の中心 (体の中心から)。柄が傾くので、角が床に着く分だけ浮かせる
@@ -52,7 +55,9 @@ def norm_rows(v):
 def swing(m, name, L, body, path, face=None, hands=None, right=(), left=(), **kw):
     """path: 太刀筋 [(秒, 方位, 仰角), ...]。先頭と末尾に待機の向きが無ければ足す。
     right: 右手を世界の位置へ留める [(秒, 効き 0..1, 位置), ...]。left: 左手も同じ (柄に付ける間は、効きでなく body の poleL)。
-    face: 打つ面 [(秒, side の turn, 効き 0..1), ...]。効き 0 の間は、待機の向き (HOME_FACE) のまま。"""
+    face: 打つ面 [(秒, side の turn, 効き 0..1), ...]。効き 0 の間は、待機の向き (HOME_FACE) のまま。
+    arm (kw): 右腕を自動で選ばず、キーで決める [(秒, 肘の向き (胸から見て), 手を柄のまわりに回す角度), ...]。下を向いた武器を頭の上まで上げて打つ技は、
+    自動で選ぶとひねりが 180 度をまたぐ。肘を内側から下へ抜いて返すと、またがない。"""
     path = [tuple(k) for k in path]
     if path[0][0] > 0:
         path.insert(0, (0, *HOME))
@@ -60,9 +65,17 @@ def swing(m, name, L, body, path, face=None, hands=None, right=(), left=(), **kw
         path.append((L, *HOME))
     kw.pop("home", None)
     reach = {S: ([(t, w) for t, w, _ in ks], [(t, p) for t, _, p in ks]) for S, ks in (("R", right), ("L", left)) if len(ks)}
+    arm = kw.pop("arm", None)
     clip = strike(m, name, L, body, path, None, hands, reach=reach, ends=(False, False), wrists="", **kw)
-    for S in "RL":
+    if arm:
+        clip.ch["elbowR"], clip.ch["turnR"] = [(t, norm(p)) for t, p, _ in arm], [(t, (a,)) for t, _, a in arm]
+    for S in "L" if arm else "RL":
+        rest = clip.sample([0.0])["elbow" + S][0]
         wrists(m, clip, S)
+        if arm:                                     # 端の 0.15 秒は待機の腕へ寄せる (次の動きとの行き来で跳ばない)
+            near = lambda t: float(smoothstep(0, .15, min(t, L - t)))
+            clip.ch["elbow" + S] = [(t, norm(rest * (1 - near(t)) + p * near(t))) for t, p in clip.ch["elbow" + S]]
+            clip.ch["turn" + S] = [(t, np.asarray(a) * near(t)) for t, a in clip.ch["turn" + S]]
     clip.after = forearms
     aim_face(m, clip, face or [(0, 0, 0), (L, 0, 0)])
     return clip
@@ -227,3 +240,34 @@ def quake(clip, fn):
 def shock(t0, size, hz=4.2, fade=.28):
     """t0 秒に打たれて、震えながら収まる揺れ。"""
     return lambda t: np.where(t > t0, size * np.exp(-np.maximum(t - t0, 0) / fade) * np.sin(2 * np.pi * hz * (t - t0)), 0.0)
+
+
+def knock(m, L, body, at, spot, spin, sink=.0, back=0.0):
+    """at 秒に、槌の頭の打つ面を、背の鐘の spot (口のまわりの角度, 高さ 0..1) へまっすぐ当てる。
+    spin: 柄を、面の向きのまわりのどこから出すか (度)。sink: 面を鐘へ沈める深さ (m)。back: 当たる形から、手を留めたまま槌を引き戻す角度 (度。当たる直前のコマで、鐘を突き抜けずに近づける)。body: strike へ渡す体の指示 (hips・hips_rot・spine)。
+    返り値 (handR のキーの値 (水平の胸の座標), 方位, 仰角, 打つ面の turn)。鐘が体から遅れる分 (anim.ride) も数える。"""
+    n = int(round(at * 30)) + 1
+    c = Clip("knock", L, keyed(m.stance, L, {k: body[k] for k in ("hips", "hips_rot", "spine")})).sample(np.arange(n) / 30)
+    gs = [m.solver.solve({k: v[i] for k, v in c.items()}, "torso") for i in range(n)]
+    lag, most = BELL_LAG
+    S = gs[0]["UpperChest"][0]
+    for g in gs:
+        D = g["UpperChest"][0]
+        S = pose.blend_rot(S, D, 1 - np.exp(-1 / (30 * lag)))
+        far = np.degrees(np.arccos(np.clip((np.trace(S.T @ D) - 1) / 2, -1, 1)))
+        S = pose.blend_rot(S, D, 1 - most / far) if far > most else S
+    D, pc = gs[-1]["UpperChest"]
+    up = m.rig["UpperChest"].head
+    p0 = BELL.at(*spot, 0.0)
+    p = pc + D @ (BELL_AT - up) + S @ (p0 - BELL_AT)
+    z = -(S @ norm(BELL.at(*spot, .1) - p0))                    # 打つ向き
+    u = norm(np.cross(-z, UP))
+    b = np.cos(np.radians(spin)) * u + np.sin(np.radians(spin)) * np.cross(-z, u)
+    hand = p - z * (MAUL_FACE - sink) - b * MAUL_C
+    chest, yaw = pc + D @ (m.solver.chest0 - up), rot(UP, np.radians(c["hips_rot"][-1, 1] + c["spine"][-1, 1]))
+    q = np.radians(back)
+    b, z = b * np.cos(q) - z * np.sin(q), z * np.cos(q) + b * np.sin(q)
+    az, el = angles(b)
+    e0, e90 = side(np.array(az), np.array(el), np.array(0.)), side(np.array(az), np.array(el), np.array(90.))
+    turn = float(np.degrees(np.arctan2(z @ e90, z @ e0)))
+    return yaw.T @ (hand - chest), az - 360 * (az > 0), el, (turn + 90) % 180 - 90

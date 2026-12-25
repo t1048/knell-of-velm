@@ -21,6 +21,7 @@ BUILD = Build(thigh=.56, shin=.54, ankle=.13, foot=.205, toe=.130, hip_w=.170, p
               shoulder_w=.45, arm=.50, forearm=.47, hand=.165)
 MAUL_TIP, MAUL_BUTT = 1.43, -.53      # 右手の握りから、槌の頭の底と石突きまで (m)
 MAUL_C = 1.250                        # 槌の頭の中心
+MAUL_FACE = .39                       # 槌の頭の中心から、打つ面まで
 HELD = [("WeaponR", "槌の頭", [(x, MAUL_C + y, z) for x in (-.13, .13) for y in (-.14, .16) for z in (-.38, .38)]), ("WeaponR", "石突き", [(0, MAUL_BUTT, 0)])]      # check_clips.py が床への刺さりを見る点
 
 
@@ -227,9 +228,12 @@ def face(P, mat, toward, name):
     return p
 
 
+BELL_AT, BELL_LAG = BELL_O + BELL_A * BELL_H * .55, (.12, 4.0)       # 鐘の骨の位置 (回る中心) と、体からの遅れ (秒, 最大の度)
+
+
 def bell(rig):
     top = BELL_O + BELL_A * BELL_H
-    rig.add_rider("Bell", "UpperChest", BELL_O + BELL_A * BELL_H * .55, top, z=ortho(FRONT, BELL_A), lag=.12, most=4.0)
+    rig.add_rider("Bell", "UpperChest", BELL_AT, top, z=ortho(FRONT, BELL_A), lag=BELL_LAG[0], most=BELL_LAG[1])
     rad = lambda h: pchip(BELL.t, BELL.k[:, 1:2], np.atleast_1d(h))[:, 0]
     deg = lambda w, h: np.degrees(w / np.maximum(rad(h), .05))
     hs = np.concatenate([CRACK_H, [.985, 1.0]])
