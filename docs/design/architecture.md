@@ -123,6 +123,7 @@ func rest_at(bell_id: StringName) -> void    # RestBell が、鳴った瞬間に
 func finish_rest() -> void                  # 立たせて操作を戻す。画面 rest は閉じるだけでよく、呼ばなくてよい
 func travel_to(bell_id: StringName) -> void # 打ったことのある灯鐘だけ。開いている画面は、暗くなってから Game が閉じる。着いた灯鐘が RestBell.greet で迎える
 func go_to(region_id: StringName, spot_id: StringName) -> void   # 暗転 → 区域を開く → 灯鐘か印の所に立つ → 明転。移動・復帰・続きから・はじめると同じ道。澄み水は満ち、着いたら保存する。await できる
+func prepare_ending(ending_id: StringName) -> void # 場面を裏で読み始める。確認の板を開く時に呼ぶ
 func play_ending(ending_id: StringName) -> void   # &"knell"（弔鐘）か &"silence"（沈黙）。PLAYING か SCRIPTED の間だけ。暗転 → 区域を片付ける → 結末 → 保存 → 題
 func quit_game() -> void
 ```

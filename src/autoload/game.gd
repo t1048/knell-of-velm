@@ -183,12 +183,26 @@ func travel_to(bell_id: StringName) -> void:
 		await _enter(ProgressData.find_region(bell_id), bell_id, TRAVEL_FADE, true)
 
 
+## 結末の場面を裏で読み始める。選ぶ物が、確認の板を開く時に呼ぶ（初めての起動では読むのに数秒掛かり、その間は暗いままになる）。
+## やめても、区域を離れるまで持っている。呼ばなくても play_ending は動く。
+func prepare_ending(ending_id: StringName) -> void:
+	var data := DataDB.get_ending(ending_id)
+	if data == null or _mode not in [Mode.PLAYING, Mode.SCRIPTED]:
+		return
+	if not is_instance_valid(_ending):
+		_ending = EndingStage.new()
+		_get_part(^"World/Levels").add_child(_ending)
+	_ending.request(data)
+
+
 ## &"knell"（弔鐘）か &"silence"（沈黙）。暗くして区域を片付け、結末を流し、保存して題へ戻る。遊びか演出の間だけ。
 ## 始めに書いておくので、途中で落ちても、続きは大鐘の間の前から（save.md 2 章）。
 func play_ending(ending_id: StringName) -> void:
 	var data := DataDB.get_ending(ending_id)
 	if data == null or _mode not in [Mode.PLAYING, Mode.SCRIPTED]:
 		return
+	prepare_ending(ending_id)  # 暗くなる間にも読み進める
+	var stage := _ending
 	var run := _begin_run()
 	var ui := get_ui()
 	_set_mode(Mode.ENDING)
@@ -202,10 +216,10 @@ func play_ending(ending_id: StringName) -> void:
 	if run != _run:
 		return
 	ui.close_all()
+	_ending = null  # 区域と一緒に片付けない
 	_clear_world()
+	_ending = stage
 	get_loader().get_sky().hide()
-	_ending = EndingStage.new()
-	_get_part(^"World/Levels").add_child(_ending)
 	var ready: bool = await _ending.prepare(data)
 	if run != _run:
 		return

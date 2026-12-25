@@ -32,13 +32,18 @@ func _exit_tree() -> void:
 	_asked.clear()
 
 
+## 場面のファイルを裏で読み始める。画面は止まらない。何度呼んでもよい。
+func request(data: EndingData) -> void:
+	for path: String in data.sets.values():
+		if not _asked.has(path) and ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+			_asked.append(path)
+
+
 ## 暗い間に呼ぶ。await できる。戻ったら、途中で読む物は無い。途中で片付けられたら false。
 func prepare(data: EndingData) -> bool:
 	_data = data
+	request(data)
 	AudioManager.prepare_music(data.music)
-	for id: StringName in data.sets:
-		if ResourceLoader.load_threaded_request(data.sets[id], "PackedScene") == OK:
-			_asked.append(data.sets[id])
 	_camera.make_current()
 	for id: StringName in data.sets:
 		var path := data.sets[id]
