@@ -88,8 +88,11 @@ func is_ready(region_id: StringName) -> bool:
 func enter_region(region_id: StringName) -> void:
 	if get_scene_path(region_id) == "":
 		return
+	var turn := _turn
 	while _busy:
 		await get_tree().process_frame
+		if turn != _turn:
+			return
 	_busy = true
 	_fallen.clear()
 	for other: StringName in _loads:
@@ -99,17 +102,25 @@ func enter_region(region_id: StringName) -> void:
 	else:
 		preload_region(region_id)
 		_remove_now()
-		while not _loads[region_id].is_over() or _is_building():
+		while turn == _turn and _loads.has(region_id) and (not _loads[region_id].is_over() or _is_building()):
 			await get_tree().process_frame
+		if turn != _turn or not _loads.has(region_id):
+			return
 		if not _loads[region_id].is_ready():
 			_loads.erase(region_id)
 			_busy = false
 			return
 		_attach(region_id, 0.0)
 		await _current.populate()
+		if turn != _turn:
+			return
 	# 当たりが物理の空間に入るまで待つ。先に人を置くと、床を抜ける。
 	await get_tree().physics_frame
+	if turn != _turn:
+		return
 	await get_tree().physics_frame
+	if turn != _turn:
+		return
 	_busy = false
 	Events.region_entered.emit(region_id)
 
@@ -181,10 +192,9 @@ func unload() -> void:
 		load_job.stop_building()
 	_drop_unwanted()
 	_fallen.clear()
-	if _crossing:  # 通路での入れ替えの途中。残りはやめる
-		_turn += 1
-		_crossing = false
-		_busy = false
+	_turn += 1
+	_crossing = false
+	_busy = false
 	_remove_now()
 
 

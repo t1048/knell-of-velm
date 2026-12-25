@@ -16,6 +16,7 @@ const RESPAWN_FADE := Vector2(0.5, 0.7)
 const TRAVEL_FADE := Vector2(0.7, 0.8)  ## 灯鐘を渡る
 const TITLE_FADE := Vector2(0.5, 0.5)
 const DARK_SECONDS := 0.25  ## 置いてから明け始めるまで。敵とカメラが落ち着くのを待つ
+const WARM_LIMIT := 60  ## 用意を待つ上限 フレーム。終わらなくても必ず明ける
 const DEATH_WAIT := 1.0  ## 倒れてから、死亡の画面まで。残りの長さは DeathScreen が決める
 const DEATH_SCREEN := &"death"
 const REST_SCREEN := &"rest"
@@ -328,7 +329,7 @@ func _enter(region_id: StringName, spot_id: StringName, fade: Vector2, greets: b
 	get_tree().paused = false
 	GameState.refill()
 	NpcRoster.settle()
-	var placed: bool = await _place_player(region_id, spot_id)
+	var placed: bool = await _place_player(region_id, spot_id, run)
 	if run != _run:
 		return
 	if not placed:
@@ -338,7 +339,7 @@ func _enter(region_id: StringName, spot_id: StringName, fade: Vector2, greets: b
 		GameState.set_last_bell(spot_id)
 		GameState.set_flag(ENDING_FLAG, false)
 	SaveManager.request_autosave()
-	if await _wait(DARK_SECONDS, run):
+	if await _wait(DARK_SECONDS, run) and await _wait_warm(run):
 		_set_mode(Mode.PLAYING)
 		var bell := RestBell.find(get_loader().get_current(), spot_id) if greets else null
 		if bell != null:
@@ -359,6 +360,21 @@ func _begin_run() -> int:
 func _wait(seconds: float, run: int) -> bool:
 	await get_tree().create_timer(seconds, false, true).timeout
 	return run == _run
+
+
+## 初回の暗転で Fx や主人公の描き方の用意が終わるのを待つ。2 回目からは終わっているので 0 フレームで戻る。
+func _wait_warm(run: int) -> bool:
+	var waited := 0
+	while _is_warming() and waited < WARM_LIMIT:
+		await get_tree().process_frame
+		if run != _run:
+			return false
+		waited += 1
+	return run == _run
+
+
+func _is_warming() -> bool:
+	return Fx.is_warming() or (is_instance_valid(_player) and _player.get_looks().is_warming())
 
 
 ## 区域と主人公を無くす。暗転の中で呼ぶ。
@@ -383,11 +399,16 @@ func _drop_ending() -> void:
 
 ## 区域を開き、床と敵がそろってから立たせる。その間、体は止めておく（床の無い所で落ちない）。
 ## 止めた体を戻すと、物理は初めの 1 刻みだけ、元の場所にあるものとして数える。その間は層を外す（外さないと、落下死の領域がもう一度殺す）。
-func _place_player(region_id: StringName, spot_id: StringName) -> bool:
+func _place_player(region_id: StringName, spot_id: StringName, run: int) -> bool:
 	var actors := _get_part(^"World/Actors")
 	await get_tree().process_frame  # 体の _physics_process の途中で止めない
+	if run != _run:
+		return false
 	actors.process_mode = Node.PROCESS_MODE_DISABLED
 	await get_loader().enter_region(region_id)
+	if run != _run:
+		actors.process_mode = Node.PROCESS_MODE_INHERIT
+		return false
 	var level := get_loader().get_current()
 	var opened := level != null and level.region_id == region_id
 	if opened:
@@ -407,7 +428,8 @@ func _place_player(region_id: StringName, spot_id: StringName) -> bool:
 			actors.process_mode = Node.PROCESS_MODE_INHERIT
 			await get_tree().physics_frame
 			await get_tree().physics_frame
-			_player.collision_layer = layer
+			if is_instance_valid(_player):
+				_player.collision_layer = layer
 	actors.process_mode = Node.PROCESS_MODE_INHERIT
 	return opened
 

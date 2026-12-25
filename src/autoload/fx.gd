@@ -138,6 +138,11 @@ func _warn_missing(id: StringName) -> void:
 
 # --- 描き方の用意 ---
 
+## 暗転の間の描き方の用意が終わっていない。
+func is_warming() -> bool:
+	return is_processing() and _warm_left > 0
+
+
 ## 初めて区域に立つ時は、画面が暗い。その間だけ行う。
 func _on_player_spawned(_player: Player) -> void:
 	set_process(_warm_left > 0 and Game.get_mode() == Game.Mode.LOADING)
@@ -163,7 +168,10 @@ func _process(_delta: float) -> void:
 	_warm_left -= 1
 	if _warm_left <= 0:
 		echoes.clear()
-		_samples.queue_free()
+		if is_instance_valid(_samples):
+			_samples.hide()
+			_samples.queue_free()
+			_samples = null
 		set_process(false)
 
 

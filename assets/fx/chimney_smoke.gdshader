@@ -24,7 +24,8 @@ float noise(vec2 at) {
 void vertex() {
 	vec3 right = normalize(vec3(INV_VIEW_MATRIX[0].x, 0.0, INV_VIEW_MATRIX[0].z));
 	float up = 1.0 - UV.y;
-	vec3 at = MODEL_MATRIX[3].xyz + right * VERTEX.x + vec3(lean * up * up, VERTEX.y, 0.0);
+	vec2 scale = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz));
+	vec3 at = MODEL_MATRIX[3].xyz + right * (VERTEX.x * scale.x) + vec3(lean * up * up * scale.x, VERTEX.y * scale.y, 0.0);
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(at, 1.0)).xyz;
 }
 

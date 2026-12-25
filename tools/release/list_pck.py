@@ -16,7 +16,7 @@ from pathlib import Path
 
 from common import NAME, OUT, ROOT
 
-BANNED = re.compile(r"^(docs/|tools/|build/|_tmp|compile_check|src/main/(samples/|test_)|src/world/levels/_sample/|src/bosses/sample_boss/)")
+BANNED = re.compile(r"(?:^|/)_tmp|^(?:docs/|tools/|build/|compile_check|src/main/(?:samples/|test_)|src/world/levels/_sample/|src/bosses/sample_boss/)")
 TEXT = {".gd", ".json", ".tscn", ".tres", ".gdshader", ".gdshaderinc", ".godot", ".import"}
 
 
@@ -87,7 +87,7 @@ def check(pck, report=None):
     for key, (count, size) in sorted(groups.items(), key=lambda row: -row[1][1]):
         lines.append(f"  {size / 1e6:8.2f} MB {count:5}  {key}")
 
-    banned = sorted(path for path in files if BANNED.match(path))
+    banned = sorted(path for path in files if BANNED.search(path))
     lines.append(f"入ってはいけない物: {len(banned)}")
     lines += [f"  {path}" for path in banned]
 
@@ -96,7 +96,7 @@ def check(pck, report=None):
     sources = [path for folder in ("src", "data", "assets") for path in (ROOT / folder).rglob("*") if path.suffix in TEXT]
     for source in sources + [ROOT / "project.godot"]:
         here = source.relative_to(ROOT).as_posix()
-        if BANNED.match(here):
+        if BANNED.search(here):
             continue
         for path in re.findall(r'res://([^"\'\s\)\],]+\.\w+)', source.read_text(encoding="utf-8", errors="replace")):
             (patterns if "%" in path else named)[path].add(here)
@@ -106,7 +106,7 @@ def check(pck, report=None):
     missing = []
     for path, users in sorted(named.items()):
         users = {user for user in users if user != path + ".import"}
-        if users and not path.startswith(".godot/") and (ROOT / path).exists() and not has(files, path) and not BANNED.match(path):
+        if users and not path.startswith(".godot/") and (ROOT / path).exists() and not has(files, path) and not BANNED.search(path):
             missing.append(f"{path}  ← {', '.join(sorted(users)[:3])}")
     lines.append(f"名前が書かれているのに入っていない物: {len(missing)}")
     lines += [f"  {row}" for row in missing]

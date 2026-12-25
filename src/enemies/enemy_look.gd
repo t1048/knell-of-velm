@@ -114,7 +114,7 @@ func set_distance(distance: float) -> void:
 			mesh.lod_bias = 1.0 if fine else FAR_DETAIL
 	for shade: MeshInstance3D in _shades:
 		if is_instance_valid(shade):
-			shade.visible = casts
+			COARSE_SHADOW.set_cast(shade, casts)
 
 
 ## 使わない部品は、隠すより消すほうが軽い。

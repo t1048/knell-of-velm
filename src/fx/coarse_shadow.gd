@@ -4,6 +4,8 @@ extends RefCounted
 ## 同じ骨で動く写しを隣に置き、体は影を落とさず、写しは影だけを落とす。
 
 const NAME := "Shade"  ## 写しの名前の終わり
+const SOURCE := &"shadow_source"  ## 元の体への参照
+const CASTS := &"shadow_casts"  ## 距離などで影を落とすか
 const BIAS := 0.05  ## 写しを、これだけ早く粗い形に替える（lod_bias）。取り込みで作られた、元の 4 分の 1 ほどの形になる
 const SHARE := 0.2  ## 形を固定するときに選ぶ、元の三角形に対する割合の下限
 
@@ -29,11 +31,30 @@ static func split(anim: Node, fixed: bool = false) -> Array[MeshInstance3D]:
 		shade.lod_bias = 1.0 if fixed else BIAS
 		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		shade.physics_interpolation_mode = body.physics_interpolation_mode
+		shade.set_meta(SOURCE, body)
+		shade.set_meta(CASTS, true)
+		shade.visible = body.visible
+		body.visibility_changed.connect(sync.bind(shade))
 		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		body.get_parent().add_child(shade)
 		shade.skeleton = body.skeleton  # 同じ親の下なので、道も同じ
 		made.append(shade)
 	return made
+
+
+## 距離などで影を切る。元の体が隠れていれば、どちらでも隠したまま。
+static func set_cast(shade: MeshInstance3D, casts: bool) -> void:
+	shade.set_meta(CASTS, casts)
+	sync(shade)
+
+
+## 元の体の見え方に、写しを合わせる。
+static func sync(shade: MeshInstance3D) -> void:
+	if not is_instance_valid(shade):
+		return
+	var body := shade.get_meta(SOURCE, null) as Node3D
+	var shown := body.visible if is_instance_valid(body) else true
+	shade.visible = shown and bool(shade.get_meta(CASTS, true))
 
 
 ## 取り込みで作られた粗い形（LOD）の 1 つを、使う頂点だけのメッシュにする。粗い形が無ければ null。

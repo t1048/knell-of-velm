@@ -208,6 +208,11 @@ func _add_vial() -> void:
 	holder.visible = false
 
 
+## 薄い描き方の用意が終わっていない。
+func is_warming() -> bool:
+	return _warm_up > 0
+
+
 ## 0 = ふつう、1 = 見えない。カメラが近すぎるときに、毎フレーム呼んでよい。薄くても、体の中や奥の面は見せない（ThinLook）。
 func set_transparency(clear: float) -> void:
 	if _warm_up > 0:
@@ -279,8 +284,12 @@ func _show_aura() -> void:
 ## 見た目の部品を集め直す。付け替えるたびに呼ぶ。ふだんの層に加えて HeroLight の層にも載せ、透け具合をそろえる。
 func _collect_parts() -> void:
 	COARSE_SHADOW.split(_anim, true)
-	_parts.assign(_anim.find_children("*", "GeometryInstance3D", true, false))
-	for part: GeometryInstance3D in _parts:
+	_parts.clear()
+	for node: Node in _anim.find_children("*", "GeometryInstance3D", true, false):
+		var part := node as GeometryInstance3D
+		if part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		_parts.append(part)
 		if part is MeshInstance3D:
 			part.layers |= LIGHT_LAYER
 		part.transparency = _clear
