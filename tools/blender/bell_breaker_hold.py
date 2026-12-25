@@ -15,6 +15,7 @@ from kov.anim import Clip
 from kov.clips import keyed
 from kov.mathx import body_rot, norm, pchip, rot, smoothstep, UP
 from kov.polearm import CACHE, _axis, _choose, angles, ray, side, strike  # noqa: F401
+from bell_breaker_arms import ARMS
 from bell_breaker_model import BELL, BELL_AT, BELL_LAG, MAUL_BUTT, MAUL_C, MAUL_FACE, MAUL_TIP
 
 GRIP2 = -.40                                    # 両手で振るとき、左手が握る所 (右手の握りから。負 = 石突きの側)
@@ -56,7 +57,8 @@ def swing(m, name, L, body, path, face=None, hands=None, right=(), left=(), **kw
     """path: 太刀筋 [(秒, 方位, 仰角), ...]。先頭と末尾に待機の向きが無ければ足す。
     right: 右手を世界の位置へ留める [(秒, 効き 0..1, 位置), ...]。left: 左手も同じ (柄に付ける間は、効きでなく body の poleL)。
     face: 打つ面 [(秒, side の turn, 効き 0..1), ...]。効き 0 の間は、待機の向き (HOME_FACE) のまま。
-    arm (kw): 右腕を自動で選ばず、キーで決める [(秒, 肘の向き (胸から見て), 手を柄のまわりに回す角度), ...]。下を向いた武器を頭の上まで上げて打つ技は、
+    bell_breaker_arms.py に道があるクリップの腕は、それを使う (自動で選ばない)。
+    arm (kw): 右腕を自動で選ばず、手で書いたキーで決める [(秒, 肘の向き (胸から見て), 手を柄のまわりに回す角度), ...]。下を向いた武器を頭の上まで上げて打つ技は、
     自動で選ぶとひねりが 180 度をまたぐ。肘を内側から下へ抜いて返すと、またがない。"""
     path = [tuple(k) for k in path]
     if path[0][0] > 0:
@@ -66,10 +68,14 @@ def swing(m, name, L, body, path, face=None, hands=None, right=(), left=(), **kw
     kw.pop("home", None)
     reach = {S: ([(t, w) for t, w, _ in ks], [(t, p) for t, _, p in ks]) for S, ks in (("R", right), ("L", left)) if len(ks)}
     arm = kw.pop("arm", None)
+    ready = ARMS.get(name, {})
     clip = strike(m, name, L, body, path, None, hands, reach=reach, ends=(False, False), wrists="", **kw)
     if arm:
         clip.ch["elbowR"], clip.ch["turnR"] = [(t, norm(p)) for t, p, _ in arm], [(t, (a,)) for t, _, a in arm]
-    for S in "L" if arm else "RL":
+    for S, keys in ready.items():
+        if keys:                                    # bell_breaker_solve.py が解いた道
+            clip.ch["elbow" + S], clip.ch["turn" + S] = [(k[0], k[1:4]) for k in keys], [(k[0], k[4:]) for k in keys]
+    for S in [S for S in ("L" if arm else "RL") if not ready.get(S)]:
         rest = clip.sample([0.0])["elbow" + S][0]
         wrists(m, clip, S)
         if arm:                                     # 端の 0.15 秒は待機の腕へ寄せる (次の動きとの行き来で跳ばない)
@@ -198,14 +204,15 @@ def aim_face(m, clip, face):
     clip.ch["roll"] = list(zip(t, np.unwrap(H + d * w, period=360)))
 
 
-def steady(m, clip, turn):
-    """歩き・走り: 手首が楽な肘と手の回し方を、1 周を通して 1 つだけ選ぶ (つなぎ目が飛ばない)。turn: 打つ面の向き (side の度)。"""
+def steady(m, clip, turn, right=None):
+    """歩き・走り: 手首が楽な肘と手の回し方を、1 周を通して 1 つだけ選ぶ (つなぎ目が飛ばない)。turn: 打つ面の向き (side の度)。
+    right: 右手の (肘の回し, 手の回し) を自分で決める。待機と同じ側へひねった手首にそろえるため。"""
     T = np.linspace(0, clip.length, 9)[:-1]
     A, B = np.meshgrid(np.arange(-120, 121, 30), np.arange(-120, 121, 40), indexing="ij")
     t = np.linspace(0, clip.length, clip.frames)
     for S in "RL":
         nm, s = ("Right", -1) if S == "R" else ("Left", 1)
-        a, b = np.median(_choose(m, clip.sample(T), S, nm, s, A.ravel().astype(float), B.ravel().astype(float)), 0)
+        a, b = right if right and S == "R" else np.median(_choose(m, clip.sample(T), S, nm, s, A.ravel().astype(float), B.ravel().astype(float)), 0)
         c = clip.sample(t)
         pole = [rot(_axis(m, {k: x[i] for k, x in c.items()}, nm)[1], np.radians(a)) @ norm(c["elbow" + S][i]) for i in range(len(t))]
         clip.ch["elbow" + S], clip.ch["turn" + S] = list(zip(t, pole)), [(0, (b,))]

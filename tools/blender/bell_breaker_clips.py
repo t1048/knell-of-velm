@@ -9,6 +9,7 @@ import bell_breaker_hits as hits
 from kov import shared
 from kov.clips import times
 from kov.mathx import norm, UP
+from kov.polearm import ray
 from kov.rig import Rig
 from bell_breaker_attacks import HITBOX, NAMES as ATTACKS, Moves  # noqa: F401  (HITBOX は check_actor.py が読む)
 from bell_breaker_hold import GRIP2, LEFT_AT, RIGHT, SHAFT, quake, steady
@@ -20,7 +21,7 @@ MANNER = shared.Manner(Rig(BUILD), hunch=31, crouch=.070, skew=.10, head=(24, -1
 MANNER.stance["poleL"] = (0, GRIP2)
 MANNER.stance["turnR"] = (52,)                  # 親指が槌の頭を向く握りなので、手を柄のまわりに回して手首を楽にする
 MANNER.stance["roll"] = (90,)                   # 槌の頭の長い向きを、体の左右へ
-# 歩くときの癖: 槌の頭を床から少し浮かせて、体の右前に両手で提げる。背の鐘が重く、1 歩ごとに肩が左右へ大きく揺れる
+# 歩くときの癖: 槌を両手で、体の右の後ろへ低く提げる (待機と同じ向きの手首のまま。右前へ提げると、手が裏返った)。背の鐘が重く、1 歩ごとに肩が左右へ大きく揺れる
 CARRY = MANNER.but(sway=2.2)
 CARRY.stance["poleL"] = (1, GRIP2)
 NAMES = ["idle", "walk_f", "run_f", "hit_light", "stagger", "crit_victim_front", "death", *ATTACKS]
@@ -49,9 +50,9 @@ def idle(m, L):
     ), dict(blade=fixed(-SHAFT)), loop=True, reach={"R": ([(0, 1)], [(0, RIGHT)]), "L": ([(0, 1)], [(0, LEFT_AT)])})
 
 
-def carried(L, speed, name, bell, late, **kw):
+def carried(L, speed, name, bell, late, right=None, **kw):
     """歩き・走り。背の鐘は、足が着くたびに late 秒遅れて前へのめり (bell[0] 度)、左右へは 1 周で 1 往復する (bell[1] 度)。"""
-    clip = steady(CARRY, shared.gait(CARRY, L, speed, name, **kw), 0)
+    clip = steady(CARRY, shared.gait(CARRY, L, speed, name, **kw), 0, right)
     w = 2 * np.pi / L
     return quake(clip, lambda t: (bell[0] * np.cos(2 * w * (t - late)), bell[1] * np.sin(w * (t - late))))
 
@@ -62,8 +63,8 @@ def build(only=None):
     moves = Moves(m, tm)
     make = {
         "idle": lambda: idle(m, n("idle")),
-        "walk_f": lambda: carried(n("walk_f"), v("walk_f"), "walk_f", (3.4, 2.6), .15, lean=4, swing=(.03, 0),
-                                  arms=dict(handR=(-.42, -.58, -.62), blade=norm([-.50, -.40, -.62]), elbowR=(-1, .5, -.4), elbowL=(1, .4, -.5))),
+        "walk_f": lambda: carried(n("walk_f"), v("walk_f"), "walk_f", (3.4, 2.6), .15, (-120, 0), lean=4, swing=(.03, 0),
+                                  arms=dict(handR=(-.44, -.58, -.70), blade=ray(-138, -32), elbowR=(-1, .5, -.4), elbowL=(1, .4, -.5))),
         # 走ると槌を右の後ろへ引きずるように下げ、鐘に押されて前へのめる
         "run_f": lambda: carried(n("run_f"), v("run_f"), "run_f", (4.5, 2.4), .11, run=True, lean=14, swing=(.05, 0),
                                  arms=dict(handR=(-.48, -.46, -.55), blade=norm([-.50, .86, -.12]), elbowR=(-1, .3, .1), elbowL=(.8, .2, -.8))),
