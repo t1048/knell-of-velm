@@ -5,9 +5,10 @@
 """
 from dataclasses import dataclass, field
 import numpy as np
-from .mathx import norm, ortho, frame, UP, FRONT, LEFT
+from .mathx import norm, ortho, frame, smoothstep, UP, FRONT, LEFT
 
 SIDES = (("Left", 1.0), ("Right", -1.0))
+THUMB = [(.022, .026, .010), (.054, .049, .031), (.086, .0465, .0505), (.112, .036, .0525)]      # 斜めに握るときの親指の節 (指先の向き, 親指の側, 手の平の側) m
 GRIP_TILT = 18.0  # 握った柄を、指の付け根の向きへ何度倒すか
 
 
@@ -59,12 +60,15 @@ class Bone:
 class Rig:
     """骨の並び (親が先)。揺れ骨は add_chain で足す。"""
 
-    def __init__(self, build=None):
+    def __init__(self, build=None, grip=None):
+        """grip: 柄の傾き {"Right": 度}。書かなければ GRIP_TILT。右手を変えると、手は regrip.py が解き直す (武器の位置と向きは変わらない)。"""
         self.build = build or Build()
+        self.grip = {"Right": GRIP_TILT, "Left": GRIP_TILT, **(grip or {})}
         self.bones = {}
         self.chains = {}    # 揺れ骨の列: 名前 -> dict(bones=[...], parent=..., **物理の値)
         self.riders = {}    # 背負った物の骨: 名前 -> dict(parent=..., lag=秒, most=度)
         self.girth = 1.0    # 布が当たる体の太さの倍率。大きい敵は、身長の比くらいにする
+        self.home = None    # 構えのクリップを返す関数。regrip.py が、始めと終わりの握りをそろえるのに使う
         self.hand = {}      # 手の座標系: 側 -> dict(C, along, thumb, palm, handle)
         self._humanoid()
 
@@ -151,9 +155,9 @@ class Rig:
         if palm[0] * s > 0:
             palm = -palm
         C = wrist + (along * 0.084 + palm * 0.024) * k
-        t = np.radians(GRIP_TILT)
+        t = np.radians(self.grip[side])
         handle = norm(thumb * np.cos(t) + along * np.sin(t))
-        self.hand[side] = dict(C=C, along=along, thumb=thumb, palm=palm, handle=handle, k=k, wrist=wrist)
+        self.hand[side] = dict(C=C, along=along, thumb=thumb, palm=palm, handle=handle, k=k, wrist=wrist, tilt=self.grip[side])
         if side == "Right":
             self.add("WeaponR", "RightHand", C, C + handle * 0.12, along, deform=False)
         else:
@@ -171,13 +175,22 @@ class Rig:
         """柄の中心を回る円弧上の点。deg: 90=手の甲側、0=指先の方向、-90=手のひら側。"""
         h = self.hand[side]
         a = np.radians(deg)
-        c = h["C"] + h["handle"] * off * h["k"] / np.cos(np.radians(GRIP_TILT))
-        return c + (h["along"] * np.cos(a) - h["palm"] * np.sin(a)) * r * h["k"]
+        t = np.radians(h["tilt"])
+        c = h["C"] + h["handle"] * off * h["k"] / np.cos(t)
+        if h["tilt"] == GRIP_TILT:
+            return c + (h["along"] * np.cos(a) - h["palm"] * np.sin(a)) * r * h["k"]
+        # 斜めの柄: 指の並ぶ面で切った柄は、指先の向きに長い楕円になる。指の付け根は手に付いたままにする
+        r += .002                                   # 太い柄 (大鉈) に食い込まない分
+        p = c + (h["along"] * np.cos(a) / np.cos(t) - h["palm"] * np.sin(a)) * r * h["k"]
+        root = float(smoothstep(40, 100, deg)) * off * (np.tan(t) - np.tan(np.radians(GRIP_TILT))) * h["k"]
+        return p - h["along"] * root
 
     def thumb_path(self, side):
         h = self.hand[side]
         k, al, th, pa = h["k"], h["along"], h["thumb"], h["palm"]
         w = h["wrist"]
+        if h["tilt"] != GRIP_TILT:                  # 斜めの柄: 親指は、柄の手の平の側を通って、鍔のほうへ伸びる
+            return [w + (al * a + th * b + pa * c) * k for a, b, c in THUMB]
         return [w + (al * 0.022 + th * 0.026 + pa * 0.010) * k, w + (al * 0.050 + th * 0.048 + pa * 0.030) * k,
                 w + (al * 0.078 + th * 0.047 + pa * 0.053) * k, w + (al * 0.104 + th * 0.034 + pa * 0.057) * k]
 

@@ -253,10 +253,20 @@ def limbs(rig):
         back = [j % 14 for j in range(4, 11)]               # すね当ての後ろだけに見せる革帯
         left.append(sheet(P[:, back], "leather", ref=kn.head + kn.dir * d).weight("LeftLowerLeg"))
     right = [mirror(p) for p in left[:-3]] + [mirror(p) for p in left[-2:]]
+    right[1] = mirror(B.hand(Rig(grip={"Left": GRIP}), "glove").density(1.2))        # 剣を持つ手。盾の手と違い、柄が手の平を斜めに通る
     return left + right + [mirror(B.pauldron(rig, "brass", 1.04, n=2, flare=.012, lift=.008))]
 
 
+GRIP = 36.0         # 右手の柄の傾き (度)。大きいほど、刃が前腕の延長に近くても手首が折れない (characters.md)
+
+
+def home():
+    import player_clips
+    return player_clips.build(["idle"])[0]
+
+
 def build_parts():
-    rig = Rig()
+    rig = Rig(grip={"Right": GRIP})
+    rig.home = home
     parts = torso() + helmet() + cowl() + chest_bell(rig) + cloths(rig) + limbs(rig)
     return rig, parts

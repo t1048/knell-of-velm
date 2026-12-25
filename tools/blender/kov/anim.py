@@ -1,5 +1,6 @@
 """クリップの計算: キー -> 姿勢 -> 揺れ骨の物理 -> Blender の Action。"""
 import numpy as np
+from . import regrip
 from .mathx import norm, pchip, rot_between, smoothstep, UP
 from .pose import DEFAULTS, Solver, blend_rot, to_local
 
@@ -394,6 +395,8 @@ def build(rig, clip, solver=None, sway=None):
         X = sway.run(Gs, wind=clip.wind, loop=clip.loop, fps=clip.fps, drag=clip.drag, gust=clip.gust, lead=lead, weight=clip.weight, relax=clip.relax, cling=clip.cling)
         for g, x in zip(Gs, X):
             sway.apply(g, x)
+    if solver.regrip is not None:                   # 布の後に行う。布は少しの腕の違いで大きく変わるので、握りを直しても布は変えない
+        regrip.fit(rig, clip, solver, Gs)
     if clip.after:
         clip.after(rig, Gs, t)
     return Gs, dict(solver.report)

@@ -74,7 +74,7 @@ def moves(clips):
         go("run_l", heading=90.0, hip_yaw=56.0, chest_yaw=6.0, reach=.34, width=.075, drop=.100, bob=.026, lean=8, twist=5, roll=3.0, lift=.13, kick=.26, toe_off=44, wind=.25, arms=LOCK),
         go("run_r", heading=-90.0, hip_yaw=-58.0, chest_yaw=-20.0, reach=.34, width=.075, drop=.100, bob=.026, lean=8, twist=5, roll=3.0, lift=.13, kick=.26, toe_off=44, wind=.25, arms=LOCK),
         go("sprint", stance_ratio=.21, reach=.33, width=.070, drop=.095, bob=.034, lean=19, twist=11, roll=4.0, lift=.22, kick=.46, toe_off=58, land=-6, head=(6, 0, 0), wind=.27,
-           arms=dict(handR=(-.345, -.020, -.370), swingR=(.03, .200, .080), blade=(-.45, -1, .16), elbowR=(-.45, 1, -.1),
+           arms=dict(handR=(-.345, -.020, -.370), swingR=(.03, .200, .080), blade=(-.32, -1, -.15), elbowR=(-.45, 1, -.1),
                      handL=(.235, -.235, -.225), swingL=(.03, .110, .045), shield=(1, -.75, .10), elbowL=(1, .5, -.6))),
     ]
 

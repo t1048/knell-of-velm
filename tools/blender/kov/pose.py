@@ -5,6 +5,7 @@
 """
 import numpy as np
 from .mathx import norm, ortho, rot, body_rot, rot_between, frame, mat_to_quat, UP, FRONT, LEFT
+from .rig import GRIP_TILT
 
 REST_GRIP = np.radians(72)      # 手首が真っすぐのときの、前腕と柄の角度
 WRIST = np.radians(58)          # 手首を曲げてよい角度
@@ -49,6 +50,10 @@ class Solver:
         self.b = b
         self.chest0 = b["UpperChest"].head + UP * 0.12
         self.report = {}
+        # 柄を斜めに握る体 (rig.grip) でも、武器の置き方は前からの握り (18 度) で解く。手だけを、後で regrip.py が解き直す
+        w, h = b["WeaponR"], rig.hand["Right"]
+        self.weapon_R = w.R if h["tilt"] == GRIP_TILT else frame(norm(h["thumb"] * np.cos(np.radians(GRIP_TILT)) + h["along"] * np.sin(np.radians(GRIP_TILT))), h["along"])
+        self.regrip = None if h["tilt"] == GRIP_TILT else self.weapon_R @ w.R.T
         self.fingers = {s: self._unfold(s) for s in ("Right", "Left")} if "open" not in rig.hand["Left"] else {}
         self.sway = {n for c in rig.chains.values() for n in c["bones"]}
         self.grown = {S: [n for n in b if b[n].parent == "Weapon" + S and n not in self.sway] for S in "RL"}
@@ -134,6 +139,7 @@ class Solver:
             skew = rot(np.cross(h["handle"], h["thumb"]), pole_w * np.arccos(np.clip(h["handle"] @ h["thumb"], -1, 1)))    # 握った指は、親指の向きから 18 度倒れた柄に合わせてある
         cl, ua, la, ha = (b[side + n] for n in ("Shoulder", "UpperArm", "LowerArm", "Hand"))
         w = b["Weapon" + S]
+        wR = self.weapon_R if S == "R" else w.R
         pcl = pc + Dc @ (cl.head - b["UpperChest"].head)
         # 鎖骨: 手の目標のほうへ少し付いていく
         want = norm(C - pcl)
@@ -183,7 +189,7 @@ class Solver:
                     if c["turnL"][0]:
                         x = rot(y, np.radians(float(c["turnL"][0]))) @ x
                     Rw = blend_rot(Rw, np.stack([x, y, np.cross(x, y)], 1), hold)
-            Dw = Rw @ w.R.T
+            Dw = Rw @ wR.T
             if pole_w > 0:
                 Dw = Dw @ skew
             wrist = C - Dw @ grip0
@@ -214,7 +220,9 @@ class Solver:
             if n == "Weapon" + S or (n.startswith(side) and any(f in n for f in ("Index", "Middle", "Thumb"))):
                 out[n] = (Dw, ph + Dw @ (b[n].head - ha.head))
         if S == "R" and c["roll"][0]:
-            out["WeaponR"] = (rot(Dw @ w.R[:, 1], np.radians(float(c["roll"][0]))) @ Dw, out["WeaponR"][1])
+            out["WeaponR"] = (rot(Dw @ wR[:, 1], np.radians(float(c["roll"][0]))) @ Dw, out["WeaponR"][1])
+        if S == "R" and self.regrip is not None:    # 骨の向きが違うだけで、武器の置き方は同じ
+            out["WeaponR"] = (out["WeaponR"][0] @ self.regrip, out["WeaponR"][1])
         for n in self.grown[S]:                     # 武器の骨に付いた、もう 1 本の骨 (塩の刃)。武器と同じ向きで付いていく
             D, p = out["Weapon" + S]
             out[n] = (D, p + D @ (b[n].head - w.head))

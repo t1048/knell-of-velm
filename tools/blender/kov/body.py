@@ -4,6 +4,7 @@
 左側を作り、mirror() で右側を作る。
 """
 import numpy as np
+from .rig import GRIP_TILT
 from .mathx import norm, ortho, pchip, smoothstep, bump, noise2, fbm, UP, FRONT, LEFT
 from .mesh import (Loft, Part, join, sheet, thick, tube, revolve, dome, box, mirror, grid_at, lin, rimmed, lames, by_joints)
 
@@ -101,6 +102,9 @@ def hand(rig, mat, finger_r=0.0117, detail=1):
     keys = [(0, -0.012, .026, .021, .020), (1, 0.012, .028, .021, .021), (2, 0.040, .038, .021, .018), (3, 0.066, .0435, .020, .0125),
             (4, 0.084, .0435, .016, .008), (5, 0.094, .040, .009, .005), (6, 0.097, .034, .003, .002)]
     keys = [tuple([t] + [x * k for x in r]) for t, *r in keys]
+    slant = h["tilt"] != GRIP_TILT              # 斜めの柄は、小指の側で手の平の付け根を通る。その分、手の平を薄くする
+    if slant:
+        keys = [x[:4] + (x[4] * f,) for x, f in zip(keys, (1, .92, .72, .72, .9, 1, 1))]
     L = Loft([x + (0.0, 2.6) for x in keys], w0, al, -pa, th)
     P = grid_at(L, np.arange(10) * 36.0, np.arange(7))
     P = np.concatenate([P, np.repeat(P[-1:].mean(axis=1, keepdims=True), 10, 1)])
@@ -117,7 +121,7 @@ def hand(rig, mat, finger_r=0.0117, detail=1):
         f = "Index" if i == 0 else "Middle"
 
         def wf(V, C=C, f=f):
-            d = np.degrees(np.arctan2(-(V - C) @ pa, (V - C) @ al))
+            d = np.degrees(np.arctan2(-(V - C) @ pa, (V - C) @ al * (np.cos(np.radians(h["tilt"])) if slant else 1)))
             d = np.where(d < -160, d + 360, d)
             a, b, c = smoothstep(116, 92, d), smoothstep(48, 28, d), smoothstep(-28, -48, d)
             return {"LeftHand": 1 - a, f"Left{f}Proximal": a * (1 - b), f"Left{f}Intermediate": a * b * (1 - c), f"Left{f}Distal": a * b * c}
