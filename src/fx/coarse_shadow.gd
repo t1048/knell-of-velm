@@ -39,6 +39,8 @@ static func split(anim: Node, fixed: bool = false) -> Array[MeshInstance3D]:
 ## 取り込みで作られた粗い形（LOD）の 1 つを、使う頂点だけのメッシュにする。粗い形が無ければ null。
 static func _make_coarse(mesh: Mesh) -> ArrayMesh:
 	var coarse := ArrayMesh.new()
+	var plain := StandardMaterial3D.new()  # 元の材質は接線と画像を求める。影には要らない
+	plain.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for surface: int in mesh.get_surface_count():
 		var data := RenderingServer.mesh_get_surface(mesh.get_rid(), surface)
 		var full: int = data.get("index_count", 0)
@@ -75,5 +77,5 @@ static func _make_coarse(mesh: Mesh) -> ArrayMesh:
 		arrays[Mesh.ARRAY_INDEX] = indices
 		coarse.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {},
 				Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if per == 8 else 0)
-		coarse.surface_set_material(surface, mesh.surface_get_material(surface))
+		coarse.surface_set_material(surface, plain)
 	return coarse

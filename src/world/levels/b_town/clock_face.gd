@@ -21,6 +21,7 @@ func _ready() -> void:
 	tool.set_normal(Vector3.BACK)
 	tool.set_tangent(Plane(1, 0, 0, 1))
 	tool.set_color(INK)
+	tool.set_uv2(Vector2.ZERO)  # 使わないが、ほかの印の板と頂点の形をそろえる。違うと、街へ初めて入る時に描き方を 1 つ作り、30〜130 ms 止まる
 	for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
 		tool.set_uv((CELL + corner) / 4.0)
 		tool.add_vertex(Vector3((corner.x - 0.5) * size, (0.5 - corner.y) * size, 0.0))
