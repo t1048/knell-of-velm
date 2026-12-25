@@ -1323,9 +1323,11 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 | 入れる JSON は `data/*.json` と `assets/characters/player/player_clips.json` だけ | ゲームが読むのはこの 2 つ（`DataDB`・`SoundLibrary` と `PropTrack`）。区域の `_rooms.json`・`parts.json`・ほかの `_clips.json` は制作の道具だけが読む |
 | `docs/`・`tools/`・`_tmp*`・`src/main/samples/`・`test_room`・`_sample/`・`sample_boss/`・`compile_check.gd` は入れない | 本番の区域からの参照は無い。`data/regions.json` に見本の行が残っているが、名前を引くだけで場面は開かない |
 | 場面を文字（`.tscn`）のまま入れる（`project.godot` の `export/convert_text_resources_to_binary=false`） | バイナリに直すと、スクリプトの `Packed…Array` の値が消える（Godot 4.8 で確認。AGENTS.md 7 章） |
-| シェーダーを先に作る（`shader_baker/enabled`） | 初めて遊ぶ PC での待ちが減る。描画が要るので、書き出しの間だけエディターの窓が出る。`--headless` では黙って飛ばされる |
+| シェーダーを先に作る（`shader_baker/enabled`） | 初めて遊ぶ PC で、題の背景が約 1.7 秒、最初の旅が約 0.4 秒早くなる。描画が要るので、書き出しの間だけエディターの窓が出る。`--headless` では黙って飛ばされる |
 | exe と pck は分ける。コンソールの窓は出さない | 決定（REL-1 の依頼） |
 
 - **リリース版で効かない物**: `--level`・`--at`（`OS.is_debug_build()` のときだけ）、`print` の記録、`Fx` などの警告。`push_error` は `%APPDATA%/KnellOfVelm/logs/godot.log` に残る。
 - **exe を外から動かす**: exe の隣に `override.cfg` を置くと設定を足せる。`tools/release/check_exe.py` はこれで操作役（`pilot.gd`）を入れる。exe の中身は変えない。`--script`・`--main-pack` は、公式のテンプレートでは使えない。
 - **点検**（`tools/release/list_pck.py`。`export.py` が呼ぶ）: 入ってはいけない物・名前が書かれているのに入っていない物・落ちた値が、どれも 0 で合格。
+- **初回の待ち**（Radeon 760M。使ったことのない名前の exe、保存と控えは空。2026-12-25、各 2 回）: 最初の旅は、押してから操作できるまで約 7 秒（1 コマが最長 2.3 秒止まる。画面は暗いまま）。2 回目の起動からは 2.1 秒。残りの待ちはグラフィックのドライバの準備で、書き出しの設定では減らない。
+- Vulkan の無い PC では D3D12 に替わる（Godot の既定）。`--rendering-driver d3d12` で題・岸・街まで動くことを確かめた。
