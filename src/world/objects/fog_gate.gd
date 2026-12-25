@@ -19,6 +19,8 @@ const PEEK := 0.6  ## 戦いの間、カメラが壁の中側のこの近さか�
 const PEEK_TIME := 0.2
 const CUT := 1.5  ## カメラが 1 コマでこれより動いたら、絵が切り替わったとみなし、待たずに透かす m
 const CHEST := 1.0
+const WIDE_HALF := 3.55  ## 幅 8 m の霧で、端から体 1 つぶん内側までを立つ所にする m
+const WALL_HALF := 0.15  ## 壁の半分の厚み m
 
 @export var part: PackedScene  ## fog_gate の .glb
 @export var wide: bool = false  ## 幅 8 m の口（D-i）。false なら 4 m（arch_4）
@@ -65,6 +67,9 @@ func _ready() -> void:
 		_looks.append(material)
 	_wall = WorldPart.add_body(self, 1 << 8, &"stone")
 	WorldPart.add_box(_wall, Vector3(width, 4.5, 0.3), Vector3(0, 2.25, 0))
+	if wide:
+		var data := get_action()
+		WorldPart.add_box(self, Vector3(width, ZONE_HEIGHT, (data.stand.y + data.reach) * 2.0), Vector3(0.0, ZONE_MIDDLE, 0.0))
 	Events.player_spawned.connect(func(_player: Player) -> void: _let_go())
 	set_process(false)
 	set_physics_process(false)
@@ -105,6 +110,25 @@ func is_gone() -> bool:
 
 func can_interact(player: Player) -> bool:
 	return passable and not _sealed and not _gone and (_passing == null or _passing == player)
+
+
+func get_aim_point(player: Player) -> Vector3:
+	if not wide:
+		return global_position
+	var local := to_local(player.global_position)
+	var x := clampf(local.x, -WIDE_HALF, WIDE_HALF)
+	var z := WALL_HALF if local.z >= 0.0 else -WALL_HALF
+	return to_global(Vector3(x, 0.0, z))
+
+
+func get_stands(player: Player) -> Array[Transform3D]:
+	if not wide:
+		return super(player)
+	var data := get_action()
+	var frame := global_transform.orthonormalized()
+	var x := clampf(to_local(player.global_position).x, -WIDE_HALF, WIDE_HALF)
+	var way := frame.basis.rotated(Vector3.UP, PI) if data.both_sides and is_behind(player) else frame.basis
+	return [Transform3D(way, frame.origin + frame.basis * Vector3(x, 0.0, 0.0) + way * Vector3(data.stand.x, 0.0, data.stand.y))]
 
 
 func begin_use(player: Player) -> void:

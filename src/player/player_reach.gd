@@ -94,7 +94,7 @@ func _find() -> Interactable:
 
 ## 近さと向き。横や背中の側にあれば INF。
 func _get_cost(thing: Interactable) -> float:
-	var gap := thing.global_position - _player.global_position
+	var gap := thing.get_aim_point(_player) - _player.global_position
 	gap.y = 0.0
 	var distance := gap.length()
 	var angle := rad_to_deg(_player.get_facing().angle_to(gap)) if distance > maxf(UNDERFOOT, thing.underfoot) else 0.0
@@ -140,6 +140,7 @@ func _can_walk(to: Vector3) -> bool:
 ## 腰の高さで、物の手前まで見通せるか。物そのものの当たりは、物の側に近い所で当たるので許す。
 func _is_open(thing: Interactable) -> bool:
 	var from := _player.global_position + Vector3.UP * WAIST
-	var to := Vector3(thing.global_position.x, from.y, thing.global_position.z)
+	var aim := thing.get_aim_point(_player)
+	var to := Vector3(aim.x, from.y, aim.z)
 	var hit := BodyProbe.cast(_player, from, to, BodyProbe.FLOOR_MASK)
 	return hit.is_empty() or thing.is_ancestor_of(hit["collider"] as Node)

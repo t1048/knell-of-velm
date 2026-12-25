@@ -50,6 +50,11 @@ func get_action() -> InteractData:
 	return DataDB.get_interaction(action)
 
 
+## 選ぶときの近さと向きを測る点（ワールド）。ふだんは原点。幅のある物は、主人公に近い点。
+func get_aim_point(_player: Player) -> Vector3:
+	return global_position
+
+
 ## 体が立つ所の候補（ワールド。−Z が体の向き）。前から順に、歩いて行ける所が選ばれる。
 func get_stands(player: Player) -> Array[Transform3D]:
 	var data := get_action()
