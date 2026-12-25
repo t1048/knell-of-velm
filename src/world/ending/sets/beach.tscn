@@ -4,16 +4,17 @@
 [ext_resource type="PackedScene" path="res://src/world/levels/a_shore/a_shore_geometry.scn" id="2_a_shore_geometry"]
 [ext_resource type="Script" path="res://src/world/ending/ending_actor.gd" id="3_ending_actor"]
 [ext_resource type="PackedScene" path="res://assets/characters/risen_folk/risen_folk.glb" id="4_risen_folk"]
-[ext_resource type="Script" path="res://src/world/ending/ending_net.gd" id="5_ending_net"]
-[ext_resource type="Material" path="res://src/world/ending/sets/net.tres" id="6_net"]
-[ext_resource type="PackedScene" path="res://assets/characters/eda/eda.glb" id="7_eda"]
-[ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_sky.tres" id="8_a_shore_sky"]
-[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="9_ending_air"]
-[ext_resource type="Material" path="res://src/world/ending/sets/dawn_sky.tres" id="10_dawn_sky"]
-[ext_resource type="Script" path="res://src/world/mist_sheet.gd" id="11_mist_sheet"]
+[ext_resource type="Script" path="res://src/world/ending/ending_breath.gd" id="5_ending_breath"]
+[ext_resource type="Script" path="res://src/world/ending/ending_net.gd" id="6_ending_net"]
+[ext_resource type="Material" path="res://src/world/ending/sets/net.tres" id="7_net"]
+[ext_resource type="PackedScene" path="res://assets/characters/eda/eda.glb" id="8_eda"]
+[ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_sky.tres" id="9_a_shore_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="10_ending_air"]
+[ext_resource type="Material" path="res://src/world/ending/sets/dawn_sky.tres" id="11_dawn_sky"]
+[ext_resource type="Script" path="res://src/world/mist_sheet.gd" id="12_mist_sheet"]
 
 [sub_resource type="Sky" id="Sky_night"]
-sky_material = ExtResource("8_a_shore_sky")
+sky_material = ExtResource("9_a_shore_sky")
 radiance_size = 2
 
 [sub_resource type="Environment" id="Env_night"]
@@ -40,7 +41,7 @@ fog_height_density = 0.1
 fog_sun_scatter = 0.1
 
 [sub_resource type="Sky" id="Sky_dawn"]
-sky_material = ExtResource("10_dawn_sky")
+sky_material = ExtResource("11_dawn_sky")
 radiance_size = 2
 
 [sub_resource type="Environment" id="Env_dawn"]
@@ -62,6 +63,30 @@ fog_depth_begin = 16
 fog_depth_end = 190
 fog_depth_curve = 1.0
 sky = SubResource("Sky_dawn")
+
+[sub_resource type="Sky" id="Sky_behind"]
+sky_material = ExtResource("11_dawn_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_behind"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.61569, 0.69804, 0.71373, 1)
+ambient_light_energy = 0.09
+tonemap_mode = 4
+tonemap_exposure = 1.05
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.56078, 0.65882, 0.67451, 1)
+fog_density = 0.85
+fog_sky_affect = 0.0
+fog_depth_begin = 16
+fog_depth_end = 190
+fog_depth_curve = 1.0
+sky = SubResource("Sky_behind")
 
 [node name="Beach" type="Node3D"]
 script = ExtResource("1_ending_set")
@@ -105,6 +130,46 @@ hidden_parts = PackedStringArray("Creel", "Salt", "Hood")
 color = 2
 from = 1.9
 
+[node name="Breath" type="Node" parent="Cast/Stand/Man"]
+script = ExtResource("5_ending_breath")
+
+[node name="Breath" type="Node" parent="Cast/Stand/Other1"]
+script = ExtResource("5_ending_breath")
+
+[node name="Breath" type="Node" parent="Cast/Stand/Other2"]
+script = ExtResource("5_ending_breath")
+
+[node name="Turned" type="Node3D" parent="Cast"]
+
+[node name="Man" type="Node3D" parent="Cast/Turned"]
+transform = Transform3D(0.99756, 0, 0.069756, 0, 1, -0, -0.069756, 0, 0.99756, -43.5, -0.15, 81.75)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("4_risen_folk")
+rate = 0.7
+hidden_parts = PackedStringArray("Hood", "Shawl", "Skirt")
+color = 1
+
+[node name="Other1" type="Node3D" parent="Cast/Turned"]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, -0, -0.24192, 0, 0.9703, -39.6, -0.12, 82.4)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("4_risen_folk")
+rate = 0.62
+hidden_parts = PackedStringArray("Creel", "Salt", "Skirt", "Shawl")
+color = 0
+from = 1.1
+
+[node name="Other2" type="Node3D" parent="Cast/Turned"]
+transform = Transform3D(0.97815, -0, -0.20791, 0, 1, -0, 0.20791, 0, 0.97815, -48.4, -0.12, 82)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("4_risen_folk")
+rate = 0.75
+hidden_parts = PackedStringArray("Creel", "Salt", "Hood")
+color = 2
+from = 1.9
+
 [node name="Asleep" type="Node3D" parent="Cast"]
 
 [node name="Man" type="Node3D" parent="Cast/Asleep"]
@@ -119,8 +184,8 @@ color = 1
 
 [node name="Net" type="MeshInstance3D" parent="Cast/Asleep"]
 transform = Transform3D(0.97815, 0, 0.20791, 0, 1, -0, -0.20791, 0, 0.97815, -43.2, 0, 78.9)
-script = ExtResource("5_ending_net")
-look = ExtResource("6_net")
+script = ExtResource("6_ending_net")
+look = ExtResource("7_net")
 size = Vector2(1.75, 1.5)
 bodies = Array[Vector4]([Vector4(0, -0.12, 0.40, 0.40), Vector4(0.1, 0.28, 0.32, 0.30), Vector4(-0.42, 0.2, 0.16, 0.14)])
 
@@ -128,10 +193,10 @@ bodies = Array[Vector4]([Vector4(0, -0.12, 0.40, 0.40), Vector4(0.1, 0.28, 0.32,
 transform = Transform3D(-0.86603, 0, 0.5, 0, 1, -0, -0.5, -0, -0.86603, -41.7, -0.02, 78.7)
 script = ExtResource("3_ending_actor")
 character = &"eda"
-model = ExtResource("7_eda")
+model = ExtResource("8_eda")
 
 [node name="Night" type="Node3D" parent="Airs"]
-script = ExtResource("9_ending_air")
+script = ExtResource("10_ending_air")
 environment = SubResource("Env_night")
 
 [node name="Moon" type="DirectionalLight3D" parent="Airs/Night"]
@@ -150,7 +215,7 @@ light_energy = 0.35
 sky_mode = 1
 
 [node name="Dawn" type="Node3D" parent="Airs"]
-script = ExtResource("9_ending_air")
+script = ExtResource("10_ending_air")
 environment = SubResource("Env_dawn")
 
 [node name="Sun" type="DirectionalLight3D" parent="Airs/Dawn"]
@@ -168,9 +233,22 @@ light_color = Color(0.56078, 0.65098, 0.68235, 1)
 light_energy = 0.22
 sky_mode = 1
 
+[node name="Behind" type="Node3D" parent="Airs"]
+script = ExtResource("10_ending_air")
+environment = SubResource("Env_behind")
+
+[node name="Sun" type="DirectionalLight3D" parent="Airs/Behind"]
+transform = Transform3D(0.91355, -0.11211, 0.39098, 0, 0.96126, 0.27564, -0.40674, -0.25181, 0.87816, 0, 0, 0)
+light_color = Color(0.82745, 0.90196, 0.90196, 1)
+light_energy = 0.8
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 34.0
+sky_mode = 1
+
 [node name="Mist" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -20, 3.4, 150)
-script = ExtResource("11_mist_sheet")
+script = ExtResource("12_mist_sheet")
 size = Vector2(340, 13)
 strength = 0.7
 speed = 0.5

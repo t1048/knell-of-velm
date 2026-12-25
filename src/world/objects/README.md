@@ -20,6 +20,7 @@
 | `gate_reveal.gd` 鐘で開く門を見せる | `Zones` に `Camera3D` で。置いた位置と向きが画になる | `flag_id`（鐘の印）、`gate`（同じ区域の `RegionGate`）、`seconds` | 門は、その後ずっと開けたまま。敵に追われている間は画を替えない（手本 `b_town` の `WaterGateView`） |
 | `shown_item.gd` 見えている品 | `Interactables` に `Node3D` で | `part`（品の .glb）、`flag_id`（隣の `Pickup` と同じ印） | 台に刺した武器など。拾うと消える（手本 `b_town` の `CleaverShown`） |
 | `sound_spot.gd` 鳴り続ける物 | `Props/<部屋>` に `Marker3D` で | `sound`、`wait`（間の秒）、`breath`（間が伸び縮みする 1 回りの秒）、`bells`（鳴ると揺れる小鐘） | 手本 `b_town` の `ClockTick`・`ShrineBells` |
+| `final_choice.gd` 結末を選ぶ所 | `Interactables` に `Area3D` を置いて付ける | `ending_id`（`knell`・`silence`）、`bell`（`GreatBell`）、`reach`（範囲の半径 m）、`underfoot`（`reach` と同じ値）、`prompt_key` | 原点は床。向きは問わない。確認の板まで自分で出す |
 | `lift.tscn` 昇降機 | `Props`。原点は下の階の床の真ん中 | 下の「昇降機」 | — |
 
 - 灯鐘と同じ ID の `Markers` は、`RestBell` を置いたら要らない（`RestBell` が先に使われる）。
@@ -75,6 +76,7 @@
 | `shed_salt()` | 塩が一面に落ちる |
 | `settle()` | 倒された。揺れと光が静まり、4.5 秒後に綱が下りる |
 | `put_awake()`・`put_quiet()` | 途中を飛ばして、2 段階目の姿・鳴り終えた後の姿にする |
+| `is_rope_down()` | 綱が下り切って、手が届く。結末を選べるのはここから |
 | `show_rope(見せる)`・`get_mesh("rope")` | 綱。結末の動きでは、この `position.y` を `rope_up` だけ動かす |
 
 - 梁に触れない上限は 9 度（KIT-5 の計算）。`TOLL_SWING` 6 度より大きくは振れない。

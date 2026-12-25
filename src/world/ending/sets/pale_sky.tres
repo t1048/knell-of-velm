@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/world/shaders/sky.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/shared/kit_overlay.png" id="2"]
+
+[resource]
+resource_name = "pale_sky"
+shader = ExtResource("1")
+shader_parameter/clouds = ExtResource("2")
+shader_parameter/top = Color(0.082353, 0.14902, 0.18824, 1)
+shader_parameter/middle = Color(0.28235, 0.39216, 0.42353, 1)
+shader_parameter/horizon = Color(0.66275, 0.76471, 0.76471, 1)
+shader_parameter/low = Color(0.29804, 0.4, 0.43137, 1)
+shader_parameter/dawn_way = Vector3(0.80, 0, 0.60)
+shader_parameter/dawn_color = Color(0.81176, 0.88627, 0.87451, 1)
+shader_parameter/dawn = 0.5
+shader_parameter/moon_energy = 0.1
+shader_parameter/cover = 0.45

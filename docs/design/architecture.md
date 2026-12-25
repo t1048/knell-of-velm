@@ -866,8 +866,10 @@ class_name GateReveal extends Camera3D                 # 鐘を打った後、�
 class_name ShownItem extends Node3D                    # 拾う前から見えている品（台に刺した大鉈など）。見た目だけ
 class_name SoundSpot extends Marker3D                  # 置いた所で、間をあけて鳴り続ける音（時計・軒の小鐘）
 # AmbienceZone は 5.7
-class_name FinalChoice extends Interactable            # 結末
-@export var ending_id: StringName
+class_name FinalChoice extends Interactable            # 結末を選ぶ所。綱と張り出しの先
+@export var ending_id: StringName                      # &"knell" か &"silence"
+@export var bell: NodePath                             # GreatBell。is_rope_down() になるまで選べない
+@export var reach: float                               # 選べる範囲の半径 m
 ```
 
 区域のシーンの形（全区域で同じ）:

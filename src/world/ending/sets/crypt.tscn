@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/ending/ending_set.gd" id="1_ending_set"]
+[ext_resource type="PackedScene" path="res://src/world/levels/c_crypt/c_crypt_geometry.scn" id="2_c_crypt_geometry"]
+[ext_resource type="Script" path="res://src/world/ending/ending_actor.gd" id="3_ending_actor"]
+[ext_resource type="PackedScene" path="res://assets/characters/lantern_bearer/lantern_bearer.glb" id="4_lantern_bearer"]
+[ext_resource type="PackedScene" path="res://assets/characters/risen_folk/risen_folk.glb" id="5_risen_folk"]
+[ext_resource type="PackedScene" path="res://assets/characters/salt_lancer/salt_lancer.glb" id="6_salt_lancer"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="7_ending_air"]
+
+[sub_resource type="Environment" id="Env_dark"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.52549, 0.58824, 0.60784, 1)
+ambient_light_energy = 0.2
+tonemap_mode = 4
+tonemap_exposure = 1.25
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.05098, 0.082353, 0.10196, 1)
+fog_density = 1.0
+fog_sky_affect = 0.0
+fog_depth_begin = 7
+fog_depth_end = 34
+fog_depth_curve = 1.1
+background_color = Color(0.05098, 0.082353, 0.10196, 1)
+reflected_light_source = 1
+
+[node name="Crypt" type="Node3D"]
+script = ExtResource("1_ending_set")
+rooms = PackedStringArray("c")
+
+[node name="Geometry" parent="." instance=ExtResource("2_c_crypt_geometry")]
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Airs" type="Node3D" parent="."]
+
+[node name="Round" type="Node3D" parent="Cast"]
+
+[node name="Bearer" type="Node3D" parent="Cast/Round"]
+transform = Transform3D(-0.97437, -0, -0.22495, 0, 1, -0, 0.22495, -0, -0.97437, -12.13, -9, 9.25)
+script = ExtResource("3_ending_actor")
+character = &"lantern_bearer"
+model = ExtResource("4_lantern_bearer")
+hidden_parts = PackedStringArray("Salt", "Lamps", "Shell")
+color = 0
+lantern = true
+
+[node name="Folk1" type="Node3D" parent="Cast/Round"]
+transform = Transform3D(0.61566, 0, 0.78801, 0, 1, -0, -0.78801, 0, 0.61566, -10.52, -9, 10.83)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("5_risen_folk")
+rate = 0.7
+hidden_parts = PackedStringArray("Creel", "Salt", "Skirt", "Shawl")
+color = 0
+
+[node name="Folk2" type="Node3D" parent="Cast/Round"]
+transform = Transform3D(0.74314, -0, -0.66913, 0, 1, -0, 0.66913, 0, 0.74314, -13.44, -9, 11.09)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("5_risen_folk")
+rate = 0.62
+hidden_parts = PackedStringArray("Hood", "Shawl", "Skirt")
+color = 1
+from = 1.2
+
+[node name="Folk3" type="Node3D" parent="Cast/Round"]
+transform = Transform3D(-0.61566, -0, -0.78801, 0, 1, -0, 0.78801, -0, -0.61566, -13.75, -9, 8.31)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("5_risen_folk")
+rate = 0.75
+hidden_parts = PackedStringArray("Creel", "Salt", "Hood")
+color = 2
+from = 2.0
+
+[node name="Lancer1" type="Node3D" parent="Cast/Round"]
+transform = Transform3D(-0.13917, 0, 0.99027, 0, 1, -0, -0.99027, -0, -0.13917, -9.43, -9, 9.22)
+script = ExtResource("3_ending_actor")
+character = &"salt_lancer"
+model = ExtResource("6_salt_lancer")
+rate = 0.7
+hidden_parts = PackedStringArray("Honor")
+color = 0
+from = 0.6
+
+[node name="Lancer2" type="Node3D" parent="Cast/Round"]
+transform = Transform3D(0.034899, -0, -0.99939, 0, 1, -0, 0.99939, 0, 0.034899, -14.7, -9, 9.69)
+script = ExtResource("3_ending_actor")
+character = &"salt_lancer"
+model = ExtResource("6_salt_lancer")
+rate = 0.6
+hidden_parts = PackedStringArray("Honor", "Drift")
+color = 0
+from = 1.7
+
+[node name="Dark" type="Node3D" parent="Airs"]
+script = ExtResource("7_ending_air")
+environment = SubResource("Env_dark")
+
+[node name="Top" type="DirectionalLight3D" parent="Airs/Dark"]
+transform = Transform3D(0.76604, -0.60402, 0.21985, 0, 0.34202, 0.93969, -0.64279, -0.71985, 0.262, 0, 0, 0)
+light_color = Color(0.70588, 0.76863, 0.79216, 1)
+light_energy = 0.2
+sky_mode = 1
+
+[node name="Shelves" type="OmniLight3D" parent="Airs/Dark"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -20, -4.4, 17)
+light_color = Color(0.66275, 0.73725, 0.76078, 1)
+light_energy = 0.5
+omni_range = 8

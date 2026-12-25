@@ -74,8 +74,9 @@ func setup(character_id: StringName) -> void:
 	_player.deterministic = false
 	for clip: StringName in _clips:
 		if _player.has_animation(clip):
-			_player.get_animation(clip).loop_mode = \
-					Animation.LOOP_LINEAR if _clips[clip]["loop"] else Animation.LOOP_NONE
+			var mode := Animation.LOOP_LINEAR if _clips[clip]["loop"] else Animation.LOOP_NONE
+			if _player.get_animation(clip).loop_mode != mode:  # 共有なので、裏で組む間に、木にいる体へ知らせを出さない
+				_player.get_animation(clip).loop_mode = mode
 	_fill_tracks()
 	_sway = AnimSwayLayer.new(_skeleton, DataDB.get_sway(character_id))
 	_upper = AnimUpperLayer.new(_skeleton, _player, _sway.get_bones())

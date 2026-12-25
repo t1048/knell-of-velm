@@ -130,6 +130,11 @@ func is_still() -> bool:
 	return _swing == 0.0
 
 
+## 綱が下り切って、手が届く。結末を選べるのはここから。
+func is_rope_down() -> bool:
+	return _rope.visible and _rope_time < 0.0
+
+
 func count_fallen() -> int:
 	return _fallen.filter(func(time: float) -> bool: return time >= 0.0).size()
 

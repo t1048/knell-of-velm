@@ -10,14 +10,19 @@
 | `src/ui/ending/ending_clock.gd` | 曲の耳に届いている所に合わせる時計 |
 | `src/world/ending/ending_stage.gd` | 場面を裏で読み、暗い間に全部 1 度描き、時刻に合わせて画と合図を進める |
 | `src/world/ending/ending_set.gd`・`sets/*.tscn` | 場面 1 つ。区域の地形をそのまま使い、映る部屋だけを残す |
+| `src/world/objects/final_choice.gd` | 結末を選ぶ所と確認の板。大鐘楼の `Interactables` に 2 つ（5 章） |
 
-## 1. 結末を 1 つ足す（END-1b）
+## 1. 2 つの結末の違いと、直し方
 
-1. `data/endings.json` に `"silence": { … }` を足す。**コードは変えない。** 場面は `sets` に書いた物だけが読まれる。
-2. 沈黙の始まりは `"starts": -3.0`、曲の層は `"layer": 1`（大鐘の代わりに声）。層は時計が曲の前に入れる。0.0 秒の合図に大鐘を鳴らさない。
-3. 使い回せる場面: `tower`（大鐘の間・大階段。張り出し `k` もある）、`beach`、`choir`、`town`、`sea`。同じ場面に別の人の組を足すなら、`Cast` の下に組を増やす（弔鐘の組は、画の `cast` に書かなければ描かれず、動かない）。
-4. 新しい場面は `sets/<名前>.tscn` を作る（2 章）。大水路は `b_town` の部屋 `c`・`e`、納骨堂は `c_crypt` の `c`、岸の道は `a_shore` の `i` など。
-5. 選ぶ物は、確認の板を開く時に `Game.prepare_ending(ID)`（裏で読み始める）、「進む」が返ったら `Game.play_ending(ID)` を呼ぶだけ。先に読ませないと、初めての起動では暗いままの時間が 4〜6 秒、ディスクが冷えていると 18 秒まで延びた。やめた時は何もしなくてよい（区域を離れる時に片付く）。操作を止める・音を消す・保存するのは `Game`。`PLAYING` か `SCRIPTED` の間だけ効く。
+| | 弔鐘 `knell` | 沈黙 `silence` |
+|---|---|---|
+| 0.0 秒 | 撞木が当たる | 主人公が背を向け終える（−0.7 秒から回り始める） |
+| 曲の層 `layer` | 0（大鐘） | 1（声）。合図に大鐘と三つの鐘を書かない |
+| 場面 | `tower`・`beach`・`town`・`choir`・`sea` | `tower`・`beach`・`canal`・`crypt`・`town`・`road`・`sea` |
+
+- **2.4 秒の浜は、2 つの結末と 27.0 秒の沈黙で、同じカメラ。** 体の揺れが止まる／息を吸う／こちらを向く、の違いだけを見せる。片方のカメラを動かしたら、残りもそろえる。
+- 直すのは `data/endings.json` の表と場面だけ。同じ場面に別の人の組を足すなら、`Cast` の下に組を増やす（画の `cast` に書かない組は、描かれず、動かない）。新しい場面は 2 章。
+- 結末を選ぶ物は、確認の板を開く時に `Game.prepare_ending(ID)`（裏で読み始める）、「進む」が返ったら `Game.play_ending(ID)` を呼ぶだけ。先に読ませないと、初めての起動では暗いままの時間が 4〜6 秒、ディスクが冷えていると 18 秒まで延びた。やめた時は何もしなくてよい（区域を離れる時に片付く）。操作を止める・音を消す・保存するのは `Game`。`PLAYING` か `SCRIPTED` の間だけ効く。
 
 ### 表の書き方
 
@@ -31,6 +36,8 @@
 | `feel` | 手応えの ID（振動だけ） | `[0.0, "feel", "toll_bell"]` |
 | `call` | `場面/物の道`、関数、値… | `[7.5, "call", "town/Cast/Watch/Bearer", "gaze", -2, 70, -190]` |
 
+体の子に置いて、合図で始める部品: `ending_walk.gd`（`start`。向きを変えて歩いて行く）、`ending_breath.gd`（`draw`。胸を反らせて息を吸う）、`ending_chest_glow.gd`（`fade`）、`ending_lay_spear.gd`（`start`）。火の点は `ending_lamps.gd`（色と大きさを選べる）。
+
 - `texts`・`credits`: `{ "at", "each", "keys" }`。1 枚ずつ `each` 秒。制作の表示の 1 枚目だけ題の大きさ、2 行の物は「役／名前」。
 
 ## 2. 場面を 1 つ足す
@@ -42,7 +49,7 @@
 └─ Airs/<名前>          EndingAir。environment と、その時だけの灯
 ```
 
-- `EndingActor`: `character`・`model`（.glb。裏で読むために必ず書く）・`clip`・`from`・`rate`・`still`（姿勢で止める）・`hidden_parts`・`color`・`lantern`。合図で呼べる物は `ease_rate`（ループを止める）・`gaze`（首を向ける）・`dim`（提灯）。1 回の動きは画の時刻に合わせ続ける。
+- `EndingActor`: `character`・`model`（.glb。裏で読むために必ず書く）・`clip`・`from`・`rate`・`still`（姿勢で止める）・`hidden_parts`・`color`・`lantern`・`wait`（1 回の動きを始めるまで待つ秒）・`then`（その後のループ）。合図で呼べる物は `ease_rate`（ループを止める）・`gaze`（首を向ける。5 つ目の値は、掛ける秒）・`dim`（提灯）。1 回の動きは画の時刻に合わせ続ける。
 - 途中で初めて出る物（降る塩など）は、`warm_up()` と `cool_down()` を持たせると、暗い間に 1 度描かれる。持たせないと、出た瞬間に 40〜60 ms 止まる。
 - 子の `_ready` は親より先に動く。鐘や体の骨を使う小物は、`owner.ready` か `get_parent().ready` を待つ（手本 `ending_rope.gd`・`ending_chest_glow.gd`）。
 - 大鐘は `GreatBell`（`src/world/objects/`）。結末では `toll()` を呼ばない（煙が鐘の口を隠す）。`expect_toll(秒)` → 鳴る時に `forget_toll()`。
@@ -58,13 +65,14 @@
 
 **続きから**: 結末を始めると印 `d.ending.resume` と `d.ending.<ID>` が立つ。`resume` が立っている間、続きと復帰は最後の灯鐘でなく大鐘の間の前（`d_tower` の印 `ending_resume`）から始まる。灯鐘で休むか渡ると下りる。沈王は倒れたままなので、もう 1 つの結末も選べる。
 
-## 4. 大鐘楼への置き方（WLD-15b）
+## 4. 大鐘楼との約束
 
-- `Markers` に **`ending_resume`** を足す: 大階段の上 (0, 21, −41)、向き 0（北の大鐘を見る）。無い間は `read_stairs` (3, 21, −41) に立つ。
-- 選ぶ物の位置は今ある印 `ending_knell`・`ending_silence`。綱は沈王を倒した後に `GreatBell` が下ろす。
-- 結末の場面は `d_tower_geometry.scn` の部屋 `h`・`i`・`j`・`k` をそのまま使う。部屋の名前や床の高さを変えたら、`sets/tower.tscn` と表のカメラも直す。`a_shore` の `b`・`c`、`b_town` の全部、`c_crypt` の `e`・`f` も同じ。
+- 選ぶ所は `Interactables/ChooseKnell`（綱 (0, 21, −57)、半径 1.6 m）と `ChooseSilence`（張り出しの先 (0, 21, −78.2)、半径 2.2 m）。どちらを向いていても使える。`GreatBell.is_rope_down()` になるまで案内も出ない。
+- 続きからは `Markers/ending_resume`（大階段の上 (0, 21, −41)、北の大鐘を見る）。
+- 王がどこで倒れても、結末の場面では (0, −61) に座っている（弔鐘の最後の画だけ (−2.6, −57)）。本番の体は、暗転の後に区域ごと無くなり、続きからは (0, −61) に戻る。
+- 結末の場面は `d_tower_geometry.scn` の部屋 `h`・`i`・`j`・`k` をそのまま使う。部屋の名前や床の高さを変えたら、`sets/tower.tscn` と表のカメラも直す。`a_shore` の `b`〜`e`・`i`・`j`・`f_up`・`k_up`、`b_town` の全部、`c_crypt` の `c`・`e`・`f` も同じ。
 - 眠る巡礼のために、`tower.tscn` は大階段の上の段に柱を 1 本足している（本番の部屋には無い）。
 
 ## 5. 確かめ方
 
-`EndingScreen.seek(秒)` で途中へ跳べる（合図は、その画の始めから出し直す）。撮影・通し・飛ばすの確認の場面は `docs/screenshots/end1a/scripts/`（Git に入らない）。検証用の部屋からでも `Game.play_ending` は動く（枠が無いので書かない）。
+`EndingScreen.seek(秒)` で途中へ跳べる（合図は、その画の始めから出し直す）。途中へ跳ぶと、前の画で始めた動き（−0.7 秒の振り向き）は出ない。撮影・通し・選ぶ所の確認の場面と、場面ファイルを書いた道具 `make_sets.py` は `docs/screenshots/end1b/scripts/`（Git に入らない）。検証用の部屋からでも `Game.play_ending` は動く（枠が無いので書かない）。

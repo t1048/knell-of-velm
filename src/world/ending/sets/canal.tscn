@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/ending/ending_set.gd" id="1_ending_set"]
+[ext_resource type="PackedScene" path="res://src/world/levels/b_town/b_town_geometry.scn" id="2_b_town_geometry"]
+[ext_resource type="Script" path="res://src/world/ending/ending_actor.gd" id="3_ending_actor"]
+[ext_resource type="PackedScene" path="res://assets/characters/risen_folk/risen_folk.glb" id="4_risen_folk"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_sky.tres" id="5_b_town_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="6_ending_air"]
+[ext_resource type="Script" path="res://src/world/ending/ending_sea.gd" id="7_ending_sea"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_deep.tres" id="8_b_town_deep"]
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = ExtResource("5_b_town_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_night"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.5098, 0.59608, 0.6902, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.17647, 0.25882, 0.33333, 1)
+fog_density = 0.92
+fog_sky_affect = 0.0
+fog_depth_begin = 5
+fog_depth_end = 60
+fog_depth_curve = 0.9
+sky = SubResource("Sky_night")
+fog_height = 0.6
+fog_height_density = 0.12
+
+[node name="Canal" type="Node3D"]
+script = ExtResource("1_ending_set")
+rooms = PackedStringArray("a", "b", "c", "e", "far_w")
+far = Array[StringName]([&"tower"])
+haze = Color(0.17647, 0.25882, 0.33333, 1)
+
+[node name="Geometry" parent="." instance=ExtResource("2_b_town_geometry")]
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Airs" type="Node3D" parent="."]
+
+[node name="Rise" type="Node3D" parent="Cast"]
+
+[node name="Folk1" type="Node3D" parent="Cast/Rise"]
+transform = Transform3D(0.99452, -0, -0.10453, 0, 1, -0, 0.10453, 0, 0.99452, 61.2, -1.3, 19.2)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("4_risen_folk")
+clip = &"wake"
+wait = 0.35
+then = &"idle"
+rate = 0.7
+hidden_parts = PackedStringArray("Creel", "Salt", "Skirt", "Shawl")
+color = 0
+from = 0.45
+
+[node name="Folk2" type="Node3D" parent="Cast/Rise"]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, -0, -0.10453, 0, 0.99452, 60.55, -1.35, 16.2)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("4_risen_folk")
+clip = &"wake"
+wait = 1.55
+then = &"idle"
+rate = 0.65
+hidden_parts = PackedStringArray("Creel", "Salt", "Hood")
+color = 2
+from = 0.45
+
+[node name="Folk3" type="Node3D" parent="Cast/Rise"]
+transform = Transform3D(0.99863, -0, -0.052336, 0, 1, -0, 0.052336, 0, 0.99863, 61.55, -1.35, 12.6)
+script = ExtResource("3_ending_actor")
+character = &"risen_folk"
+model = ExtResource("4_risen_folk")
+clip = &"wake"
+wait = 2.65
+then = &"idle"
+rate = 0.75
+hidden_parts = PackedStringArray("Hood", "Shawl", "Skirt")
+color = 1
+from = 0.45
+
+[node name="Night" type="Node3D" parent="Airs"]
+script = ExtResource("6_ending_air")
+environment = SubResource("Env_night")
+
+[node name="Moon" type="DirectionalLight3D" parent="Airs/Night"]
+transform = Transform3D(0.76604, 0.43011, -0.47768, 0, 0.74314, 0.66913, 0.64279, -0.51258, 0.56928, 0, 0, 0)
+light_color = Color(0.83922, 0.87451, 0.9098, 1)
+light_energy = 0.9
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 34.0
+sky_mode = 1
+
+[node name="Fill" type="DirectionalLight3D" parent="Airs/Night"]
+transform = Transform3D(-0.76604, -0.27165, 0.58256, 0, 0.90631, 0.42262, -0.64279, 0.32374, -0.69427, 0, 0, 0)
+light_color = Color(0.57647, 0.65098, 0.7451, 1)
+light_energy = 0.3
+sky_mode = 1
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 60, -0.4, 0)
+script = ExtResource("7_ending_sea")
+look = ExtResource("8_b_town_deep")

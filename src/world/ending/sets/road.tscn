@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/ending/ending_set.gd" id="1_ending_set"]
+[ext_resource type="PackedScene" path="res://src/world/levels/a_shore/a_shore_geometry.scn" id="2_a_shore_geometry"]
+[ext_resource type="Material" path="res://src/world/levels/a_shore/a_shore_kit.tres" id="3_a_shore_kit"]
+[ext_resource type="PackedScene" path="res://src/npc/hearth.tscn" id="4_hearth"]
+[ext_resource type="PackedScene" path="res://src/world/objects/rest_bell.tscn" id="5_rest_bell"]
+[ext_resource type="Script" path="res://src/world/ending/ending_actor.gd" id="6_ending_actor"]
+[ext_resource type="PackedScene" path="res://assets/characters/eda/eda.glb" id="7_eda"]
+[ext_resource type="Script" path="res://src/world/ending/ending_lamps.gd" id="8_ending_lamps"]
+[ext_resource type="PackedScene" path="res://assets/characters/risen_folk/risen_folk.glb" id="9_risen_folk"]
+[ext_resource type="PackedScene" path="res://assets/characters/player/player.glb" id="10_player"]
+[ext_resource type="Script" path="res://src/world/ending/ending_walk.gd" id="11_ending_walk"]
+[ext_resource type="Script" path="res://src/world/ending/ending_chest_glow.gd" id="12_ending_chest_glow"]
+[ext_resource type="Material" path="res://src/world/ending/sets/dawn_sky.tres" id="13_dawn_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="14_ending_air"]
+
+[sub_resource type="Sky" id="Sky_dawn"]
+sky_material = ExtResource("13_dawn_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_dawn"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.61569, 0.69804, 0.71373, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+tonemap_exposure = 1.05
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.56078, 0.65882, 0.67451, 1)
+fog_density = 0.85
+fog_sky_affect = 0.0
+fog_depth_begin = 16
+fog_depth_end = 230
+fog_depth_curve = 1.0
+sky = SubResource("Sky_dawn")
+
+[node name="Road" type="Node3D"]
+script = ExtResource("1_ending_set")
+rooms = PackedStringArray("b", "c", "d_low", "d", "d_top", "e", "j", "i", "i_e", "k_up", "f_up")
+wide = true
+far = Array[StringName]([&"tower", &"chain_tower"])
+haze = Color(0.38431, 0.47451, 0.49412, 1)
+
+[node name="Geometry" parent="." instance=ExtResource("2_a_shore_geometry")]
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Airs" type="Node3D" parent="."]
+
+[node name="Hearth" parent="." instance=ExtResource("4_hearth")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -13.2, 3, 24)
+kit = ExtResource("3_a_shore_kit")
+
+[node name="RestBell" parent="." instance=ExtResource("5_rest_bell")]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 3, 28)
+bell_id = &"bell_a1"
+
+[node name="Home" type="Node3D" parent="Cast"]
+
+[node name="Eda" type="Node3D" parent="Cast/Home"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, -0, -1.2246e-16, -0, -1, -12, 3, 23)
+script = ExtResource("6_ending_actor")
+character = &"eda"
+model = ExtResource("7_eda")
+
+[node name="Glow" type="Node3D" parent="Cast/Home"]
+script = ExtResource("8_ending_lamps")
+color = Color(1, 0.58039, 0.25098, 1)
+halo = 4.0
+core = 0.8
+energy = 2.0
+reach = 7.0
+places = PackedVector3Array(-13.2, 3.5, 24)
+
+[node name="Hill" type="Node3D" parent="Cast"]
+
+[node name="Man" type="Node3D" parent="Cast/Hill"]
+transform = Transform3D(0.78801, -0, -0.61566, 0, 1, -0, 0.61566, 0, 0.78801, -43.5, -0.15, 81.75)
+script = ExtResource("6_ending_actor")
+character = &"risen_folk"
+model = ExtResource("9_risen_folk")
+rate = 0.7
+hidden_parts = PackedStringArray("Hood", "Shawl", "Skirt")
+color = 1
+
+[node name="Go" type="Node3D" parent="Cast"]
+
+[node name="Keeper" type="Node3D" parent="Cast/Go"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, -0, -1.2246e-16, -0, -1, -7.2, 3, 34.2)
+script = ExtResource("6_ending_actor")
+character = &"player"
+model = ExtResource("10_player")
+
+[node name="Walk" type="Node" parent="Cast/Go/Keeper"]
+script = ExtResource("11_ending_walk")
+to = Vector3(-10.4, 3, 42.5)
+pace = 1.35
+
+[node name="Glow" type="Node3D" parent="Cast/Go/Keeper"]
+script = ExtResource("12_ending_chest_glow")
+
+[node name="Away" type="Node3D" parent="Cast"]
+
+[node name="Keeper" type="Node3D" parent="Cast/Away"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, -0, -1.2246e-16, -0, -1, -13, 3, 41.2)
+script = ExtResource("6_ending_actor")
+character = &"player"
+model = ExtResource("10_player")
+
+[node name="Walk" type="Node" parent="Cast/Away/Keeper"]
+script = ExtResource("11_ending_walk")
+to = Vector3(-13, 3, 47.5)
+pace = 1.35
+
+[node name="Dawn" type="Node3D" parent="Airs"]
+script = ExtResource("14_ending_air")
+environment = SubResource("Env_dawn")
+
+[node name="Sun" type="DirectionalLight3D" parent="Airs/Dawn"]
+transform = Transform3D(-0.46947, -0.30199, 0.8297, 0, 0.93969, 0.34202, -0.88295, 0.16057, -0.44116, 0, 0, 0)
+light_color = Color(0.82745, 0.90196, 0.90196, 1)
+light_energy = 1.0
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 34.0
+sky_mode = 1
+
+[node name="Fill" type="DirectionalLight3D" parent="Airs/Dawn"]
+transform = Transform3D(0.5, 0.49673, -0.70941, 0, 0.81915, 0.57358, 0.86603, -0.28679, 0.40958, 0, 0, 0)
+light_color = Color(0.56078, 0.65098, 0.68235, 1)
+light_energy = 0.22
+sky_mode = 1

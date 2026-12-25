@@ -8,14 +8,18 @@
 [ext_resource type="Script" path="res://src/world/ending/ending_actor.gd" id="6_ending_actor"]
 [ext_resource type="PackedScene" path="res://assets/characters/lantern_bearer/lantern_bearer.glb" id="7_lantern_bearer"]
 [ext_resource type="Script" path="res://src/world/ending/ending_lamps.gd" id="8_ending_lamps"]
-[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_sky.tres" id="9_b_town_sky"]
-[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="10_ending_air"]
-[ext_resource type="Material" path="res://src/world/ending/sets/first_sky.tres" id="11_first_sky"]
-[ext_resource type="Script" path="res://src/world/ending/ending_sea.gd" id="12_ending_sea"]
-[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_deep.tres" id="13_b_town_deep"]
+[ext_resource type="Script" path="res://src/world/levels/a_shore/part_look.gd" id="9_part_look"]
+[ext_resource type="PackedScene" path="res://assets/world/common/parapet_2.glb" id="10_parapet_2"]
+[ext_resource type="Material" path="res://src/world/levels/d_tower/d_tower_kit.tres" id="11_d_tower_kit"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_sky.tres" id="12_b_town_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_air.gd" id="13_ending_air"]
+[ext_resource type="Material" path="res://src/world/ending/sets/first_sky.tres" id="14_first_sky"]
+[ext_resource type="Material" path="res://src/world/ending/sets/pale_sky.tres" id="15_pale_sky"]
+[ext_resource type="Script" path="res://src/world/ending/ending_sea.gd" id="16_ending_sea"]
+[ext_resource type="Material" path="res://src/world/levels/b_town/b_town_deep.tres" id="17_b_town_deep"]
 
 [sub_resource type="Sky" id="Sky_night"]
-sky_material = ExtResource("9_b_town_sky")
+sky_material = ExtResource("12_b_town_sky")
 radiance_size = 2
 
 [sub_resource type="Environment" id="Env_night"]
@@ -41,7 +45,7 @@ fog_height = 1.0
 fog_height_density = 0.09
 
 [sub_resource type="Sky" id="Sky_dawn"]
-sky_material = ExtResource("11_first_sky")
+sky_material = ExtResource("14_first_sky")
 radiance_size = 2
 
 [sub_resource type="Environment" id="Env_dawn"]
@@ -63,6 +67,30 @@ fog_depth_begin = 30
 fog_depth_end = 230
 fog_depth_curve = 0.8
 sky = SubResource("Sky_dawn")
+
+[sub_resource type="Sky" id="Sky_pale"]
+sky_material = ExtResource("15_pale_sky")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Env_pale"]
+background_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.56078, 0.65098, 0.6902, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 4
+tonemap_exposure = 1.15
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.29804, 0.4, 0.43137, 1)
+fog_density = 0.92
+fog_sky_affect = 0.0
+fog_depth_begin = 30
+fog_depth_end = 260
+fog_depth_curve = 0.8
+sky = SubResource("Sky_pale")
 
 [node name="Town" type="Node3D"]
 script = ExtResource("1_ending_set")
@@ -99,8 +127,54 @@ lantern = true
 script = ExtResource("8_ending_lamps")
 places = PackedVector3Array(96, 3, 34, 60, 1.9, 26, 78, 1.9, -2, 92, 10.9, -32, 58, 2.7, -12, 46.5, 11.7, -43)
 
+[node name="Windows" type="Node3D" parent="Cast"]
+script = ExtResource("8_ending_lamps")
+color = Color(1, 0.58039, 0.25098, 1)
+halo = 4.6
+core = 1.0
+energy = 3.0
+reach = 8.0
+places = PackedVector3Array(66, 4.4, 6.3, 74.5, 4.3, 6.3, 77.6, 4.3, 6.3, 64.3, 4.4, 10, 61.5, 4.4, 50.3, 88, 3.6, 24, 96, 4.6, 22, 104, 3.4, 25, 90, 5.6, 38, 58.2, 4.2, -14.2, 69.6, 4.2, -14.2, 92, 11, -32, 104, 3.2, -42, 44.6, 8.2, 30)
+
+[node name="Ledge" type="Node3D" parent="Cast"]
+
+[node name="Parapet1" type="Node3D" parent="Cast/Ledge"]
+transform = Transform3D(0.757, 0, 0.65342, 0, 1, -0, -0.65342, 0, 0.757, 12.932, 27.05, -67.118)
+script = ExtResource("9_part_look")
+part = ExtResource("10_parapet_2")
+hidden = PackedStringArray("parapet_2_b", "parapet_2_c")
+material = ExtResource("11_d_tower_kit")
+
+[node name="Parapet2" type="Node3D" parent="Cast/Ledge"]
+transform = Transform3D(0.757, 0, 0.65342, 0, 1, -0, -0.65342, 0, 0.757, 14.446, 27.05, -68.424)
+script = ExtResource("9_part_look")
+part = ExtResource("10_parapet_2")
+hidden = PackedStringArray("parapet_2_a", "parapet_2_c")
+material = ExtResource("11_d_tower_kit")
+
+[node name="Parapet3" type="Node3D" parent="Cast/Ledge"]
+transform = Transform3D(0.757, 0, 0.65342, 0, 1, -0, -0.65342, 0, 0.757, 15.96, 27.05, -69.73)
+script = ExtResource("9_part_look")
+part = ExtResource("10_parapet_2")
+hidden = PackedStringArray("parapet_2_b", "parapet_2_c")
+material = ExtResource("11_d_tower_kit")
+
+[node name="Parapet4" type="Node3D" parent="Cast/Ledge"]
+transform = Transform3D(0.757, 0, 0.65342, 0, 1, -0, -0.65342, 0, 0.757, 17.474, 27.05, -71.036)
+script = ExtResource("9_part_look")
+part = ExtResource("10_parapet_2")
+hidden = PackedStringArray("parapet_2_b", "parapet_2_c")
+material = ExtResource("11_d_tower_kit")
+
+[node name="Parapet5" type="Node3D" parent="Cast/Ledge"]
+transform = Transform3D(0.757, 0, 0.65342, 0, 1, -0, -0.65342, 0, 0.757, 18.988, 27.05, -72.342)
+script = ExtResource("9_part_look")
+part = ExtResource("10_parapet_2")
+hidden = PackedStringArray("parapet_2_a", "parapet_2_c")
+material = ExtResource("11_d_tower_kit")
+
 [node name="Night" type="Node3D" parent="Airs"]
-script = ExtResource("10_ending_air")
+script = ExtResource("13_ending_air")
 environment = SubResource("Env_night")
 
 [node name="Moon" type="DirectionalLight3D" parent="Airs/Night"]
@@ -119,7 +193,7 @@ light_energy = 0.3
 sky_mode = 1
 
 [node name="Dawn" type="Node3D" parent="Airs"]
-script = ExtResource("10_ending_air")
+script = ExtResource("13_ending_air")
 environment = SubResource("Env_dawn")
 
 [node name="Sun" type="DirectionalLight3D" parent="Airs/Dawn"]
@@ -128,7 +202,17 @@ light_color = Color(0.82745, 0.90196, 0.90196, 1)
 light_energy = 0.34
 sky_mode = 1
 
+[node name="Pale" type="Node3D" parent="Airs"]
+script = ExtResource("13_ending_air")
+environment = SubResource("Env_pale")
+
+[node name="Sun" type="DirectionalLight3D" parent="Airs/Pale"]
+transform = Transform3D(-0.46947, -0.27285, 0.83973, 0, 0.95106, 0.30902, -0.88295, 0.14507, -0.44649, 0, 0, 0)
+light_color = Color(0.82745, 0.90196, 0.90196, 1)
+light_energy = 0.4
+sky_mode = 1
+
 [node name="Sea" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 60, -0.4, 0)
-script = ExtResource("12_ending_sea")
-look = ExtResource("13_b_town_deep")
+script = ExtResource("16_ending_sea")
+look = ExtResource("17_b_town_deep")
