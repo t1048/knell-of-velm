@@ -243,6 +243,12 @@ size = Vector3(51.6, 14.4, 29.7)
 [sub_resource type="BoxShape3D" id="Shape_14"]
 size = Vector3(180, 10, 170)
 
+[sub_resource type="BoxShape3D" id="Shape_15"]
+size = Vector3(42.5, 8, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_16"]
+size = Vector3(18, 10, 12)
+
 [node name="DTower" type="Node3D"]
 script = ExtResource("20_level_root")
 region_id = &"d_tower"
@@ -312,6 +318,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 20, -37)
 script = ExtResource("33_sound")
 sound = &"amb_creak_iron"
 wait = Vector2(11, 24)
+
+[node name="d" type="Node3D" parent="Props"]
+
+[node name="h" type="Node3D" parent="Props"]
+
+[node name="k" type="Node3D" parent="Props"]
+
+[node name="l" type="Node3D" parent="Props"]
+
+[node name="WindWall" type="Marker3D" parent="Props/d"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 11, -67.5)
+script = ExtResource("33_sound")
+sound = &"amb_wind_gust"
+wait = Vector2(5, 10)
+
+[node name="WindWindow" type="Marker3D" parent="Props/h"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 20, -22.5)
+script = ExtResource("33_sound")
+sound = &"amb_wind_gust"
+wait = Vector2(4, 8.5)
+
+[node name="WindLedge" type="Marker3D" parent="Props/k"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22, -79)
+script = ExtResource("33_sound")
+sound = &"amb_wind_gust"
+wait = Vector2(3.5, 7.5)
+
+[node name="SeaBedroom" type="Marker3D" parent="Props/l"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -49, 14, -61)
+script = ExtResource("33_sound")
+sound = &"amb_sea_far"
+wait = Vector2(5.5, 9.5)
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -1331,6 +1369,20 @@ indoor = true
 [node name="Shape1" type="CollisionShape3D" parent="Zones/Bedroom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.25, 13.3, -60)
 shape = SubResource("Shape_11")
+
+[node name="OuterWall" type="Area3D" parent="Zones"]
+editor_description = "外壁 D-d と大鐘の間の張り出し D-k。屋内のこもりを外して外の風を聞かせる"
+script = ExtResource("16_ambience_zone")
+room = &"tower"
+indoor = false
+
+[node name="Shape1" type="CollisionShape3D" parent="Zones/OuterWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 12, -65.5)
+shape = SubResource("Shape_15")
+
+[node name="Shape2" type="CollisionShape3D" parent="Zones/OuterWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 25, -78.5)
+shape = SubResource("Shape_16")
 
 [node name="Fall" type="Area3D" parent="Zones"]
 script = ExtResource("17_kill_zone")

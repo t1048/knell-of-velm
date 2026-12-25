@@ -28,7 +28,7 @@ def cells(line: str) -> list[str]:
 def sound_rows(text: str) -> list[list[str]]:
     """「行」の列まで 10 列（5.2 は 9 列）そろった効果音の表の行。"""
     rows = [cells(line) for line in text.splitlines() if re.match(r"\| `[a-z0-9_]+` \|", line)]
-    return [r for r in rows if re.fullmatch(r"AUD-\d+[a-z]?", r[-1])]
+    return [r for r in rows if re.fullmatch(r"(?:AUD|POL)-\d+[a-z]?", r[-1])]
 
 
 def numbered(names: list[str]) -> list[str]:

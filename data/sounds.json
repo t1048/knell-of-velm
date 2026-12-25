@@ -189,6 +189,8 @@
     "orm_1": {"files": ["orm_1"], "reach": "flat", "max": 1, "priority": 5},
     "orm_2": {"files": ["orm_2"], "reach": "flat", "max": 1, "priority": 5},
     "orm_3": {"files": ["orm_3"], "reach": "flat", "max": 1, "priority": 5},
-    "orm_4": {"files": ["orm_4"], "reach": "flat", "max": 1, "priority": 5}
+    "orm_4": {"files": ["orm_4"], "reach": "flat", "max": 1, "priority": 5},
+    "amb_sea_far": {"files": ["amb_sea_far_a", "amb_sea_far_b", "amb_sea_far_c"], "reach": "near", "max": 1, "priority": 1, "pitch": 0.03},
+    "amb_wind_gust": {"files": ["amb_wind_gust_a", "amb_wind_gust_b", "amb_wind_gust_c"], "reach": "mid", "max": 2, "priority": 1, "pitch": 0.04}
   }
 }
