@@ -151,6 +151,9 @@ func cross_region(region_id: StringName) -> void:
 	before.process_mode = Node.PROCESS_MODE_DISABLED
 	_beside = null
 	_leaving.append(before)
+	await get_tree().process_frame  # 前の区域を止めるコマと、1 体目を置くコマを分ける
+	if turn != _turn:
+		return
 	await next.populate()
 	if turn == _turn:
 		_crossing = false

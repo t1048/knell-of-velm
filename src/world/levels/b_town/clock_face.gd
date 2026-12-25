@@ -32,6 +32,7 @@ func _add_hand(length: float, width: float, turn: float) -> void:
 	iron.albedo_color = HAND
 	iron.roughness = 0.6
 	box.material = iron
+	Fx.keep_look("clock", iron)
 	var pivot := Node3D.new()
 	pivot.position.z = 0.04
 	pivot.rotation.z = -turn * TAU

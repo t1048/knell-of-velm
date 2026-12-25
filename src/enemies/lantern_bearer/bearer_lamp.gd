@@ -49,6 +49,7 @@ func setup(anim: AnimDriver) -> void:
 			var dead := base.duplicate() as BaseMaterial3D
 			dead.albedo_color = DEAD_COLOR
 			_surfaces.append([mesh, surface, own, dead])
+			Fx.keep_look("lamp " + own.resource_name, own)
 			_parts.append(own)
 			_powers.append(HEAT[base.resource_name][1])
 	var holder := BoneAttachment3D.new()

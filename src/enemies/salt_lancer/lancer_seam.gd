@@ -36,6 +36,7 @@ func setup(anim: AnimDriver) -> void:
 			own.emission = COLOR
 			own.albedo_color = TINT
 			mesh.set_surface_override_material(surface, own)
+			Fx.keep_look("seam", own)
 			_parts.append(own)
 	if _parts.is_empty():
 		push_error("LancerSeam: 素材 %s が無い" % MATERIAL)

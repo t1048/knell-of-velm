@@ -210,7 +210,7 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - 子の `_ready` は親と後ろの兄弟より先に動く。場面の中のほかの物の骨やメッシュを使うなら、`owner.ready` を待つ（手本 `src/world/ending/ending_rope.gd`）。
 
 - 区域に置く部品が、`_ready` で名前からモデルや画像を `load` すると、入れ替えの瞬間に本体のスレッドがディスクを待つ（ふだん 10〜40 ms、ディスクが混むと 1 秒）。`LevelRoot.get_later_files` に足して裏で読み、区域がある間は持っておく。持たないと、置くたびに読み直す（敵 1 体ごとに `.glb` を読んでいた）。
-- 遊びの途中で材質の `disable_fog`・`transparency`・`emission_enabled` などを切り替えると、別のシェーダーになり、その瞬間に 30〜60 ms 止まる。暗転か密室の間に 1 度使い、`Fx.keep_look` で捨てられないようにする（手本 `bearer_lamp.gd` の `_warm_up`）。
+- 遊びの途中で材質の `disable_fog`・`transparency`・`emission_enabled` などを切り替えると、別のシェーダーになり、その瞬間に 30〜60 ms 止まる。同じ体のほかの面と描き方が同じ材質を別に作り、差し替える（手本 `bearer_lamp.gd` の `_swap`）。コードで写した材質は、使う体がいなくなるとシェーダーごと消えて次に作り直すので、`Fx.keep_look` に渡しておく。差し替えられなければ、暗転の間に 1 度描く（手本 `fire_shell.gd`）。
 - `docs/screenshots/` は大きい。`docs/` を丸ごと検索すると数分ディスクを占有し、ほかの担当の測定も狂う（実際に 1 コマ 1.1 秒になった）。`docs/design` か `*.md` に絞る。
 
 - 霧の壁（`FogGate`）は、奥の大きな物の形を透かす。いつもの視点だけで「見えない」と判断しない。隠す物だけを明るい色で塗り、俯仰を 10 度刻みで変えて画素を数える。見える所での対照も取る（手本 `docs/screenshots/wld15b/scripts/look.gd.txt` の `hide_`）。

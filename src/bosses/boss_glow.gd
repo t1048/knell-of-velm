@@ -34,6 +34,7 @@ func setup(anim: AnimDriver) -> void:
 			own.emission = HOT
 			own.emission_energy_multiplier = 0.0
 			mesh.set_surface_override_material(surface, own)
+			Fx.keep_look("glow " + own.resource_name, own)
 			_owned.append(own)
 			_plain.append(base.albedo_color)
 	if _owned.is_empty():
