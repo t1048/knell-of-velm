@@ -15,7 +15,7 @@ const DETOURS: Array[Vector2] = [
 	Vector2(1.5, 0), Vector2(-1.5, 0), Vector2(3, 0), Vector2(-3, 0), Vector2(4.5, 0), Vector2(-4.5, 0),
 	Vector2(4.5, 1.5), Vector2(-4.5, 1.5), Vector2(0, -1),
 ]  ## 回り道の候補。行き先へ向いて（右・上）m
-const NEAR_DETOURS := 9  ## DETOURS のうち、先に調べる数。残りは、これで見つからないときに使う
+const NEAR_DETOURS := 9  ## DETOURS のうち、先に調べる数。残りは、これと体の通った道で見つからないときに使う
 const SHARES: Array[float] = [0.5, 0.15, 0.85, 0.0]  ## 回り道を置く所。行き先までの割合
 const NEAR_SHARES := 3  ## SHARES のうち、先に調べる数
 const CASTS := 32  ## 回り道と体の通った所を探すのに、1 コマで球を動かす回数の目安。残りは次のコマに続ける（全部を 1 度に調べると 1 ms を超える）
@@ -79,7 +79,7 @@ func follow(space: PhysicsDirectSpaceState3D, goal: Vector3, head: Vector3, carr
 		return _at
 	var left := rest.length()
 	_on_trail = false
-	_at = _slide(space, _at, carry + (_get_target(space, goal - carry, step) - _at).limit_length(step))
+	_at = _slide(space, _at, carry + (_get_target(space, goal - carry, step, careful) - _at).limit_length(step))
 	_trailing = _trailing + delta if _on_trail else 0.0
 	var gained := left - _at.distance_to(goal)
 	if _turning or _on_trail or _at.distance_to(goal) <= step or gained >= step * STALL or not _is_free(space, goal):
@@ -105,8 +105,9 @@ func _note(head: Vector3) -> void:
 
 
 ## まっすぐ行けるなら goal。間に岩があれば、上か横へ回る所。それも無ければ、体の通った所のうち、見えているいちばん新しい所。
-## 回り道は数コマに分けて探し、体の通った所は、全部を調べても無いときに使う。
-func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float) -> Vector3:
+## 回り道は数コマに分けて探す。体の通った所は、近い回り道が無いと分かったら使い始める（全部を調べるまで待つと、壁際で跳ぶ回数が増えた）。
+## 演出の間（careful）は、主人公へ寄る絵にしないよう、全部を調べた後に使う。
+func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float, careful: bool) -> Vector3:
 	if _at.distance_to(goal) <= step or _is_clear(space, _at, goal):
 		_turning = false
 		_tried = 0
@@ -116,7 +117,7 @@ func _get_target(space: PhysicsDirectSpaceState3D, goal: Vector3, step: float) -
 	_turning = false
 	if not _is_free(space, goal):
 		return goal  # 行き先が岩の中を通っている間は、表面を滑って付いていく
-	var trailed := _tried >= _ways.size()
+	var trailed := _tried >= (_ways.size() if careful else NEAR_DETOURS * NEAR_SHARES)
 	if _find_detour(space, goal, 0.5 if trailed else 1.0):
 		_turning = true
 		_tried = 0
