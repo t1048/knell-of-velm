@@ -246,6 +246,9 @@ python tools/release/check_exe.py; $LASTEXITCODE               # 4 区域・店�
 - ふだん使わない当たりの調べ方（`get_rest_info`・`intersect_shape`）は、起動して初めての 1 回だけ 10〜45 ms 掛かることがある。暗転の間に 1 度使う（手本 `camera_glide.gd` の `_warm_up`）。
 - 1 コマの測定では、CPU の使用率と空きメモリも一緒に記録する。3 案件が同時に動くと、同じ版でも 20 → 100 ms になる（手本 `docs/screenshots/opt1b/scripts/run.py`）。
 
+- 確認の場面で、部品を `var _x := Node.new()` で持つノード（`LevelLoader` など）に `set_script` すると、差し替える前の部品が持ち主を失い、終了時に漏れとして出る（`LevelLoader` なら 4 個）。製品の漏れと決める前に、差し替えないで比べる。
+- 確認でロックオンした相手を消すと、10 m 以内の次の相手へ自動で移る。その後に押すと外れるので、「掛からない」と取り違える。押す前に `release()` し、`is_locked()` が false なことを見る。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告

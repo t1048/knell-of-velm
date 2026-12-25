@@ -309,6 +309,11 @@ func _get_resume_spot() -> Array[StringName]:
 	return [region, bell if bell != &"" else DataDB.get_region(region).start_marker]
 
 
+## 題へ戻った後の「続きから」で始まる所の呼び名。題へ戻る前の文に入れる。
+func get_resume_name() -> String:
+	return DataDB.get_text(&"slot_ending" if GameState.has_flag(ENDING_FLAG) else &"resume_bell")
+
+
 ## 灯鐘の移動・復帰・続きから・はじめるの共通の道。fade は、暗くなる秒と明ける秒。
 ## 明け始めると同時に操作を返す。そこから先は、いつ倒れても普段どおりの死亡になる。greets なら、着いた灯鐘が迎えて鳴る。
 func _enter(region_id: StringName, spot_id: StringName, fade: Vector2, greets: bool = false) -> void:

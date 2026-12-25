@@ -49,7 +49,7 @@ func fill(row: PauseRow) -> void:
 
 func show_item(id: StringName) -> void:
 	_controls.visible = id == CONTROLS
-	_about.text = DataDB.get_text(ABOUT[id]) if ABOUT.has(id) else ""
+	_about.text = DataDB.get_text(ABOUT[id]).format({"place": Game.get_resume_name()}) if ABOUT.has(id) else ""
 
 
 func get_action(id: StringName) -> StringName:
@@ -63,7 +63,7 @@ func use(id: StringName) -> void:
 		RESUME:
 			ui.close_top()
 		TO_TITLE:
-			if await ui.ask(&"confirm_title"):
+			if await ui.ask(&"confirm_title", {"place": Game.get_resume_name()}):
 				Game.return_to_title()
 
 
