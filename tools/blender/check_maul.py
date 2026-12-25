@@ -1,7 +1,7 @@
 """鐘割りの技の数値確認 (Blender を起動せず、1 クリップ 数秒)。クリップごとに分けて同時に走らせてよい。
   <Blender 同梱の python> tools/blender/check_maul.py atk_slam [atk_toll ...]
 出すもの: 0.1 秒ごとの槌の頭の中心の高さ・前後・左右・速さと、頭のいちばん低い角の高さ、左足の高さ。止まって見える間 (槌と左足がどちらも 0.5 m/s 未満の、判定の前の長さ)。
-          atk_toll は、打つ瞬間の打つ面と鐘のすき間、打つ前に頭が動いた道のり、跳ね返り、鐘の揺れ。atk_stomp は、足の高さと腰の落ち方・左右の移り。
+          atk_toll は、打つ瞬間の打つ面と鐘のすき間、打つ前に頭が動いた道のり、跳ね返り、鐘の揺れ。atk_stomp は、足・腰・頭巾の頂・槌の頭の高さと、腰の左右の移り。
           槌と鐘・体、前腕と鐘のいちばん近い所。手と前腕がコマの間に回る角度の最大 (大きいほど、手が裏返って見える)。
 """
 import os
@@ -19,12 +19,14 @@ from kov import anim, pose  # noqa: E402
 from kov.clips import times  # noqa: E402
 
 anim.HELD[:] = M.HELD
-rig, _ = M.build_parts()
+rig, PARTS = M.build_parts()
 SHAFT = np.array([[0, y, 0] for y in np.linspace(M.MAUL_BUTT, .9, 50)])
 X, Y, Z = np.meshgrid((-.13, 0, .13), np.linspace(-.14, .16, 5), np.linspace(-M.MAUL_FACE, M.MAUL_FACE, 9), indexing="ij")
 HEAD = np.stack([X.ravel(), M.MAUL_C + Y.ravel(), Z.ravel()], 1)                      # 槌の頭の点
 FACES = np.array([[x, M.MAUL_C + y, z] for x in (-.10, 0, .10) for y in (-.12, 0, .12) for z in (-M.MAUL_FACE, M.MAUL_FACE)])      # 両の打つ面
 MAUL = np.concatenate([HEAD, SHAFT])
+COWL = np.concatenate([np.reshape(p.V, (-1, 3)) for p in PARTS["Cowl"]])
+CROWN = COWL[COWL[:, 2].argmax()] - rig["Head"].head      # 頭巾の頂 (頭の骨から)
 
 
 def inbell(g, P):
@@ -88,6 +90,10 @@ for clip in C.build(sys.argv[1:] or C.ATTACKS):
         rest, hip = rig["LeftToes"].head[2], np.array([g["Hips"][1][2] for g in Gs])
         print(f"  左足: 上げた高さ 最大 {foot[:f, 2].max() - rest:.2f} m、{a:.2f} 秒の床からの高さ {foot[f, 2] - rest:+.3f} m")
         print(f"  腰: 踏む前 0.15 秒に落ちた量 {hip[f - span(.15)] - hip[f]:.2f} m。高さ", " ".join(f"{t[k]:.2f}:{hip[k]:.2f}" for k in range(0, len(t), 3)))
+        crown = np.array([(g["Head"][1] + g["Head"][0] @ CROWN)[2] for g in Gs])
+        k = slice(span(.25), f + 1)
+        print(f"  頭巾の頂: 0.25〜{a:.2f} 秒に動く幅 {np.ptp(crown[k]):.2f} m。高さ", " ".join(f"{t[k]:.2f}:{crown[k]:.2f}" for k in range(0, len(t), 3)))
+        print(f"  槌の頭の底: 上がる量 {low[:f].max() - low[0]:.2f} m、{a:.2f} 秒の高さ {low[f]:+.3f} m (前後のコマ {low[f - 1]:+.3f}・{low[f + 1]:+.3f})")
         print("  腰の左右 (右足は -0.36、左足は 踏む前 0.30 踏んだ後 0.31)", " ".join(f"{t[k]:.2f}:{g['Hips'][1][0]:+.2f}" for k, g in enumerate(Gs) if k % 3 == 0))
     hit = [(gap(g, MAUL), k) for k, g in enumerate(Gs)]
     arm = [(min(inbell(g, g[S + "LowerArm"][1] + (g[S + "Hand"][1] - g[S + "LowerArm"][1]) * np.linspace(0, 1, 6)[:, None]).min() - .06 for S in ("Right", "Left")), k) for k, g in enumerate(Gs)]

@@ -37,7 +37,7 @@
       "damage": 90.0, "poise": 45.0, "guard_stamina": 35.0,
       "guardable": true, "parryable": false, "weight": "heavy", "hit_stop": 0.06,
       "range": [0.0, 2.2], "angle": 180.0, "weight_ai": 0.9, "cooldown": 2.5,
-      "events": [[0.0, "sfx", "breaker_windup"], [0.7, "strike", "foot"], [0.7, "sfx", "slam_ground"], [1.5, "foot", "L"]]
+      "events": [[0.0, "sfx", "breaker_windup"], [0.12, "pull", "maul"], [0.7, "strike", "foot"], [0.7, "brace", "maul"], [0.7, "sfx", "slam_ground"], [1.5, "foot", "L"]]
     },
     "atk_toll": {
       "clip": "atk_toll", "active": [[1.2, 1.2]],
