@@ -477,7 +477,7 @@
 | CHR-27 | 主人公の武器の握りと、手首の折れ・裏返りを直す（鐘割りの右手は CHR-26b に足す） | A | tools/blender/player_*、assets/characters/player/、data/weapons.json の grip | CHR-25 | B・G | 進行中 |
 | ENM-6 | 雑魚の連打対策と、致命の整理（D-050・D-051） | A | src/enemies/、src/player/、data/ | PLAY-5 | G | 済 |
 | REV-6 | ENM-6 の審査（1 回） | 審 | （所見だけ） | ENM-6 | 文 | 済 |
-| CLR-2 | 最強の操作役で 2 区間をもう 1 度突破（D-049。敵の規則が変わるため） | 審 | docs/screenshots/clr2/ | ENM-6、CHR-26 | G | 未 |
+| CLR-2 | 最強の操作役で 2 区間をもう 1 度突破（D-049。敵の規則が変わるため） | 審 | docs/screenshots/clr2/ | ENM-6、CHR-26 | G | 進行中 |
 | REL-3 | 1.0.1 の書き出しと zip | A | export_presets.cfg、build/ | REV-6、CLR-2、CHR-25〜27 | G | 未 |
 
 ## 6. 設計書の目次
