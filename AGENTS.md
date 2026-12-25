@@ -221,6 +221,9 @@ python "$skill/scripts/scan_godot_log.py" "$proj/_tmp_boot.log"; $LASTEXITCODE
 - シェーダーで描く細い線（目地・瓦の段）は、1 画素の幅でならし、画素より細かくなる前に平均へ溶かす。しないと、遠くでちらつく。石ごとに画像をずらすときは `textureGrad` に元の微分を渡す（渡さないと、石の境に線が出る。手本 `assets/world/shared/kit_far_stone.gdshaderinc`）。
 - 色の付いた霧の色から物の色を作り、その上に画像を重ねると、そこだけ色が鮮やかになる。先に灰色へ寄せる（手本 `FarScenery.tint`）。
 
+- 同じモデルの動き（`Animation`）は全部の体で共有で、値を書くと、木にいる体へ知らせが飛ぶ。裏のスレッドで組む体からも書くので、同じ値なら書かない（`AnimDriver.setup`。書いていた間は `The caller thread can't call … emit_signalp()` が出た）。
+- 結末の画を途中から撮るときは、前の画で始まる合図（振り向きなど）が出ない。その合図より前の秒から流す（`docs/screenshots/end1b/scripts/shots.gd.txt` の `秒>秒`）。
+
 （新しく踏んだものは、原因と対策を 1 行で足す）
 
 ## 8. 質問と報告
