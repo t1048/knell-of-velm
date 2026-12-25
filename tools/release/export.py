@@ -2,7 +2,8 @@
 
     python tools/release/export.py
 
-取り込み → 書き出し → 中身の点検（list_pck.py）。できる物は build/KnellOfVelm/（Git に入らない）。
+取り込み → 書き出し → 許諾の文（THIRD_PARTY_LICENSES.txt） → 中身の点検（list_pck.py）。
+できる物は build/KnellOfVelm/（Git に入らない）。
 終了コード 0 = 全部通った。ログは build/logs/、どの版かの記録は build/KnellOfVelm_build.txt。
 シェーダーを先に作る（shader baker）には描画が要るので、書き出しの間だけエディターの窓が出る。
 --headless を付けると窓は出ないが、シェーダーは先に作られない。
@@ -13,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -26,9 +28,9 @@ EXPORT_LIMIT = 900
 KNOWN = re.compile(r"ERROR: Index p_pass = [123] is out of bounds \(draw_passes\.size\(\) = 1\)")
 
 
-def step(title, command, log, limit):
+def step(title, command, log, limit, cwd=None):
     began = time.monotonic()
-    code = run(command, log, limit)
+    code = run(command, log, limit, cwd=cwd)
     found, warnings = scan(log)
     errors = [line for line in found if not KNOWN.search(line)]
     known = f"（ほかに、粒子の場面を調べるときの無害な物 {len(found) - len(errors)}）" if found != errors else ""
@@ -58,6 +60,7 @@ def main():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     exe = out / f"{NAME}.exe"
+    licenses = out / "THIRD_PARTY_LICENSES.txt"
     ok = True
     with lock("release export"):
         if not args.skip_import:
@@ -66,7 +69,11 @@ def main():
             shutil.rmtree(ROOT / ".godot/exported", ignore_errors=True)  # 前の書き出しの変換済みの場面。設定を変えても使い回される
             view = ["--headless"] if args.headless else []
             ok = step("書き出し", [GODOT, *view, "--path", ROOT, "--export-release", args.preset, exe], logs / "export.log", EXPORT_LIMIT)
-    if not ok or not exe.exists():
+        if ok:
+            ok = step("許諾の文", [GODOT, "--headless", "--quit-after", "30",
+                                   "--script", ROOT / "tools/release/write_licenses.gd", "--", f"--out={licenses}"],
+                      logs / "licenses.log", 60, cwd=tempfile.gettempdir())
+    if not ok or not exe.exists() or not licenses.exists():
         sys.exit("書き出せなかった")
     print("できた物:")
     for file in sorted(out.rglob("*")):
