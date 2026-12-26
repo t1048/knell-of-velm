@@ -2,6 +2,7 @@
 ループする動きの揺れは kov/anim.py の Sway、1 回きりの動きの揺れは swing が計算する (どちらも骨 Lamp_1 の振り子)。
 """
 import numpy as np
+from kov import anim, pose
 from kov.clips import pin
 from kov.mathx import norm, rot, rot_between, smoothstep, UP
 from lantern_bearer_model import CHAIN, FLAME, LAMP_LOW
@@ -29,16 +30,20 @@ def low(p, u):
 REST = norm([.0, .0, -1])                                   # 待機の始まりで、提灯が垂れる向き
 
 
-def swing(air=2.2, most=80.0):
+def swing(air=2.2, most=80.0, home=(.70, .98), first=None):
     """1 回きりのクリップの提灯を、手の輪から下がる振り子として動かす関数 (Clip の after に渡す)。
     共通の揺れ骨は、終わりを「手に付いた形」へ戻すので、傾けて握る提灯は斜めのまま止まる。ここでは待機と同じ真下の向きへ収め、床にも入れない。
-    air: 空気の抵抗 (1/秒)。大きいほど早く止まる。技ごとに選ぶ。most: 真下から振れてよい角度 (度)。"""
+    air: 空気の抵抗 (1/秒)。大きいほど早く止まる。技ごとに選ぶ。most: 真下から振れてよい角度 (度)。
+    home: 真下へ収め始める・収め終わる時刻 (長さに対する割合)。first: (前のクリップ, 秒)。その時刻の揺れの続きから始める。"""
     def after(rig, Gs, t):
         bone = rig["Lamp_1"]
         hand, own = rig["LeftHand"], CHAIN + FLAME
         P = [g["LeftHand"][1] + g["LeftHand"][0] @ (bone.head - hand.head) for g in Gs]
         sub, v = 24, np.zeros(3)
         x = P[0] + REST * own
+        if first:
+            u, v = hang_at(rig, *first)
+            x = P[0] + u * own
         side, U = np.array([.8, -.6, 0]), []
         for i in range(len(Gs)):
             for k in range(sub if i else 0):
@@ -56,12 +61,20 @@ def swing(air=2.2, most=80.0):
                 v = (new - x) / dt * (1 - min(.9, (16 if touch else air) * dt))
                 x = new
             U.append(norm(x - P[i]))
-        w = smoothstep(.70, .98, t / t[-1])
+        w = smoothstep(*home, t / t[-1])
         for i, g in enumerate(Gs):
             u = lift(P[i], norm(U[i] * (1 - w[i]) + REST * w[i]), side)
             D = g["LeftHand"][0]
             g["Lamp_1"] = (rot_between(D @ bone.dir, u) @ D, P[i])
     return after
+
+
+def hang_at(rig, clip, at):
+    """clip の at 秒の、提灯の (垂れる向き, 炎の速さ)。"""
+    Gs = anim.build(rig, clip, pose.Solver(rig))[0]
+    i, bone = int(round(at * clip.fps)), rig["Lamp_1"]
+    (D, p), q = Gs[i]["Lamp_1"], [flame(rig, g) for g in Gs[i - 1:i + 1]]
+    return D @ bone.dir, (q[1] - q[0]) * clip.fps
 
 
 def lift(p, u, side):

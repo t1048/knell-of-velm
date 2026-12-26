@@ -1,10 +1,11 @@
-"""灯持ちのクリップ 13。癖 MANNER と、待機・移動・被弾・致命・起き上がり・死亡。技 3 つは lantern_bearer_attacks.py。
+"""灯持ちのクリップ 14。癖 MANNER と、待機・移動・被弾・跳びのき・致命・起き上がり・死亡。技 3 つは lantern_bearer_attacks.py。
 どの動きでも、体より先に提灯を守る: 提げた左手は、よろけても刺されても床へ落とさない。揺れるのは提灯のほう。
 腕の値は、水平の胸の座標 (kov/shared.py の先頭)。左手の道筋だけは、体の中心から見た世界の位置。時刻は data/moves/lantern_bearer.json。
 """
 import numpy as np
-from kov import shared, shared_hits
+from kov import evade, shared, shared_hits
 from kov.clips import times
+from kov.polearm import go
 from kov.rig import Rig
 from lantern_bearer_attacks import HAND, HITBOX, Moves, NAMES as ATTACKS  # noqa: F401  (HITBOX は check_actor.py と build.py が読む)
 from lantern_bearer_lamp import STAND, carry, swing
@@ -13,7 +14,7 @@ from lantern_bearer_model import BUILD
 MANNER = shared.Manner(Rig(BUILD), hunch=34, crouch=.045, skew=.35, head=(14, 4, 9), step=(-.105, .085), width=.115, toes=(12, -20), hang=(0, 0), loose=.12, drag=(0, .30),
                        hold=dict(handL=(.640, -.170, .050), shield=(0, 0, 1), elbowL=(.25, .75, -.75), handR=(-.225, -.255, -.455), blade=(.25, -1, .10), elbowR=(-1, .5, -.55)),
                        tip=.17, sway=1.4, breath=1.6, weight=.9)
-NAMES = ["idle", "walk_f", "run_f", "walk_b", "hit_light", "stagger", "crit_victim_front", "crit_victim_back", "rise", "death", *ATTACKS]
+NAMES = ["idle", "walk_f", "run_f", "walk_b", "hit_light", "stagger", "crit_victim_front", "crit_victim_back", "rise", "death", *ATTACKS, "evade_b"]
 KNEEL_L = np.array([.500, -.430, STAND + .004])             # 崩れた後も提灯を立てておく左手の位置 (底が床に着く)
 
 
@@ -45,6 +46,33 @@ def hit_light(L):
     """ひるみ。のけぞっても、提灯の手は横へ逃がして体から離す。灯だけが大きく揺れる。"""
     u = L / .5
     return carry(MANNER, shared_hits.hit_light(MANNER, L), [(0, HAND), (.07 * u, HAND + [.02, .13, .06]), (.15 * u, HAND + [0, .12, -.02]), (.30 * u, HAND + [0, -.03, -.03]), (L, HAND)])
+
+
+def evade_b(L, hit):
+    """連打から抜ける。提灯を体の後ろへかばい、右肩を相手へ向けてひねりながら、重い右足で床を押して下がる。右手は火と相手の間に出す。
+    左足、右足の順に着き、腰が沈む。前へ置いていかれた提灯が、止まった体を追い越して後ろへ振れ、手だけが元の高さへ戻る。"""
+    m, move = MANNER, evade.back(2.2)
+    (root, f), fl, fr, a, b = go(move), np.array(m.stance["footL"]), np.array(m.stance["footR"]), evade.LAND, evade.SECOND
+    l1, r1 = fl + f, fr + f
+    d = lambda *ks: [(t, m.off("hips", *v)) for t, v in ks]
+    clip = shared.act(m, "evade_b", L, dict(
+        root=root,
+        hips=d((.05, (0, .060, -.105)), (.10, (.010, .090, -.060)), (.19, (.015, .010, .045)), (.29, (.020, .0, .030)), (11 / 30, (.020, .040, -.055)), (b - .02, (.020, .125, -.160)), (b + .04, (.012, .110, -.145)), (L, (0, .025, -.045))),
+        hips_rot=[(.06, (13, 12, 2)), (.14, (15, 28, 3)), (.28, (8, 38, 4)), (11 / 30, (10, 34, 2)), (b - .01, (20, 22, -2)), (b + .05, (18, 16, -1)), (L, m.off("hips_rot", 3, 3, 0))],
+        spine=[(.07, (34, 8, -2)), (.15, (31, 20, -4)), (.30, (22, 24, -4)), (.38, (25, 20, -2)), (b, (33, 12, -4)), (b + .05, (32, 9, -4)), (L, m.off("spine", 4, 2, 0))],
+        head=[(.05, (12, 4, 6)), (.15, (22, -8, 4)), (.30, (10, -10, 8)), (b, (26, -4, 8)), (L, m.off("head", 2, -2, 0))],
+        footL=[(2 / 30, fl), (.10, fl + f * .07 + [.01, .03, .035]), (.20, fl + f * .43 + [.03, .08, .120]), (.30, fl + f * .81 + [.02, .03, .105]), (11 / 30, fl + f * .985 + [0, 0, .020]), (a, l1), (L, l1)],
+        footL_rot=[(.04, (6, 12, 0)), (.10, (34, 14, 0)), (.20, (40, 24, 0)), (.32, (26, 22, 0)), (a, (22, 14, 0)), (b, (4, 12, 0)), (L, None)],
+        footR=[(.10, fr), (4 / 30, fr + f * .10 + [0, 0, .035]), (.20, fr + f * .31 + [0, 0, .085]), (.30, fr + f * .66 + [0, 0, .080]), (a, fr + f * .93 + [0, 0, .022]), (b, r1), (L, r1)],
+        footR_rot=[(.04, (8, -20, 0)), (.10, (46, -18, 0)), (.15, (54, -16, 0)), (.27, (34, -10, 0)), (a, (20, -16, 0)), (b, (12, -20, 0)), (b + .06, (4, -20, 0)), (L, None)],
+        shrugR=[(0, (0, 0)), (.16, (12, 14)), (.32, (10, 12)), (L, (0, 0))], shrugL=[(0, (0, 0)), (.18, (6, -12)), (.36, (4, -8)), (L, (0, 0))],
+        openR=[(0, (.42,)), (.12, (.95,)), (a, (.9,)), (L, (.42,))],
+    ), dict(handR=[(0, None), (.14, (-.40, -.33, -.12)), (.27, (-.48, -.27, -.02)), (11 / 30, (-.47, -.28, -.06)), (b, (-.34, -.31, -.30)), (L, None)],
+            blade=[(0, None), (.12, (-.1, -.35, .9)), (.27, (-.25, -.15, .95)), (.38, (-.25, -.2, .95)), (b + .01, (.0, -.6, .8)), (L, None)], elbowR=[(0, None), (.14, (-.8, .5, -.8)), (.34, (-.8, .5, -.8)), (L, None)],
+            elbowL=[(0, None), (.16, (.5, .7, -.6)), (.32, (.6, .6, -.4)), (b - .03, (.8, .5, .35)), (b + .06, (.8, .5, .3)), (L, None)]),
+        reach=dict(L=([(0, 1), (L, 1)], [(0, HAND), (.07, (.660, -.150, 1.360)), (.16, (.600, .0, 1.220)), (.29, (.550, .110, 1.160)), (11 / 30, (.590, .060, 1.130)), (b, (.680, -.130, 1.190)), (L, HAND + [-.015, .03, -.05])])),
+        loose=0, weight=1.4, drag=.25, after=swing(4.5, 44, home=(.86, 1.0), first=(hit, evade.HIT)))
+    return evade.from_hit(clip, hit)
 
 
 def stagger(L):
@@ -133,5 +161,6 @@ def build(only=None):
         "crit_victim_back": lambda: crit(n("crit_victim_back"), True),
         "rise": lambda: rise(n("rise")),
         "death": lambda: death(n("death")),
-        **{k: getattr(moves, k) for k in ATTACKS}}
+        **{k: getattr(moves, k) for k in ATTACKS},
+        "evade_b": lambda: evade_b(n("evade_b"), hit_light(n("hit_light")))}
     return [make[k]() for k in NAMES if only is None or k in only]
