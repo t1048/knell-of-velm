@@ -18,6 +18,12 @@ func enter(_from: StringName, params: Dictionary) -> void:
 	motor.start_shove((params["hit"] as HitData).direction, tuning.push_light * Vector2(PUSH_SHARE, 1.0))
 
 
+## 返しの順番だけを取ったまま止められたら、仲間へ返す。
+func exit(to: StringName) -> void:
+	if to not in [EnemyBase.ATTACK, EnemyBase.CHASE]:
+		brain.drop_turn()
+
+
 func decide() -> void:
 	if _counters and _time >= COUNTER_AT and (brain.answer(false) if _answers else brain.counter()):
 		return
