@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://src/enemies/states/recover.gd" id="s_recover"]
 [ext_resource type="Script" path="res://src/enemies/states/guard_hit.gd" id="s_guard_hit"]
 [ext_resource type="Script" path="res://src/enemies/states/hurt.gd" id="s_hurt"]
+[ext_resource type="Script" path="res://src/enemies/states/evade.gd" id="s_evade"]
 [ext_resource type="Script" path="res://src/enemies/states/stagger.gd" id="s_stagger"]
 [ext_resource type="Script" path="res://src/enemies/states/critical.gd" id="s_critical"]
 [ext_resource type="Script" path="res://src/enemies/states/down.gd" id="s_down"]
@@ -135,6 +136,9 @@ script = ExtResource("s_death")
 
 [node name="guard_hit" type="Node" parent="StateMachine"]
 script = ExtResource("s_guard_hit")
+
+[node name="evade" type="Node" parent="StateMachine"]
+script = ExtResource("s_evade")
 
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("anim")

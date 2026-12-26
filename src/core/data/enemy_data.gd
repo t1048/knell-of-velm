@@ -43,7 +43,7 @@ var counter_chance: float = 0.0  ## 盾で防いだ直後に打ち返す確率
 var seize_chance: float = 0.0  ## 間合いを取って待つ間、相手の隙（振り終わり・飲む・盾を崩された）に踏み込む確率
 var spread_share: float = 1.0  ## 仲間と詰まったとき、ずれる割合。小さいほど正面に残り、仲間が横へ回る
 var flinches: bool = true  ## 軽い攻撃でひるむか
-var flinch_limit: int = -1  ## 軽い攻撃で続けてひるむ回数の上限。負なら無制限、0 なら軽い攻撃ではひるまず即打ち返す
+var break_away: BreakAwayData  ## 軽い攻撃の連打から抜けて返す動き。無ければ null（抜けない）
 var critical_range: float = 1.9  ## 正面の致命が届く距離 m
 var critical_gap: Vector2 = Vector2(1.1, 0.9)  ## 致命の間の、2 体の体の中心の間 m。x = 正面、y = 背後
 var can_backstab: bool = true  ## 背後攻撃を受けるか
@@ -55,4 +55,15 @@ var special: Dictionary[StringName, float] = {}  ## その敵のコードだけ�
 static func from_dict(id: StringName, source: Dictionary) -> EnemyData:
 	var data := EnemyData.new()
 	data.read(id, source, REQUIRED)
+	if data.break_away != null:
+		data.break_away.check(data.moves, data.guard_chance > 0.0)
 	return data
+
+
+func _read_field(key: String, value: Variant) -> void:
+	if key != "break_away":
+		super(key, value)
+	elif value is Dictionary:
+		break_away = BreakAwayData.from_dict(StringName("%s.%s" % [id, key]), value as Dictionary)
+	else:
+		_bad(key, value)

@@ -20,7 +20,9 @@ var _barred: float = 0.0  ## 道が届かないまま、続けて過ぎた秒
 var _wait: float = 0.0  ## 次に攻めるまでの秒
 var _plan: MoveData  ## 順番を取った時に決めた技。順番が無ければ null
 var _plan_time: float = 0.0
+var _answering: bool = false  ## _plan が、連打から抜けた後の返しか
 var _cooldowns: Dictionary[StringName, float] = {}
+var _cut: Dictionary[StringName, bool] = {}  ## 予備動作で止められて、出せなかった技。次に出すまで残る
 var _last: StringName
 var _repeats: int = 0
 var _call_wait: float = -1.0  ## 仲間の知らせを聞いてから気づくまでの残り。負なら聞いていない
@@ -42,6 +44,7 @@ func reset() -> void:
 	_barred = 0.0
 	_wait = 0.0
 	_cooldowns.clear()
+	_cut.clear()
 	_last = &""
 	_repeats = 0
 	_guarded = 0.0
@@ -204,6 +207,7 @@ func take_turn() -> bool:
 
 func drop_turn() -> void:
 	_plan = null
+	_answering = false
 	var director := _enemy.get_director()
 	if director != null:
 		director.release_attack(_enemy)
@@ -261,36 +265,50 @@ func counter() -> bool:
 	return _enemy.start_move(_plan.id)
 
 
-## ひるみ上限に達した直後の打ち返し。間合い・角度・待ち時間・連続上限に合う技で返す（予備動作は省かない）。
-func flinch_counter() -> bool:
-	var move := _draw_counter(get_distance(), get_angle())
-	if move == null:
-		return false
+## 連打から抜けた後の返し（data の break_away）。in_place は、跳ばずにその場で返すとき。
+## 始められれば true。届かない・間が空いていないときは、順番と技だけを持って false を返す（chase が寄って出す）。
+## 順番が空いていなければ、何も持たずに false。
+func answer(in_place: bool) -> bool:
+	var move := _draw_answer(in_place) if _unseen <= 0.0 else null
 	var director := _enemy.get_director()
-	if director != null and (not director.may_start() or not director.request_attack(_enemy)):
+	if move == null or director != null and not director.request_attack(_enemy):
 		return false
 	_plan = move
 	_plan_time = 0.0
-	return _enemy.start_move(_plan.id)
+	_answering = true
+	if get_distance() > move.range.y or get_angle() > move.angle or absf(_known.y - _enemy.global_position.y) > LEVEL \
+			or director != null and not director.may_start():
+		return false
+	return _enemy.start_move(move.id)
 
 
-func _draw_counter(distance: float, angle_deg: float) -> MoveData:
-	var ready: Array[MoveData] = []
-	for id: StringName in _enemy.get_enemy_data().moves:
-		var move := DataDB.get_move(_enemy.actor_id, id)
-		if move == null or distance < move.range.x or distance > move.range.y or angle_deg > move.angle:
-			continue
-		if not _suits_counter(id):
-			continue
-		if _cooldowns.get(id, 0.0) > 0.0:
-			continue
-		if id == _last and _repeats >= MAX_REPEAT and _enemy.get_enemy_data().moves.size() > 1:
-			continue
-		ready.append(move)
-	return _pick(ready)
+## 予定の技か、出している技が、連打から抜けた後の返しか。
+func is_answering() -> bool:
+	return _answering
 
 
-func _suits_counter(_id: StringName) -> bool:
+## 今の間合いで届く技を先に、無ければ approach だけ寄って届く技を選ぶ。
+## 予備動作で止められた技は、待ち時間が残っていても出し直せる（撒き損ねた火を、下がって撒く）。
+func _draw_answer(in_place: bool) -> MoveData:
+	var plan := _enemy.get_enemy_data().break_away
+	var lists: Array[Array] = [plan.moves, plan.near]
+	if in_place:
+		lists.reverse()
+	for slack: float in [0.0, plan.approach]:
+		for list: Array[StringName] in lists:
+			var ready: Array[MoveData] = []
+			for id: StringName in list:
+				var move := DataDB.get_move(_enemy.actor_id, id)
+				if move != null and (_cut.has(id) or _cooldowns.get(id, 0.0) <= 0.0) and _suits_answer(id) \
+						and get_distance() >= move.range.x and get_distance() <= move.range.y + slack:
+					ready.append(move)
+			if not ready.is_empty():
+				return _pick(ready)
+	return null
+
+
+## 場所のせいで出せない技を外す。
+func _suits_answer(_id: StringName) -> bool:
 	return true
 
 
@@ -299,9 +317,15 @@ func note_move(move: MoveData) -> void:
 	_repeats = _repeats + 1 if move.id == _last else 1
 	_last = move.id
 	_cooldowns[move.id] = move.cooldown
+	_cut.erase(move.id)
 	var director := _enemy.get_director()
 	if director != null:
 		director.note_start()
+
+
+## 技が、判定の出る前に止められた。
+func note_cut(move: MoveData) -> void:
+	_cut[move.id] = true
 
 
 ## 技が終わった。次に攻めるまでの間を決め、順番を返す。画面の外なら長く待つ。

@@ -20,7 +20,3 @@ func physics_update(delta: float) -> void:
 		motor.stand(delta)
 	else:
 		super(delta)
-
-
-func blocks_flinch_counter() -> bool:
-	return _time < _stiff

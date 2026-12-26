@@ -107,7 +107,7 @@ func _suits(id: StringName) -> bool:
 	return true
 
 
-func _suits_counter(id: StringName) -> bool:
+func _suits_answer(id: StringName) -> bool:
 	return _suits(id)
 
 

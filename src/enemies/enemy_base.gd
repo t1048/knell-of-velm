@@ -18,6 +18,7 @@ const ATTACK := &"attack"
 const RECOVER := &"recover"
 const GUARD_HIT := &"guard_hit"  ## 盾で防いだ反動
 const HURT := &"hurt"
+const EVADE := &"evade"  ## 軽い攻撃の連打から抜ける（跳びのく・盾を上げる）
 const STAGGER := &"stagger"  ## 体幹の崩れと、受け流された後
 const CRITICAL := &"critical"  ## 致命を受けている
 const DOWN := &"down"  ## 致命に耐えて倒れている・起き上がる
@@ -53,7 +54,6 @@ var _stage: CriticalStage  ## 最後に調べた、致命で立つ所。_stage_k
 var _stage_key: Array = []
 var _flinch_count: int = 0  ## 軽い攻撃で続けてひるんだ回数
 var _flinch_idle: float = 0.0  ## 最後に当たってからの秒
-var _counter_wait: float = -1.0  ## ひるみ上限後の打ち返しを始めるまでの残り 秒。負なら予定なし
 
 @onready var _brain := $Brain as EnemyBrain
 @onready var _senses := $Senses as EnemySenses
@@ -146,7 +146,6 @@ func reset_to_spawn() -> void:
 	_guard.reset()
 	_flinch_count = 0
 	_flinch_idle = 0.0
-	_counter_wait = -1.0
 	get_anim().clear_hit_twitch()
 	reset_physics_interpolation()
 
@@ -209,11 +208,6 @@ func breaks_for_critical() -> bool:
 ## ロックオンの輪を割って開くか（正面の致命を入れられる間だけ）。
 func shows_break_ring() -> bool:
 	return _state != null and _state.accepts_front_critical()
-
-
-## 雑魚が軽い攻撃以外で体幹を崩され大よろけしている間か（break_mult の対象）。
-func is_mob_broken() -> bool:
-	return _state != null and _state.has_break_bonus()
 
 
 func is_dormant() -> bool:
@@ -340,10 +334,7 @@ func _mitigate(hit: HitData) -> float:
 	elif hit.damage_type == Defs.DamageType.FIRE:
 		cut = _data.cut_fire
 	var from_back := not is_in_critical() and rad_to_deg(get_facing().angle_to(hit.direction)) <= BACK_ANGLE
-	var bonus := _data.back_mult if from_back else 1.0
-	if is_mob_broken():
-		bonus = maxf(bonus, DataDB.get_enemy_tuning().break_mult)
-	return hit.damage * (1.0 - cut) * bonus
+	return hit.damage * (1.0 - cut) * (_data.back_mult if from_back else 1.0)
 
 
 # --- 致命と背後攻撃（combat.md 7 章） ---
@@ -415,36 +406,27 @@ func _on_hit_received(hit: HitData, result: HitResult) -> void:
 	if result.outcome == Defs.Outcome.KILLED:
 		_motor.start_shove(hit.direction, DataDB.get_enemy_tuning().push_heavy)
 	if result.outcome == Defs.Outcome.BLOCKED and get_state() != ATTACK:
-		_machine.force(GUARD_HIT, {"hit": hit})
+		_machine.force(GUARD_HIT, {"hit": hit, "answers": _state.must_guard()})
 	if result.outcome != Defs.Outcome.HIT:
 		return
 	if is_instance_valid(hit.attacker):
 		_brain.notice(hit.attacker, &"hit")
 	_flinch_idle = 0.0
 	if result.just_broken:
-		_flinch_count = 0
-		_counter_wait = -1.0
 		_machine.force(STAGGER, {"hit": hit})
 	elif _state.resists_hurt() or hit.poise_damage <= 0.0 or _poise.get_armor() > 0.0:
 		if hit.poise_damage > 0.0 and not _data.flinches and get_state() == ATTACK:
 			_play_hit_twitch(hit.direction, 0.5)
-		return
 	elif hit.weight != Defs.HitWeight.LIGHT:
-		_counter_wait = -1.0
+		_flinch_count = 0
 		_machine.force(HURT, {"hit": hit})
-	elif _data.flinches:
-		if not is_flinch_limited():
-			_counter_wait = -1.0
-			_machine.force(HURT, {"hit": hit})
-		elif get_state() in [DOWN, WAKE] or _flinch_count < _data.flinch_limit:
-			_flinch_count += 1
-			_machine.force(HURT, {"hit": hit})
-		else:
-			_play_hit_twitch(hit.direction, 1.0)
-			if get_state() != ATTACK and _counter_wait < 0.0:
-				queue_flinch_counter()
-	else:
+	elif not _data.flinches:
 		_play_hit_twitch(hit.direction, 0.5)
+	elif _state.is_breaking_away():
+		_play_hit_twitch(hit.direction, 1.0)
+	else:
+		_flinch_count += 1
+		_machine.force(HURT, {"hit": hit})
 
 
 func _on_died(_actor: ActorBase) -> void:
@@ -458,11 +440,10 @@ func _on_died(_actor: ActorBase) -> void:
 	Events.enemy_died.emit(self, get_echo_reward())
 
 
-func _on_transitioned(from: StringName, to: StringName) -> void:
+func _on_transitioned(_from: StringName, to: StringName) -> void:
 	_state = _machine.get_node(NodePath(String(to))) as EnemyState
-	if from == ATTACK and to != ATTACK or to in [STAGGER, CRITICAL, DEATH]:
+	if to in [EVADE, STAGGER, CRITICAL, DEATH]:
 		_flinch_count = 0
-		_counter_wait = -1.0
 	if to in [STAGGER, CRITICAL, DEATH]:
 		get_anim().clear_hit_twitch()
 
@@ -472,67 +453,22 @@ func _play_hit_twitch(direction: Vector3, scale: float) -> void:
 	get_anim().play_hit_twitch(direction, tuning.hit_twitch_angle * scale, tuning.hit_twitch_times)
 
 
+## 当てられない時間が続いたら、ひるみを数え直す。
 func _tick_flinch(delta: float) -> void:
-	if not is_alive():
-		return
-	if _flinch_count > 0:
-		_flinch_idle += delta
-		if _flinch_idle >= DataDB.get_enemy_tuning().flinch_reset:
-			_flinch_count = 0
-			_flinch_idle = 0.0
-	if _counter_wait >= 0.0:
-		_counter_wait -= delta
-		if _counter_wait < 0.0:
-			_start_flinch_counter()
+	_flinch_idle += delta
+	if _flinch_idle >= DataDB.get_enemy_tuning().flinch_reset:
+		_flinch_count = 0
 
 
-## 今、軽い攻撃のひるみ上限と打ち返しが効くか。counter_alone が true かつ複数戦の時は false（上限なし）。
-func is_flinch_limited() -> bool:
-	if _data.flinch_limit < 0:
-		return false
-	var tuning := DataDB.get_enemy_tuning()
-	if tuning.counter_alone and _director != null and _director.has_ally_near(self, get_target(), tuning.counter_alone_range):
-		return false
-	return true
+## 続けてひるみ、連打から抜ける番か。周りの敵の数は見ない。
+func is_cornered_by_hits() -> bool:
+	return _data.break_away != null and _flinch_count >= _data.break_away.after
 
 
-## 軽い攻撃で続けてひるめる上限に達しているか。
-func is_flinch_capped() -> bool:
-	return is_flinch_limited() and _flinch_count >= _data.flinch_limit
-
-
-## ひるみ上限後の打ち返しを予約（または即開始）する。
-func queue_flinch_counter() -> void:
-	if not is_flinch_limited():
-		_counter_wait = -1.0
-		return
-	if get_state() == ATTACK or _counter_wait >= 0.0 or (_state != null and _state.blocks_flinch_counter()):
-		return
-	var delay := DataDB.get_enemy_tuning().flinch_counter_delay
-	if delay <= 0.0:
-		_start_flinch_counter()
-	else:
-		_counter_wait = delay
-
-
-## ひるみ上限に達した後の打ち返し。今ある効果と音（spark と alert の声）で知らせる。
-func _start_flinch_counter() -> void:
-	if not is_flinch_limited():
-		_counter_wait = -1.0
-		return
-	if not is_alive() or get_state() == ATTACK or not _motor.is_grounded():
-		return
+## 今、抜ける動きを始められるか。
+func can_break_away() -> bool:
 	var target := get_target()
-	if target == null or not target.is_alive():
-		return
-	if _state != null and _state.blocks_flinch_counter():
-		return
-	if _director != null and not _director.may_start():
-		_counter_wait = maxf(_director.get_start_wait(), 0.02)
-		return
-	if _brain.flinch_counter():
-		Fx.spawn_sized(&"spark", get_lock_point(), get_facing() + Vector3.UP * 0.4, 0.9)
-		speak("alert")
+	return is_alive() and _motor.is_grounded() and target != null and target.is_alive()
 
 
 func _on_action_event(event_name: StringName, value: String) -> void:

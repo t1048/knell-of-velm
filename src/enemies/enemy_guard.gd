@@ -47,8 +47,9 @@ func tick(delta: float) -> void:
 	_open = maxf(_open - delta, 0.0)
 	_watch()
 	var state := _enemy.get_current_state()
-	if not state.can_guard():
+	if not state.can_guard() or state.must_guard():
 		_open = 0.0
+	if not state.can_guard():
 		_show(&"")
 	elif _open > 0.0:
 		_show(OPEN)
@@ -64,6 +65,8 @@ func answer(hit: HitData) -> ShieldData:
 		return _shield if _enemy.get_combat().is_shielded() else null
 	if not _enemy.get_current_state().can_guard():
 		return null
+	if _enemy.get_current_state().must_guard():
+		return _shield
 	if not _decided:
 		_decide()  # 振り始めを見ていない攻撃
 	return _shield if _open <= 0.0 else null

@@ -7,8 +7,7 @@ const REQUIRED: Array[String] = [
 	"alert_time", "notice_sight", "notice_hear", "notice_close", "see_interval", "memory_time", "search_time",
 	"return_notice", "ledge_distance", "charge_distance", "separation", "acceleration", "deceleration",
 	"push_light", "push_heavy", "critical_down", "pace_spread", "voice_interval", "rest_range",
-	"flinch_reset", "flinch_counter_delay", "hit_twitch_angle", "hit_twitch_times",
-	"counter_alone", "counter_alone_range", "break_mult",
+	"flinch_reset", "hit_twitch_angle", "hit_twitch_times",
 ]
 
 # 同時に攻める数（EnemyDirector）
@@ -39,12 +38,8 @@ var deceleration: float = 14.0  ## m/s²
 var push_light: Vector2 = Vector2(0.25, 0.14)  ## ひるみで押される [距離 m, 秒]
 var push_heavy: Vector2 = Vector2(0.6, 0.25)  ## 重い攻撃・崩れ・死亡
 var flinch_reset: float = 2.0  ## 当てられない時間がこれだけ続くと、連続ひるみの回数を数え直す 秒
-var flinch_counter_delay: float = 0.0  ## ひるみ上限に達してから打ち返しを始めるまでの間 秒
 var hit_twitch_angle: float = 12.0  ## ひるまない被弾で上体が傾く角度（胸と頭の合計）度
 var hit_twitch_times: Vector2 = Vector2(0.05, 0.18)  ## 上体の揺れの [行き 秒, 戻り 秒]
-var counter_alone: bool = false  ## true の時、1 対 1 の雑魚だけひるみ上限と打ち返しを効かせる（複数戦は上限なし）
-var counter_alone_range: float = 10.0  ## counter_alone が true の時、同じ相手を狙うほかの敵を数える距離（相手から m）
-var break_mult: float = 1.0  ## 雑魚が体幹の崩れで大よろけしている間に受けるダメージの倍率（既定 1.0）
 var critical_down: float = 1.0  ## 致命に耐えた敵が、倒れてから起き始めるまでの秒
 var pace_spread: float = 0.1  ## 個体ごとの速さの違い。0.1 = ±10%
 

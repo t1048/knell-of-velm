@@ -16,6 +16,8 @@ func enter(_from: StringName, params: Dictionary) -> void:
 
 
 func exit(_to: StringName) -> void:
+	if not _move.active.is_empty() and enemy.get_anim().get_time() < _move.active[0].x:
+		brain.note_cut(_move)
 	enemy.get_combat().finish()
 	brain.rest()
 
@@ -40,3 +42,7 @@ func allows(_to: StringName) -> bool:
 
 func uses_gait() -> bool:
 	return false
+
+
+func is_breaking_away() -> bool:
+	return brain.is_answering()

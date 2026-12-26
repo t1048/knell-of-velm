@@ -120,9 +120,7 @@ func _on_hit_landed(hit: HitData, result: HitResult) -> void:
 				var breaks_crit := not result.target is EnemyBase or (result.target as EnemyBase).breaks_for_critical()
 				_play(&"poise_broken" if breaks_crit else &"hit_heavy", at, _spray(hit, attacker), felt)
 			else:
-				var heavy_break := result.target is EnemyBase and (result.target as EnemyBase).is_mob_broken() \
-						and DataDB.get_enemy_tuning().break_mult > 1.0
-				var kind := &"hit_heavy" if heavy_break or hit.weight != Defs.HitWeight.LIGHT else &"hit_light"
+				var kind := &"hit_heavy" if hit.weight != Defs.HitWeight.LIGHT else &"hit_light"
 				_play(&"hit_shaft" if hit.glancing else kind, at, _spray(hit, attacker), felt)
 
 
