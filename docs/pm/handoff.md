@@ -21,9 +21,10 @@
 
 | 行 | dispatch | 次にすること |
 |---|---|---|
-| REV-7（ENM-7 の審査、Sonnet） | `ctx_1ea10c2b90eb` | 差し戻しがあれば 1 回で直す（再審査はしない）。報告は `docs/screenshots/enm7/review.md` |
+| REV-7（済。差し戻し 1 件は ENM-7b） | — | 差し戻しがあれば 1 回で直す（再審査はしない）。報告は `docs/screenshots/enm7/review.md` |
 | CLR-3（墓所の後半・大鐘楼の突破、Opus） | `ctx_23fa485550f3` | 突破したら、README・play-guide の 1.0.1 の説明を D-052 に直す → REL-3（`_tmp_specs/rel3.md`。版は 1.0.1 に上げてある）→ 納品。ENM-7・CHR-28 は受け入れ済み |
-| （音量 60% の未コミットの変更: settings.gd・audio_mixer.gd・default_bus_layout.tres・tools/verify_audio_defaults.gd） | 別のチャットの作業 | ディレクターに聞いている（そのまま入れる／今の大きさに近づける）。返事か、先方のコミットまで触らない。REL-3 の前に決める |
+| ENM-7b（審査の直し: 抜けたら必ず返す） | `ctx_fdd050422519` | 受け入れたら、CLR-3 の担当へ「再開」とコミット番号を返す（`reply --id msg_e3157af7f305`） |
+| `tools/verify_audio_defaults.gd` と `.uid`（未コミット） | 別のチャットの作業 | 音量の変更そのものは入れた（D-053）。この確認の道具は `--script` では `AudioManager` が見つからず動かない。触らない |
 
 CHR-18b（鐘割りのクリップ）は受け入れ済み。申し送り: combat.md の `atk_stomp`・`atk_toll` の判定の秒は、実装では一瞬（0.70、1.20）にした。表は直していない（ENM-5 で合わせる）。輪の速さは ENM-5 で決める。c197def の combat.md に ENM-3 の途中の行が一緒に入った（内容はそのまま。ENM-3 の担当には未連絡）。
 

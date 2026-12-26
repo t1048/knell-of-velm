@@ -60,6 +60,7 @@ func setup(mix: MixData) -> void:
 	_mix = mix
 	Settings.changed.connect(_on_setting_changed)
 	_read_settings()
+	_apply_volumes()
 
 
 func _process(delta: float) -> void:
