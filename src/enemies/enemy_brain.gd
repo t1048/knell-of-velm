@@ -237,6 +237,7 @@ func try_attack() -> bool:
 		var other := choose_move(distance, get_angle())
 		if other != &"":
 			_plan = DataDB.get_move(_enemy.actor_id, other)
+			_answering = false
 	var director := _enemy.get_director()
 	if not _is_in_reach(_plan, distance) or director != null and not director.may_start():
 		return false
@@ -269,6 +270,9 @@ func counter() -> bool:
 ## 始められれば true。届かない・間が空いていないときは、順番と技だけを持って false を返す（chase が寄って出す）。
 ## 順番が空いていなければ、何も持たずに false。
 func answer(in_place: bool) -> bool:
+	var target := _enemy.get_target()
+	if target == null or not target.is_alive():
+		return false
 	var move := _draw_answer(in_place) if _unseen <= 0.0 else null
 	var director := _enemy.get_director()
 	if move == null or director != null and not director.request_attack(_enemy):
@@ -289,22 +293,31 @@ func is_answering() -> bool:
 
 ## 今の間合いで届く技を先に、無ければ approach だけ寄って届く技を選ぶ。
 ## 予備動作で止められた技は、待ち時間が残っていても出し直せる（撒き損ねた火を、下がって撒く）。
+## それでも使える技が 1 つも無ければ、待ち時間を見ずに選ぶ。抜けたのに返さない、を作らない。
 func _draw_answer(in_place: bool) -> MoveData:
 	var plan := _enemy.get_enemy_data().break_away
 	var lists: Array[Array] = [plan.moves, plan.near]
 	if in_place:
 		lists.reverse()
-	for slack: float in [0.0, plan.approach]:
-		for list: Array[StringName] in lists:
-			var ready: Array[MoveData] = []
-			for id: StringName in list:
-				var move := DataDB.get_move(_enemy.actor_id, id)
-				if move != null and (_cut.has(id) or _cooldowns.get(id, 0.0) <= 0.0) and _suits_answer(id) \
-						and get_distance() >= move.range.x and get_distance() <= move.range.y + slack:
-					ready.append(move)
-			if not ready.is_empty():
-				return _pick(ready)
+	for rested: bool in [true, false]:
+		for slack: float in [0.0, plan.approach]:
+			for list: Array[StringName] in lists:
+				var ready := _list_answers(list, slack, rested)
+				if not ready.is_empty():
+					return _pick(ready)
 	return null
+
+
+## list のうち、slack だけ寄れば届く技。rested なら、待ち時間の残る技を外す。
+func _list_answers(list: Array[StringName], slack: float, rested: bool) -> Array[MoveData]:
+	var found: Array[MoveData] = []
+	for id: StringName in list:
+		var move := DataDB.get_move(_enemy.actor_id, id)
+		if move == null or not _suits_answer(id) or rested and _cooldowns.get(id, 0.0) > 0.0 and not _cut.has(id):
+			continue
+		if get_distance() >= move.range.x and get_distance() <= move.range.y + slack:
+			found.append(move)
+	return found
 
 
 ## 場所のせいで出せない技を外す。

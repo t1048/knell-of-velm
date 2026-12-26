@@ -60,6 +60,7 @@ func was_charge() -> bool:
 func try_attack() -> bool:
 	if _plan != null and _unseen <= 0.0 and not _suits(_plan, get_distance(), true):
 		_plan = _draw(INF, 0.0)
+		_answering = false
 		if _plan == null:
 			drop_turn()
 	return super()
