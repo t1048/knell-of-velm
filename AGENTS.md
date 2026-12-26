@@ -71,7 +71,7 @@ python tools/release/check_exe.py; $LASTEXITCODE               # 4 区域・店�
 - `index.lock` で失敗したら、数秒待って再試行する。ロックを消さない。
 - この PC は過去に突然落ちている。区切りごとにコミットする。日本語の 1 行と、末尾に `Co-Authored-By: <自分のモデル名> <noreply@anthropic.com>`（別の会社のモデルなら自分の名前）。
 - push はしない。`.gd.uid` と `.import` は、対応するファイルと一緒にコミットする。
-- 確認用の一時ファイルは `_tmp` で始める（Git に入らない）。画像は `docs/screenshots/<行 ID>/` に置く（Git に入らない）。
+- 確認用の一時ファイルは、直下に散らかさず `_tmp/<行 ID>/` にまとめる（Git に入らない）。行を受け入れたら、PL が報告書だけ `_tmp_old/reports/` へ移し、残りを消す。3 章の固定名のログ（毎回上書き）は直下でよい。画像は `docs/screenshots/<行 ID>/` に置く（Git に入らない）。
 
 ## 6. 作り方の決まり
 
