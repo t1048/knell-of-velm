@@ -1,10 +1,10 @@
-"""潮起きの民のクリップ 13。共通の動きは kov/shared.py・shared_hits.py に癖 (MANNER) を渡して作り、
-伏せ (dormant)・起き上がり (wake)・攻撃 3 つだけをここに書く。時刻は data/moves/risen_folk.json から読む。
+"""潮起きの民のクリップ 14。共通の動きは kov/shared.py・shared_hits.py に癖 (MANNER) を渡して作り、
+伏せ (dormant)・起き上がり (wake)・攻撃 3 つ・跳びのき (evade_b) だけをここに書く。時刻は data/moves/risen_folk.json から読む。
 
 腕の値は、水平の胸の座標 (kov/shared.py の先頭)。攻撃の最後に、手が届く距離を check_reach.py で確かめる。
 """
 import numpy as np
-from kov import shared, shared_hits
+from kov import evade, shared, shared_hits
 from kov.clips import times
 from kov.rig import Rig
 from risen_folk_model import BUILD
@@ -12,7 +12,7 @@ from risen_folk_model import BUILD
 # 猫背で、長い腕を前へ垂らし、首をかしげる。右足 (巻き布の素足) を引きずる
 MANNER = shared.Manner(Rig(BUILD), hunch=50, crouch=.076, skew=1.0, head=(24, 9, 9), step=(-.132, .112), width=.119, toes=(10, -24),
                        hang=(1, 1), loose=.55, drag=(0, .85), sway=3.2, breath=1.3, weight=.8)
-NAMES = ["idle", "walk_f", "run_f", "hit_light", "stagger", "crit_victim_front", "crit_victim_back", "death", "dormant", "wake", "atk_claw", "atk_lunge", "atk_flail"]
+NAMES = ["idle", "walk_f", "run_f", "hit_light", "stagger", "crit_victim_front", "crit_victim_back", "death", "dormant", "wake", "atk_claw", "atk_lunge", "atk_flail", "evade_b"]
 S = MANNER.stance
 FL, FR = np.array(S["footL"]), np.array(S["footR"])
 
@@ -140,6 +140,35 @@ def atk_lunge(tm):
         loose=[(0, 0), (L - .42, 0), (L - .26, .5), (L, 0)], weight=1.6, events={"active": mv["active"], "lunge": mv["lunge"]})
 
 
+# ---------------------------------------------------------------- 跳びのき
+def evade_b(L, hit):
+    """連打から抜ける。打たれて丸まった体を、良いほうの左足で後ろへ投げ出す。腰から先に飛び、重い腕と頭は前に残される。
+    左足で着き、右足を引きずって受けるが止まりきらず、両手を床につきそうなほど沈む。最後は、飛びかかる前の低さまで起きる。"""
+    (root, f), m = _go(evade.back(1.8)), MANNER
+    l1, r1, a, b = FL + f, FR + f, evade.LAND, evade.SECOND
+    low = lambda n, *v: m.off(n, *v)
+    clip = shared.act(m, "evade_b", L, dict(
+        root=root,
+        hips=[(.05, (-.012, .155, -.190)), (.10, (-.015, .170, -.110)), (.18, (-.010, .080, -.010)), (.28, (.0, .045, -.060)), (.37, (.010, .070, -.190)), (b - .02, (.022, .170, -.310)), (b + .035, (.018, .175, -.300)), (L, low("hips", 0, .02, -.055))],
+        hips_rot=[(.06, (18, 2, 3)), (.12, (26, 2, -2)), (.24, (14, -8, 5)), (.36, (20, -2, 3)), (b - .01, (33, 8, 7)), (b + .04, (32, 9, 6)), (L, low("hips_rot", 5, 0, 1))],
+        spine=[(.07, (44, -8, -2)), (.14, (54, -6, 3)), (.25, (44, -12, 0)), (.37, (38, -10, -4)), (b, (52, -6, -8)), (b + .05, (52, -6, -7)), (L, low("spine", 6, 0, 0))],
+        head=[(.05, (12, 4, 6)), (.14, (44, 0, 2)), (.25, (26, 6, 10)), (.38, (12, 4, 6)), (b + .03, (44, 10, 14)), (L, low("head", 4, 0, 1))],
+        footL=[(.10, FL), (4 / 30, FL + f * .09 + [0, 0, .050]), (.20, FL + f * .27 + [0, 0, .155]), (.30, FL + f * .68 + [0, 0, .150]), (11 / 30, FL + f * .97 + [0, 0, .035]), (a, l1), (L, l1)],
+        footL_rot=[(.04, (6, 10, 0)), (.10, (46, 10, 0)), (.15, (58, 10, 0)), (.26, (30, 12, 0)), (a, (24, 12, 0)), (b, (4, 11, 0)), (L, None)],
+        footR=[(.08, FR), (4 / 30, FR + f * .14 + [0, 0, .035]), (.20, FR + f * .33 + [0, 0, .090]), (.30, FR + f * .66 + [0, 0, .080]), (a, FR + f * .92 + [0, 0, .025]), (b, r1), (L, r1)],
+        footR_rot=[(.04, (10, -24, 0)), (.12, (48, -20, 0)), (.24, (44, -18, 0)), (a, (32, -20, 0)), (b, (24, -22, 0)), (b + .06, (12, -24, 0)), (L, None)],
+        kneeL=[(.06, (.30, -1, 0)), (.24, None), (b, (.42, -1, 0)), (L, None)], kneeR=[(.06, (-.40, -1, 0)), (.24, None), (b, (-.50, -1, 0)), (L, None)],
+        shrugR=[(0, (0, 0)), (.18, (10, 16)), (.34, (14, 8)), (b, (8, 10)), (L, (0, 0))], shrugL=[(0, (0, 0)), (.20, (10, 16)), (.36, (14, 8)), (b, (8, 10)), (L, (0, 0))],
+    ), dict(
+        handR=[(0, None), (.09, (-.28, -.34, -.36)), (.18, (-.30, -.60, -.14)), (.29, (-.38, -.54, -.02)), (.37, (-.36, -.42, -.22)), (b + .03, (-.30, -.30, -.52)), (L, None)],
+        handL=[(0, None), (.11, (.28, -.32, -.40)), (.21, (.30, -.56, -.20)), (.32, (.42, -.46, -.08)), (.40, (.38, -.36, -.28)), (b + .04, (.32, -.26, -.52)), (L, None)],
+        blade=[(0, None), (.20, (.7, -.2, .5)), (b, (.6, -.7, .0)), (b + .05, (.6, -.7, .0)), (L, None)], shield=[(0, None), (.22, (.3, -.2, .9)), (b, (.2, -.6, .8)), (b + .05, (.2, -.6, .8)), (L, None)],
+        elbowR=[(0, None), (.18, (-1, .2, -.2)), (b + .03, (-1, .3, .1)), (L, None)], elbowL=[(0, None), (.20, (1, .2, -.2)), (b + .03, (1, .3, .1)), (L, None)],
+    ), reach=dict(R=([(0, 0), (.36, 0), (b - .01, 1), (b + .035, 1), (L, 0)], [(0, (-.31, -.44, .205))]), L=([(0, 0), (.38, 0), (b + .005, 1), (b + .045, 1), (L, 0)], [(0, (.31, -.34, .225))])),
+        loose=[(0, 0), (.12, .25), (.36, .15), (L, 0)], weight=1.4, drag=.6)
+    return evade.from_hit(clip, hit)
+
+
 def build(only=None):
     tm = times("risen_folk")
     n, v = (lambda name: tm["clips"][name]["length"]), (lambda name: tm["clips"][name]["speed"])
@@ -159,5 +188,6 @@ def build(only=None):
         "atk_claw": lambda: atk_claw(tm),
         "atk_lunge": lambda: atk_lunge(tm),
         "atk_flail": lambda: atk_flail(tm),
+        "evade_b": lambda: evade_b(n("evade_b"), shared_hits.hit_light(m, n("hit_light"))),
     }
     return [make[name]() for name in NAMES if not only or name in only]

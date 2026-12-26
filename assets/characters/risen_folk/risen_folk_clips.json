@@ -95,6 +95,10 @@
         1.18,
         0.6
       ]
+    },
+    "evade_b": {
+      "length": 0.6,
+      "loop": false
     }
   },
   "sway": [

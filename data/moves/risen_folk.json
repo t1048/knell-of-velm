@@ -14,7 +14,8 @@
     "wake": { "length": 1.4, "loop": false, "events": [[0.0, "sfx", "folk_wake"]] },
     "atk_claw": { "length": 1.35, "loop": false },
     "atk_lunge": { "length": 1.7, "loop": false },
-    "atk_flail": { "length": 1.95, "loop": false }
+    "atk_flail": { "length": 1.95, "loop": false },
+    "evade_b": { "length": 0.6, "loop": false, "events": [[0.05, "sfx", "dodge_step"], [0.1, "foot", "L"], [0.4, "foot", "L"], [0.47, "foot", "R"]] }
   },
   "moves": {
     "atk_claw": {
