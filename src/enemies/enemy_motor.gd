@@ -91,11 +91,11 @@ func is_barred() -> bool:
 
 
 ## direction（長さ 1）へ distance m 先まで、床が続いているか。縁と壁からは体の半径だけ離れた所までしか、歩ける面が無い。
-func can_walk(direction: Vector3, distance: float, probes: int = 2) -> bool:
+func can_walk(direction: Vector3, distance: float) -> bool:
 	var map := _body.get_world_3d().navigation_map
 	var last := _body.global_position.y
-	for step: int in probes:
-		var at := _body.global_position + direction * distance * (step + 1) / probes
+	for share: float in [0.5, 1.0]:
+		var at := _body.global_position + direction * distance * share
 		at.y = last
 		var near := NavigationServer3D.map_get_closest_point(map, at)
 		if _flat(near - at).length() > WALK_SLACK or absf(near.y - last) > WALK_RISE:
