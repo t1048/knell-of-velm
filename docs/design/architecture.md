@@ -1291,10 +1291,10 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 
 | 担当 | 共通の動き（`L` = ループ、数字は秒） | 攻撃 | 数 |
 |---|---|---|---|
-| 潮起きの民 `risen_folk` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`dormant` 3L、`wake` 1.4 | `atk_claw` 1.35、`atk_lunge` 1.7、`atk_flail` 1.95 | 13 |
+| 潮起きの民 `risen_folk` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`dormant` 3L、`wake` 1.4、`evade_b` 0.6 | `atk_claw` 1.35、`atk_lunge` 1.7、`atk_flail` 1.95 | 14 |
 | 潮起きの兵 `risen_soldier` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`strafe_l` 1.1L、`strafe_r` 1.1L、`guard_idle` 2L、`guard_hit` 0.4、`rise` 1.4 | `atk_slash` 1.45、`atk_double` 2、`atk_bash` 1.15 | 17 |
-| 塩の槍兵 `salt_lancer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`strafe_l` 1.1L、`strafe_r` 1.1L、`rise` 1.4 | `atk_thrust` 1.5、`atk_double_thrust` 1.95、`atk_sweep` 1.8、`atk_charge` 2.2 | 16 |
-| 灯持ち `lantern_bearer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`rise` 1.4 | `atk_throw` 1.6、`atk_pour` 1.9、`atk_swing` 1.3 | 13 |
+| 塩の槍兵 `salt_lancer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`strafe_l` 1.1L、`strafe_r` 1.1L、`rise` 1.4、`evade_b` 0.6 | `atk_thrust` 1.5、`atk_double_thrust` 1.95、`atk_sweep` 1.8、`atk_charge` 2.2 | 17 |
+| 灯持ち `lantern_bearer` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`crit_victim_back` 2.4、`death` 2.2、`walk_b` 1.1L、`rise` 1.4、`evade_b` 0.6 | `atk_throw` 1.6、`atk_pour` 1.9、`atk_swing` 1.3 | 14 |
 | 鐘割り `bell_breaker` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`hit_light` 0.5、`stagger` 2.6、`crit_victim_front` 2.4、`death` 2.2 | `atk_slam` 2.5、`atk_sweep` 2.2、`atk_stomp` 1.7、`atk_toll` 2.4 | 11 |
 | 渡し守ガルム `garum` | `idle` 5.6L（手を出しかけてやめる仕草つき。D-021）、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 3.4（story.md 9.2 の身ぶり）、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `oar_sweep` 2.05、`oar_slam` 2.4、`oar_combo` 2.75、`oar_thrust` 1.75、`row_charge` 2.9、`splash_wave` 2.1、`oar_shove` 1.3 | 16 |
 | 塩の聖女イゼル `izel` | `idle` 2.8L、`walk_f` 1.1L、`run_f` 0.75L、`stagger` 2.6、`crit_victim_front` 2.4、`death` 3.0（story.md 9.2 の身ぶり。2.2 秒から後は動かない）、`strafe_l` 1.1L、`strafe_r` 1.1L、`intro` 5 | `salt_dash` 1.95、`blade_triple` 2.8、`salt_spikes` 1.85、`salt_ring` 2.4、`salt_shards` 1.8、`retreat_cut` 1.25、`dash_chain` 4.2 | 16 |
@@ -1303,7 +1303,7 @@ func get_ids(kind: StringName) -> Array[StringName]                        # wea
 | 鋳掛けのトルク `tolk` | `work` 2L、`talk` 3L | — | 2 |
 | 無名の巡礼 `pilgrim` | `idle` 4L、`talk` 3L、`rest` 6（柱にもたれて眠る。D-019） | — | 3 |
 
-**クリップの総数は 179**（プレイヤー 51、通常敵 5 種 70、ボス 3 体 51、NPC 3 人 7）。
+**クリップの総数は 182**（プレイヤー 51、通常敵 5 種 73、ボス 3 体 51、NPC 3 人 7）。
 
 - 民から灯持ちまでの共通の動き（`idle`〜`death`、`walk_b`・`strafe_*`）は、同じ生成関数に体格・姿勢・速さを渡して作る。
 - 致命に耐えた兵・槍兵・灯持ちは `rise` で起き上がる（D-016。民は `wake`）。`rise` の最初の姿勢は `crit_victim_*` の最後と同じ。
