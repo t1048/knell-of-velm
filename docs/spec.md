@@ -482,7 +482,7 @@
 | CHR-28 | 民・槍兵・灯持ちの跳びのき（`evade_b`、0.60 秒）を作る（D-052） | A | tools/blender/、assets/characters/、data/moves/ の 3 種 | D-052 | B・G | 済 |
 | ENM-7 | 雑魚の連打対策を行動で作り直す。続けて 2 回ひるむと、種類ごとの動きで抜けて返す（D-052） | A | src/enemies/、data/enemies.json | D-052 | G | 済 |
 | REV-7 | ENM-7 の審査（1 回。コードを読むだけ） | 審 | （所見だけ） | ENM-7 | 文 | 済 |
-| CLR-3 | 最強の操作役で 2 区間を各 1 度突破（D-049。敵の規則が変わるため） | 審 | docs/screenshots/clr3/ | ENM-7、CHR-28 | G | 進行中 |
+| CLR-3 | 最強の操作役で 2 区間を各 1 度突破（D-049。敵の規則が変わるため） | 審 | docs/screenshots/clr3/ | ENM-7、CHR-28 | G | 済 |
 | REL-3 | 1.0.1 の書き出しと zip | A | export_presets.cfg、build/ | REV-7、CLR-3 | G | 済 |
 
 ## 6. 設計書の目次
