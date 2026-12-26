@@ -17,7 +17,8 @@
     "atk_thrust": { "length": 1.5, "loop": false },
     "atk_double_thrust": { "length": 1.95, "loop": false },
     "atk_sweep": { "length": 1.8, "loop": false },
-    "atk_charge": { "length": 2.2, "loop": false }
+    "atk_charge": { "length": 2.2, "loop": false },
+    "evade_b": { "length": 0.6, "loop": false, "events": [[0.0, "seam", "1.0,0.2"], [0.05, "sfx", "dodge_step"], [0.1, "foot", "L"], [0.4, "foot", "R"], [0.47, "foot", "L"]] }
   },
   "moves": {
     "atk_thrust": {
