@@ -21,7 +21,9 @@
 
 | 行 | dispatch | 次にすること |
 |---|---|---|
-| ENM-7（行動での連打対策）・CHR-28（跳びのきのクリップ） | `worker-list` で見る（2026-12-26 朝に起動。依頼書 `_tmp_specs/enm7.md`・`chr28.md`） | ディレクターは A・B のどちらでもなく「行動パターンで。敵の個の強さは同一に」（D-052）。両方を受け入れたら REV-7（ENM-7 と別のモデル、1 回）と CLR-3（2 区間を各 1 度突破）→ 取り込みと起動で ERROR 0 → README・play-guide の 1.0.1 の説明を直す → REL-3（`_tmp_specs/rel3.md`。版は 1.0.1 に上げてある）→ 納品 |
+| REV-7（ENM-7 の審査、Sonnet） | `ctx_1ea10c2b90eb` | 差し戻しがあれば 1 回で直す（再審査はしない）。報告は `docs/screenshots/enm7/review.md` |
+| CLR-3（墓所の後半・大鐘楼の突破、Opus） | `ctx_23fa485550f3` | 突破したら、README・play-guide の 1.0.1 の説明を D-052 に直す → REL-3（`_tmp_specs/rel3.md`。版は 1.0.1 に上げてある）→ 納品。ENM-7・CHR-28 は受け入れ済み |
+| （音量 60% の未コミットの変更: settings.gd・audio_mixer.gd・default_bus_layout.tres・tools/verify_audio_defaults.gd） | 別のチャットの作業 | ディレクターに聞いている（そのまま入れる／今の大きさに近づける）。返事か、先方のコミットまで触らない。REL-3 の前に決める |
 
 CHR-18b（鐘割りのクリップ）は受け入れ済み。申し送り: combat.md の `atk_stomp`・`atk_toll` の判定の秒は、実装では一瞬（0.70、1.20）にした。表は直していない（ENM-5 で合わせる）。輪の速さは ENM-5 で決める。c197def の combat.md に ENM-3 の途中の行が一緒に入った（内容はそのまま。ENM-3 の担当には未連絡）。
 
