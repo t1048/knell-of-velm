@@ -479,7 +479,7 @@
 | REV-6 | ENM-6 の審査（1 回） | 審 | （所見だけ） | ENM-6 | 文 | 済 |
 | CLR-2 | 最強の操作役で 2 区間をもう 1 度突破（D-049。敵の規則が変わるため） | 審 | docs/screenshots/clr2/ | ENM-6、CHR-26 | G | 済 |
 | ENM-6d | 「1 対 1 の時だけ打ち返す」案（既定は切り）と、その測定。**D-052 で不採用**（ENM-7 で外す） | A | src/enemies/、data/enemies.json | CLR-2 | G | 済 |
-| CHR-28 | 民・槍兵・灯持ちの跳びのき（`evade_b`、0.60 秒）を作る（D-052） | A | tools/blender/、assets/characters/、data/moves/ の 3 種 | D-052 | B・G | 進行中 |
+| CHR-28 | 民・槍兵・灯持ちの跳びのき（`evade_b`、0.60 秒）を作る（D-052） | A | tools/blender/、assets/characters/、data/moves/ の 3 種 | D-052 | B・G | 済 |
 | ENM-7 | 雑魚の連打対策を行動で作り直す。続けて 2 回ひるむと、種類ごとの動きで抜けて返す（D-052） | A | src/enemies/、data/enemies.json | D-052 | G | 進行中 |
 | REV-7 | ENM-7 の審査（1 回。コードを読むだけ） | 審 | （所見だけ） | ENM-7 | 文 | 未 |
 | CLR-3 | 最強の操作役で 2 区間を各 1 度突破（D-049。敵の規則が変わるため） | 審 | docs/screenshots/clr3/ | ENM-7、CHR-28 | G | 未 |
